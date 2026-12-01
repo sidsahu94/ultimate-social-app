@@ -1,7 +1,7 @@
 // frontend/src/components/stories/StoryViewer.jsx
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { FaTimes, FaPause, FaPlay, FaTrash, FaPaperPlane, FaEye } from 'react-icons/fa';
+import { FaTimes, FaPause, FaPlay, FaTrash, FaPaperPlane, FaEye, FaStar, FaBookmark } from 'react-icons/fa';
 import { getImageUrl } from '../../utils/imageUtils';
 import API from '../../services/api';
 import { useToast } from '../ui/ToastProvider';
@@ -240,6 +240,11 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
                     You
                   </span>
                 )}
+                {activeStory.privacy === 'close_friends' && (
+                  <span className="inline-flex items-center gap-1 text-[9px] uppercase px-1.5 py-0.5 rounded-full bg-[#10B981]/25 border border-[#10B981]/60 text-[#10B981]">
+                    <FaStar size={8} /> Close Friends
+                  </span>
+                )}
               </div>
               <span className="text-white/60 text-[10px] drop-shadow font-mono">
                 {new Date(activeStory.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -248,6 +253,28 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Archive to Highlight Button (Owner Only) */}
+            {isMine && activeStory._id && !String(activeStory._id).startsWith('story_demo') && (
+              <button
+                type="button"
+                onClick={async (e) => {
+                  e.stopPropagation();
+                  try {
+                    await API.post(`/stories/${activeStory._id}/highlight`, {
+                      title: activeStory.highlightTitle || 'Highlights',
+                    });
+                    add('Saved to Profile Highlights!', { type: 'success' });
+                  } catch (_) {
+                    add('Could not save highlight', { type: 'error' });
+                  }
+                }}
+                className="text-white/80 hover:text-[#F4D49A] p-2 rounded-full bg-black/40 backdrop-blur-md border border-white/10 transition hover:bg-white/10"
+                title="Add to Profile Highlights"
+              >
+                <FaBookmark size={12} />
+              </button>
+            )}
+
             {/* Pause / Resume Button */}
             <button
               onClick={() => {

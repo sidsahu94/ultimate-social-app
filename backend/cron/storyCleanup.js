@@ -16,8 +16,11 @@ cron.schedule('0 * * * *', async () => {
       { $unset: { dailyNote: 1 } }
     );
 
-    // 2. Find expired stories
-    const expiredStories = await Story.find({ expiresAt: { $lt: now } });
+    // 2. Find expired non-highlight stories
+    const expiredStories = await Story.find({
+      expiresAt: { $lt: now },
+      isArchived: { $ne: true },
+    });
     
     if (expiredStories.length === 0) return;
 

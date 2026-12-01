@@ -3,14 +3,19 @@ const User = require('../models/User');
 const Post = require('../models/Post');
 const Report = require('../models/Report');
 const Comment = require('../models/Comment');
+const Notification = require('../models/Notification');
+const redisClient = require('../config/redis');
 
 exports.getStats = async (req, res) => {
   try {
-    const [userCount, postCount, reportCount] = await Promise.all([
-      User.countDocuments(),
-      Post.countDocuments(),
+    const ModerationReport = require('../models/ModerationReport');
+    const [userCount, postCount, stdReports, modReports] = await Promise.all([
+      User.countDocuments({ isDeleted: { $ne: true } }),
+      Post.countDocuments({ isDraft: { $ne: true }, isArchived: { $ne: true } }),
       Report.countDocuments({ status: 'open' }),
+      ModerationReport.countDocuments({ status: 'open' }),
     ]);
+    const reportCount = stdReports + modReports;
 
     const mongoose = require('mongoose');
     const clusterHost = mongoose.connection?.host || 'atlas.mongodb.net';
@@ -39,11 +44,30 @@ exports.broadcastAnnouncement = async (req, res) => {
     if (!message || !message.trim()) {
       return res.status(400).json({ message: 'Announcement message required' });
     }
+    const cleanMsg = `📢 [SYSTEM ARCHITECT]: ${message.trim()}`;
+
+    // Persist system announcement for offline/active users
+    const recipients = await User.find({ isDeleted: { $ne: true }, role: { $ne: 'banned' } })
+      .select('_id')
+      .limit(500)
+      .lean();
+    if (recipients.length > 0) {
+      await Notification.insertMany(
+        recipients.map((u) => ({
+          recipient: u._id,
+          sender: req.user?._id || u._id,
+          type: 'system',
+          message: cleanMsg,
+        })),
+        { ordered: false }
+      ).catch(() => {});
+    }
+
     const io = req.app.get('io') || global.io;
     if (io) {
       io.emit('notification', {
         type: 'system',
-        message: `📢 [SYSTEM ARCHITECT]: ${message.trim()}`,
+        message: cleanMsg,
         createdAt: new Date()
       });
     }
@@ -64,6 +88,7 @@ exports.listUsers = async (req, res) => {
     }
 
     const users = await User.find(query)
+      .setOptions({ includeDeleted: true })
       .select('name email role isVerified isDeleted createdAt avatar username')
       .sort({ createdAt: -1, _id: -1 })
       .limit(limit)
@@ -87,7 +112,7 @@ exports.banUser = async (req, res) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    if (user.role === 'admin' || user.email === 'teamuniversal49@gmail.com' || user.username === 'sidsahu') {
+    if (user.role === 'admin' || user.isFounder || user.email === 'teamuniversal49@gmail.com' || user.username === 'sidsahu') {
       return res.status(403).json({ message: 'Prohibited: Founder & Admin account cannot be banned.' });
     }
 
@@ -97,11 +122,14 @@ exports.banUser = async (req, res) => {
     if (isNowBanned) {
       user.refreshToken = null;
       user.refreshTokens = [];
+      await redisClient.setEx(`banned:${user._id}`, '1', 900).catch(() => {});
       const io = req.app.get('io') || global.io;
       if (io) {
         io.to(user._id.toString()).emit('auth:banned', { message: 'Your account has been banned' });
         io.in(user._id.toString()).disconnectSockets(true);
       }
+    } else {
+      await redisClient.del(`banned:${user._id}`).catch(() => {});
     }
     await user.save();
 
@@ -115,16 +143,17 @@ exports.banUser = async (req, res) => {
 exports.deleteUser = async (req, res) => {
   try {
     const { id } = req.params;
-    const user = await User.findByIdAndDelete(id);
+    const user = await User.findById(id).select('role isFounder email username');
 
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    if (user.role === 'admin' || user.email === 'teamuniversal49@gmail.com' || user.username === 'sidsahu') {
+    if (user.role === 'admin' || user.isFounder || user.email === 'teamuniversal49@gmail.com' || user.username === 'sidsahu') {
       return res.status(403).json({ message: 'Prohibited: Founder & Admin account cannot be deleted.' });
     }
 
+    await User.deleteOne({ _id: id });
     res.json({ message: 'User deleted permanently' });
   } catch (err) {
     console.error('deleteUser error:', err);
@@ -224,6 +253,7 @@ exports.handleReport = async (req, res) => {
         refreshToken: null,
         refreshTokens: []
       });
+      await redisClient.setEx(`banned:${targetUserId}`, '1', 900).catch(() => {});
       const io = req.app.get('io') || global.io;
       if (io) {
         io.to(targetUserId.toString()).emit('auth:banned', { message: 'Your account has been banned' });
@@ -259,6 +289,27 @@ exports.toggleVerifyUser = async (req, res) => {
       user.badges = (user.badges || []).filter(b => b !== 'verified');
     }
     await user.save();
+
+    const verMsg = user.isVerified
+      ? 'Congratulations! Your profile has received Verified Badge status.'
+      : 'Your profile verification badge has been updated.';
+    await Notification.create({
+      recipient: user._id,
+      sender: req.user._id,
+      type: 'system',
+      message: verMsg,
+      data: { link: `/profile/${user._id}`, isVerified: user.isVerified },
+    }).catch(() => {});
+    const io = req.app.get('io') || global.io;
+    if (io) {
+      io.to(String(user._id)).emit('notification', {
+        type: 'system',
+        message: verMsg,
+        isVerified: user.isVerified,
+        createdAt: new Date(),
+      });
+    }
+
     res.json({ success: true, message: `User verification set to ${user.isVerified}`, isVerified: user.isVerified, user });
   } catch (err) {
     console.error('toggleVerifyUser error:', err);

@@ -126,6 +126,10 @@ exports.create = async (req, res) => {
         image = uploaded.secure_url;
       } catch (uploadErr) {
         image = `/uploads/${path.basename(req.file.path)}`;
+      } finally {
+        if (image.startsWith('http') && fs.existsSync(req.file.path)) {
+          try { fs.unlinkSync(req.file.path); } catch (_) {}
+        }
       }
     }
 
@@ -180,6 +184,13 @@ exports.buy = async (req, res) => {
     }
 
     if (!item) throw new Error('Item not found');
+    if (item.isFlagged) throw new Error('This listing is currently unavailable');
+    if (item.createdBy) {
+      const seller = await User.findById(item.createdBy).select('isDeleted role').lean();
+      if (!seller || seller.isDeleted || seller.role === 'banned') {
+        throw new Error('Seller account is no longer active');
+      }
+    }
     const itemPrice = toNumber(item.price, 0);
     if (!Number.isFinite(itemPrice) || itemPrice <= 0) {
       throw new Error('Invalid listing price');

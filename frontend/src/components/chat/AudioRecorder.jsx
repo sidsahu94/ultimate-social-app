@@ -14,6 +14,7 @@ export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted
 
   const audioRef = useRef(new Audio());
   const mediaRecorder = useRef(null);
+  const streamRef = useRef(null);
   const chunks = useRef([]);
 
   useEffect(() => {
@@ -22,12 +23,22 @@ export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted
       try {
         audioRef.current.pause();
       } catch (_) {}
+      try {
+        if (mediaRecorder.current && mediaRecorder.current.state !== 'inactive') {
+          mediaRecorder.current.onstop = null;
+          mediaRecorder.current.stop();
+        }
+      } catch (_) {}
+      try {
+        streamRef.current?.getTracks().forEach((t) => t.stop());
+      } catch (_) {}
     };
   }, [previewUrl]);
 
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
       mediaRecorder.current = new MediaRecorder(stream);
       chunks.current = [];
 

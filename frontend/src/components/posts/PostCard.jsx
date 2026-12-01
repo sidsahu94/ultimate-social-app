@@ -21,6 +21,7 @@ import {
 } from "react-icons/io5";
 import { motion, AnimatePresence } from "framer-motion";
 import API from "../../services/api";
+import { useSocket } from "../../contexts/SocketContext";
 
 import { useToast } from "../ui/ToastProvider";
 import UserAvatar from "../ui/UserAvatar";
@@ -36,33 +37,51 @@ import { playCyberClick, playHeartPop, playSuccessChord } from "../../utils/soun
 // Global session registry to prevent redundant network view calls on scrolls & re-renders
 const viewedPostsSession = new Set();
 
+const hasUserId = (list, uid) =>
+  Boolean(uid) && Array.isArray(list) && list.some((entry) => String(entry?._id || entry) === String(uid));
+
+const formatCountdown = (targetIso, nowMs) => {
+  if (!targetIso) return null;
+  const diffSec = Math.max(0, Math.floor((new Date(targetIso).getTime() - nowMs) / 1000));
+  const d = Math.floor(diffSec / 86400);
+  const h = Math.floor((diffSec % 86400) / 3600);
+  const m = Math.floor((diffSec % 3600) / 60);
+  const s = diffSec % 60;
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${pad(d)}D : ${pad(h)}H : ${pad(m)}M : ${pad(s)}S`;
+};
+
 const PostCard = forwardRef(({ post }, ref) => {
   const { user } = useSelector((s) => s.auth);
+  const { socket } = useSocket();
   const { add: toast } = useToast();
 
   // Local State
   const [localPost, setLocalPost] = useState(post);
-  const [isLiked, setIsLiked] = useState(post.likes?.includes(user?._id));
+  const [isLiked, setIsLiked] = useState(() => hasUserId(post.likes, user?._id));
   const [reactionEmoji, setReactionEmoji] = useState(null);
   const [isTranslated, setIsTranslated] = useState(false);
   const [translatedText, setTranslatedText] = useState(null);
   const [showReactions, setShowReactions] = useState(false);
-  const [likeCount, setLikeCount] = useState(post.likes?.length || 0);
+  const [likeCount, setLikeCount] = useState(post.likesCount ?? post.likes?.length ?? 0);
+  const [commentsCount, setCommentsCount] = useState(post.commentsCount ?? post.comments?.length ?? 0);
   const [isSaved, setIsSaved] = useState(Boolean(post.isSaved || post.saved)); 
   const [showHeartOverlay, setShowHeartOverlay] = useState(false);
   const [showActions, setShowActions] = useState(false);
   const [lightboxImg, setLightboxImg] = useState(null);
   const [activeImgIdx, setActiveImgIdx] = useState(0);
   const [isUnlocking, setIsUnlocking] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   // Video State
   const videoRef = useRef(null);
   const internalCardRef = useRef(null);
+  const heartTimerRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   const [showTipModal, setShowTipModal] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
-  const [isReminded, setIsReminded] = useState(false);
+  const [isReminded, setIsReminded] = useState(() => Boolean(post.isReminded || hasUserId(post.remindedBy, user?._id)));
   const [touchStartX, setTouchStartX] = useState(null);
 
   const cleanPostId = post?._id ? String(post._id).split('_loop_')[0] : post?._id;
@@ -70,9 +89,9 @@ const PostCard = forwardRef(({ post }, ref) => {
   const isPaywalledLocked =
     Boolean(localPost.isPaywalled) &&
     !isMine &&
-    !(localPost.unlockedBy || []).some((u) => (u?._id || u) === user?._id);
+    !hasUserId(localPost.unlockedBy, user?._id);
   const isDropLocked =
-    Boolean(localPost.isDrop && localPost.scheduledAt && new Date(localPost.scheduledAt) > new Date()) &&
+    Boolean(localPost.isDropLocked || (localPost.isDrop && localPost.scheduledAt && new Date(localPost.scheduledAt) > new Date(nowMs))) &&
     !isMine;
 
   const handleUnlockPost = async (e) => {
@@ -83,8 +102,10 @@ const PostCard = forwardRef(({ post }, ref) => {
       const res = await API.post('/posts/' + cleanPostId + '/unlock');
       playSuccessChord();
       toast('VIP Content unlocked!', { type: 'success' });
+      const unlockedData = res.data?.post || res.data?.data;
       setLocalPost((prev) => ({
         ...prev,
+        ...(unlockedData || {}),
         isPaywalled: false,
         unlockedBy: [...(prev.unlockedBy || []), user?._id]
       }));
@@ -101,15 +122,26 @@ const PostCard = forwardRef(({ post }, ref) => {
     0
   ) || 0;
 
-  // Sync props & external post:updated events
+  // Sync props & external post:updated / post:commentCountDelta / socket post:published events
   useEffect(() => {
     setLocalPost(post);
     setActiveImgIdx(0);
-    setIsLiked(post.likes?.includes(user?._id));
-    setLikeCount(post.likes?.length || 0);
+    setIsLiked(hasUserId(post.likes, user?._id));
+    setLikeCount(post.likesCount ?? post.likes?.length ?? 0);
+    setCommentsCount(post.commentsCount ?? post.comments?.length ?? 0);
     setIsSaved(Boolean(post.isSaved || post.saved));
-    setIsReminded(Boolean(user?._id && (post.remindedBy || []).some((id) => String(id?._id || id) === String(user._id))));
+    setIsReminded(Boolean(post.isReminded || hasUserId(post.remindedBy, user?._id)));
   }, [post, user?._id]);
+
+  useEffect(() => {
+    if (!localPost.isDropLocked && !(localPost.isDrop && localPost.scheduledAt && new Date(localPost.scheduledAt) > new Date())) {
+      return undefined;
+    }
+    const timer = setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [localPost.isDropLocked, localPost.isDrop, localPost.scheduledAt]);
 
   useEffect(() => {
     const onUpdated = (e) => {
@@ -118,9 +150,26 @@ const PostCard = forwardRef(({ post }, ref) => {
         setLocalPost((prev) => ({ ...prev, ...updated }));
       }
     };
+    const onCommentDelta = (e) => {
+      const detail = e.detail;
+      if (!detail || String(detail.postId) !== String(cleanPostId)) return;
+      setCommentsCount((prev) => Math.max(0, prev + Number(detail.delta || 0)));
+    };
+    const onDropPublished = (publishedPost) => {
+      if (publishedPost && String(publishedPost._id) === String(cleanPostId)) {
+        setLocalPost((prev) => ({ ...prev, ...publishedPost, isDropLocked: false, status: 'published' }));
+      }
+    };
     window.addEventListener('post:updated', onUpdated);
-    return () => window.removeEventListener('post:updated', onUpdated);
-  }, [cleanPostId]);
+    window.addEventListener('post:commentCountDelta', onCommentDelta);
+    socket?.on?.('post:published', onDropPublished);
+    return () => {
+      window.removeEventListener('post:updated', onUpdated);
+      window.removeEventListener('post:commentCountDelta', onCommentDelta);
+      socket?.off?.('post:published', onDropPublished);
+      if (heartTimerRef.current) clearTimeout(heartTimerRef.current);
+    };
+  }, [cleanPostId, socket]);
 
   // Global video playback coordination so only one feed video plays at a time
   useEffect(() => {
@@ -230,6 +279,10 @@ const PostCard = forwardRef(({ post }, ref) => {
     playHeartPop();
     if (!isLiked) handleLike();
     setShowHeartOverlay(true);
+    if (heartTimerRef.current) clearTimeout(heartTimerRef.current);
+    heartTimerRef.current = setTimeout(() => {
+      setShowHeartOverlay(false);
+    }, 850);
   };
 
   const handleSave = async () => {
@@ -293,34 +346,40 @@ const PostCard = forwardRef(({ post }, ref) => {
     } catch (_) {}
   };
 
-  // Helper to render hashtags and mentions (strips trailing punctuation before building URLs)
+  // Helper to render hashtags and mentions (handles wrapping punctuation safely)
   const renderContent = (txt) => {
     if (!txt) return null;
     return txt.split(/(\s+)/).map((p, i) => {
-      if (p.startsWith("#")) {
-        const cleanTag = p.slice(1).replace(/[.,!?;:)'"]+$/g, "");
-        if (!cleanTag) return p;
+      const tagMatch = p.match(/^([^#a-zA-Z0-9_]*)#([a-zA-Z0-9_]{1,50})([^a-zA-Z0-9_]*)$/);
+      if (tagMatch) {
+        const [, lead, cleanTag, trail] = tagMatch;
         return (
-          <Link 
-            key={i} 
-            to={`/tags/${cleanTag}`} 
-            className="text-primary font-bold hover:underline decoration-primary/50"
-          >
-            {p}
-          </Link>
+          <React.Fragment key={i}>
+            {lead}
+            <Link
+              to={`/tags/${cleanTag}`}
+              className="text-primary font-bold hover:underline decoration-primary/50"
+            >
+              #{cleanTag}
+            </Link>
+            {trail}
+          </React.Fragment>
         );
       }
-      if (p.startsWith("@")) {
-        const cleanHandle = p.slice(1).replace(/[.,!?;:)'"]+$/g, "");
-        if (!cleanHandle) return p;
+      const mentionMatch = p.match(/^([^@a-zA-Z0-9_.]*)@([a-zA-Z0-9_.]{1,50})([^a-zA-Z0-9_.]*)$/);
+      if (mentionMatch) {
+        const [, lead, cleanHandle, trail] = mentionMatch;
         return (
-          <Link 
-            key={i} 
-            to={`/profile/${cleanHandle}`} 
-            className="text-secondary font-bold hover:underline decoration-secondary/50"
-          >
-            {p}
-          </Link>
+          <React.Fragment key={i}>
+            {lead}
+            <Link
+              to={`/profile/${cleanHandle}`}
+              className="text-secondary font-bold hover:underline decoration-secondary/50"
+            >
+              @{cleanHandle}
+            </Link>
+            {trail}
+          </React.Fragment>
         );
       }
       return p;
@@ -343,31 +402,56 @@ const PostCard = forwardRef(({ post }, ref) => {
       >
         {/* === HEADER === */}
         <div className="flex justify-between items-center pb-4 relative z-10">
-          <Link to={post.user?._id ? `/profile/${post.user._id}` : "#"} className="flex items-center gap-3 group/user">
-            <div className="relative">
-              {/* Masterpiece Signature Avatar Ring on Hover */}
-              <div className="absolute -inset-0.5 bg-gradient-to-tr from-[#1D4ED8] via-[#052E24] to-[#D4AF37] rounded-full blur-[2px] opacity-0 group-hover/user:opacity-100 transition-opacity duration-300"/>
-              <UserAvatar 
-                src={post.user?.avatar} 
-                name={post.user?.name || "Deleted User"} 
-                userId={post.user?._id}
-                className="relative w-10 h-10 border border-[rgba(226,232,240,0.2)]" 
-              />
-            </div>
-            <div className="leading-tight">
-              <p className="font-display font-semibold text-[15px] text-[#F8FAFC] group-hover/user:text-[#00F2FE] transition-colors">
-                {post.user?.name || "Deleted User"}
-              </p>
-              <div className="flex items-center gap-2 text-xs text-[#CBD5E1]/75 font-medium mt-0.5">
-                <span>{formatDistanceToNow(new Date(post.createdAt || Date.now()), { addSuffix: true })}</span>
-                {post.views > 0 && isMine && (
-                  <span className="flex items-center gap-1 bg-[#070B14] border border-[rgba(226,232,240,0.12)] px-1.5 py-0.5 rounded-md text-[#CBD5E1]">
-                    <IoEyeOutline /> {post.views}
-                  </span>
-                )}
+          <div className="flex items-center gap-3 min-w-0">
+            <Link to={post.user?._id ? `/profile/${post.user._id}` : "#"} className="flex items-center gap-3 group/user min-w-0">
+              <div className="relative flex-shrink-0">
+                {/* Masterpiece Signature Avatar Ring on Hover */}
+                <div className="absolute -inset-0.5 bg-gradient-to-tr from-[#1D4ED8] via-[#052E24] to-[#D4AF37] rounded-full blur-[2px] opacity-0 group-hover/user:opacity-100 transition-opacity duration-300"/>
+                <UserAvatar 
+                  src={post.user?.avatar} 
+                  name={post.user?.name || "Deleted User"} 
+                  userId={post.user?._id}
+                  disableLink
+                  className="relative w-10 h-10 border border-[rgba(226,232,240,0.2)]" 
+                />
               </div>
-            </div>
-          </Link>
+              <div className="leading-tight min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <p className="font-display font-semibold text-[15px] text-[#F8FAFC] group-hover/user:text-[#00F2FE] transition-colors truncate">
+                    {post.user?.name || "Deleted User"}
+                  </p>
+                  {localPost.metadata?.mood && (
+                    <span className="inline-flex items-center rounded-full border border-[#00F2FE]/30 bg-[#00F2FE]/10 px-2 py-0.5 text-[10px] font-semibold text-[#00F2FE]">
+                      feeling {localPost.metadata.mood}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 text-xs text-[#CBD5E1]/75 font-medium mt-0.5">
+                  <span>{formatDistanceToNow(new Date(post.createdAt || Date.now()), { addSuffix: true })}</span>
+                  {post.views > 0 && isMine && (
+                    <span className="flex items-center gap-1 bg-[#070B14] border border-[rgba(226,232,240,0.12)] px-1.5 py-0.5 rounded-md text-[#CBD5E1]">
+                      <IoEyeOutline /> {post.views}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </Link>
+
+            {Array.isArray(localPost.collaborators) && localPost.collaborators.length > 0 && (
+              <div className="hidden sm:flex items-center -space-x-2 pl-2 border-l border-white/10" title="Collaborators">
+                {localPost.collaborators.slice(0, 3).map((collab) => (
+                  <Link key={collab._id || collab} to={collab._id ? `/profile/${collab._id}` : "#"}>
+                    <UserAvatar
+                      src={collab.avatar}
+                      name={collab.name || "Collaborator"}
+                      disableLink
+                      className="w-6 h-6 border border-[#00F2FE]/60"
+                    />
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
 
           <button 
             onClick={() => setShowActions(true)} 
@@ -547,11 +631,16 @@ const PostCard = forwardRef(({ post }, ref) => {
                 <span className="text-[10px] font-black uppercase tracking-widest text-[#00F2FE] mb-1">
                   SCHEDULED CREATOR DROP
                 </span>
-                <h4 className="text-base font-bold text-[#F7F7FC] font-display mb-1">
+                <h4 className="text-base font-bold text-[#F7F7FC] font-display mb-2">
                   {localPost.teaserText || "Upcoming Exclusive Release"}
                 </h4>
-                <p className="text-xs text-[#CBD5E1]/80 mb-4">
-                  Unlocks {new Date(localPost.scheduledAt).toLocaleString()}
+                {localPost.scheduledAt && (
+                  <div className="mb-3 rounded-xl border border-[#00F2FE]/30 bg-[#070B14]/90 px-4 py-1.5 font-mono text-sm font-black tracking-wider text-[#00F2FE] shadow-[0_0_18px_rgba(0,242,254,0.2)]">
+                    {formatCountdown(localPost.scheduledAt, nowMs)}
+                  </div>
+                )}
+                <p className="text-[11px] text-[#CBD5E1]/75 mb-4">
+                  Unlocks {localPost.scheduledAt ? new Date(localPost.scheduledAt).toLocaleString() : 'Soon'}
                 </p>
                 <button
                   type="button"
@@ -562,7 +651,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                       : "bg-gradient-to-r from-[#1D4ED8] to-[#00F2FE] text-white shadow-lg shadow-[#00F2FE]/25 hover:scale-105"
                   }`}
                 >
-                  <span>{isReminded ? "Reminder Active" : "Notify Me on Drop"}</span>
+                  <span>{isReminded ? "✓ Reminder Active" : "🔔 Notify Me on Drop"}</span>
                 </button>
               </div>
             )}
@@ -680,7 +769,7 @@ const PostCard = forwardRef(({ post }, ref) => {
             </span>
           </div>
           <div className="flex items-center gap-2 text-[#CBD5E1]/70 text-[11px] font-medium">
-            <span>{post.commentsCount ?? (post.comments?.length || 0)} Comments</span>
+            <span>{commentsCount} Comments</span>
             <span>•</span>
             <span>{post.sharesCount || 0} Shares</span>
           </div>
@@ -768,9 +857,9 @@ const PostCard = forwardRef(({ post }, ref) => {
               <div className="transition-all duration-200 group-hover/btn:scale-110">
                 <IoChatbubbleOutline className="text-2xl text-[#CBD5E1] group-hover/btn:text-[#3B82F6] transition-colors" />
               </div>
-              {post.comments?.length > 0 && (
+              {commentsCount > 0 && (
                 <span className="text-sm font-mono font-bold text-[#CBD5E1] group-hover/btn:text-[#F8FAFC]">
-                  {post.comments.length}
+                  {commentsCount}
                 </span>
               )}
             </button>

@@ -34,13 +34,24 @@ function FilePreviewItem({ file, onRemove }) {
 export default function EditPostModal({ isOpen, onClose, post, onUpdated }) {
   const [content, setContent] = useState(post?.content || '');
   const [mediaToRemove, setMediaToRemove] = useState([]);
+  const [videosToRemove, setVideosToRemove] = useState([]);
   const [newFiles, setNewFiles] = useState([]);
   const [loading, setLoading] = useState(false);
   const { add } = useToast();
 
+  useEffect(() => {
+    if (isOpen) {
+      setContent(post?.content || '');
+      setMediaToRemove([]);
+      setVideosToRemove([]);
+      setNewFiles([]);
+    }
+  }, [post?._id, isOpen, post?.content]);
+
   if (!isOpen) return null;
 
   const activeImages = (post?.images || []).filter(img => !mediaToRemove.includes(img));
+  const activeVideos = (post?.videos || []).filter(vid => !videosToRemove.includes(vid));
 
   const toggleRemove = (imgUrl) => {
     if (mediaToRemove.includes(imgUrl)) {
@@ -48,6 +59,10 @@ export default function EditPostModal({ isOpen, onClose, post, onUpdated }) {
     } else {
         setMediaToRemove(prev => [...prev, imgUrl]);
     }
+  };
+
+  const toggleRemoveVideo = (vidUrl) => {
+    setVideosToRemove(prev => prev.includes(vidUrl) ? prev.filter(v => v !== vidUrl) : [...prev, vidUrl]);
   };
 
   const handleFileChange = (e) => {
@@ -67,6 +82,7 @@ export default function EditPostModal({ isOpen, onClose, post, onUpdated }) {
       fd.append('content', content);
       newFiles.forEach(f => fd.append('media', f));
       mediaToRemove.forEach(url => fd.append('imagesToRemove', url));
+      videosToRemove.forEach(url => fd.append('videosToRemove', url));
 
       const res = await API.put(`/posts/${post._id}`, fd, { 
           headers: { 'Content-Type': 'multipart/form-data' } 
@@ -107,15 +123,16 @@ export default function EditPostModal({ isOpen, onClose, post, onUpdated }) {
           placeholder="What's on your mind?"
         />
 
-        {/* Existing Images Management */}
-        {(activeImages.length > 0 || mediaToRemove.length > 0) && (
+        {/* Existing Media Management */}
+        {(activeImages.length > 0 || activeVideos.length > 0 || mediaToRemove.length > 0 || videosToRemove.length > 0) && (
             <div className="mb-4">
                 <p className="text-[10px] font-bold text-[#A5A9BB] uppercase tracking-wider mb-2">Current Media</p>
                 <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
                     {activeImages.map((img, i) => (
-                        <div key={i} className="relative w-20 h-20 flex-shrink-0 group rounded-xl overflow-hidden border border-white/10 bg-black/40">
+                        <div key={`img-${i}`} className="relative w-20 h-20 flex-shrink-0 group rounded-xl overflow-hidden border border-white/10 bg-black/40">
                             <img src={img} className="w-full h-full object-cover transition" alt="post media" />
                             <button 
+                                type="button"
                                 onClick={() => toggleRemove(img)}
                                 className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[#F87171] transition"
                                 title="Remove Image"
@@ -124,9 +141,22 @@ export default function EditPostModal({ isOpen, onClose, post, onUpdated }) {
                             </button>
                         </div>
                     ))}
-                    {mediaToRemove.length > 0 && (
+                    {activeVideos.map((vid, i) => (
+                        <div key={`vid-${i}`} className="relative w-20 h-20 flex-shrink-0 group rounded-xl overflow-hidden border border-white/10 bg-black/60">
+                            <video src={vid} className="w-full h-full object-cover" muted />
+                            <button
+                                type="button"
+                                onClick={() => toggleRemoveVideo(vid)}
+                                className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[#F87171] transition"
+                                title="Remove Video"
+                            >
+                                <FaTrash size={12} />
+                            </button>
+                        </div>
+                    ))}
+                    {(mediaToRemove.length + videosToRemove.length) > 0 && (
                         <div className="flex items-center justify-center px-3 text-[10px] font-bold text-[#F87171] bg-[#052E24]/15 rounded-xl border border-[#052E24]/30">
-                            {mediaToRemove.length} to remove
+                            {mediaToRemove.length + videosToRemove.length} to remove
                         </div>
                     )}
                 </div>
@@ -140,7 +170,7 @@ export default function EditPostModal({ isOpen, onClose, post, onUpdated }) {
                 <label className="w-20 h-20 flex-shrink-0 rounded-xl border-2 border-dashed border-white/20 flex flex-col items-center justify-center cursor-pointer hover:border-[#00F2FE]/50 transition text-[#A5A9BB] hover:text-[#00F2FE] bg-[#0A111E]">
                     <FaPlus size={14} />
                     <span className="text-[10px] font-bold mt-1">Add</span>
-                    <input type="file" multiple accept="image/*" className="hidden" onChange={handleFileChange} />
+                    <input type="file" multiple accept="image/*,video/*" className="hidden" onChange={handleFileChange} />
                 </label>
 
                 {newFiles.map((f, i) => (

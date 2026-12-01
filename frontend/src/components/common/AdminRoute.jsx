@@ -20,10 +20,9 @@ const AdminRoute = () => {
     return <Navigate to="/login" replace />;
   }
 
-  // Strict Founder & Admin Enclave Lock: Only Founder Sidhanta Sahu can enter
+  // Admin Enclave Guard: Authorize promoted Admins & Founder accounts consistently
   const isFounderAdmin = Boolean(
-    user?.role === 'admin' &&
-    (user?.isFounder === true || user?.email === 'teamuniversal49@gmail.com')
+    user?.role === 'admin' || user?.isFounder === true
   );
 
   if (!isFounderAdmin) {

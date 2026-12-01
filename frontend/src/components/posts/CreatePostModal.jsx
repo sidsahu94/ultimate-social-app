@@ -57,14 +57,25 @@ export default function CreatePostModal({
   // AI Creator Studio State
   const [selectedTone, setSelectedTone] = useState('obsidian');
   const [showAiStudio, setShowAiStudio] = useState(false);
+  const [previousText, setPreviousText] = useState('');
   const [aspectRatio, setAspectRatio] = useState('1:1');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false); // '1:1' | '4:5' | '16:9'
 
+  // Mood & Collaborators State
+  const [showMoodBar, setShowMoodBar] = useState(false);
+  const [mood, setMood] = useState('');
+  const [collabQuery, setCollabQuery] = useState('');
+  const [collabResults, setCollabResults] = useState([]);
+  const [collaborators, setCollaborators] = useState([]);
+
   const { add } = useToast();
   const currentUser = useSelector((s) => s.auth?.user);
+  const draftKey = currentUser?._id ? `socialverse_draft_post_${currentUser._id}` : 'socialverse_draft_post';
   const previewObjectUrlRef = useRef(null);
   const tagDebounceRef = useRef(null);
   const emojiWrapRef = useRef(null);
+  const imagePickerRef = useRef(null);
+  const videoPickerRef = useRef(null);
 
   useEffect(() => {
     return () => {
@@ -97,7 +108,7 @@ export default function CreatePostModal({
   // Auto-restore saved draft & Escape key listener
   useEffect(() => {
     if (!initialData && isOpen && !text) {
-      const savedDraft = localStorage.getItem('socialverse_draft_post');
+      const savedDraft = localStorage.getItem(draftKey);
       if (savedDraft) setText(savedDraft);
     }
 
@@ -108,27 +119,55 @@ export default function CreatePostModal({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, draftKey]);
 
   // Auto-save draft
   useEffect(() => {
     if (text) {
-      localStorage.setItem('socialverse_draft_post', text);
+      localStorage.setItem(draftKey, text);
     }
-  }, [text]);
+  }, [text, draftKey]);
 
   useEffect(() => {
-    if (initialTab) {
-      if (initialTab === 'poll') setActiveTab('poll');
-      else if (initialTab === 'reel') setActiveTab('reel');
-      else if (initialTab === 'ai') {
-        setActiveTab('post');
-        setShowAiStudio(true);
-      } else {
-        setActiveTab('post');
-      }
+    if (!isOpen) return;
+    if (initialTab === 'poll') setActiveTab('poll');
+    else if (initialTab === 'reel') setActiveTab('reel');
+    else if (initialTab === 'ai') {
+      setActiveTab('post');
+      setShowAiStudio(true);
+    } else if (initialTab === 'photo') {
+      setActiveTab('post');
+      setTimeout(() => imagePickerRef.current?.click(), 120);
+    } else if (initialTab === 'video') {
+      setActiveTab('post');
+      setTimeout(() => videoPickerRef.current?.click(), 120);
+    } else if (initialTab === 'feeling') {
+      setActiveTab('post');
+      setShowMoodBar(true);
+    } else if (initialTab) {
+      setActiveTab('post');
     }
-  }, [initialTab]);
+  }, [initialTab, isOpen]);
+
+  // Debounced collaborator lookup
+  useEffect(() => {
+    if (!collabQuery.trim()) {
+      setCollabResults([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const res = await API.get(`/users/search?q=${encodeURIComponent(collabQuery.trim())}`);
+        const list = Array.isArray(res.data) ? res.data : (res.data?.users || []);
+        setCollabResults(
+          list.filter((u) => String(u._id) !== String(currentUser?._id) && !collaborators.some((c) => String(c._id) === String(u._id)))
+        );
+      } catch (_) {
+        setCollabResults([]);
+      }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [collabQuery, collaborators, currentUser?._id]);
 
   // 🔥 EFFECT: Load Initial Data (Drafts/Reposts/AI Prompt)
   useEffect(() => {
@@ -147,6 +186,13 @@ export default function CreatePostModal({
         setTagSuggestions([]); 
         setDraftId(null);
         setShowAiStudio(false);
+        setPreviousText('');
+        setShowMoodBar(false);
+        setMood('');
+        setCollaborators([]);
+        setCollabQuery('');
+        setCollabResults([]);
+        setIsPaywalled(false);
     }
   }, [isOpen, initialData]);
 
@@ -240,6 +286,7 @@ export default function CreatePostModal({
   const handleMagicWrite = async (customTone = selectedTone) => {
     setAiLoading(true);
     try {
+      setPreviousText(text);
       const caption = await generateCaption(text, customTone); 
       setText(caption);
       add(`AI composed in ${customTone} tone!`, { type: 'success' });
@@ -258,6 +305,10 @@ export default function CreatePostModal({
   };
 
   const handleSubmit = async (isSaveDraft = false) => {
+    if (text.length > 2200) {
+      add('Post text exceeds 2,200 characters.', { type: 'error' });
+      return;
+    }
     setLoading(true);
     try {
       const fd = new FormData();
@@ -286,11 +337,16 @@ export default function CreatePostModal({
          fd.append('unlockPrice', unlockPrice);
          if (filter) fd.append('filter', filter);
          if (aspectRatio) fd.append('aspectRatio', aspectRatio);
+         if (mood) fd.append('mood', mood);
+         if (collaborators.length > 0) {
+           fd.append('collaborators', JSON.stringify(collaborators.map((c) => c._id)));
+         }
          
          for (const f of files) {
              let processed = f;
              const isVid = f.type?.startsWith('video/');
-             if (!isVid) {
+             const isAnimated = f.type === 'image/gif' || f.type === 'image/webp';
+             if (!isVid && !isAnimated) {
                try { processed = await compressImage(f); } catch (_) { processed = f; }
              }
              const fallbackName = isVid ? 'video.mp4' : 'image.jpg';
@@ -307,9 +363,21 @@ export default function CreatePostModal({
       }
 
       if (!isSaveDraft) {
-        localStorage.removeItem('socialverse_draft_post');
+        localStorage.removeItem(draftKey);
       }
       if (notifyPosted) notifyPosted(createdItem);
+      setText('');
+      setFiles([]);
+      setPreviewUrl(null);
+      setFilter('');
+      setIsPaywalled(false);
+      setMood('');
+      setShowMoodBar(false);
+      setCollaborators([]);
+      setCollabQuery('');
+      setCollabResults([]);
+      setPollQ('');
+      setPollOpts(['', '']);
       onClose();
       add(isSaveDraft ? 'Draft saved!' : 'Posted successfully!', { type: 'success' });
     } catch(err) {
@@ -402,12 +470,18 @@ export default function CreatePostModal({
             /* --- POST / REEL UI --- */
             <>
               <div className="relative">
-                <textarea 
-                  value={text}
-                  onChange={handleTextChange}
-                  placeholder={activeTab === 'reel' ? "Describe your reel..." : "What's on your mind? (Try typing #)"}
-                  className="w-full h-24 bg-transparent text-lg resize-none outline-none placeholder-[#CBD5E1]/40 text-[#F8FAFC]"
-                />
+                <div className="relative">
+                  <textarea 
+                    value={text}
+                    onChange={handleTextChange}
+                    maxLength={2200}
+                    placeholder={activeTab === 'reel' ? "Describe your reel..." : "What's on your mind? (Try typing #)"}
+                    className="w-full h-24 bg-transparent text-lg resize-none outline-none placeholder-[#CBD5E1]/40 text-[#F8FAFC]"
+                  />
+                  <div className={`text-right text-[11px] font-mono ${text.length > 2100 ? 'text-amber-400' : 'text-[#CBD5E1]/50'}`}>
+                    {text.length} / 2200
+                  </div>
+                </div>
                 
                 {/* Autocomplete Dropdown */}
                 {tagSuggestions.length > 0 && (
@@ -420,20 +494,114 @@ export default function CreatePostModal({
                     </div>
                 )}
 
-                <div className="flex items-center justify-end gap-2 pb-2">
-                  <button 
-                    type="button"
-                    onClick={() => setShowAiStudio(prev => !prev)}
-                    className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition border ${
-                      showAiStudio 
-                        ? 'bg-[#D4AF37]/20 text-[#D4AF37] border-[#D4AF37]/50 shadow-[0_0_12px_rgba(212,140,123,0.3)]' 
-                        : 'border-[rgba(226,232,240,0.14)] text-[#CBD5E1]/70 hover:text-[#D4AF37]'
-                    }`}
-                  >
-                    <FaMagic className={aiLoading ? "animate-spin text-[#D4AF37]" : "text-[#D4AF37]"} />
-                    <span>AI Studio</span>
-                  </button>
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {activeTab === 'post' && (
+                      <button
+                        type="button"
+                        onClick={() => setShowMoodBar((prev) => !prev)}
+                        className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition ${
+                          showMoodBar || mood
+                            ? 'bg-[#00F2FE]/15 text-[#00F2FE] border-[#00F2FE]/40'
+                            : 'border-[rgba(226,232,240,0.14)] text-[#CBD5E1]/70 hover:text-white'
+                        }`}
+                      >
+                        {mood ? `Mood: ${mood}` : '+ Mood'}
+                      </button>
+                    )}
+                    {collaborators.map((c) => (
+                      <span
+                        key={c._id}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#1D4ED8]/20 text-[#00F2FE] border border-[#00F2FE]/30"
+                      >
+                        @{c.username || c.name}
+                        <button
+                          type="button"
+                          onClick={() => setCollaborators((prev) => prev.filter((item) => String(item._id) !== String(c._id)))}
+                          className="hover:text-white ml-0.5"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {previousText && previousText !== text && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setText(previousText);
+                          setPreviousText('');
+                        }}
+                        className="px-2.5 py-1 rounded-full text-[11px] font-semibold border border-white/15 text-[#CBD5E1] hover:text-white transition"
+                      >
+                        Undo AI Rewrite
+                      </button>
+                    )}
+                    <button 
+                      type="button"
+                      onClick={() => setShowAiStudio(prev => !prev)}
+                      className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition border ${
+                        showAiStudio 
+                          ? 'bg-[#D4AF37]/20 text-[#D4AF37] border-[#D4AF37]/50 shadow-[0_0_12px_rgba(212,140,123,0.3)]' 
+                          : 'border-[rgba(226,232,240,0.14)] text-[#CBD5E1]/70 hover:text-[#D4AF37]'
+                      }`}
+                    >
+                      <FaMagic className={aiLoading ? "animate-spin text-[#D4AF37]" : "text-[#D4AF37]"} />
+                      <span>AI Studio</span>
+                    </button>
+                  </div>
                 </div>
+
+                {(showMoodBar || activeTab === 'post') && showMoodBar && (
+                  <div className="mb-3 p-3 rounded-2xl bg-[#04070D] border border-[rgba(226,232,240,0.12)] space-y-2.5">
+                    <div className="flex flex-wrap gap-1.5">
+                      {['✨ Inspired', '🚀 Building', '🎧 Vibing', '☕ Chilling', '🔥 Focused', '✈️ Traveling'].map((mOpt) => (
+                        <button
+                          key={mOpt}
+                          type="button"
+                          onClick={() => setMood((prev) => (prev === mOpt ? '' : mOpt))}
+                          className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition ${
+                            mood === mOpt
+                              ? 'bg-[#00F2FE]/20 border-[#00F2FE] text-[#00F2FE]'
+                              : 'border-white/10 bg-[#070B14] text-[#CBD5E1] hover:border-white/30'
+                          }`}
+                        >
+                          {mOpt}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={collabQuery}
+                        onChange={(e) => setCollabQuery(e.target.value)}
+                        placeholder="Invite collaborator by @username or name..."
+                        className="w-full rounded-xl border border-white/10 bg-[#070B14] px-3 py-1.5 text-xs text-white placeholder-[#CBD5E1]/40 outline-none focus:border-[#00F2FE]"
+                      />
+                      {collabResults.length > 0 && (
+                        <div className="mt-1 max-h-32 overflow-y-auto rounded-xl border border-white/15 bg-[#070B14] p-1">
+                          {collabResults.slice(0, 5).map((u) => (
+                            <button
+                              key={u._id}
+                              type="button"
+                              onClick={() => {
+                                setCollaborators((prev) => [...prev, u]);
+                                setCollabQuery('');
+                                setCollabResults([]);
+                              }}
+                              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-white/[0.06]"
+                            >
+                              <UserAvatar src={u.avatar} name={u.name} className="w-6 h-6" />
+                              <span className="font-semibold text-white">{u.name}</span>
+                              <span className="text-[#CBD5E1]/60">@{u.username || 'creator'}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {/* Expanded AI Creator Studio Panel */}
                 {showAiStudio && (
@@ -585,6 +753,7 @@ export default function CreatePostModal({
                   <label className={`cursor-pointer text-[#00F2FE] hover:bg-white/[0.06] p-2 rounded-full transition ${loading ? 'opacity-50 pointer-events-none' : ''}`}>
                     <FaImage />
                     <input 
+                        ref={imagePickerRef}
                         type="file" 
                         accept="image/*" 
                         className="hidden" 
@@ -597,6 +766,7 @@ export default function CreatePostModal({
                   <label className={`cursor-pointer text-[#10B981] hover:bg-white/[0.06] p-2 rounded-full transition ${loading ? 'opacity-50 pointer-events-none' : ''}`}>
                     <FaVideo />
                     <input 
+                        ref={videoPickerRef}
                         type="file" 
                         accept="video/*" 
                         className="hidden" 
@@ -681,7 +851,7 @@ export default function CreatePostModal({
             
             {/* Post Button */}
             <button 
-                disabled={loading || (activeTab==='poll' ? !pollQ : (!text && files.length === 0))}
+                disabled={loading || text.length > 2200 || (activeTab==='poll' ? !pollQ : (!text && files.length === 0))}
                 onClick={() => handleSubmit(false)}
                 className="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#00F2FE] hover:opacity-95 text-white font-bold disabled:opacity-50 transition shadow-sapphireGlow"
             >

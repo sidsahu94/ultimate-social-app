@@ -24,9 +24,9 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
   const [isScanning, setIsScanning] = useState(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [logs, setLogs] = useState([
-    '> FOUNDER_ENCLAVE: INITIALIZED',
+    '> ADMIN_ENCLAVE: INITIALIZED',
     '> BIOMETRIC HARDWARE PROTOCOL: ACTIVE (256-BIT)',
-    '> ENCLAVE RESTRICTION: FOUNDER SIDHANTA SAHU ONLY'
+    '> ENCLAVE ACCESS: AUTHORIZED ADMINISTRATORS'
   ]);
 
   const scanTimerRef = useRef(null);
@@ -198,9 +198,11 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
                 </span>
               </div>
               <h2 className="font-display text-xl font-bold tracking-tight text-[#F7F7FC]">
-                Founder Command Matrix
+                Admin Command Matrix
               </h2>
-              <p className="text-[11px] text-[#CBD5E1]/70">Restricted exclusively to Sidhanta Sahu</p>
+              <p className="text-[11px] text-[#CBD5E1]/70">
+                Authorized session: {currentUser?.name || 'Admin Operator'}
+              </p>
             </div>
           </div>
 
@@ -331,7 +333,9 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
           <span className="flex items-center gap-1.5 font-mono">
             <FaMicrochip className="text-[#00F2FE]" /> HARDWARE ENCLAVE: ACTIVE (AES-GCM-256)
           </span>
-          <span className="font-mono text-[#00F2FE]">FOUNDER_SIDHANTA_SAHU_AUTHORIZED</span>
+          <span className="font-mono text-[#00F2FE]">
+            {currentUser?.role === 'admin' ? 'AUTHORIZED_ADMIN_OPERATOR' : 'ADMIN_CLEARANCE_REQUIRED'}
+          </span>
         </div>
       </motion.div>
     </div>

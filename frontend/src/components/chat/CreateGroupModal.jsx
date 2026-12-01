@@ -115,7 +115,7 @@ export default function CreateGroupModal({ isOpen, onClose, onCreated }) {
                 />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-semibold text-[#F8FAFC]">{u.name}</div>
-                  <div className="truncate text-xs text-[#CBD5E1]/60">@{u.email?.split('@')[0] || 'user'}</div>
+                  <div className="truncate text-xs text-[#CBD5E1]/60">@{u.username || u.email?.split('@')[0] || 'member'}</div>
                 </div>
                 {active && <FaCheck className="text-[#00F2FE]" />}
               </button>

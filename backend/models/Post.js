@@ -170,6 +170,18 @@ const PostSchema = new Schema(
         ref: 'User',
       },
     ],
+    collaborators: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: 'User',
+      },
+    ],
+    pendingCollaborators: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: 'User',
+      },
+    ],
 
     visibility: {
       type: String,

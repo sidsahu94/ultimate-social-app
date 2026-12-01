@@ -22,6 +22,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
     const [sending, setSending] = useState(false);
     const [audioFile, setAudioFile] = useState(null);
     const [deleteTargetId, setDeleteTargetId] = useState(null);
+    const [replyParentId, setReplyParentId] = useState(null);
 
     const [page, setPage] = useState(0);
     const [hasMore, setHasMore] = useState(true);
@@ -134,7 +135,8 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
 
             const res = await API.post(`/comments/${cleanPostId}`, { 
                 text: content, 
-                audio: audioUrl 
+                audio: audioUrl,
+                parentComment: replyParentId || null,
             });
 
             const createdComment = res.data?.data || res.data;
@@ -143,9 +145,11 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                 ...prev,
                 comments: [createdComment, ...(prev?.comments || [])]
             }));
+            window.dispatchEvent(new CustomEvent('post:commentCountDelta', { detail: { postId: cleanPostId, delta: 1 } }));
 
             setContent("");
             setAudioFile(null);
+            setReplyParentId(null);
 
         } catch (err) {
             add("Failed to comment", { type: "error" });
@@ -165,6 +169,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                 ...prev,
                 comments: (prev?.comments || []).filter(c => c._id !== commentId)
             }));
+            window.dispatchEvent(new CustomEvent('post:commentCountDelta', { detail: { postId: cleanPostId, delta: -1 } }));
             add("Comment deleted", { type: "info" });
         } catch(e) {
             add("Failed to delete", { type: "error" });
@@ -194,8 +199,9 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
         } catch (e) { }
     };
 
-    const handleReplyTo = (username) => {
+    const handleReplyTo = (username, commentId) => {
         if (!username) return;
+        setReplyParentId(commentId || null);
         setContent(prev => `@${username} ${prev.replace(/@\w+\s?/, '')}`);
         if (inputRef.current) {
             inputRef.current.focus();
@@ -266,7 +272,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                                         <div className="flex items-center justify-between gap-2 mb-1">
                                             <span className="font-bold text-xs text-[#F7F7FC]">{c.user?.name}</span>
                                             <button
-                                                onClick={() => handleReplyTo(c.user?.username || c.user?.name)}
+                                                onClick={() => handleReplyTo(c.user?.username || c.user?.name, c._id)}
                                                 className="text-[10px] text-[#00F2FE] hover:underline flex items-center gap-1 opacity-0 group-hover:opacity-100 transition"
                                             >
                                                 <FaReply size={9} /> Reply

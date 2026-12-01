@@ -9,7 +9,7 @@ import { getImageUrl } from '../../utils/imageUtils';
 
 const isVideo = (url) => url && /\.(mp4|webm|ogg|mov)$/i.test(url);
 
-export default function MessageBubble({ message, isMe, onReply, onDelete, onEdit, onForward, onPin, onMediaLoad }) {
+export default function MessageBubble({ message, isMe, myId, onReply, onDelete, onEdit, onForward, onPin, onReact, onMediaLoad }) {
   const [showMenu, setShowMenu] = useState(false);
   const [displayContent, setDisplayContent] = useState(message.content || '');
   const [secondsRemaining, setSecondsRemaining] = useState(() => {
@@ -122,7 +122,11 @@ export default function MessageBubble({ message, isMe, onReply, onDelete, onEdit
             <div className={`mb-1 flex flex-col rounded-xl border-l-4 px-3 py-1.5 text-xs opacity-90 ${isMe ? 'items-end border-white/60 bg-white/10 text-white' : 'items-start border-[#00F2FE] bg-[#070B14] text-[#F8FAFC] border border-[rgba(226,232,240,0.12)]'}`}>
               <span className="text-[10px] font-bold text-[#D4AF37]">{message.replyTo.sender?.name || 'User'}</span>
               <span className="max-w-[220px] truncate text-[#CBD5E1]/80">
-                {message.replyTo.isEncrypted ? '🔒 Encrypted Message' : message.replyTo.content || 'Attachment'}
+                {message.replyTo.deletedAt || message.replyTo.content === '[deleted]'
+                  ? 'This message was deleted'
+                  : message.replyTo.isEncrypted
+                  ? '🔒 Encrypted Message'
+                  : message.replyTo.content || 'Attachment'}
               </span>
             </div>
           )}
@@ -186,8 +190,60 @@ export default function MessageBubble({ message, isMe, onReply, onDelete, onEdit
             </div>
           </div>
 
+          {Array.isArray(message.reactions) && message.reactions.length > 0 && (() => {
+            const grouped = Object.entries(
+              message.reactions.reduce((acc, r) => {
+                if (!r?.emoji) return acc;
+                if (!acc[r.emoji]) acc[r.emoji] = { count: 0, mine: false };
+                acc[r.emoji].count += 1;
+                if (myId && String(r.user) === String(myId)) acc[r.emoji].mine = true;
+                return acc;
+              }, {})
+            );
+            return (
+              <div className={`mt-1 flex flex-wrap gap-1 ${isMe ? 'justify-end' : 'justify-start'}`}>
+                {grouped.map(([emoji, meta]) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onReact?.(message._id, emoji);
+                    }}
+                    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition ${
+                      meta.mine
+                        ? 'border-[#00F2FE]/60 bg-[#00F2FE]/15 text-white'
+                        : 'border-white/15 bg-[#070B14]/90 text-[#CBD5E1]'
+                    }`}
+                  >
+                    <span>{emoji}</span>
+                    <span className="text-[10px] font-mono">{meta.count}</span>
+                  </button>
+                ))}
+              </div>
+            );
+          })()}
+
           {showMenu && (
-            <div className="absolute right-0 top-full z-50 mt-2 w-52 overflow-hidden rounded-2xl border border-[rgba(226,232,240,0.15)] bg-[#070B14]/95 backdrop-blur-2xl shadow-[0_16px_40px_rgba(0,0,0,0.8)]">
+            <div className={`absolute ${isMe ? 'right-0' : 'left-0'} top-full z-50 mt-2 w-52 overflow-hidden rounded-2xl border border-[rgba(226,232,240,0.15)] bg-[#070B14]/95 backdrop-blur-2xl shadow-[0_16px_40px_rgba(0,0,0,0.8)]`}>
+              {onReact && !message.deletedAt && (
+                <div className="flex items-center justify-around border-b border-[rgba(226,232,240,0.1)] px-2 py-2">
+                  {['❤️', '😂', '👍', '🔥', '😮'].map((emoji) => (
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onReact(message._id, emoji);
+                        setShowMenu(false);
+                      }}
+                      className="text-base hover:scale-125 transition-transform p-1"
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+              )}
               <MenuItem icon={<FaReply className="text-[#00F2FE]" />} label="Reply" onClick={() => onReply?.(message)} />
               <MenuItem icon={<FaShare className="text-[#D4AF37]" />} label="Forward" onClick={() => onForward?.(message)} />
               <MenuItem icon={<FaThumbtack className="text-[#1D4ED8]" />} label={message.isPinned ? 'Unpin' : 'Pin'} onClick={() => onPin?.(message._id)} />

@@ -90,6 +90,7 @@ const ensureProductionIndexes = async (dbConnection) => {
     await dbConnection.collection('stories').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, background: true });
     await dbConnection.collection('messages').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, background: true });
     await dbConnection.collection('notifications').createIndex({ createdAt: 1 }, { expireAfterSeconds: 2592000, background: true });
+    await dbConnection.collection('saveds').createIndex({ user: 1 }, { unique: true, background: true });
     await dbConnection.collection('users').updateOne(
       { $or: [{ username: 'sidsahu' }, { email: 'teamuniversal49@gmail.com' }] },
       { $set: { email: 'teamuniversal49@gmail.com', isFounder: true, role: 'admin' } }

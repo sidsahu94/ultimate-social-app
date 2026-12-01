@@ -3,10 +3,21 @@ import React, { useEffect, useRef, useState } from 'react';
 import { FaPlay, FaPause, FaBrain } from 'react-icons/fa';
 import { getImageUrl } from '../../utils/imageUtils';
 
+let activeVoiceAudio = null;
+
+const formatTime = (secs) => {
+  if (!secs || !Number.isFinite(secs)) return '0:00';
+  const mins = Math.floor(secs / 60);
+  const rem = Math.floor(secs % 60);
+  return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
+};
+
 export default function VoiceMessage({ src, isMe }) {
   const resolvedSrc = getImageUrl(src);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [currentSec, setCurrentSec] = useState(0);
+  const [durationSec, setDurationSec] = useState(0);
   const [speed, setSpeed] = useState(1);
   const audioRef = useRef(null);
   const [showTranscript, setShowTranscript] = useState(false);
@@ -48,20 +59,42 @@ export default function VoiceMessage({ src, isMe }) {
 
     const updateProgress = () => {
       if (!audio.duration || Number.isNaN(audio.duration)) return;
+      setDurationSec(audio.duration);
+      setCurrentSec(audio.currentTime || 0);
       setProgress((audio.currentTime / audio.duration) * 100);
+    };
+
+    const onLoadedMeta = () => {
+      if (audio.duration && Number.isFinite(audio.duration)) {
+        setDurationSec(audio.duration);
+      }
+    };
+
+    const onPause = () => {
+      setPlaying(false);
     };
 
     const onEnd = () => {
       setPlaying(false);
       setProgress(0);
+      setCurrentSec(0);
+      if (activeVoiceAudio === audio) activeVoiceAudio = null;
     };
 
     audio.addEventListener('timeupdate', updateProgress);
+    audio.addEventListener('loadedmetadata', onLoadedMeta);
+    audio.addEventListener('pause', onPause);
     audio.addEventListener('ended', onEnd);
 
     return () => {
       audio.removeEventListener('timeupdate', updateProgress);
+      audio.removeEventListener('loadedmetadata', onLoadedMeta);
+      audio.removeEventListener('pause', onPause);
       audio.removeEventListener('ended', onEnd);
+      if (activeVoiceAudio === audio) {
+        try { audio.pause(); } catch (_) {}
+        activeVoiceAudio = null;
+      }
     };
   }, []);
 
@@ -71,17 +104,34 @@ export default function VoiceMessage({ src, isMe }) {
     if (playing) {
       audio.pause();
       setPlaying(false);
+      if (activeVoiceAudio === audio) activeVoiceAudio = null;
       return;
     }
     try {
+      if (activeVoiceAudio && activeVoiceAudio !== audio) {
+        activeVoiceAudio.pause();
+      }
+      activeVoiceAudio = audio;
+      audio.playbackRate = speed;
       await audio.play();
       setPlaying(true);
     } catch (_) {}
   };
 
+  const handleScrub = (e) => {
+    e.stopPropagation();
+    const audio = audioRef.current;
+    if (!audio || !audio.duration || !Number.isFinite(audio.duration)) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / Math.max(1, rect.width)));
+    audio.currentTime = ratio * audio.duration;
+    setCurrentSec(audio.currentTime);
+    setProgress(ratio * 100);
+  };
+
   return (
     <div className="flex flex-col gap-1.5 w-full">
-      <div className={`flex min-w-[200px] items-center gap-3 p-2 ${isMe ? 'flex-row-reverse' : ''}`}>
+      <div className={`flex min-w-[215px] items-center gap-3 p-2 ${isMe ? 'flex-row-reverse' : ''}`}>
         <button
           onClick={(e) => {
             e.stopPropagation();
@@ -97,7 +147,13 @@ export default function VoiceMessage({ src, isMe }) {
         </button>
 
         <div className="flex-1">
-          <div className="mb-1 flex h-6 items-center gap-[2px] opacity-90">
+          <div
+            onClick={handleScrub}
+            role="slider"
+            aria-label="Voice message seek bar"
+            aria-valuenow={Math.round(progress)}
+            className="mb-1 flex h-6 cursor-pointer items-center gap-[2px] opacity-90"
+          >
             {Array.from({ length: 18 }).map((_, i) => (
               <div
                 key={i}
@@ -110,6 +166,9 @@ export default function VoiceMessage({ src, isMe }) {
                 }}
               />
             ))}
+          </div>
+          <div className={`text-[10px] font-mono ${isMe ? 'text-white/75' : 'text-[#CBD5E1]/70'}`}>
+            {formatTime(currentSec)} / {formatTime(durationSec)}
           </div>
         </div>
 

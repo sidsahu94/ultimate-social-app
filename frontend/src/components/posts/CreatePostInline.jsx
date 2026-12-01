@@ -28,7 +28,7 @@ export default function CreatePostInline({ onOpenModal, onSelectTab }) {
     if (onOpenModal) onOpenModal();
   };
 
-  const displayName = user?.name ? user.name.split(' ')[0] : 'Sidhanta';
+  const displayName = user?.name ? user.name.split(' ')[0] : 'Creator';
 
   return (
     <div
@@ -44,6 +44,7 @@ export default function CreatePostInline({ onOpenModal, onSelectTab }) {
           src={user?.avatar}
           name={user?.name}
           userId={user?._id}
+          disableLink
           className="h-10 w-10 shrink-0 border border-white/20"
         />
 
@@ -116,7 +117,7 @@ export default function CreatePostInline({ onOpenModal, onSelectTab }) {
           {/* Feeling */}
           <button
             type="button"
-            onClick={() => handleAction('post')}
+            onClick={() => handleAction('feeling')}
             className="hidden md:flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[#CBD5E1] transition-all hover:bg-white/5 hover:text-white cursor-pointer"
           >
             <IoHappyOutline className="text-sm text-[#FBBF24]" />

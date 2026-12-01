@@ -192,6 +192,15 @@ export default function ProfilePage() {
     loadProfile();
   }, [id, isMe, loggedInUser]);
 
+  useEffect(() => {
+    const onPinnedUpdated = (e) => {
+      const nextPinnedId = e.detail || null;
+      setUser((prev) => (prev ? { ...prev, pinnedPost: nextPinnedId } : prev));
+    };
+    window.addEventListener('user:pinnedPostUpdated', onPinnedUpdated);
+    return () => window.removeEventListener('user:pinnedPostUpdated', onPinnedUpdated);
+  }, []);
+
   // Infinite Scroll
   const loadMore = useCallback(async () => {
     if (postsLoading || !hasMorePosts || isPrivateError) return;
@@ -221,8 +230,17 @@ export default function ProfilePage() {
   const locationText = user?.location || "Mumbai, India";
   const websiteUrl = user?.website || "https://linktr.ee/sidhanta";
 
-  // Use loaded posts or curated showcase posts if empty
-  const displayGridPosts = posts.length > 0 ? posts : SHOWCASE_PROFILE_POSTS;
+  // Use loaded posts (with pinnedPost moved to top) or curated showcase posts if empty
+  const sortedPosts = React.useMemo(() => {
+    if (!user?.pinnedPost || posts.length === 0) return posts;
+    const pinnedId = String(user.pinnedPost?._id || user.pinnedPost);
+    return [...posts].sort((a, b) => {
+      if (String(a._id) === pinnedId) return -1;
+      if (String(b._id) === pinnedId) return 1;
+      return 0;
+    });
+  }, [posts, user?.pinnedPost]);
+  const displayGridPosts = sortedPosts.length > 0 ? sortedPosts : SHOWCASE_PROFILE_POSTS;
 
   return (
     <div className="w-full pb-28 text-[#F8FAFC]">

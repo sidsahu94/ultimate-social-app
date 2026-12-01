@@ -85,7 +85,8 @@ const errorHandler = require('./middleware/errorHandler');
 const AppError = require('./utils/AppError');
 const socketService = require('./services/socketService');
 
-app.set('trust proxy', 1);
+const trustProxyHops = parseInt(process.env.TRUST_PROXY_HOPS || '1', 10);
+app.set('trust proxy', Number.isFinite(trustProxyHops) && trustProxyHops >= 0 ? trustProxyHops : 1);
 server.headersTimeout = 65000;
 server.keepAliveTimeout = 61000;
 

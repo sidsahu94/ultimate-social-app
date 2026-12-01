@@ -4,9 +4,11 @@ import API from '../../services/api';
 import { useDispatch } from 'react-redux';
 import { fetchFeed } from '../../redux/slices/postSlice';
 import { motion } from 'framer-motion';
+import { useToast } from '../ui/ToastProvider';
 
 const CreatePost = () => {
   const dispatch = useDispatch();
+  const { add: addToast } = useToast();
   const [content, setContent] = useState('');
   const [media, setMedia] = useState([]);
   const [sending, setSending] = useState(false);
@@ -19,7 +21,7 @@ const CreatePost = () => {
     e.preventDefault();
 
     if (!content.trim() && media.length === 0) {
-      alert('Write something or add media');
+      addToast('Write something or add media', { type: 'warning' });
       return;
     }
 
@@ -37,9 +39,10 @@ const CreatePost = () => {
       setContent('');
       setMedia([]);
       dispatch(fetchFeed());
+      addToast('Post published!', { type: 'success' });
     } catch (err) {
       console.error('create post err', err);
-      alert(err.response?.data?.message || 'Failed to create post');
+      addToast(err.response?.data?.message || 'Failed to create post', { type: 'error' });
     } finally {
       setSending(false);
     }

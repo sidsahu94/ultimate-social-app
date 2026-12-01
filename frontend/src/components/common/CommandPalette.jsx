@@ -1,6 +1,7 @@
 // frontend/src/components/common/CommandPalette.jsx
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   FaSearch,
@@ -37,6 +38,7 @@ export default function CommandPalette({ onOpenAdminPortal }) {
   }, [activeIndex]);
 
   const nav = useNavigate();
+  const currentUser = useSelector((s) => s.auth?.user);
   const { toggle: toggleTheme } = useTheme();
 
   useEffect(() => {
@@ -176,13 +178,21 @@ export default function CommandPalette({ onOpenAdminPortal }) {
         icon: <FaCog />,
         action: () => nav('/settings'),
       },
+      {
+        id: 'toggle-theme',
+        title: 'Cycle / Toggle Appearance Theme',
+        hint: 'Switch between luxury color themes',
+        keywords: ['theme', 'dark', 'light', 'mode', 'appearance'],
+        icon: <FaMoon />,
+        action: () => toggleTheme?.(),
+      },
     ],
-    [nav]
+    [nav, toggleTheme]
   );
 
-  const isSecretAdminQuery = ['admin', 'sudo', 'architect', 'matrix', 'override'].includes(
-    query.trim().toLowerCase()
-  );
+  const isSecretAdminQuery =
+    Boolean(currentUser?.role === 'admin' || currentUser?.isFounder) &&
+    ['admin', 'sudo', 'architect', 'matrix', 'override'].includes(query.trim().toLowerCase());
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

@@ -15,10 +15,12 @@ router.get('/:chatId/search', protect, chatController.searchMessages);
 router.post('/:chatId/message', protect, chatController.sendMessage);
 router.put('/:chatId/message/:messageId', protect, chatController.updateMessage);
 router.delete('/:chatId/message/:messageId', protect, chatController.deleteMessage);
+router.post('/:chatId/message/:messageId/react', protect, chatController.reactToMessage);
 router.post('/message/:messageId/vote', protect, chatController.votePoll);
 
 router.post('/:chatId/read', protect, chatController.markAsRead);
 router.put('/:chatId/details', protect, chatController.updateGroupDetails);
+router.put('/:chatId/settings', protect, chatController.updateGroupSettings);
 router.put('/:chatId/members', protect, chatController.manageMembers);
 router.post('/:chatId/leave', protect, chatController.leaveGroup);
 router.put('/:chatId/pin/:messageId', protect, chatController.togglePin);

@@ -77,6 +77,13 @@ const redactPaywalledPost = (postDoc, currentUserId) => {
   const requesterId = currentUserId ? String(currentUserId) : '';
   const isAuthor = requesterId && authorId === requesterId;
 
+  p.isReminded = Boolean(
+    requesterId &&
+    Array.isArray(p.remindedBy) &&
+    p.remindedBy.some((id) => String(id?._id || id) === requesterId)
+  );
+  delete p.remindedBy;
+
   const isFutureDrop = Boolean(p.isDrop && p.scheduledAt && new Date(p.scheduledAt) > new Date());
   if (isFutureDrop && !isAuthor) {
     p.images = [];
@@ -85,7 +92,10 @@ const redactPaywalledPost = (postDoc, currentUserId) => {
     p.isDropLocked = true;
   }
 
-  if (!p.isPaywalled) return p;
+  if (!p.isPaywalled) {
+    delete p.unlockedBy;
+    return p;
+  }
 
   const isUnlocked = requesterId && Array.isArray(p.unlockedBy) && p.unlockedBy.some(u => String(u?._id || u) === requesterId);
 
@@ -97,6 +107,7 @@ const redactPaywalledPost = (postDoc, currentUserId) => {
   } else {
     p.isLocked = false;
   }
+  delete p.unlockedBy;
   return p;
 };
 const createNotification = require('../utils/notify');
@@ -175,7 +186,17 @@ const escapeRegex = (text) => text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
 // ---------------------------------------------------
 exports.createPost = async (req, res) => {
     try {
-        const { content = "", isDraft = false, isPaywalled = false, unlockPrice = 0, filter = '', aspectRatio = '1:1' } = req.body;
+        const {
+            content = "",
+            isDraft = false,
+            isPaywalled = false,
+            unlockPrice = 0,
+            filter = '',
+            aspectRatio = '1:1',
+            visibility = 'public',
+            mood = '',
+            collaborators = [],
+        } = req.body;
         const images = [];
         const videos = [];
 
@@ -192,6 +213,10 @@ exports.createPost = async (req, res) => {
         }
 
         const { hashtags, mentions } = await parseHashtagsAndMentions(content);
+        const rawCollabs = Array.isArray(collaborators)
+          ? collaborators
+          : (typeof collaborators === 'string' && collaborators.trim() ? collaborators.split(',') : []);
+        const validPendingCollabs = [...new Set(rawCollabs.map((c) => String(c).trim()).filter((id) => mongoose.Types.ObjectId.isValid(id) && id !== String(req.user._id)))];
 
         const post = new Post({
             user: req.user._id,
@@ -200,22 +225,33 @@ exports.createPost = async (req, res) => {
             videos,
             hashtags,
             mentions,
+            visibility: ['public', 'followers', 'private'].includes(visibility) ? visibility : 'public',
             isDraft: isDraft === 'true' || isDraft === true,
             isPaywalled: isPaywalled === 'true' || isPaywalled === true,
             unlockPrice: Math.max(0, parseInt(unlockPrice, 10) || 0),
             unlockedBy: [req.user._id],
+            pendingCollaborators: validPendingCollabs,
             metadata: {
               filter: String(filter || '').slice(0, 120),
               aspectRatio: ['1:1', '4:5', '16:9'].includes(aspectRatio) ? aspectRatio : '1:1',
+              ...(mood ? { mood: String(mood).trim().slice(0, 40) } : {}),
             },
             score: 0
         });
 
         await post.save();
-        await post.populate('user', 'name avatar username');
+        await post.populate('user', 'name avatar username isVerified');
 
         if (!post.isDraft) {
             await processMentions(content, req, post._id);
+            for (const colId of validPendingCollabs) {
+              createNotification(req, {
+                toUser: colId,
+                type: 'system',
+                data: { postId: post._id, action: 'collab_invite', link: `/post/${post._id}` },
+                message: `${req.user.name} invited you to collaborate on a post!`,
+              }).catch(() => {});
+            }
             const io = req.app.get('io');
             addXP(req.user._id, 50, io);
 
@@ -253,9 +289,19 @@ exports.getFeed = async (req, res) => {
             isArchived: { $ne: true },
             isFlagged: { $ne: true },
             isDraft: { $ne: true },
-            $or: [
-                { group: null },
-                { group: { $exists: false } }
+            $and: [
+                {
+                    $or: [
+                        { group: null },
+                        { group: { $exists: false } }
+                    ]
+                },
+                {
+                    $or: [
+                        { status: { $ne: 'scheduled' } },
+                        { status: 'scheduled', isDrop: true }
+                    ]
+                }
             ]
         };
 
@@ -281,28 +327,30 @@ exports.getFeed = async (req, res) => {
             const parsedOid = mongoose.Types.ObjectId.isValid(cleanCursorId)
                 ? new mongoose.Types.ObjectId(cleanCursorId)
                 : cleanCursorId;
-            match.$and = [
-                {
-                    $or: [
-                        { createdAt: { $lt: new Date(cursorDate) } },
-                        {
-                            createdAt: new Date(cursorDate),
-                            _id: { $lt: parsedOid }
-                        }
-                    ]
-                }
-            ];
+            match.$and.push({
+                $or: [
+                    { createdAt: { $lt: new Date(cursorDate) } },
+                    {
+                        createdAt: new Date(cursorDate),
+                        _id: { $lt: parsedOid }
+                    }
+                ]
+            });
         }
 
         const posts = await Post.find(match)
             .sort({ createdAt: -1, _id: -1 })
             .select(
-                'content images videos mediaUrl poll isPaywalled unlockedBy unlockPrice user createdAt likesCount commentsCount likes hashtags mentions group views metadata isDrop scheduledAt teaserText remindedBy'
+                'content images videos mediaUrl poll isPaywalled unlockedBy unlockPrice user collaborators createdAt likesCount commentsCount likes hashtags mentions group views metadata isDrop scheduledAt teaserText remindedBy'
             )
             .limit(limit)
             .populate(
                 'user',
                 'name username avatar isVerified badges'
+            )
+            .populate(
+                'collaborators',
+                'name username avatar isVerified'
             )
             .lean();
 
@@ -344,25 +392,28 @@ exports.getFeed = async (req, res) => {
                         isArchived: { $ne: true },
                         isFlagged: { $ne: true },
                         isDraft: { $ne: true },
-                        $or: [{ group: null }, { group: { $exists: false } }]
+                        $and: [
+                            { $or: [{ group: null }, { group: { $exists: false } }] },
+                            { $or: [{ status: { $ne: 'scheduled' } }, { status: 'scheduled', isDrop: true }] }
+                        ]
                     }
                 },
                 { $sample: { size: needed } }
             ]);
 
             if (discoveryPosts.length > 0) {
-                await Post.populate(discoveryPosts, {
-                    path: 'user',
-                    select: 'name username avatar isVerified badges'
-                });
+                await Post.populate(discoveryPosts, [
+                    { path: 'user', select: 'name username avatar isVerified badges' },
+                    { path: 'collaborators', select: 'name username avatar isVerified' }
+                ]);
 
-                const enrichedDiscovery = discoveryPosts.map((p) => ({
+                const enrichedDiscovery = discoveryPosts.map((p) => redactPaywalledPost({
                     ...p,
                     isLiked: userId ? (p.likes || []).some((id) => String(id) === String(userId)) : false,
                     isSaved: savedPostIds.has(String(p._id)),
                     likesCount: p.likesCount || (p.likes || []).length,
                     commentsCount: p.commentsCount || 0
-                }));
+                }, userId));
 
                 finalPosts = [...finalPosts, ...enrichedDiscovery];
                 const lastDiscovery = discoveryPosts[discoveryPosts.length - 1];
@@ -397,15 +448,22 @@ exports.getPostsByUser = async (req, res) => {
         const limit = parseInt(req.query.limit) || 20;
         const { cursorDate, cursorId } = req.query;
 
-        const targetUser = await User.findById(userId).select('privateProfile followers');
+        const targetUser = await User.findById(userId).select('privateProfile followers blockedUsers');
         if (!targetUser) return res.status(404).json({ success: false, message: 'User not found' });
 
         let canView = true;
         const requesterId = req.user ? String(req.user._id) : null;
 
+        if (requesterId && Array.isArray(targetUser.blockedUsers) && targetUser.blockedUsers.map(String).includes(requesterId)) {
+            return res.status(404).json({ success: false, message: 'User not found' });
+        }
+        if (!requesterId && targetUser.privateProfile && Array.isArray(targetUser.blockedUsers) && targetUser.blockedUsers.length > 0) {
+            return res.status(403).json({ success: false, message: 'Private account', isPrivate: true });
+        }
+
         // Privacy Check
         if (requesterId !== String(targetUser._id) && targetUser.privateProfile) {
-            const isFollower = requesterId && targetUser.followers.includes(requesterId);
+            const isFollower = requesterId && targetUser.followers.map(String).includes(requesterId);
             const isAdmin = req.user && req.user.role === 'admin';
             if (!isFollower && !isAdmin) {
                 canView = false;
@@ -417,10 +475,11 @@ exports.getPostsByUser = async (req, res) => {
         }
 
         const query = {
-            user: userId,
+            $or: [{ user: userId }, { collaborators: userId }],
             isArchived: { $ne: true },
             isFlagged: { $ne: true },
-            isDraft: { $ne: true }
+            isDraft: { $ne: true },
+            status: { $ne: 'scheduled' },
         };
 
         // Offset Pagination Support for Profile Pages
@@ -536,11 +595,13 @@ exports.deletePost = async (req, res) => {
 
     // Delete DB record and orphaned relations
     const PollVote = require('../models/PollVote');
+    const Notification = require('../models/Notification');
     await Promise.all([
       post.deleteOne(),
       Comment.deleteMany({ post: postId }),
       PollVote.deleteMany({ postId: postId }),
-      Saved.updateMany({ posts: postId }, { $pull: { posts: postId } })
+      Saved.updateMany({ posts: postId }, { $pull: { posts: postId } }),
+      Notification.deleteMany({ 'data.postId': post._id }),
     ]);
     res.json({ success: true, message: "Post deleted successfully" });
 
@@ -562,6 +623,20 @@ exports.deletePost = async (req, res) => {
 exports.viewPost = async (req, res) => {
     try {
         const postId = req.params.postId || req.params.id;
+        if (!mongoose.Types.ObjectId.isValid(postId)) {
+            return res.status(400).json({ success: false, message: 'Invalid post ID' });
+        }
+        const viewerKey = req.user?._id ? String(req.user._id) : String(req.ip || 'anon');
+        try {
+            const redisClient = require('../config/redis');
+            const dedupeKey = `view:${postId}:${viewerKey}`;
+            const seen = await redisClient.get(dedupeKey);
+            if (seen) {
+                return res.status(200).json({ success: true, message: 'View already counted' });
+            }
+            await redisClient.setEx(dedupeKey, '1', 3600);
+        } catch (_) {}
+
         await Post.findByIdAndUpdate(postId, { $inc: { views: 1 } });
         res.status(200).json({ success: true, message: 'View recorded' });
     } catch (error) {
@@ -611,13 +686,14 @@ exports.getPostById = async (req, res) => {
 
     const [post, comments] = await Promise.all([
       Post.findById(id)
-        .populate('user', 'name avatar username privateProfile blockedUsers')
+        .populate('user', 'name avatar username isVerified badges privateProfile blockedUsers')
+        .populate('collaborators', 'name avatar username isVerified')
         .lean(),
       Comment.find({ post: id })
         .sort({ createdAt: -1 })
         .limit(50)
         .select('text audio user createdAt parentComment repliesCount')
-        .populate('user', 'name avatar username')
+        .populate('user', 'name avatar username isVerified')
         .lean(),
     ]);
 
@@ -707,12 +783,21 @@ exports.updatePost = async (req, res) => {
       post.videos = post.videos.filter(vidUrl => !legitimateRemove.includes(vidUrl));
     }
 
-    if (req.body.filter !== undefined || req.body.aspectRatio !== undefined) {
+    if (
+      req.body.filter !== undefined ||
+      req.body.aspectRatio !== undefined ||
+      req.body.mood !== undefined
+    ) {
       post.metadata = {
         ...(post.metadata || {}),
         ...(req.body.filter !== undefined ? { filter: String(req.body.filter || '').slice(0, 120) } : {}),
         ...(req.body.aspectRatio !== undefined ? { aspectRatio: ['1:1', '4:5', '16:9'].includes(req.body.aspectRatio) ? req.body.aspectRatio : '1:1' } : {}),
+        ...(req.body.mood !== undefined ? { mood: String(req.body.mood || '').trim().slice(0, 40) } : {}),
       };
+    }
+
+    if (req.body.visibility && ['public', 'followers', 'private'].includes(req.body.visibility)) {
+      post.visibility = req.body.visibility;
     }
 
     if (req.files?.length) {
@@ -724,14 +809,17 @@ exports.updatePost = async (req, res) => {
     }
 
     post.updatedAt = Date.now();
-    
-    if (req.body.isDraft === 'false' || req.body.isDraft === false) {
+    const publishingDraft = post.isDraft && (req.body.isDraft === 'false' || req.body.isDraft === false);
+    if (publishingDraft) {
       post.isDraft = false;
-      post.createdAt = Date.now();
     }
 
     await post.save();
-    await post.populate('user', 'name avatar');
+    if (publishingDraft) {
+      await Post.updateOne({ _id: post._id }, { $set: { createdAt: Date.now() } }, { timestamps: false });
+      post.createdAt = new Date();
+    }
+    await post.populate('user', 'name username avatar isVerified');
     
     return res.json({ success: true, data: post });
   } catch (err) {
@@ -742,26 +830,35 @@ exports.updatePost = async (req, res) => {
 exports.toggleBookmark = async (req, res) => {
   try {
     const postId = req.params.postId || req.body.postId;
+    if (!mongoose.Types.ObjectId.isValid(postId)) {
+      return res.status(400).json({ success: false, message: 'Invalid post ID' });
+    }
     const userId = req.user._id;
 
-    let savedRecord = await Saved.findOne({ user: userId });
-    
-    if (!savedRecord) {
-      savedRecord = new Saved({ user: userId, posts: [] });
-    }
+    let savedRecord = await Saved.findOneAndUpdate(
+      { user: userId },
+      { $setOnInsert: { user: userId, posts: [] } },
+      { upsert: true, new: true }
+    );
 
     const strPostId = String(postId);
     const existingIndex = savedRecord.posts.findIndex(p => String(p) === strPostId);
 
     if (existingIndex > -1) {
-      savedRecord.posts.splice(existingIndex, 1);
+      savedRecord = await Saved.findOneAndUpdate(
+        { user: userId },
+        { $pull: { posts: postId } },
+        { new: true }
+      );
     } else {
-      savedRecord.posts.push(postId);
+      savedRecord = await Saved.findOneAndUpdate(
+        { user: userId },
+        { $addToSet: { posts: postId } },
+        { new: true }
+      );
     }
 
-    await savedRecord.save();
-
-    res.json({ success: true, saved: existingIndex === -1, count: savedRecord.posts.length });
+    res.json({ success: true, saved: existingIndex === -1, count: savedRecord?.posts?.length || 0 });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Error toggling bookmark' });
   }
@@ -771,9 +868,11 @@ exports.getBookmarks = async (req, res) => {
   try {
     const savedRecord = await Saved.findOne({ user: req.user._id }).populate({
       path: 'posts',
-      populate: { path: 'user', select: 'name avatar' }
+      populate: { path: 'user', select: 'name username avatar isVerified' }
     });
-    const validPosts = (savedRecord?.posts || []).filter(p => p !== null);
+    const validPosts = (savedRecord?.posts || [])
+      .filter(p => p !== null)
+      .map(p => redactPaywalledPost(p, req.user._id));
     res.json({ success: true, data: validPosts });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Error fetching bookmarks' });
@@ -889,9 +988,15 @@ exports.schedulePost = async (req, res) => {
 
 exports.getScheduledPosts = async (req, res) => {
   try {
-    const items = await Post.find({ user: req.user._id, status: 'scheduled' })
+    const items = await Post.find({
+      user: req.user._id,
+      $or: [
+        { status: 'scheduled' },
+        { scheduledFor: { $gt: new Date() }, isPublished: false },
+      ],
+    })
       .populate('user', 'name avatar')
-      .sort({ scheduledAt: 1 });
+      .sort({ scheduledAt: 1, scheduledFor: 1 });
     return res.json({ success: true, data: items });
   } catch (err) {
     return res.status(500).json({ success: false, message: 'Error fetching scheduled posts' });
@@ -1079,7 +1184,7 @@ Format: 1-2 punchy sentences followed by 3 trending hashtags. Do not include quo
       }
     }
 
-    const cleanPrompt = prompt ? prompt.trim() : 'luxury and creator connection';
+    const cleanPrompt = safePrompt || 'luxury and creator connection';
     const presets = {
       obsidian: [
         `Curating silence in a world full of noise. ${cleanPrompt} speaks for itself. #Obsidian #SocialVerse #Minimalism`,
@@ -1211,9 +1316,12 @@ exports.remindDrop = async (req, res) => {
             return res.status(400).json({ success: false, message: 'Invalid post ID' });
         }
         const userId = req.user._id;
-        const post = await Post.findById(id).select('remindedBy isDrop');
+        const post = await Post.findById(id).select('remindedBy isDrop scheduledAt');
         if (!post) {
             return res.status(404).json({ success: false, message: 'Post not found' });
+        }
+        if (!post.isDrop || !post.scheduledAt || new Date(post.scheduledAt) <= new Date()) {
+            return res.status(400).json({ success: false, message: 'Reminders are only valid for upcoming Creator Drops' });
         }
         const alreadyReminded = (post.remindedBy || []).some((uid) => String(uid) === String(userId));
         const updateOp = alreadyReminded
@@ -1228,5 +1336,26 @@ exports.remindDrop = async (req, res) => {
     } catch (err) {
         console.error('remindDrop error:', err);
         return res.status(500).json({ success: false, message: err.message || 'Reminder update failed' });
+    }
+};
+
+exports.acceptCollaboration = async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ success: false, message: 'Invalid post ID' });
+        }
+        const userId = req.user._id;
+        const post = await Post.findOneAndUpdate(
+            { _id: id, pendingCollaborators: userId },
+            { $pull: { pendingCollaborators: userId }, $addToSet: { collaborators: userId } },
+            { new: true }
+        ).populate('collaborators', 'name username avatar isVerified');
+        if (!post) {
+            return res.status(404).json({ success: false, message: 'Collaboration invite not found' });
+        }
+        return res.json({ success: true, data: post });
+    } catch (err) {
+        return res.status(500).json({ success: false, message: 'Failed to accept collaboration' });
     }
 };

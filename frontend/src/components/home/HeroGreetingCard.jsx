@@ -12,12 +12,12 @@ export default function HeroGreetingCard() {
   const [currentTime, setCurrentTime] = useState(new Date());
   const city = (user?.location || 'Mumbai').split(',')[0].trim() || 'Mumbai';
   const [weather, setWeather] = useState({
-    temp: 28,
-    summary: 'Sunny & Breezy',
-    humidity: 54,
-    morning: 24,
-    afternoon: 31,
-    night: 26,
+    temp: null,
+    summary: 'Loading weather...',
+    humidity: null,
+    morning: null,
+    afternoon: null,
+    night: null,
   });
 
   useEffect(() => {
@@ -181,7 +181,9 @@ export default function HeroGreetingCard() {
             <IoSunny className="text-base text-[#F59E0B] animate-spin-slow" />
             <div className="flex flex-col text-left leading-tight">
               <span className="text-[10px] text-[#CBD5E1]/70 font-mono">{formattedDate}</span>
-              <span className="text-xs font-bold text-white">{weather.temp}°C {city}</span>
+              <span className="text-xs font-bold text-white">
+                {weather.temp !== null ? `${weather.temp}°C` : '--°C'} {city}
+              </span>
             </div>
             <IoChevronForward className="text-xs text-white/60 ml-1" />
           </button>
@@ -191,11 +193,15 @@ export default function HeroGreetingCard() {
       {/* Quick Weather Forecast Modal */}
       <AnimatePresence>
         {showWeatherModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div
+            onClick={() => setShowWeatherModal(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+          >
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-sm rounded-3xl border border-white/20 bg-[#070B14]/95 p-6 text-white shadow-2xl backdrop-blur-2xl"
               style={{ borderColor: currentTheme.border }}
             >
@@ -211,8 +217,12 @@ export default function HeroGreetingCard() {
               </div>
               <div className="mt-4 flex items-center justify-between">
                 <div>
-                  <div className="text-4xl font-black font-display text-white">{weather.temp}°C</div>
-                  <div className="text-xs text-[#CBD5E1]/70">{weather.summary} • Humidity: {weather.humidity}%</div>
+                  <div className="text-4xl font-black font-display text-white">
+                    {weather.temp !== null ? `${weather.temp}°C` : '--°C'}
+                  </div>
+                  <div className="text-xs text-[#CBD5E1]/70">
+                    {weather.summary} • Humidity: {weather.humidity !== null ? `${weather.humidity}%` : '--'}
+                  </div>
                 </div>
                 <IoPartlySunny size={48} className="text-[#F59E0B]" />
               </div>
@@ -220,15 +230,15 @@ export default function HeroGreetingCard() {
               <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/10 pt-4 text-center text-xs">
                 <div className="rounded-xl bg-white/5 p-2">
                   <span className="text-[10px] text-[#CBD5E1]/60 block">Morning</span>
-                  <span className="font-bold">{weather.morning}°C</span>
+                  <span className="font-bold">{weather.morning !== null ? `${weather.morning}°C` : '--'}</span>
                 </div>
                 <div className="rounded-xl bg-white/5 p-2 border border-white/15">
                   <span className="text-[10px] text-[#CBD5E1]/60 block">Afternoon</span>
-                  <span className="font-bold">{weather.afternoon}°C</span>
+                  <span className="font-bold">{weather.afternoon !== null ? `${weather.afternoon}°C` : '--'}</span>
                 </div>
                 <div className="rounded-xl bg-white/5 p-2">
                   <span className="text-[10px] text-[#CBD5E1]/60 block">Night</span>
-                  <span className="font-bold">{weather.night}°C</span>
+                  <span className="font-bold">{weather.night !== null ? `${weather.night}°C` : '--'}</span>
                 </div>
               </div>
             </motion.div>

@@ -54,6 +54,16 @@ const chatSchema = new mongoose.Schema(
       type: Number,
       default: 0, // 0 = disabled, or duration in seconds (e.g. 10, 60, 3600, 86400)
     },
+
+    slowModeSeconds: {
+      type: Number,
+      default: 0,
+    },
+
+    announcementsOnly: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,

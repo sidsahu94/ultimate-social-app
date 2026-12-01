@@ -54,6 +54,7 @@ const schedulePost =
 
 const unlockPost = postsController.unlockPost || notImplemented("unlockPost");
 const remindDrop = postsController.remindDrop || notImplemented("remindDrop");
+const acceptCollaboration = postsController.acceptCollaboration || notImplemented("acceptCollaboration");
 
 const createPost =
   postsController.createPost ||
@@ -195,6 +196,12 @@ router.post(
   '/:id/remind',
   protect,
   remindDrop
+);
+
+router.post(
+  '/:id/collaborate/accept',
+  protect,
+  acceptCollaboration
 );
 
 router.post(

@@ -1,9 +1,11 @@
 // frontend/src/components/profile/ProfileHighlights.jsx
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FaPlus, FaCode, FaChartLine, FaCamera, FaEllipsisH } from 'react-icons/fa';
 import { useTheme } from '../../contexts/ThemeProvider';
 import HighlightViewerModal from './HighlightViewerModal';
 import CreateHighlightModal from './CreateHighlightModal';
+import API from '../../services/api';
+import { getImageUrl } from '../../utils/imageUtils';
 
 // Highlights matching Screen 4 of SocialVerse ∞ design with full multi-slide stories
 const INITIAL_HIGHLIGHTS = [
@@ -113,6 +115,35 @@ export default function ProfileHighlights({ isMe, user }) {
   const [activeHighlight, setActiveHighlight] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const { currentTheme } = useTheme();
+
+  useEffect(() => {
+    if (!user?._id) return;
+    API.get(`/stories/highlights/${user._id}`)
+      .then((res) => {
+        const archived = res.data?.data || [];
+        if (!Array.isArray(archived) || archived.length === 0) return;
+        const grouped = new Map();
+        for (const s of archived) {
+          const title = s.highlightTitle || 'Highlights';
+          if (!grouped.has(title)) grouped.set(title, []);
+          grouped.get(title).push({
+            url: getImageUrl(s.media, 'story'),
+            caption: s.caption || '',
+            timestamp: s.createdAt ? new Date(s.createdAt).toLocaleDateString() : '',
+          });
+        }
+        const liveHighlights = Array.from(grouped.entries()).map(([title, slides], idx) => ({
+          id: `live_hl_${idx}_${title}`,
+          title,
+          type: 'image',
+          img: slides[0]?.url || '',
+          ring: 'from-[#00F2FE] via-[#10B981] to-[#D4AF37]',
+          stories: slides,
+        }));
+        setHighlights([...liveHighlights, ...INITIAL_HIGHLIGHTS]);
+      })
+      .catch(() => {});
+  }, [user?._id]);
 
   const handleOpenHighlight = (highlight) => {
     setActiveHighlight(highlight);

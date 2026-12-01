@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import API from '../../services/api';
 import { motion } from 'framer-motion';
 import { FaTimes, FaSignOutAlt, FaCrown, FaUserMinus, FaPen, FaCheck, FaUserPlus } from 'react-icons/fa';
@@ -161,11 +162,15 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
           <div className="max-h-64 space-y-2 overflow-y-auto pr-1 custom-scrollbar">
             {chat.participants?.map((p) => (
               <div key={p._id} className="group flex items-center justify-between rounded-2xl px-2.5 py-2 transition hover:bg-white/[0.04] border border-transparent hover:border-white/5">
-                <div className="flex items-center gap-3">
+                <Link
+                  to={`/profile/${p._id}`}
+                  onClick={onClose}
+                  className="flex items-center gap-3 min-w-0 hover:opacity-90 transition-opacity"
+                >
                   <UserAvatar src={p.avatar} name={p.name} className="h-9 w-9 border border-white/10" />
-                  <span className="text-sm font-medium text-[#CBD5E1]">{p.name}</span>
-                  {isAdmin(p._id) && <FaCrown className="text-xs text-[#F4D49A]" />}
-                </div>
+                  <span className="truncate text-sm font-medium text-[#CBD5E1] hover:text-[#00F2FE] transition-colors">{p.name}</span>
+                  {isAdmin(p._id) && <FaCrown className="text-xs text-[#F4D49A] flex-shrink-0" />}
+                </Link>
 
                 {amIAdmin && String(p._id) !== String(me?._id) && (
                   <div className="flex items-center gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100">
@@ -187,6 +192,52 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
             ))}
           </div>
         </div>
+
+        {amIAdmin && (chat.isGroup || chat.isGroupChat) && (
+          <div className="mb-5 space-y-3 rounded-2xl border border-white/10 bg-[#0A111E]/70 p-3.5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#00F2FE]">
+              Group Governance
+            </div>
+            <div className="flex items-center justify-between gap-2 text-xs text-[#CBD5E1]">
+              <span>Slow Mode Cooldown</span>
+              <select
+                value={Number(chat.slowModeSeconds || 0)}
+                onChange={async (e) => {
+                  try {
+                    const res = await API.put(`/chat/${chat._id}/settings`, { slowModeSeconds: Number(e.target.value) });
+                    onUpdate?.(res.data?.data || res.data);
+                    add('Slow mode updated', { type: 'success' });
+                  } catch (err) {
+                    add(err.response?.data?.message || 'Failed to update settings', { type: 'error' });
+                  }
+                }}
+                className="rounded-lg border border-white/15 bg-[#04070D] px-2.5 py-1 text-xs text-white outline-none"
+              >
+                <option value={0}>Off</option>
+                <option value={10}>10s</option>
+                <option value={30}>30s</option>
+                <option value={300}>5m</option>
+              </select>
+            </div>
+            <label className="flex items-center justify-between gap-2 text-xs text-[#CBD5E1] cursor-pointer">
+              <span>Admin-Only Announcements</span>
+              <input
+                type="checkbox"
+                checked={Boolean(chat.announcementsOnly)}
+                onChange={async (e) => {
+                  try {
+                    const res = await API.put(`/chat/${chat._id}/settings`, { announcementsOnly: e.target.checked });
+                    onUpdate?.(res.data?.data || res.data);
+                    add('Announcement mode updated', { type: 'success' });
+                  } catch (err) {
+                    add(err.response?.data?.message || 'Failed to update settings', { type: 'error' });
+                  }
+                }}
+                className="h-4 w-4 accent-[#00F2FE]"
+              />
+            </label>
+          </div>
+        )}
 
         <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-4">
           <button onClick={() => setConfirmLeaveOpen(true)} className="flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold text-[#FF6B8A] hover:bg-[#052E24]/20 transition">

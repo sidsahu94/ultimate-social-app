@@ -1,21 +1,35 @@
 // frontend/src/components/layouts/MainLayout.jsx
 import React from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import RightSidebar from './RightSidebar';
 import AudioSpace from '../chat/AudioSpace';
 import HeaderTopBar from '../common/HeaderTopBar';
 
 export default function MainLayout() {
+  const location = useLocation();
+  const hideRightSidebar =
+    location.pathname.startsWith('/chat') ||
+    location.pathname.startsWith('/reels') ||
+    location.pathname.startsWith('/admin');
+
   return (
     <>
       {/* Global audio space overlay */}
       <AudioSpace />
 
       {/* Main content grid */}
-      <div className="relative mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-6 px-4 md:px-8 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div
+        className={`relative mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-6 px-4 md:px-8 ${
+          hideRightSidebar ? '' : 'xl:grid-cols-[minmax(0,1fr)_340px]'
+        }`}
+      >
         {/* Middle content track */}
         <div className="min-w-0 py-3 md:py-5">
-          <div className="mx-auto w-full max-w-[780px] min-h-[calc(100vh-140px)]">
+          <div
+            className={`mx-auto w-full min-h-[calc(100vh-140px)] ${
+              hideRightSidebar ? 'max-w-[1120px]' : 'max-w-[780px]'
+            }`}
+          >
             {/* Desktop Top Search Bar & Quick Actions (Matching Images 1 & 2) */}
             <HeaderTopBar />
             
@@ -23,12 +37,14 @@ export default function MainLayout() {
           </div>
         </div>
 
-        {/* Right track (Matching Images 1 & 2) */}
-        <aside className="hidden xl:block py-3 md:py-5">
-          <div className="sticky top-4">
-            <RightSidebar />
-          </div>
-        </aside>
+        {/* Right track (hidden on wide workspaces like Chat, Reels, Admin) */}
+        {!hideRightSidebar && (
+          <aside className="hidden xl:block py-3 md:py-5">
+            <div className="sticky top-4">
+              <RightSidebar />
+            </div>
+          </aside>
+        )}
       </div>
     </>
   );

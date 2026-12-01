@@ -16,7 +16,16 @@ export default function WatchPartyDrawer({ isOpen, onClose, roomId, myName = "Pa
   const isRemoteSyncRef = useRef(false);
 
   useEffect(() => {
-    if (!roomId) return undefined;
+    setActiveUrl("");
+    setVideoUrlInput("");
+    setStartedBy("");
+    setIsPlaying(false);
+  }, [roomId]);
+
+  useEffect(() => {
+    if (!isOpen || !roomId) return undefined;
+
+    socket.emit("watchparty:request_state", { roomId });
 
     const onStart = ({ roomId: incomingRoom, videoUrl, hostName }) => {
       if (incomingRoom !== roomId || !videoUrl) return;
@@ -53,7 +62,7 @@ export default function WatchPartyDrawer({ isOpen, onClose, roomId, myName = "Pa
       socket.off("watchparty:start", onStart);
       socket.off("watchparty:sync", onSync);
     };
-  }, [roomId, addToast]);
+  }, [isOpen, roomId, addToast]);
 
   if (!isOpen) return null;
 
@@ -127,6 +136,10 @@ export default function WatchPartyDrawer({ isOpen, onClose, roomId, myName = "Pa
                 emitSync("pause");
               }}
               onSeeked={() => emitSync(videoRef.current?.paused ? "pause" : "play")}
+              onError={() => {
+                setIsPlaying(false);
+                addToast("Could not load stream URL. Use a direct public MP4 or WebM link.", { type: "error" });
+              }}
               className="w-full max-h-72 rounded-2xl bg-black border border-white/10"
             />
             <div className="flex items-center justify-between text-xs text-white/70">

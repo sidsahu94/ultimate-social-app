@@ -22,7 +22,7 @@ export default function LinkPreviewCard({ text }) {
     }
   }, [text]);
 
-  if (!meta) return null;
+  if (!meta || (!meta.title && !meta.description && !meta.image)) return null;
 
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" className="block mt-2 mb-2 group">

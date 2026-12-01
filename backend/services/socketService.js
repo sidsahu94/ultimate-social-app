@@ -383,6 +383,7 @@ module.exports = (io) => {
         name: p.name,
         avatar: p.avatar,
         isMuted: p.isMuted,
+        socketId: Array.from(p.socketIds)[0] || null,
       }));
     };
 
@@ -405,11 +406,21 @@ module.exports = (io) => {
 
       const roster = getLoungeRoster();
       io.to('global-lounge').emit('lounge:update', roster);
-      io.to('global-lounge').emit('lounge:user_joined', {
+      socket.to('global-lounge').emit('lounge:user_joined', {
         _id: userId,
         name: socket.user.name,
         avatar: socket.user.avatar,
         isMuted: participant.isMuted,
+        socketId: socket.id,
+      });
+    });
+
+    socket.on('lounge:signal', ({ to, signal } = {}) => {
+      if (!to || !signal || !socket.rooms.has('global-lounge')) return;
+      io.to(String(to)).emit('lounge:signal', {
+        signal,
+        from: socket.id,
+        fromUserId: userId,
       });
     });
 

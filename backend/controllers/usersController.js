@@ -74,6 +74,9 @@ exports.getUserById = async (req, res) => {
         user.isFollowing = me?.following?.map(String).includes(String(user._id)) || false;
         user.isMe = String(req.user._id) === String(user._id);
     } else {
+        if (user.privateProfile && Array.isArray(user.blockedUsers) && user.blockedUsers.length > 0) {
+            return res.status(404).json({ success: false, message: 'User not found' });
+        }
         user.isFollowing = false;
         user.isMe = false;
     }
@@ -113,6 +116,9 @@ exports.getUserById = async (req, res) => {
       delete user.passkeyCredentials;
       delete user.twoFactorAuth;
       delete user.refreshToken;
+      delete user.refreshTokens;
+      delete user.otpAttempts;
+      delete user.otpLockedUntil;
     }
 
     res.json({ success: true, data: user });
@@ -186,11 +192,17 @@ exports.updateProfile = async (req, res) => {
     if (req.body.website !== undefined) updates.website = req.body.website;
     if (req.body.location !== undefined) updates.location = req.body.location;
 
-    if (req.body['socialLinks[twitter]'] || req.body['socialLinks[instagram]'] || req.body['socialLinks[linkedin]']) {
+    if (
+      req.body['socialLinks[twitter]'] !== undefined ||
+      req.body['socialLinks[instagram]'] !== undefined ||
+      req.body['socialLinks[linkedin]'] !== undefined
+    ) {
+      const existingLinks = currentUser.socialLinks?.toObject?.() || currentUser.socialLinks || {};
       updates.socialLinks = {
-        twitter: req.body['socialLinks[twitter]'] || '',
-        instagram: req.body['socialLinks[instagram]'] || '',
-        linkedin: req.body['socialLinks[linkedin]'] || ''
+        ...existingLinks,
+        ...(req.body['socialLinks[twitter]'] !== undefined ? { twitter: req.body['socialLinks[twitter]'] } : {}),
+        ...(req.body['socialLinks[instagram]'] !== undefined ? { instagram: req.body['socialLinks[instagram]'] } : {}),
+        ...(req.body['socialLinks[linkedin]'] !== undefined ? { linkedin: req.body['socialLinks[linkedin]'] } : {}),
       };
     }
 
@@ -246,10 +258,12 @@ exports.updateProfile = async (req, res) => {
 
 exports.updateStatus = async (req, res) => {
     try {
-        const { status } = req.body; 
-        if (!status) return res.status(400).json({ success: false, message: 'Status required' });
+        const ALLOWED_STATUSES = ['Online', 'Busy', 'Away', 'Offline', 'Focus'];
+        const raw = String(req.body.status || '').trim().slice(0, 32);
+        if (!raw) return res.status(400).json({ success: false, message: 'Status required' });
+        const normalized = ALLOWED_STATUSES.find((s) => s.toLowerCase() === raw.toLowerCase()) || raw;
         
-        const user = await User.findByIdAndUpdate(req.user._id, { userStatus: status }, { new: true }).select('userStatus');
+        const user = await User.findByIdAndUpdate(req.user._id, { userStatus: normalized }, { new: true }).select('userStatus');
         res.json({ success: true, data: user });
     } catch (e) {
         res.status(500).json({ success: false, message: 'Error updating status' });
@@ -338,6 +352,18 @@ exports.changePassword = async (req, res) => {
     user.refreshToken = null;
     user.refreshTokens = [];
     await user.save();
+
+    try {
+      const redisClient = require('../config/redis');
+      const authHeader = req.headers.authorization;
+      const bearerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
+      if (bearerToken) {
+        await redisClient.setEx(`blacklist:${bearerToken}`, '1', 900).catch(() => {});
+      }
+    } catch (_) {}
+
+    const io = req.app.get('io') || global.io;
+    if (io) io.to(String(user._id)).emit('auth:force_logout');
 
     res.clearCookie('jwt', {
       httpOnly: true,
@@ -437,8 +463,9 @@ exports.blockUser = async (req, res) => {
 exports.updateCloseFriends = async (req, res) => {
   try {
     const user = await User.findById(req.user._id);
-    const ids = Array.isArray(req.body.userIds) ? req.body.userIds : [];
-    user.closeFriends = ids;
+    const rawIds = Array.isArray(req.body.userIds) ? req.body.userIds : [];
+    const validUniqueIds = [...new Set(rawIds.map(String).filter((id) => mongoose.Types.ObjectId.isValid(id)))];
+    user.closeFriends = validUniqueIds;
     await user.save();
 
     const populated = await User.findById(user._id).select('closeFriends').populate('closeFriends', 'name avatar');
@@ -693,7 +720,7 @@ exports.getDailyQuests = async (req, res) => {
     const Message = require('../models/Message');
     const [hasStory, hasTip, hasMessage] = await Promise.all([
       Story.exists({ user: user._id, createdAt: { $gte: todayStart } }),
-      Transaction.exists({ user: user._id, type: 'debit', description: { $regex: /^(Tip to |Tipped |Superchat to )/i }, createdAt: { $gte: todayStart } }),
+      Transaction.exists({ user: user._id, type: 'debit', description: { $regex: /^(Tip to |Tipped |Superchat to |Unlocked exclusive media)/i }, createdAt: { $gte: todayStart } }),
       Message.exists({ sender: user._id, createdAt: { $gte: todayStart } }),
     ]);
 
@@ -926,14 +953,25 @@ exports.updateDailyNote = async (req, res) => {
 exports.getFeedNotes = async (req, res) => {
   try {
     const now = new Date();
-    const me = await User.findById(req.user._id).select('following dailyNote').lean();
-    const following = (me?.following || []).map(id => new mongoose.Types.ObjectId(id));
+    const [me, blockers] = await Promise.all([
+      User.findById(req.user._id).select('following blockedUsers dailyNote').lean(),
+      User.find({ blockedUsers: req.user._id }).select('_id').lean(),
+    ]);
+    const blockedSet = new Set([
+      ...(me?.blockedUsers || []).map(String),
+      ...(blockers || []).map((b) => String(b._id)),
+    ]);
+    const following = (me?.following || [])
+      .filter((id) => !blockedSet.has(String(id)))
+      .map((id) => new mongoose.Types.ObjectId(id));
 
     const usersWithNotes = await User.find({
       $or: [
         { _id: req.user._id },
         { _id: { $in: following } }
       ],
+      isDeleted: { $ne: true },
+      role: { $ne: 'banned' },
       'dailyNote.text': { $exists: true, $ne: '' },
       'dailyNote.expiresAt': { $gt: now }
     })

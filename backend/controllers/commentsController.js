@@ -63,7 +63,7 @@ exports.create = async (req, res) => {
     }
 
     // Populate user details for the frontend
-    await comment.populate("user", "name avatar");
+    await comment.populate("user", "name username avatar isVerified");
 
     // 3. Real-time Event
     const io = req.app.get("io");
@@ -120,7 +120,7 @@ exports.listAll = async (req, res) => {
           .sort({ createdAt: -1 })
           .skip(cursor ? 0 : page * limit)
           .limit(limit)
-          .populate('user', 'name avatar');
+          .populate('user', 'name username avatar isVerified');
 
       const nextCursor = comments.length > 0
           ? comments[comments.length - 1].createdAt

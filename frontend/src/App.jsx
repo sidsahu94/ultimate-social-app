@@ -158,6 +158,8 @@ function AppContent() {
 
     const handleLogoutEvent = () => {
       try { socket?.disconnect?.(); } catch (_) {}
+      const prevId = localStorage.getItem('meId');
+      if (prevId) localStorage.removeItem(`socialverse_draft_post_${prevId}`);
       localStorage.removeItem('meId');
       localStorage.removeItem('socialverse_draft_post');
       dispatch(logout());
@@ -188,15 +190,24 @@ function AppContent() {
       addToast(msg, { type: 'error' });
     };
 
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-    window.addEventListener('auth:logout', handleLogoutEvent);
-    window.addEventListener('openViewPost', onOpenView);
-    window.addEventListener('openComments', onOpenComments);
-    window.addEventListener('openCreatePost', onOpenCreate);
-    window.addEventListener('openAdminGateway', onOpenAdmin);
-    window.addEventListener('openInstallApp', onOpenInstall);
-    window.addEventListener('api:error', onApiError);
+      window.addEventListener('online', handleOnline);
+      window.addEventListener('offline', handleOffline);
+      window.addEventListener('auth:logout', handleLogoutEvent);
+      window.addEventListener('openViewPost', onOpenView);
+      window.addEventListener('openComments', onOpenComments);
+      window.addEventListener('openCreatePost', onOpenCreate);
+      window.addEventListener('openAdminGateway', onOpenAdmin);
+      window.addEventListener('openInstallApp', onOpenInstall);
+      window.addEventListener('api:error', onApiError);
+
+      const onPopState = () => {
+        setOpenCreate(false);
+        setCommentPostId(null);
+        setViewPostId(null);
+        setShowAdminPortal(false);
+        setShowInstallModal(false);
+      };
+      window.addEventListener('popstate', onPopState);
 
     return () => {
       window.removeEventListener('online', handleOnline);
@@ -208,6 +219,7 @@ function AppContent() {
       window.removeEventListener('openAdminGateway', onOpenAdmin);
       window.removeEventListener('openInstallApp', onOpenInstall);
       window.removeEventListener('api:error', onApiError);
+      window.removeEventListener('popstate', onPopState);
     };
   }, [dispatch, addToast, navigate]);
 
@@ -248,14 +260,18 @@ function AppContent() {
 
       {!isAuthRoute && <Navbar />}
 
-      <div className="pointer-events-none absolute left-[-10%] top-[-20%] h-[50%] w-[50%] rounded-full bg-[#00F2FE]/10 blur-[150px]" />
-      <div className="pointer-events-none absolute top-[25%] right-[-10%] h-[45%] w-[45%] rounded-full bg-[#10B981]/08 blur-[160px]" />
-      <div className="pointer-events-none absolute bottom-[-20%] left-[20%] h-[50%] w-[50%] rounded-full bg-[#D4AF37]/07 blur-[160px]" />
+      {!isImmersiveRoute && (
+        <>
+          <div className="pointer-events-none absolute left-[-10%] top-[-20%] h-[50%] w-[50%] rounded-full bg-[#00F2FE]/10 blur-[150px]" />
+          <div className="pointer-events-none absolute top-[25%] right-[-10%] h-[45%] w-[45%] rounded-full bg-[#10B981]/08 blur-[160px]" />
+          <div className="pointer-events-none absolute bottom-[-20%] left-[20%] h-[50%] w-[50%] rounded-full bg-[#D4AF37]/07 blur-[160px]" />
+        </>
+      )}
 
       <main
         id="main-scroll-container"
         className={`relative z-10 h-full w-full overflow-y-auto overflow-x-hidden scroll-smooth ${
-          isAuthRoute ? 'pt-0 pb-0' : `pt-14 md:pt-0 ${isImmersiveRoute ? 'pb-0' : 'pb-24'} md:pb-0 md:ml-[270px] md:w-[calc(100%-270px)]`
+          isAuthRoute ? 'pt-0 pb-0' : `pt-14 md:pt-0 ${isImmersiveRoute ? 'pb-0' : 'pb-24'} md:pb-0 md:ml-[275px] md:w-[calc(100%-275px)]`
         }`}
       >
         <Suspense fallback={<LoadingShell />}>
@@ -338,8 +354,12 @@ function AppContent() {
           <Suspense fallback={null}>
             <CreatePostModal
               isOpen={openCreate}
-              onClose={() => setOpenCreate(false)}
+              onClose={() => {
+                setOpenCreate(false);
+                setCreateContent(null);
+              }}
               initialData={createContent}
+              initialTab={createContent?.tab}
               onPosted={(createdPost) => {
                 setOpenCreate(false);
                 setCreateContent(null);

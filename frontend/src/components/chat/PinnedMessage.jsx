@@ -6,10 +6,15 @@ import { AnimatePresence, motion } from 'framer-motion';
 export default function PinnedMessage({ messages = [], onUnpin }) {
   const [isOpen, setIsOpen] = useState(false);
 
+  const activeMessages = useMemo(
+    () => (Array.isArray(messages) ? messages.filter((m) => m && !m.deletedAt && m.content !== '[deleted]') : []),
+    [messages]
+  );
+
   const latest = useMemo(() => {
-    if (!messages.length) return null;
-    return messages[messages.length - 1];
-  }, [messages]);
+    if (!activeMessages.length) return null;
+    return activeMessages[activeMessages.length - 1];
+  }, [activeMessages]);
 
   if (!latest) return null;
 
@@ -41,7 +46,7 @@ export default function PinnedMessage({ messages = [], onUnpin }) {
             className="overflow-hidden border-t border-[rgba(226,232,240,0.1)] bg-[#04070D]/95"
           >
             <div className="max-h-36 overflow-y-auto">
-              {messages.slice().reverse().map((m) => (
+              {activeMessages.slice().reverse().map((m) => (
                 <div
                   key={m._id}
                   className="flex items-center justify-between gap-3 border-b border-[rgba(226,232,240,0.06)] px-3 py-2 transition hover:bg-white/[0.04]"

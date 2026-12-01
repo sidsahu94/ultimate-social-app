@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: ultimate-social-backend
+    name: ultimate-social-app
     runtime: node
     plan: free
     region: oregon

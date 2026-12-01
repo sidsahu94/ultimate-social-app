@@ -13,6 +13,13 @@ export default function RightSidebar() {
   const { add: addToast } = useToast();
 
   const [joinedEvent, setJoinedEvent] = useState(false);
+  const [upcomingEvent, setUpcomingEvent] = useState({
+    _id: null,
+    title: 'Tech & Creator Meetup',
+    dateLabel: '15 Nov, 2026',
+    location: 'Mumbai',
+    image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=600&q=80',
+  });
   const [followingMap, setFollowingMap] = useState({});
 
   const [trendingTopics, setTrendingTopics] = useState([
@@ -87,6 +94,25 @@ export default function RightSidebar() {
               avatar: u.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80'
             }))
           );
+        }
+      })
+    // 3. Fetch nearest upcoming event
+    API.get('/apps/events')
+      .then((res) => {
+        const list = res.data?.data || res.data || [];
+        if (Array.isArray(list) && list.length > 0) {
+          const ev = list[0];
+          const meId = localStorage.getItem('meId');
+          setUpcomingEvent({
+            _id: ev._id,
+            title: ev.title,
+            dateLabel: ev.date ? new Date(ev.date).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Upcoming',
+            location: ev.location || 'Virtual',
+            image: ev.image || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=600&q=80',
+          });
+          if (meId && Array.isArray(ev.attendees) && ev.attendees.map(String).includes(String(meId))) {
+            setJoinedEvent(true);
+          }
         }
       })
       .catch(() => {});
@@ -189,19 +215,27 @@ export default function RightSidebar() {
 
         <div className="rounded-2xl border border-white/10 overflow-hidden bg-black/40">
           <img
-            src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=600&q=80"
-            alt="Tech & Creator Meetup"
+            src={upcomingEvent.image}
+            alt={upcomingEvent.title}
             className="h-24 w-full object-cover"
           />
           <div className="p-3.5 flex items-center justify-between gap-3">
-            <div>
-              <div className="text-xs font-bold text-white truncate">Tech &amp; Creator Meetup</div>
-              <div className="text-[10px] text-[#CBD5E1]/70 mt-0.5">15 Nov, 2026 • Mumbai</div>
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-white truncate">{upcomingEvent.title}</div>
+              <div className="text-[10px] text-[#CBD5E1]/70 mt-0.5 truncate">{upcomingEvent.dateLabel} • {upcomingEvent.location}</div>
             </div>
 
             <button
               type="button"
-              onClick={() => {
+              onClick={async () => {
+                if (upcomingEvent._id) {
+                  try {
+                    await API.post(`/apps/events/${upcomingEvent._id}/join`);
+                    setJoinedEvent(true);
+                    addToast('Joined event RSVP!', { type: 'success' });
+                    return;
+                  } catch (_) {}
+                }
                 setJoinedEvent(!joinedEvent);
                 addToast(joinedEvent ? 'Left event' : 'Joined event RSVP!', { type: 'success' });
               }}

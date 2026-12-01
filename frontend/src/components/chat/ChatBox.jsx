@@ -30,7 +30,7 @@ import ConfirmModal from '../common/ConfirmModal';
 import Whiteboard from './Whiteboard';
 import WatchPartyDrawer from './WatchPartyDrawer';
 import { useToast } from '../ui/ToastProvider';
-import { encryptMessage } from '../../utils/security';
+import { decryptMessage, encryptMessage } from '../../utils/security';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const DEMO_CHAT_MESSAGES = {
@@ -81,6 +81,7 @@ export default function ChatBox({ chatId, onBack }) {
 
   const [text, setText] = useState('');
   const [file, setFile] = useState(null);
+  const [chatData, setChatData] = useState(null);
   const [otherUser, setOtherUser] = useState(null);
   const [isTyping, setIsTyping] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -88,6 +89,9 @@ export default function ChatBox({ chatId, onBack }) {
 
   const [isSecretMode, setIsSecretMode] = useState(false);
   const [ephemeralTimer, setEphemeralTimer] = useState(0); // 0, 10, 60, 3600, 86400
+  const [isWindowBlurred, setIsWindowBlurred] = useState(false);
+  const [slowModeLeft, setSlowModeLeft] = useState(0);
+  const [mentionQuery, setMentionQuery] = useState(null);
 
   const [replyingTo, setReplyingTo] = useState(null);
   const [editingMsg, setEditingMsg] = useState(null);
@@ -124,6 +128,7 @@ export default function ChatBox({ chatId, onBack }) {
 
     if (chatId.startsWith('demo_chat_') || DEMO_CHAT_MESSAGES[chatId]) {
       const demo = DEMO_CHAT_MESSAGES[chatId] || DEMO_CHAT_MESSAGES.demo_chat_ai;
+      setChatData(null);
       setMessages(demo.messages.slice());
       setOtherUser(demo.other);
       setLoading(false);
@@ -134,6 +139,7 @@ export default function ChatBox({ chatId, onBack }) {
     try {
       const { data } = await API.get(`/chat/${chatId}`);
       const chat = data?.data || data;
+      setChatData(chat);
 
       setMessages((chat.messages || []).slice());
       setHasMoreMessages((chat.messages || []).length >= 20);
@@ -168,6 +174,53 @@ export default function ChatBox({ chatId, onBack }) {
     return `${Math.floor(secs / 86400)}d`;
   };
 
+  const amIAdmin = useMemo(() => {
+    if (!chatData || !myId) return false;
+    return (chatData.admins || []).some((a) => String(a?._id || a) === String(myId));
+  }, [chatData, myId]);
+
+  const mentionCandidates = useMemo(() => {
+    if (mentionQuery === null || !(chatData?.isGroup || chatData?.isGroupChat)) return [];
+    const q = mentionQuery.toLowerCase();
+    return (chatData.participants || [])
+      .filter((p) => String(p._id) !== String(myId))
+      .filter((p) => !q || p.name?.toLowerCase().includes(q) || p.username?.toLowerCase().includes(q))
+      .slice(0, 6);
+  }, [mentionQuery, chatData, myId]);
+
+  useEffect(() => {
+    if (slowModeLeft <= 0) return undefined;
+    const t = setInterval(() => {
+      setSlowModeLeft((s) => Math.max(0, s - 1));
+    }, 1000);
+    return () => clearInterval(t);
+  }, [slowModeLeft]);
+
+  useEffect(() => {
+    if (!isSecretMode && ephemeralTimer <= 0) {
+      setIsWindowBlurred(false);
+      return undefined;
+    }
+    const onBlur = () => setIsWindowBlurred(true);
+    const onFocus = () => setIsWindowBlurred(false);
+    const onVis = () => setIsWindowBlurred(document.visibilityState === 'hidden');
+    const onCaptureKey = (e) => {
+      if (e.key === 'PrintScreen') {
+        addToast('Privacy notice: Screenshots in Secret/Ephemeral chat may alert peers.', { type: 'warning' });
+      }
+    };
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('keyup', onCaptureKey);
+    return () => {
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('keyup', onCaptureKey);
+    };
+  }, [isSecretMode, ephemeralTimer, addToast]);
+
   const toggleSecretMode = async () => {
     const nextState = !isSecretMode;
     setIsSecretMode(nextState);
@@ -198,6 +251,8 @@ export default function ChatBox({ chatId, onBack }) {
     setEditingMsg(null);
     setPinnedIds([]);
     setText('');
+    setMentionQuery(null);
+    setSlowModeLeft(0);
     setShowSearch(false);
     setSearchResults([]);
     setShowNewMsgBtn(false);
@@ -251,10 +306,13 @@ export default function ChatBox({ chatId, onBack }) {
 
     const handleDelete = (payload) => {
       if (payload.chatId !== chatId) return;
+      setEditingMsg((prev) => (prev && String(prev._id) === String(payload.messageId) ? null : prev));
+      setReplyingTo((prev) => (prev && String(prev._id) === String(payload.messageId) ? null : prev));
+      setPinnedIds((prev) => prev.filter((id) => String(id) !== String(payload.messageId)));
       setMessages((prev) =>
         prev.map((m) =>
           m._id === payload.messageId
-            ? { ...m, content: '[deleted]', deletedAt: new Date().toISOString(), media: null, audio: null }
+            ? { ...m, content: '[deleted]', deletedAt: new Date().toISOString(), media: null, audio: null, isPinned: false }
             : m
         )
       );
@@ -262,7 +320,21 @@ export default function ChatBox({ chatId, onBack }) {
 
     const handlePin = ({ chatId: pinnedChatId, pinnedMessages }) => {
       if (pinnedChatId !== chatId) return;
-      setPinnedIds(pinnedMessages || []);
+      const nextPinned = pinnedMessages || [];
+      setPinnedIds(nextPinned);
+      setMessages((prev) =>
+        prev.map((m) => ({
+          ...m,
+          isPinned: nextPinned.some((id) => String(id) === String(m._id)),
+        }))
+      );
+    };
+
+    const handleReacted = ({ chatId: reactChatId, messageId, reactions }) => {
+      if (reactChatId !== chatId) return;
+      setMessages((prev) =>
+        prev.map((m) => (String(m._id) === String(messageId) ? { ...m, reactions: reactions || [] } : m))
+      );
     };
 
     const onTyping = (data) => {
@@ -277,6 +349,7 @@ export default function ChatBox({ chatId, onBack }) {
     socket.on('message:updated', handleUpdate);
     socket.on('message:deleted', handleDelete);
     socket.on('chat:pinned', handlePin);
+    socket.on('message:reacted', handleReacted);
     socket.on('typing', onTyping);
 
     return () => {
@@ -285,6 +358,7 @@ export default function ChatBox({ chatId, onBack }) {
       socket.off('message:updated', handleUpdate);
       socket.off('message:deleted', handleDelete);
       socket.off('chat:pinned', handlePin);
+      socket.off('message:reacted', handleReacted);
       socket.off('typing', onTyping);
       window.clearTimeout(typingTimeoutRef.current);
     };
@@ -330,12 +404,40 @@ export default function ChatBox({ chatId, onBack }) {
   };
 
   const handleTyping = (e) => {
-    setText(e.target.value);
+    const val = e.target.value;
+    setText(val);
+
+    if (chatData?.isGroup || chatData?.isGroupChat) {
+      const m = val.match(/(?:^|\s)@([a-zA-Z0-9_.]*)$/);
+      setMentionQuery(m ? m[1] : null);
+    } else if (mentionQuery !== null) {
+      setMentionQuery(null);
+    }
+
     const now = Date.now();
     if (now - lastTypingEmitRef.current > 2000) {
       lastTypingEmitRef.current = now;
       socket.emit('typing', { chatId });
     }
+  };
+
+  const insertMention = (member) => {
+    const handle = member.username || member.name?.replace(/\s+/g, '') || 'user';
+    setText((prev) => prev.replace(/(^|\s)@([a-zA-Z0-9_.]*)$/, `$1@${handle} `));
+    setMentionQuery(null);
+    document.getElementById('chat-input')?.focus();
+  };
+
+  const jumpToResult = (idx, listOverride = null) => {
+    const list = listOverride || searchResults;
+    if (list.length === 0) return;
+    const bounded = ((idx % list.length) + list.length) % list.length;
+    setSearchIndex(bounded);
+    const targetId = list[bounded]?._id;
+    if (!targetId) return;
+    const el = document.getElementById(`msg-${targetId}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    else addToast('Match is in earlier history — scroll up to load', { type: 'info' });
   };
 
   const handleSearch = async (e) => {
@@ -347,20 +449,10 @@ export default function ChatBox({ chatId, onBack }) {
       setSearchResults(list);
       setSearchIndex(0);
       if (list.length === 0) addToast('No results found', { type: 'info' });
+      else setTimeout(() => jumpToResult(0, list), 50);
     } catch (e2) {
       addToast('Search failed', { type: 'error' });
     }
-  };
-
-  const jumpToResult = (idx) => {
-    if (searchResults.length === 0) return;
-    const bounded = ((idx % searchResults.length) + searchResults.length) % searchResults.length;
-    setSearchIndex(bounded);
-    const targetId = searchResults[bounded]?._id;
-    if (!targetId) return;
-    const el = document.getElementById(`msg-${targetId}`);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    else addToast('Match is in earlier history — scroll up to load', { type: 'info' });
   };
 
   const handleReply = (msg) => {
@@ -369,10 +461,16 @@ export default function ChatBox({ chatId, onBack }) {
     document.getElementById('chat-input')?.focus();
   };
 
-  const handleEdit = (msg) => {
+  const handleEdit = async (msg) => {
     setEditingMsg(msg);
     setReplyingTo(null);
-    setText(msg.content || '');
+    let initialText = msg.content || '';
+    if (msg.isEncrypted && msg.content) {
+      try {
+        initialText = await decryptMessage(msg.content, chatId);
+      } catch (_) {}
+    }
+    setText(initialText);
     document.getElementById('chat-input')?.focus();
   };
 
@@ -384,10 +482,13 @@ export default function ChatBox({ chatId, onBack }) {
     if (!msgId) return;
     try {
       await API.delete(`/chat/${chatId}/message/${msgId}`);
+      setEditingMsg((prev) => (prev && String(prev._id) === String(msgId) ? null : prev));
+      setReplyingTo((prev) => (prev && String(prev._id) === String(msgId) ? null : prev));
+      setPinnedIds((prev) => prev.filter((id) => String(id) !== String(msgId)));
       setMessages((prev) =>
         prev.map((m) =>
           m._id === msgId
-            ? { ...m, content: '[deleted]', deletedAt: new Date().toISOString(), media: null, audio: null }
+            ? { ...m, content: '[deleted]', deletedAt: new Date().toISOString(), media: null, audio: null, isPinned: false }
             : m
         )
       );
@@ -404,29 +505,47 @@ export default function ChatBox({ chatId, onBack }) {
     }
   };
 
+  const handleReactAction = async (messageId, emoji) => {
+    try {
+      const res = await API.post(`/chat/${chatId}/message/${messageId}/react`, { emoji });
+      const reactions = res.data?.reactions;
+      if (Array.isArray(reactions)) {
+        setMessages((prev) =>
+          prev.map((m) => (String(m._id) === String(messageId) ? { ...m, reactions } : m))
+        );
+      }
+    } catch (_) {}
+  };
+
   const handleStartCall = async () => {
     if (!otherUser?._id) {
       addToast('Cannot call this user', { type: 'error' });
       return;
     }
-    const callRoomId = `call_${chatId}_${Date.now()}`;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      addToast('Camera/microphone unavailable in this browser context', { type: 'error' });
+      return;
+    }
+    let activeRoomId = `call_${chatId}_${Date.now()}`;
     try {
-      await API.post('/calls/create', { targetUserId: otherUser._id, roomId: callRoomId });
+      const res = await API.post('/calls/create', { targetUserId: otherUser._id, roomId: activeRoomId });
+      if (res.data?.roomId) activeRoomId = res.data.roomId;
     } catch (_) {
-      // Fallback to socket signaling below if call room already active
+      // Fallback to generated room id
     }
     socket.emit('call:start', {
       toUserId: otherUser._id,
-      roomId: callRoomId,
+      roomId: activeRoomId,
       callerName: currentUser?.name || 'Friend',
       callerAvatar: currentUser?.avatar || null,
     });
-    navigate(`/chat/call/${callRoomId}`);
+    navigate(`/chat/call/${activeRoomId}`);
   };
 
   const cancelAction = () => {
     setReplyingTo(null);
     setEditingMsg(null);
+    setMentionQuery(null);
     setText('');
     setFile(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -438,7 +557,9 @@ export default function ChatBox({ chatId, onBack }) {
 
     if (editingMsg) {
       try {
-        const res = await API.put(`/chat/${chatId}/message/${editingMsg._id}`, { newContent: text });
+        const shouldEncrypt = Boolean(editingMsg.isEncrypted || isSecretMode);
+        const nextContent = shouldEncrypt ? await encryptMessage(text, chatId) : text;
+        const res = await API.put(`/chat/${chatId}/message/${editingMsg._id}`, { newContent: nextContent });
         const updated = res.data?.data || res.data;
         setMessages((prev) => prev.map((m) => (m._id === editingMsg._id ? { ...m, ...updated } : m)));
         cancelAction();
@@ -512,17 +633,23 @@ export default function ChatBox({ chatId, onBack }) {
       const res = await API.post(`/chat/${chatId}/message`, payload);
       const sent = res.data?.data || res.data;
       if (sent?._id) setMessages((prev) => [...prev, sent]);
+      if ((chatData?.isGroup || chatData?.isGroupChat) && chatData?.slowModeSeconds > 0 && !amIAdmin) {
+        setSlowModeLeft(Number(chatData.slowModeSeconds));
+      }
       cancelAction();
       requestAnimationFrame(() => scrollToBottom('smooth'));
     } catch (err) {
       console.error('Send failed', err);
       setIsUploading(false);
+      if (err.response?.status === 429 && err.response?.data?.retryAfter) {
+        setSlowModeLeft(Number(err.response.data.retryAfter));
+      }
       addToast(err.response?.data?.message || 'Send failed', { type: 'error' });
     }
   };
 
   const pinnedMessages = useMemo(
-    () => messages.filter((m) => pinnedIds.includes(m._id)),
+    () => messages.filter((m) => pinnedIds.includes(m._id) && !m.deletedAt && m.content !== '[deleted]'),
     [messages, pinnedIds]
   );
 
@@ -543,17 +670,24 @@ export default function ChatBox({ chatId, onBack }) {
               <FaArrowLeft />
             </button>
           )}
-          <UserAvatar src={otherUser?.avatar} name={otherUser?.name} userId={otherUser?._id} className="h-9 w-9" />
+          <UserAvatar
+            src={(chatData?.isGroup || chatData?.isGroupChat) ? chatData.avatar : otherUser?.avatar}
+            name={(chatData?.isGroup || chatData?.isGroupChat) ? (chatData.name || chatData.chatName || 'Group') : otherUser?.name}
+            userId={(chatData?.isGroup || chatData?.isGroupChat) ? undefined : otherUser?._id}
+            className="h-9 w-9"
+          />
           <div className="min-w-0">
             <h3 className="truncate text-sm font-black text-[#F8FAFC]">
-              {otherUser?.name || 'Chat'}
+              {(chatData?.isGroup || chatData?.isGroupChat) ? (chatData.name || chatData.chatName || 'Group Chat') : (otherUser?.name || 'Chat')}
             </h3>
             <div className="h-4">
               {isTyping ? (
                 <span className="text-[10px] font-bold text-[#00F2FE] animate-pulse">Typing…</span>
               ) : (
                 <span className="text-[10px] text-[#CBD5E1]/60">
-                  {otherUser?.isVerified ? 'Verified' : otherUser?.userStatus || ''}
+                  {(chatData?.isGroup || chatData?.isGroupChat)
+                    ? `${chatData.participants?.length || 0} members`
+                    : (otherUser?.isVerified ? 'Verified' : otherUser?.userStatus || '')}
                 </span>
               )}
             </div>
@@ -676,7 +810,11 @@ export default function ChatBox({ chatId, onBack }) {
         <PinnedMessage messages={pinnedMessages} onUnpin={handlePinAction} />
       </div>
 
-      <div ref={listRef} onScroll={handleScroll} className="flex-1 overflow-y-auto px-3 py-4">
+      <div
+        ref={listRef}
+        onScroll={handleScroll}
+        className={`flex-1 overflow-y-auto px-3 py-4 transition-all duration-200 ${isWindowBlurred ? 'blur-lg select-none pointer-events-none' : ''}`}
+      >
         <div className="mx-auto max-w-4xl space-y-2">
           {hasMoreMessages && messages.length >= 20 && (
             <div className="text-center py-2">
@@ -700,11 +838,13 @@ export default function ChatBox({ chatId, onBack }) {
                 <MessageBubble
                   message={m}
                   isMe={String(m.sender?._id || m.sender) === String(myId)}
+                  myId={myId}
                   onReply={handleReply}
                   onDelete={(id) => setConfirmDeleteMsgId(id)}
                   onEdit={handleEdit}
                   onForward={handleForward}
                   onPin={handlePinAction}
+                  onReact={handleReactAction}
                   onMediaLoad={() => {
                     if (atBottomRef.current) scrollToBottom('auto');
                   }}
@@ -736,7 +876,36 @@ export default function ChatBox({ chatId, onBack }) {
         )}
       </AnimatePresence>
 
-      <div className="border-t border-[rgba(226,232,240,0.1)] bg-[#070B14]/95 p-3.5 backdrop-blur-xl">
+      <div className="relative border-t border-[rgba(226,232,240,0.1)] bg-[#070B14]/95 p-3.5 backdrop-blur-xl">
+        {mentionCandidates.length > 0 && (
+          <div className="mx-auto mb-2 max-w-4xl rounded-2xl border border-white/15 bg-[#070B14] p-1.5 shadow-2xl flex flex-wrap gap-1.5">
+            {mentionCandidates.map((m) => (
+              <button
+                key={m._id}
+                type="button"
+                onClick={() => insertMention(m)}
+                className="flex items-center gap-2 rounded-xl px-2.5 py-1 text-xs text-white hover:bg-white/10 transition"
+              >
+                <UserAvatar src={m.avatar} name={m.name} className="w-5 h-5" />
+                <span className="font-semibold">{m.name}</span>
+                {m.username && <span className="text-[#00F2FE]">@{m.username}</span>}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {(chatData?.isGroup || chatData?.isGroupChat) && chatData?.announcementsOnly && !amIAdmin && (
+          <div className="mx-auto mb-2 max-w-4xl rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-center text-xs text-amber-300">
+            Admin-Only Announcements: Only group admins can send messages here.
+          </div>
+        )}
+
+        {slowModeLeft > 0 && (
+          <div className="mx-auto mb-2 max-w-4xl rounded-xl border border-[#00F2FE]/30 bg-[#00F2FE]/10 px-3 py-1.5 text-center text-xs text-[#00F2FE]">
+            Slow mode active — you can send another message in {slowModeLeft}s.
+          </div>
+        )}
+
         {isUploading && (
           <div className="mb-2 h-2 overflow-hidden rounded-full bg-[#04070D]">
             <div className="h-full rounded-full bg-gradient-to-r from-[#1D4ED8] via-[#052E24] to-[#00F2FE]" style={{ width: `${uploadProgress}%` }} />
@@ -780,8 +949,15 @@ export default function ChatBox({ chatId, onBack }) {
               id="chat-input"
               value={text}
               onChange={handleTyping}
-              placeholder="Write a message…"
-              className="w-full rounded-2xl border border-[rgba(226,232,240,0.14)] bg-[#04070D] px-4 py-3 text-sm text-[#F8FAFC] outline-none placeholder:text-[#CBD5E1]/40 focus:ring-1 focus:ring-[#00F2FE] transition-all"
+              disabled={slowModeLeft > 0 || ((chatData?.isGroup || chatData?.isGroupChat) && chatData?.announcementsOnly && !amIAdmin)}
+              placeholder={
+                (chatData?.isGroup || chatData?.isGroupChat) && chatData?.announcementsOnly && !amIAdmin
+                  ? 'Admin-only mode active…'
+                  : slowModeLeft > 0
+                  ? `Slow mode (${slowModeLeft}s)…`
+                  : 'Write a message…'
+              }
+              className="w-full rounded-2xl border border-[rgba(226,232,240,0.14)] bg-[#04070D] px-4 py-3 text-sm text-[#F8FAFC] outline-none placeholder:text-[#CBD5E1]/40 focus:ring-1 focus:ring-[#00F2FE] transition-all disabled:opacity-50"
             />
           </div>
 
@@ -797,7 +973,8 @@ export default function ChatBox({ chatId, onBack }) {
 
           <button
             type="submit"
-            className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#00F2FE] text-white transition shadow-sapphireGlow hover:scale-[1.04] active:scale-95"
+            disabled={slowModeLeft > 0 || ((chatData?.isGroup || chatData?.isGroupChat) && chatData?.announcementsOnly && !amIAdmin)}
+            className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#00F2FE] text-white transition shadow-sapphireGlow hover:scale-[1.04] active:scale-95 disabled:opacity-45"
           >
             <FaPaperPlane />
           </button>

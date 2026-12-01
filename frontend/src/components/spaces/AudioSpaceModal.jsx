@@ -22,19 +22,36 @@ export default function AudioSpaceModal({ space, isOpen, onClose, onSpaceEnded }
   const myId = currentUser?._id;
   const { add: addToast } = useToast();
 
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
   const [hasRaisedHand, setHasRaisedHand] = useState(false);
   const [speakers, setSpeakers] = useState(space?.speakers || []);
   const [listeners, setListeners] = useState(space?.listeners || []);
   const [activeSpeakers, setActiveSpeakers] = useState({});
+  const micStreamRef = React.useRef(null);
+  const audioCtxRef = React.useRef(null);
 
   const isHost = String(space?.host?._id || space?.host) === String(myId);
   const isSpeaker = speakers.some((s) => String(s._id || s) === String(myId));
 
-  useEffect(() => {
-    if (!space?._id || !isOpen) return;
+  const stopAudioMonitor = () => {
+    try {
+      micStreamRef.current?.getTracks().forEach((t) => t.stop());
+    } catch (_) {}
+    micStreamRef.current = null;
+    try {
+      audioCtxRef.current?.close?.();
+    } catch (_) {}
+    audioCtxRef.current = null;
+  };
 
-    // Join room
+  useEffect(() => {
+    setSpeakers(space?.speakers || []);
+    setListeners(space?.listeners || []);
+  }, [space]);
+
+  useEffect(() => {
+    if (!space?._id || !isOpen) return undefined;
+
     socket.emit('space:join', { spaceId: space._id, user: currentUser });
 
     const handleUserJoined = ({ user }) => {
@@ -69,47 +86,107 @@ export default function AudioSpaceModal({ space, isOpen, onClose, onSpaceEnded }
       }));
     };
 
+    const handleSpaceEnded = ({ spaceId }) => {
+      if (!spaceId || String(spaceId) === String(space._id)) {
+        stopAudioMonitor();
+        addToast('Host ended this audio space.', { type: 'info' });
+        onSpaceEnded?.();
+        onClose?.();
+      }
+    };
+
     socket.on('space:user-joined', handleUserJoined);
     socket.on('space:user-left', handleUserLeft);
     socket.on('space:hand-raised', handleHandRaised);
     socket.on('space:speaker-promoted', handleSpeakerPromoted);
     socket.on('space:speaking', handleSpeaking);
-
-    // Simulate speaking audio level interval for host/speakers
-    const micInterval = setInterval(() => {
-      if (isSpeaker && !isMuted) {
-        const fakeLevel = Math.random() > 0.4 ? Math.floor(Math.random() * 80) + 20 : 0;
-        socket.emit('space:speaking', { spaceId: space._id, userId: myId, audioLevel: fakeLevel });
-      }
-    }, 400);
+    socket.on('space:ended', handleSpaceEnded);
 
     return () => {
-      clearInterval(micInterval);
+      stopAudioMonitor();
       socket.emit('space:leave', { spaceId: space._id, userId: myId });
       socket.off('space:user-joined', handleUserJoined);
       socket.off('space:user-left', handleUserLeft);
       socket.off('space:hand-raised', handleHandRaised);
       socket.off('space:speaker-promoted', handleSpeakerPromoted);
       socket.off('space:speaking', handleSpeaking);
+      socket.off('space:ended', handleSpaceEnded);
     };
-  }, [space?._id, isOpen, myId, isSpeaker, isMuted, isHost, currentUser, addToast]);
+  }, [space?._id, isOpen, myId, isHost, currentUser, addToast, onClose, onSpaceEnded]);
+
+  // Real WebAudio microphone spectrum analysis when speaking & unmuted
+  useEffect(() => {
+    if (!isOpen || !space?._id || !isSpeaker || isMuted) {
+      stopAudioMonitor();
+      if (space?._id && myId) {
+        socket.emit('space:speaking', { spaceId: space._id, userId: myId, audioLevel: 0 });
+      }
+      return undefined;
+    }
+
+    let cancelled = false;
+    let intervalId = null;
+    (async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        micStreamRef.current = stream;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        audioCtxRef.current = ctx;
+        const source = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+
+        intervalId = setInterval(() => {
+          analyser.getByteFrequencyData(data);
+          const avg = data.reduce((sum, v) => sum + v, 0) / Math.max(1, data.length);
+          const level = Math.min(100, Math.round(avg * 1.6));
+          socket.emit('space:speaking', { spaceId: space._id, userId: myId, audioLevel: level });
+        }, 350);
+      } catch (_) {
+        setIsMuted(true);
+        addToast('Microphone permission denied', { type: 'error' });
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      if (intervalId) clearInterval(intervalId);
+      stopAudioMonitor();
+    };
+  }, [isOpen, space?._id, isSpeaker, isMuted, myId, addToast]);
 
   const toggleMute = () => {
-    setIsMuted((prev) => !prev);
-    addToast(!isMuted ? 'Microphone muted' : 'Microphone unmuted', { type: 'info' });
+    setIsMuted((prev) => {
+      const next = !prev;
+      addToast(next ? 'Microphone muted' : 'Microphone unmuted', { type: 'info' });
+      return next;
+    });
   };
 
-  const handleRaiseHand = () => {
+  const handleRaiseHand = async () => {
     setHasRaisedHand(true);
     socket.emit('space:raise-hand', { spaceId: space._id, user: currentUser });
+    try {
+      await API.post(`/spaces/${space._id}/hand`);
+    } catch (_) {}
     addToast('✋ Hand raised! Waiting for host approval.', { type: 'info' });
   };
 
-  const handlePromote = (user) => {
+  const handlePromote = async (user) => {
     if (!isHost) return;
     setSpeakers((prev) => [...prev, user]);
     setListeners((prev) => prev.filter((l) => String(l._id) !== String(user._id)));
     socket.emit('space:promote-speaker', { spaceId: space._id, targetUserId: user._id });
+    try {
+      await API.post(`/spaces/${space._id}/promote/${user._id}`);
+    } catch (_) {}
     addToast(`Promoted ${user.name} to speaker`, { type: 'success' });
   };
 

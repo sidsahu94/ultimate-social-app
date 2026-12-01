@@ -224,6 +224,9 @@ export default function Navbar() {
     { to: '/scheduled-posts', label: 'Scheduled Posts', icon: <IoTimeOutline /> },
     { to: '/discovery/follow-suggestions', label: 'Discover People', icon: <IoPeopleOutline /> },
     { to: '/settings', label: 'Settings', icon: <IoSettingsOutline /> },
+    ...(user?.role === 'admin' || user?.isFounder
+      ? [{ to: '/admin/dashboard', label: 'Admin Enclave', icon: <IoShieldCheckmarkOutline /> }]
+      : []),
   ];
 
   const displayName = user?.name || 'User';
@@ -424,6 +427,7 @@ export default function Navbar() {
                 src={user.avatar}
                 name={user.name}
                 userId={user._id}
+                disableLink
                 className="h-8 w-8 border border-white/20"
                 showStatus={false}
               />
@@ -431,10 +435,10 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Centered Brand Logo with 3D Mark */}
-        <div onClick={scrollToTop} className="cursor-pointer">
+        {/* Centered Brand Logo linking Home */}
+        <Link to="/" onClick={scrollToTop} className="cursor-pointer">
           <Logo size={32} showText={true} subtitle="Beyond Social" />
-        </div>
+        </Link>
 
         {/* Search & Notification Bell on Right */}
         <div className="flex items-center gap-2">

@@ -1,7 +1,7 @@
 // frontend/src/components/common/HeaderTopBar.jsx
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import API from '../../services/api';
 import { useSocket } from '../../contexts/SocketContext';
 import { 
@@ -18,6 +18,7 @@ export default function HeaderTopBar({ onOpenCreate, onOpenAiStudio }) {
   const { user } = useSelector((s) => s.auth);
   const { currentTheme } = useTheme();
   const location = useLocation();
+  const navigate = useNavigate();
   const { socket } = useSocket();
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -60,7 +61,7 @@ export default function HeaderTopBar({ onOpenCreate, onOpenAiStudio }) {
     if (onOpenAiStudio) {
       onOpenAiStudio();
     } else {
-      window.dispatchEvent(new CustomEvent('openCreatePost', { detail: { openAiStudio: true } }));
+      navigate('/chat/demo_chat_ai');
     }
   };
 

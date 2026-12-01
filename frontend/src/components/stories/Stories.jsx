@@ -211,12 +211,14 @@ export default function Stories() {
             const avatarUrl = getImageUrl(story.user?.avatar);
             const firstName = story.user?.name ? story.user.name.split(' ')[0] : 'Story';
             const isViewed = story.isViewed;
-            const ringGradient =
-              i % 3 === 0
-                ? `conic-gradient(from 0deg, ${currentTheme.color}, ${currentTheme.accent}, #F4D49A, ${currentTheme.color})`
-                : i % 3 === 1
-                ? `conic-gradient(from 0deg, #00F2FE, #38BDF8, ${currentTheme.color}, #00F2FE)`
-                : `conic-gradient(from 0deg, #F43F5E, #EC4899, #D48C7B, #F43F5E)`;
+            const isCloseFriends = story.privacy === 'close_friends';
+            const ringGradient = isCloseFriends
+              ? 'conic-gradient(from 0deg, #10B981, #00F2FE, #10B981)'
+              : i % 3 === 0
+              ? `conic-gradient(from 0deg, ${currentTheme.color}, ${currentTheme.accent}, #F4D49A, ${currentTheme.color})`
+              : i % 3 === 1
+              ? `conic-gradient(from 0deg, #00F2FE, #38BDF8, ${currentTheme.color}, #00F2FE)`
+              : `conic-gradient(from 0deg, #F43F5E, #EC4899, #D48C7B, #F43F5E)`;
 
             return (
               <motion.div

@@ -134,7 +134,7 @@ exports.register = asyncHandler(async (req, res) => {
 
   let referrer = null;
   if (referralCode) {
-    referrer = await User.findOne({ referralCode });
+    referrer = await User.findOne({ referralCode, isDeleted: { $ne: true }, role: { $ne: 'banned' } });
   }
 
   const otp = generateSecureOTP();
@@ -488,6 +488,12 @@ exports.refresh = asyncHandler(async (req, res) => {
   } catch (error) {
     clearAuthCookie(res);
     return res.status(403).json({ success: false, message: 'Token expired or invalid signature' });
+  }
+
+  const reqFingerprint = getFingerprint(req);
+  if (decoded.fp && reqFingerprint && decoded.fp !== reqFingerprint) {
+    clearAuthCookie(res);
+    return res.status(403).json({ success: false, message: 'Device fingerprint mismatch' });
   }
 
   const user = await User.findById(decoded.id).select('+refreshToken +refreshTokens +isDeleted +wallet');

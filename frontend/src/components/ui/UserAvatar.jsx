@@ -17,7 +17,7 @@ function StatusDot({ userId }) {
 
 const MemoizedStatusDot = memo(StatusDot);
 
-function UserAvatar({ src, name, userId, className = "w-10 h-10", showStatus = false }) {
+function UserAvatar({ src, name, userId, className = "w-10 h-10", showStatus = false, disableLink = false }) {
   const finalSrc = !src 
     ? '/default-avatar.svg' 
     : getImageUrl(src, 'avatar');

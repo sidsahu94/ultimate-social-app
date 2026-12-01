@@ -42,6 +42,15 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
     return () => clearInterval(id);
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   const loadQuests = async () => {
     try {
       setLoading(true);
@@ -97,11 +106,15 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
       : 'ROYAL OBSIDIAN';
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
+    >
       <motion.div
         initial={{ scale: 0.94, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.94, opacity: 0 }}
+        onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-lg overflow-hidden rounded-[32px] border border-[rgba(0,242,254,0.22)] bg-gradient-to-br from-[#070B14] via-[#0A111E] to-[#04070D] p-6 text-[#F8FAFC] shadow-[0_25px_70px_rgba(0,0,0,0.95)] backdrop-blur-3xl ring-1 ring-white/10"
       >
         {/* Ambient Glow Orbs */}

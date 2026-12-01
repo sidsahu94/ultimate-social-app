@@ -17,7 +17,9 @@ export default function PostActionSheet({ post, isMine, onClose }) {
   const handlePin = async () => {
     try {
       const res = await API.put('/users/pin', { postId: post._id });
-      const isPinned = !!res.data?.data?.pinnedPost;
+      const pinnedId = res.data?.data?.pinnedPost || null;
+      const isPinned = Boolean(pinnedId);
+      window.dispatchEvent(new CustomEvent('user:pinnedPostUpdated', { detail: pinnedId }));
       add(isPinned ? 'Broadcast pinned to top of profile!' : 'Broadcast unpinned', { type: 'success' });
       onClose();
     } catch (e) {

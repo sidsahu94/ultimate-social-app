@@ -78,6 +78,9 @@ exports.endSpace = async (req, res) => {
     space.endedAt = new Date();
     await space.save();
 
+    const io = req.app.get('io') || global.io;
+    if (io) io.to(`space_${space._id}`).emit('space:ended', { spaceId: space._id });
+
     res.json({ success: true, message: 'Space ended successfully' });
   } catch (err) {
     console.error('endSpace error:', err);

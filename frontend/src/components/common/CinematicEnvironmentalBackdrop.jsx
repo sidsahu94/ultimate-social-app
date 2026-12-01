@@ -1,10 +1,11 @@
 // frontend/src/components/common/CinematicEnvironmentalBackdrop.jsx
 import React, { memo } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useTheme } from '../../contexts/ThemeProvider';
 
 function CinematicEnvironmentalBackdrop() {
   const { currentTheme } = useTheme();
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <div 
@@ -19,7 +20,7 @@ function CinematicEnvironmentalBackdrop() {
 
       {/* 2. Dynamic Luminous Auroral Wave Blobs (Hardware Accelerated GPU Gradients) */}
       <motion.div
-        animate={{
+        animate={prefersReducedMotion ? undefined : {
           x: [0, 20, 0],
           y: [0, 15, 0],
           scale: [1, 1.08, 1],
@@ -35,7 +36,7 @@ function CinematicEnvironmentalBackdrop() {
       />
 
       <motion.div
-        animate={{
+        animate={prefersReducedMotion ? undefined : {
           x: [0, -25, 0],
           y: [0, -20, 0],
           scale: [1, 1.1, 1],
@@ -74,7 +75,7 @@ function CinematicEnvironmentalBackdrop() {
           <motion.path
             d="M0,192L60,176C120,160,240,128,360,138.7C480,149,600,203,720,208C840,213,960,171,1080,160C1200,149,1320,171,1380,181.3L1440,192L1440,320L0,320Z"
             fill="url(#silkRibbonGrad)"
-            animate={{
+            animate={prefersReducedMotion ? undefined : {
               y: [0, -10, 0],
               opacity: [0.65, 0.85, 0.65],
             }}
@@ -85,7 +86,7 @@ function CinematicEnvironmentalBackdrop() {
           <motion.path
             d="M0,224L48,202.7C96,181,192,139,288,144C384,149,480,203,576,213.3C672,224,768,192,864,181.3C960,171,1056,181,1152,197.3C1248,213,1344,235,1392,245.3L1440,256L1440,320L0,320Z"
             fill="url(#silkRibbonGrad2)"
-            animate={{
+            animate={prefersReducedMotion ? undefined : {
               y: [0, 8, 0],
               opacity: [0.4, 0.65, 0.4],
             }}

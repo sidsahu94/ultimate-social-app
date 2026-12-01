@@ -1,6 +1,7 @@
 // frontend/src/components/chat/ChatNotesTray.jsx
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import API from '../../services/api';
 import UserAvatar from '../ui/UserAvatar';
 import { FaPlus, FaTimes, FaSmile } from 'react-icons/fa';
@@ -11,11 +12,26 @@ const QUICK_EMOJIS = ['💭', '☕', '🎧', '🚀', '💻', '✨', '🔥', '�
 export default function ChatNotesTray({ onSelectUser }) {
   const { user } = useSelector((s) => s.auth);
   const { add: addToast } = useToast();
+  const navigate = useNavigate();
   const [notes, setNotes] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [noteText, setNoteText] = useState('');
   const [selectedEmoji, setSelectedEmoji] = useState('💭');
   const [saving, setSaving] = useState(false);
+
+  const handleOpenFriendDM = async (friendId) => {
+    if (onSelectUser) {
+      onSelectUser(friendId);
+      return;
+    }
+    try {
+      const res = await API.post('/chat', { participants: [friendId] });
+      const created = res.data?.data || res.data;
+      if (created?._id) navigate(`/chat/${created._id}`);
+    } catch (_) {
+      addToast('Unable to open direct message', { type: 'error' });
+    }
+  };
 
   const myNote = notes.find((n) => String(n._id) === String(user?._id))?.dailyNote || user?.dailyNote;
 
@@ -99,7 +115,7 @@ export default function ChatNotesTray({ onSelectUser }) {
             .map((friend) => (
               <div
                 key={friend._id}
-                onClick={() => onSelectUser && onSelectUser(friend._id)}
+                onClick={() => handleOpenFriendDM(friend._id)}
                 className="flex-shrink-0 flex flex-col items-center cursor-pointer group"
               >
                 <div className="relative mb-1">

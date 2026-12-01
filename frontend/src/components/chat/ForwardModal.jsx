@@ -21,10 +21,16 @@ export default function ForwardModal({ isOpen, onClose, message }) {
       .catch(() => setChats([]));
   }, [isOpen]);
 
-  const getOther = (c) =>
-    c.participants?.find((p) => String(p._id) !== String(myId)) ||
-    c.participants?.[0] ||
-    { name: 'User' };
+  const getOther = (c) => {
+    if (c?.isGroup || c?.isGroupChat) {
+      return { name: c.name || c.chatName || 'Group Chat', avatar: c.avatar || '' };
+    }
+    return (
+      c.participants?.find((p) => String(p._id) !== String(myId)) ||
+      c.participants?.[0] ||
+      { name: 'User' }
+    );
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

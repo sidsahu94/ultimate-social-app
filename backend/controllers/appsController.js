@@ -31,7 +31,7 @@ exports.getEvents = async (req, res) => {
         const adminHost = await User.findOne({ role: 'admin' }).select('_id').lean();
         const hostId = adminHost?._id || req.user?._id;
         if (hostId) {
-          await Event.create([
+          const seedList = [
             {
               host: hostId,
               title: 'Noir Gala 2026: Sovereign Creator Summit',
@@ -59,7 +59,16 @@ exports.getEvents = async (req, res) => {
               image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&auto=format&fit=crop',
               attendees: [hostId],
             },
-          ]);
+          ];
+          await Promise.all(
+            seedList.map((item) =>
+              Event.findOneAndUpdate(
+                { title: item.title },
+                { $setOnInsert: item },
+                { upsert: true }
+              )
+            )
+          );
           events = await Event.find({ date: { $gte: new Date() } })
             .select('title date location description image host attendees createdAt')
             .populate('host', 'name avatar')
@@ -127,11 +136,16 @@ exports.joinEvent = async (req, res) => {
 
 exports.deleteEvent = async (req, res) => {
   try {
-    const event = await Event.findById(req.params.id).select('host').lean();
+    const event = await Event.findById(req.params.id).select('host image').lean();
     if (!event) return res.status(404).json({ success: false, message: 'Not found' });
 
-    if (String(event.host) !== String(req.user._id)) {
+    if (String(event.host) !== String(req.user._id) && req.user.role !== 'admin') {
       return res.status(403).json({ success: false, message: 'Unauthorized' });
+    }
+
+    if (event.image && String(event.image).startsWith('http')) {
+      const { deleteFile } = require('../utils/cloudinary');
+      deleteFile(event.image).catch(() => {});
     }
 
     await Event.findByIdAndDelete(req.params.id);
@@ -201,7 +215,7 @@ exports.getAnalytics = async (req, res) => {
       },
       {
         $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "UTC" } },
           likes: { $sum: { $size: { $ifNull: ["$likes", []] } } },
           views: { $sum: { $ifNull: ["$views", 0] } },
           count: { $sum: 1 }
@@ -216,7 +230,7 @@ exports.getAnalytics = async (req, res) => {
       d.setDate(d.getDate() - i);
       const dateKey = d.toISOString().split('T')[0];
       const entry = statsMap.get(dateKey);
-      chartData.push(entry ? (entry.likes + entry.views || entry.count) : 0);
+      chartData.push(entry ? (entry.likes + entry.views) : 0);
     }
 
     res.json({
@@ -266,6 +280,12 @@ exports.getLeaderboard = async (req, res) => {
         },
       },
       { $unwind: '$userDetails' },
+      {
+        $match: {
+          'userDetails.isDeleted': { $ne: true },
+          'userDetails.role': { $ne: 'banned' },
+        },
+      },
       {
         $project: {
           _id: 0,
@@ -402,6 +422,9 @@ exports.submitScore = async (req, res) => {
     }
 
     console.error('submitScore error:', e);
+    if (e?.code === 11000) {
+      return res.json({ success: true, message: 'Score already recorded', earned: 0 });
+    }
     res.status(500).json({ success: false, message: 'Error saving score' });
   }
 };

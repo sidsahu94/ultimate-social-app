@@ -2,21 +2,35 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
+import Peer from 'simple-peer';
 import { FaMicrophone, FaMicrophoneSlash, FaTimes, FaHeadphones, FaMusic, FaUserFriends } from 'react-icons/fa';
 import UserAvatar from '../ui/UserAvatar';
+import API from '../../services/api';
 import { useSocket } from '../../contexts/SocketContext';
 import { useToast } from '../ui/ToastProvider';
 
 const VISUALIZER_HEIGHTS = [40, 75, 55, 90, 35, 80, 65, 95, 50, 85, 60, 70, 45, 90, 60];
+const ICE_SERVERS = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
 export default function AudioSpace() {
   const user = useSelector((s) => s.auth?.user);
   const [isOpen, setIsOpen] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [speakers, setSpeakers] = useState([]);
+  const [liveSpaces, setLiveSpaces] = useState([]);
+  const [remoteStreams, setRemoteStreams] = useState({});
   const { socket } = useSocket();
   const { add: addToast } = useToast();
   const localStreamRef = useRef(null);
+  const peersRef = useRef(new Map());
+
+  const cleanupPeers = () => {
+    peersRef.current.forEach((p) => {
+      try { p.destroy(); } catch (_) {}
+    });
+    peersRef.current.clear();
+    setRemoteStreams({});
+  };
 
   const stopMicStream = () => {
     if (localStreamRef.current) {
@@ -25,29 +39,104 @@ export default function AudioSpace() {
     }
   };
 
-  // Handle Join/Leave
+  const bindPeerStream = (peerKey, peer) => {
+    peer.on('stream', (remoteStream) => {
+      setRemoteStreams((prev) => ({ ...prev, [peerKey]: remoteStream }));
+    });
+    peer.on('close', () => {
+      peersRef.current.delete(peerKey);
+      setRemoteStreams((prev) => {
+        const next = { ...prev };
+        delete next[peerKey];
+        return next;
+      });
+    });
+    peer.on('error', () => {
+      peersRef.current.delete(peerKey);
+    });
+  };
+
+  const connectPeer = (targetSocketId, initiator) => {
+    if (!targetSocketId || targetSocketId === socket?.id || peersRef.current.has(targetSocketId)) return null;
+    const peer = new Peer({
+      initiator,
+      trickle: false,
+      config: ICE_SERVERS,
+      ...(localStreamRef.current ? { stream: localStreamRef.current } : {}),
+    });
+    peer.on('signal', (signal) => {
+      socket?.emit('lounge:signal', { to: targetSocketId, signal });
+    });
+    bindPeerStream(targetSocketId, peer);
+    peersRef.current.set(targetSocketId, peer);
+    return peer;
+  };
+
+  // Handle Join/Leave & WebRTC audio lounge signaling
   useEffect(() => {
     if (!socket || !user) return undefined;
 
     if (isOpen) {
       socket.emit('lounge:join');
+      API.get('/spaces')
+        .then((res) => {
+          const list = res.data?.spaces || res.data?.data || res.data || [];
+          if (Array.isArray(list)) setLiveSpaces(list.slice(0, 3));
+        })
+        .catch(() => {});
 
       const onUpdate = (users) => {
         setSpeakers(Array.isArray(users) ? users : []);
       };
+      const onUserJoined = (joined) => {
+        if (joined?.socketId && joined.socketId !== socket.id && localStreamRef.current) {
+          connectPeer(joined.socketId, true);
+        }
+      };
+      const onUserLeft = (leftUserId) => {
+        setSpeakers((prev) => {
+          const leftEntry = prev.find((s) => String(s._id) === String(leftUserId));
+          if (leftEntry?.socketId && peersRef.current.has(leftEntry.socketId)) {
+            try { peersRef.current.get(leftEntry.socketId).destroy(); } catch (_) {}
+            peersRef.current.delete(leftEntry.socketId);
+          }
+          return prev;
+        });
+      };
+      const onSignal = ({ signal, from }) => {
+        if (!from || !signal) return;
+        let peer = peersRef.current.get(from);
+        if (!peer) {
+          peer = connectPeer(from, false);
+        }
+        try { peer?.signal(signal); } catch (_) {}
+      };
+      const onSpaceEnded = ({ spaceId }) => {
+        setLiveSpaces((prev) => prev.filter((s) => String(s._id) !== String(spaceId)));
+      };
+
       socket.on('lounge:update', onUpdate);
+      socket.on('lounge:user_joined', onUserJoined);
+      socket.on('lounge:user_left', onUserLeft);
+      socket.on('lounge:signal', onSignal);
+      socket.on('space:ended', onSpaceEnded);
 
       return () => {
+        cleanupPeers();
         stopMicStream();
         setIsMuted(true);
         socket.emit('lounge:leave');
         socket.off('lounge:update', onUpdate);
+        socket.off('lounge:user_joined', onUserJoined);
+        socket.off('lounge:user_left', onUserLeft);
+        socket.off('lounge:signal', onSignal);
+        socket.off('space:ended', onSpaceEnded);
       };
     }
     return undefined;
   }, [isOpen, socket, user]);
 
-  // Handle Mute Toggle with live microphone capture
+  // Handle Mute Toggle with live microphone capture + peer broadcast
   const toggleMute = async () => {
     if (isMuted) {
       try {
@@ -55,6 +144,15 @@ export default function AudioSpace() {
         localStreamRef.current = stream;
         setIsMuted(false);
         socket?.emit('lounge:toggle_mute', { isMuted: false });
+        speakers.forEach((s) => {
+          if (s.socketId && s.socketId !== socket?.id) {
+            if (peersRef.current.has(s.socketId)) {
+              try { peersRef.current.get(s.socketId).addStream(stream); } catch (_) {}
+            } else {
+              connectPeer(s.socketId, true);
+            }
+          }
+        });
       } catch (_) {
         addToast('Microphone permission denied', { type: 'error' });
       }
@@ -69,6 +167,16 @@ export default function AudioSpace() {
 
   return (
     <>
+      {Object.entries(remoteStreams).map(([peerId, stream]) => (
+        <audio
+          key={peerId}
+          autoPlay
+          playsInline
+          ref={(el) => {
+            if (el && el.srcObject !== stream) el.srcObject = stream;
+          }}
+        />
+      ))}
       {/* Floating Trigger (positioned cleanly above mobile bottom dock) */}
       <motion.button 
         whileHover={{ scale: 1.1 }}
@@ -110,6 +218,28 @@ export default function AudioSpace() {
               </div>
               <button onClick={() => setIsOpen(false)} className="bg-[#0A111E] p-2.5 rounded-full hover:bg-white/10 text-[#CBD5E1] border border-white/10 transition"><FaTimes /></button>
             </div>
+
+            {/* Active Creator Spaces */}
+            {liveSpaces.length > 0 && (
+              <div className="mb-4 flex flex-wrap gap-2">
+                {liveSpaces.map((sp) => (
+                  <button
+                    key={sp._id}
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await API.post(`/spaces/${sp._id}/join`);
+                        socket?.emit('space:join', { spaceId: sp._id, user });
+                        addToast(`Joined ${sp.title}`, { type: 'success' });
+                      } catch (_) {}
+                    }}
+                    className="rounded-full border border-[#00F2FE]/30 bg-[#00F2FE]/10 px-3 py-1 text-[11px] font-bold text-[#00F2FE] hover:bg-[#00F2FE]/20 transition"
+                  >
+                    🎙️ {sp.title}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* Visualizer */}
             <div className="flex items-center justify-center gap-1.5 h-8 mb-6 opacity-60">

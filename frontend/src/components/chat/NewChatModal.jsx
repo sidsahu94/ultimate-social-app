@@ -72,7 +72,7 @@ export default function NewChatModal({ isOpen, onClose, onUserSelect }) {
               <UserAvatar src={u.avatar} name={u.name} className="h-10 w-10" />
               <div className="min-w-0">
                 <div className="truncate font-semibold text-[#F8FAFC]">{u.name}</div>
-                <div className="truncate text-xs text-[#CBD5E1]/60">@{u.email?.split('@')[0] || 'user'}</div>
+                <div className="truncate text-xs text-[#CBD5E1]/60">@{u.username || u.email?.split('@')[0] || 'member'}</div>
               </div>
             </button>
           ))}

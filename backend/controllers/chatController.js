@@ -30,7 +30,7 @@ const messagePopulate = [
   { path: 'sender', select: 'name avatar' },
   {
     path: 'replyTo',
-    select: 'content sender isEncrypted media audio',
+    select: 'content sender isEncrypted media audio deletedAt',
     populate: { path: 'sender', select: 'name avatar' },
   },
 ];
@@ -79,6 +79,10 @@ exports.createChat = async (req, res) => {
       return res.status(400).json({ message: 'Need at least 2 members' });
     }
 
+    if (isGroup && !name) {
+      return res.status(400).json({ message: 'Group name is required' });
+    }
+
     const otherMembers = memberIds.filter((id) => id !== String(req.user._id));
     const [me, targets] = await Promise.all([
       User.findById(req.user._id).select('blockedUsers'),
@@ -88,6 +92,13 @@ exports.createChat = async (req, res) => {
     for (const t of targets) {
       if (me?.blockedUsers?.map(String).includes(String(t._id)) || t.blockedUsers?.map(String).includes(String(me._id))) {
         return res.status(403).json({ message: 'You cannot chat with this user (Blocked).' });
+      }
+      if (isGroup) {
+        for (const otherT of targets) {
+          if (String(otherT._id) !== String(t._id) && t.blockedUsers?.map(String).includes(String(otherT._id))) {
+            return res.status(403).json({ message: 'Two selected members have blocked each other.' });
+          }
+        }
       }
     }
 
@@ -223,6 +234,51 @@ exports.sendMessage = async (req, res) => {
       return res.status(403).json({ message: 'Not allowed' });
     }
 
+    // Enforce mutual block check even on existing 1-on-1 threads
+    if (!chat.isGroup && !chat.isGroupChat) {
+      const otherPid = (chat.participants || []).map(toIdString).find((pid) => pid !== String(req.user._id));
+      if (otherPid) {
+        const [meDoc, peerDoc] = await Promise.all([
+          User.findById(req.user._id).select('blockedUsers').lean(),
+          User.findById(otherPid).select('blockedUsers').lean(),
+        ]);
+        if (
+          (meDoc?.blockedUsers || []).map(String).includes(otherPid) ||
+          (peerDoc?.blockedUsers || []).map(String).includes(String(req.user._id))
+        ) {
+          return res.status(403).json({ message: 'You cannot send messages to this user (Blocked).' });
+        }
+      }
+    }
+
+    const isGroupAdmin =
+      (chat.admins || []).map(toIdString).includes(String(req.user._id)) ||
+      String(req.user.role) === 'admin';
+
+    if (chat.isGroup && chat.announcementsOnly && !isGroupAdmin) {
+      return res.status(403).json({ message: 'This group is set to Admin-Only Announcements.' });
+    }
+
+    if (chat.isGroup && chat.slowModeSeconds > 0 && !isGroupAdmin) {
+      try {
+        const redisClient = require('../config/redis');
+        const slowKey = `slowmode:${chatId}:${req.user._id}`;
+        const blockedUntil = await redisClient.get(slowKey);
+        if (blockedUntil) {
+          const secsLeft = Math.max(1, Math.ceil((Number(blockedUntil) - Date.now()) / 1000));
+          return res.status(429).json({
+            message: `Slow mode active. Please wait ${secsLeft}s before sending again.`,
+            retryAfter: secsLeft,
+          });
+        }
+        await redisClient.setEx(
+          slowKey,
+          String(Date.now() + chat.slowModeSeconds * 1000),
+          chat.slowModeSeconds
+        );
+      } catch (_) {}
+    }
+
     const {
       content = '',
       media = null,
@@ -256,19 +312,25 @@ exports.sendMessage = async (req, res) => {
       pollOptions,
     });
 
-    const updateOps = {
-      $set: { lastMessage: message._id, updatedAt: new Date() },
-      $inc: {},
-    };
-
+    const incOps = {};
     chat.participants.forEach((p) => {
       const pid = toIdString(p);
-      if (pid && pid !== String(req.user._id)) {
-        updateOps.$inc[`unread.${pid}`] = 1;
+      if (isValidId(pid) && pid !== String(req.user._id)) {
+        incOps[`unread.${pid}`] = 1;
       }
     });
 
-    await Chat.findByIdAndUpdate(chatId, updateOps);
+    const updateQuery = {
+      $set: { lastMessage: message._id, updatedAt: new Date() },
+      ...(Object.keys(incOps).length > 0 ? { $inc: incOps } : {}),
+    };
+
+    try {
+      await Chat.findByIdAndUpdate(chatId, updateQuery);
+    } catch (_) {
+      // Repair corrupted null unread map and retry increment
+      await Chat.updateOne({ _id: chatId }, { $set: { unread: {}, lastMessage: message._id, updatedAt: new Date() } });
+    }
 
     const populatedMsg = await Message.findById(message._id).populate(messagePopulate);
 
@@ -395,6 +457,7 @@ exports.togglePin = async (req, res) => {
     const exists = chat.pinnedMessages.map(String).includes(String(messageId));
     if (exists) {
       chat.pinnedMessages = chat.pinnedMessages.filter((id) => String(id) !== String(messageId));
+      await Message.findByIdAndUpdate(messageId, { isPinned: false });
     } else {
       chat.pinnedMessages.push(messageId);
       await Message.findByIdAndUpdate(messageId, { isPinned: true });
@@ -405,6 +468,8 @@ exports.togglePin = async (req, res) => {
 
     await emitToChat(req, updated, 'chat:pinned', {
       chatId,
+      messageId,
+      isPinned: !exists,
       pinnedMessages: updated.pinnedMessages,
     });
 
@@ -442,6 +507,71 @@ exports.updateGroupDetails = async (req, res) => {
   }
 };
 
+exports.updateGroupSettings = async (req, res) => {
+  try {
+    const { chatId } = req.params;
+    const chat = await Chat.findById(chatId);
+    if (!chat) return res.status(404).json({ message: 'Chat not found' });
+    if (!ensureParticipant(chat, req.user._id) || !chat.isGroup) return res.status(403).json({ message: 'Not allowed' });
+
+    if (!chat.admins.map(String).includes(String(req.user._id)) && String(req.user.role) !== 'admin') {
+      return res.status(403).json({ message: 'Admins only' });
+    }
+
+    if (req.body.slowModeSeconds !== undefined) {
+      const secs = Math.max(0, Math.min(300, Number(req.body.slowModeSeconds) || 0));
+      chat.slowModeSeconds = secs;
+    }
+    if (typeof req.body.announcementsOnly === 'boolean') {
+      chat.announcementsOnly = req.body.announcementsOnly;
+    }
+
+    await chat.save();
+    const updated = await Chat.findById(chatId).populate(chatPopulate);
+    await emitToChat(req, updated, 'chat:updated', updated);
+    res.json({ success: true, data: updated });
+  } catch (err) {
+    console.error('updateGroupSettings error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+exports.reactToMessage = async (req, res) => {
+  try {
+    const { chatId, messageId } = req.params;
+    const emoji = String(req.body.emoji || '❤️').slice(0, 8);
+    const chat = await findChatOrFail(chatId, req.user._id, res);
+    if (!chat) return;
+
+    const msg = await Message.findOne({ _id: messageId, chat: chatId });
+    if (!msg) return res.status(404).json({ message: 'Message not found' });
+
+    msg.reactions = msg.reactions || [];
+    const uid = String(req.user._id);
+    const existingIdx = msg.reactions.findIndex((r) => String(r.by) === uid);
+    if (existingIdx > -1) {
+      if (msg.reactions[existingIdx].emoji === emoji) {
+        msg.reactions.splice(existingIdx, 1);
+      } else {
+        msg.reactions[existingIdx].emoji = emoji;
+      }
+    } else {
+      msg.reactions.push({ by: req.user._id, emoji });
+    }
+    await msg.save();
+
+    await emitToChat(req, chat, 'message:reacted', {
+      chatId,
+      messageId,
+      reactions: msg.reactions,
+    });
+    res.json({ success: true, reactions: msg.reactions });
+  } catch (err) {
+    console.error('reactToMessage error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
 exports.manageMembers = async (req, res) => {
   try {
     const { chatId } = req.params;
@@ -462,6 +592,19 @@ exports.manageMembers = async (req, res) => {
     }
 
     if (action === 'add') {
+      const [meDoc, targetDoc] = await Promise.all([
+        User.findById(req.user._id).select('blockedUsers').lean(),
+        User.findById(userId).select('blockedUsers isDeleted role').lean(),
+      ]);
+      if (!targetDoc || targetDoc.isDeleted || targetDoc.role === 'banned') {
+        return res.status(404).json({ message: 'Target user unavailable' });
+      }
+      if (
+        (meDoc?.blockedUsers || []).map(String).includes(String(userId)) ||
+        (targetDoc.blockedUsers || []).map(String).includes(String(req.user._id))
+      ) {
+        return res.status(403).json({ message: 'Cannot add blocked user to group' });
+      }
       if (!chat.participants.map(toIdString).includes(String(userId))) chat.participants.push(userId);
     } else if (action === 'remove') {
       chat.participants = chat.participants.filter((id) => toIdString(id) !== String(userId));
@@ -481,6 +624,10 @@ exports.manageMembers = async (req, res) => {
     await chat.save();
     const updated = await Chat.findById(chatId).populate(chatPopulate);
     await emitToChat(req, updated, 'chat:updated', updated);
+    if (action === 'remove') {
+      const io = req.app.get('io') || global.io;
+      if (io) io.to(String(userId)).emit('chat:removed', { chatId });
+    }
     res.json({ success: true, data: updated });
   } catch (err) {
     console.error('manageMembers error:', err);
@@ -497,6 +644,9 @@ exports.leaveGroup = async (req, res) => {
 
     chat.participants = chat.participants.filter((id) => toIdString(id) !== String(req.user._id));
     chat.admins = chat.admins.filter((id) => toIdString(id) !== String(req.user._id));
+
+    const io = req.app.get('io') || global.io;
+    if (io) io.to(String(req.user._id)).emit('chat:removed', { chatId });
 
     if (chat.participants.length === 0) {
       await Chat.findByIdAndDelete(chatId);
@@ -601,6 +751,7 @@ exports.deleteChat = async (req, res) => {
       return res.status(403).json({ message: 'Not allowed' });
     }
 
+    await emitToChat(req, chat, 'chat:deleted', { chatId });
     await Message.deleteMany({ chat: chatId });
     await Chat.findByIdAndDelete(chatId);
     res.json({ success: true, message: 'Chat deleted' });
@@ -620,13 +771,31 @@ exports.toggleEphemeral = async (req, res) => {
       return res.status(403).json({ message: 'Not allowed' });
     }
 
+    const auditParts = [];
     if (typeof ephemeralDuration === 'number') {
       chat.ephemeralDuration = Math.max(0, ephemeralDuration);
+      auditParts.push(
+        chat.ephemeralDuration > 0
+          ? `Disappearing messages set to ${chat.ephemeralDuration}s`
+          : 'Disappearing messages turned off'
+      );
     }
     if (typeof isSecret === 'boolean') {
       chat.isSecret = isSecret;
+      auditParts.push(isSecret ? 'Secret encryption enabled' : 'Secret encryption disabled');
     }
     await chat.save();
+
+    if (auditParts.length > 0) {
+      const sysMsg = await Message.create({
+        chat: chatId,
+        sender: req.user._id,
+        type: 'system',
+        isSystem: true,
+        content: `${req.user.name || 'Member'}: ${auditParts.join(' • ')}`,
+      });
+      await emitToChat(req, chat, 'receiveMessage', { chatId, message: sysMsg });
+    }
 
     await emitToChat(req, chat, 'chatSettingsUpdated', {
       chatId,

@@ -15,15 +15,21 @@ export default function UpdateNotificationBanner() {
       localStorage.setItem('socialverse_app_version', APP_CURRENT_VERSION);
     } catch (_) {}
 
+    let reg = null;
+    let onUpdateFound = null;
+    let cancelled = false;
+
     // 2. Listen to genuine Service Worker updates in the background without forcing reloads
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.ready.then((registration) => {
+        if (cancelled) return;
+        reg = registration;
         // If there's already a waiting worker and user hasn't dismissed this session
         if (registration.waiting && !sessionStorage.getItem('dismissed_update')) {
           setShowUpdate(true);
         }
 
-        registration.addEventListener('updatefound', () => {
+        onUpdateFound = () => {
           const newWorker = registration.installing;
           if (newWorker) {
             newWorker.addEventListener('statechange', () => {
@@ -36,9 +42,17 @@ export default function UpdateNotificationBanner() {
               }
             });
           }
-        });
+        };
+        registration.addEventListener('updatefound', onUpdateFound);
       });
     }
+
+    return () => {
+      cancelled = true;
+      if (reg && onUpdateFound) {
+        reg.removeEventListener('updatefound', onUpdateFound);
+      }
+    };
   }, []);
 
   const handleApplyUpdate = async () => {
@@ -58,15 +72,19 @@ export default function UpdateNotificationBanner() {
         await Promise.all(precacheNames.map((name) => caches.delete(name)));
       }
 
-      // Tell waiting service worker to activate immediately
+      // Tell waiting service worker to activate immediately and await controllerchange
       if ('serviceWorker' in navigator) {
         const registration = await navigator.serviceWorker.getRegistration();
         if (registration && registration.waiting) {
+          const reloaded = new Promise((resolve) => {
+            navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true });
+            setTimeout(resolve, 1500);
+          });
           registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+          await reloaded;
         }
       }
 
-      // Smooth clean reload once
       window.location.reload();
     } catch (err) {
       console.warn('Update apply fallback:', err);

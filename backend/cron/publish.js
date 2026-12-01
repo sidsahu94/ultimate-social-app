@@ -42,6 +42,40 @@ const publishScheduledPosts = async () => {
           io.to(authorId).emit('post:published', p);
         }
       }
+
+      if (p.isDrop && Array.isArray(p.remindedBy) && p.remindedBy.length > 0) {
+        try {
+          const Notification = require('../models/Notification');
+          const { sendPushToUser } = require('../controllers/notificationsController');
+          const authorName = p.user?.name || 'Creator';
+          const dropMsg = `🔥 ${authorName}'s scheduled drop is now LIVE!`;
+          await Notification.insertMany(
+            p.remindedBy.map((uid) => ({
+              recipient: uid,
+              sender: p.user?._id || p.user,
+              type: 'system',
+              message: dropMsg,
+              data: { postId: p._id, link: `/post/${p._id}` },
+            })),
+            { ordered: false }
+          ).catch(() => {});
+          for (const uid of p.remindedBy) {
+            if (io) {
+              io.to(String(uid)).emit('notification', {
+                type: 'system',
+                message: dropMsg,
+                data: { postId: p._id, link: `/post/${p._id}` },
+                createdAt: new Date(),
+              });
+            }
+            sendPushToUser(String(uid), {
+              title: 'Creator Drop Live!',
+              body: dropMsg,
+              url: `/post/${p._id}`,
+            }).catch(() => {});
+          }
+        } catch (_) {}
+      }
     }
   } catch (err) {
     console.error('Error publishing scheduled posts:', err);

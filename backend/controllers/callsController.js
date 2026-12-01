@@ -108,10 +108,17 @@ exports.handleCallSockets = (io, socket) => {
   const activeProducers = new Map();
   const activeConsumers = new Map();
 
-  socket.on('join-socket-room', ({ roomId }) => {
+  socket.on('join-socket-room', async ({ roomId }) => {
     if (!roomId) return;
-    currentRoomId = roomId;
-    socket.join(roomId);
+    try {
+      const uid = socket.user?._id || socket.userId;
+      if (uid) {
+        const isMember = await ActiveCall.exists({ roomId, participants: uid });
+        if (!isMember) return;
+      }
+      currentRoomId = roomId;
+      socket.join(roomId);
+    } catch (_) {}
   });
 
   socket.on('getRouterRtpCapabilities', (callback = () => {}) => {
