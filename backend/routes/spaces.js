@@ -7,6 +7,10 @@ const spacesController = require('../controllers/spacesController');
 router.get('/', protect, spacesController.getActiveSpaces);
 router.post('/', protect, spacesController.createSpace);
 router.get('/:id', protect, spacesController.getSpaceById);
+router.post('/:id/join', protect, spacesController.joinSpace);
+router.post('/:id/leave', protect, spacesController.leaveSpace);
+router.post('/:id/hand', protect, spacesController.raiseHand);
+router.post('/:id/promote/:userId', protect, spacesController.promoteSpeaker);
 router.post('/:id/end', protect, spacesController.endSpace);
 
 module.exports = router;

@@ -66,6 +66,7 @@ router.post('/decline-request/:id', protect, userController.declineFollowRequest
 // Get Lists
 router.get('/:id/followers', optionalAuth, userController.getFollowers);
 router.get('/:id/following', optionalAuth, userController.getFollowing);
+router.get('/:id/supporters', optionalAuth, userController.getTopSupporters);
 router.put('/pin', protect, userController.pinPost); 
 
 // ==========================================

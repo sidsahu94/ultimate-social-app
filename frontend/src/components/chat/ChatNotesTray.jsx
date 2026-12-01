@@ -43,12 +43,13 @@ export default function ChatNotesTray({ onSelectUser }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [showModal]);
 
-  const handleSaveNote = async () => {
-    if (!noteText.trim() && !myNote?.text) return;
+  const handleSaveNote = async (overrideText = null) => {
+    const finalText = typeof overrideText === 'string' ? overrideText : noteText;
+    if (!finalText.trim() && !myNote?.text) return;
     setSaving(true);
     try {
-      await API.put('/users/note', { text: noteText, emoji: selectedEmoji });
-      addToast(noteText ? '24h Thought shared with friends!' : 'Note removed', { type: 'success' });
+      await API.put('/users/note', { text: finalText, emoji: selectedEmoji });
+      addToast(finalText.trim() ? '24h Thought shared with friends!' : 'Note removed', { type: 'success' });
       setShowModal(false);
       setNoteText('');
       loadNotes();
@@ -182,7 +183,7 @@ export default function ChatNotesTray({ onSelectUser }) {
                   type="button"
                   onClick={() => {
                     setNoteText('');
-                    handleSaveNote();
+                    handleSaveNote('');
                   }}
                   className="px-4 py-2.5 rounded-xl border border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs font-bold transition"
                 >
@@ -192,7 +193,7 @@ export default function ChatNotesTray({ onSelectUser }) {
               <button
                 type="button"
                 disabled={saving}
-                onClick={handleSaveNote}
+                onClick={() => handleSaveNote()}
                 className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#0F766E] text-white text-xs font-bold shadow-lg hover:opacity-95 transition disabled:opacity-50"
               >
                 {saving ? 'Saving...' : 'Share Note'}

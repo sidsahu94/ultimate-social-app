@@ -1,5 +1,5 @@
 // frontend/src/components/events/CreateEventModal.jsx
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { motion } from 'framer-motion';
 import { FaTimes, FaCalendarAlt, FaMapMarkerAlt, FaImage, FaSpinner } from 'react-icons/fa';
@@ -8,8 +8,19 @@ import { useToast } from '../ui/ToastProvider';
 export default function CreateEventModal({ isOpen, onClose, onCreated }) {
   const [form, setForm] = useState({ title: '', date: '', location: '', description: '' });
   const [file, setFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const { add } = useToast();
+
+  useEffect(() => {
+    if (!file) {
+      setPreviewUrl('');
+      return undefined;
+    }
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
 
   if (!isOpen) return null;
 
@@ -60,8 +71,8 @@ export default function CreateEventModal({ isOpen, onClose, onCreated }) {
                 flex flex-col items-center justify-center w-full h-32 rounded-2xl border-2 border-dashed cursor-pointer transition-all overflow-hidden
                 ${file ? 'border-[#00F2FE] bg-black/30' : 'border-white/20 bg-[#0A111E] hover:border-white/40'}
             `}>
-                {file ? (
-                    <img src={URL.createObjectURL(file)} className="h-full w-full object-cover opacity-80" alt="preview" />
+                {file && previewUrl ? (
+                    <img src={previewUrl} className="h-full w-full object-cover opacity-80" alt="preview" />
                 ) : (
                     <div className="flex flex-col items-center text-[#A5A9BB]">
                         <FaImage size={24} className="mb-2 text-[#00F2FE]" />

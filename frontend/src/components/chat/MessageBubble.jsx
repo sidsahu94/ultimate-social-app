@@ -66,9 +66,13 @@ export default function MessageBubble({ message, isMe, onReply, onDelete, onEdit
 
   const renderText = (text) => {
     if (!text) return null;
-    const urlRegex = /(https?:\/\/[^\s]+)/g;
-    return text.split(urlRegex).map((part, i) =>
-      urlRegex.test(part) ? (
+    if (message?.deletedAt || text === '[deleted]') {
+      return <span className="italic opacity-60">This message was deleted</span>;
+    }
+    const urlSplitRegex = /(https?:\/\/[^\s]+)/g;
+    const isUrlRegex = /^https?:\/\/[^\s]+$/;
+    return text.split(urlSplitRegex).map((part, i) =>
+      isUrlRegex.test(part) ? (
         <a
           key={i}
           href={part}

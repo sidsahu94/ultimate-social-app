@@ -11,7 +11,7 @@ const mongoose = require('mongoose');
  */
 exports.create = async (req, res) => {
   try {
-    const { text, audio } = req.body; // Supports voice comments (audio URL)
+    const { text, audio, parentComment = null } = req.body; // Supports voice comments & nested replies
     
     // Validation: Must have text OR audio
     if (!text?.trim() && !audio) {
@@ -32,14 +32,23 @@ exports.create = async (req, res) => {
 
     if (!post) return res.status(404).json({ message: "Post or Reel not found" });
 
+    let validParent = null;
+    if (parentComment && mongoose.Types.ObjectId.isValid(parentComment)) {
+      validParent = await Comment.findById(parentComment);
+    }
+
     // 1. Create Comment (Standalone Document)
-    // We do NOT push this ID into the Post document array to ensure scalability.
     const comment = await Comment.create({
       post: post._id,
       user: req.user._id,
       text: text?.trim(),
-      audio
+      audio,
+      parentComment: validParent ? validParent._id : null,
     });
+
+    if (validParent) {
+      await Comment.findByIdAndUpdate(validParent._id, { $inc: { repliesCount: 1 } });
+    }
 
     // 2. 🔥 Scalable: Increment Count Only (Atomic Operation)
     if (!isReel) {
@@ -69,6 +78,14 @@ exports.create = async (req, res) => {
         type: 'comment',
         data: { postId: post._id, commentId: comment._id },
         message: `${req.user.name} commented on your post`
+      });
+    }
+    if (validParent && String(validParent.user) !== String(req.user._id) && String(validParent.user) !== String(post.user)) {
+      await createNotification(req, {
+        toUser: validParent.user,
+        type: 'comment',
+        data: { postId: post._id, commentId: comment._id },
+        message: `${req.user.name} replied to your comment`
       });
     }
 
@@ -135,11 +152,18 @@ exports.remove = async (req, res) => {
     }
 
     await comment.deleteOne();
+    if (comment.parentComment) {
+      await Comment.findByIdAndUpdate(comment.parentComment, { $inc: { repliesCount: -1 } });
+    }
     
-    // 🔥 Scalable: Decrement Count Atomically
-    await Post.findByIdAndUpdate(comment.post, { 
+    // Decrement Count Atomically on Post OR Reel
+    const updatedPost = await Post.findByIdAndUpdate(comment.post, { 
         $inc: { commentsCount: -1, score: -2 }
     });
+    if (!updatedPost) {
+      const Reel = require('../models/Reel');
+      await Reel.findByIdAndUpdate(comment.post, { $inc: { commentsCount: -1 } });
+    }
 
     // Notify clients to remove the comment from UI
     const io = req.app.get("io");

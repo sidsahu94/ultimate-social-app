@@ -56,5 +56,22 @@ module.exports = {
     try {
       await redisClient.set(key, value);
     } catch {}
-  }
+  },
+
+  setEx: async (key, value, ttlSeconds = 60) => {
+    if (!redisClient) return;
+    try {
+      const payload = typeof value === 'string' ? value : JSON.stringify(value);
+      await redisClient.set(key, payload, { EX: ttlSeconds });
+    } catch {}
+  },
+
+  del: async (key) => {
+    if (!redisClient) return;
+    try {
+      await redisClient.del(key);
+    } catch {}
+  },
+
+  isReady: () => Boolean(redisClient && redisClient.isOpen),
 };

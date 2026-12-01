@@ -68,12 +68,15 @@ export default function EditPostModal({ isOpen, onClose, post, onUpdated }) {
       newFiles.forEach(f => fd.append('media', f));
       mediaToRemove.forEach(url => fd.append('imagesToRemove', url));
 
-      await API.put(`/posts/${post._id}`, fd, { 
+      const res = await API.put(`/posts/${post._id}`, fd, { 
           headers: { 'Content-Type': 'multipart/form-data' } 
       });
-      
+      const updatedPost = res.data?.data || res.data;
+      if (updatedPost?._id) {
+        window.dispatchEvent(new CustomEvent('post:updated', { detail: updatedPost }));
+      }
       add('Post updated successfully', { type: 'success' });
-      if (onUpdated) onUpdated();
+      if (onUpdated) onUpdated(updatedPost);
       onClose();
     } catch (e) {
       add(e.userMessage || 'Failed to update post', { type: 'error' });

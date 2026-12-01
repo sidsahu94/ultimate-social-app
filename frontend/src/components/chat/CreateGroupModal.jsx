@@ -3,8 +3,10 @@ import React, { useState } from 'react';
 import API from '../../services/api';
 import { motion } from 'framer-motion';
 import { FaUsers, FaSearch, FaCheck, FaTimes } from 'react-icons/fa';
+import { useToast } from '../ui/ToastProvider';
 
 export default function CreateGroupModal({ isOpen, onClose, onCreated }) {
+  const { add: addToast } = useToast();
   const [name, setName] = useState('');
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -15,7 +17,7 @@ export default function CreateGroupModal({ isOpen, onClose, onCreated }) {
     if (q.length > 2) {
       try {
         const r = await API.get(`/users/search?q=${encodeURIComponent(q)}`);
-        setResults(r.data.users || r.data.data || r.data || []);
+        setResults(r.data?.data?.users || r.data?.users || r.data?.data || r.data || []);
       } catch (_) {
         setResults([]);
       }
@@ -46,7 +48,7 @@ export default function CreateGroupModal({ isOpen, onClose, onCreated }) {
       setResults([]);
       setSelected([]);
     } catch (e) {
-      alert(e.response?.data?.message || 'Failed to create group');
+      addToast(e.response?.data?.message || 'Failed to create group', { type: 'error' });
     }
   };
 

@@ -1,54 +1,80 @@
 // src/components/chat/AudioSpace.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaMicrophone, FaMicrophoneSlash, FaTimes, FaHeadphones, FaMusic, FaUserFriends } from 'react-icons/fa';
 import UserAvatar from '../ui/UserAvatar';
-import { useSocket } from '../../contexts/SocketContext'; // Access global socket
+import { useSocket } from '../../contexts/SocketContext';
+import { useToast } from '../ui/ToastProvider';
 
 const VISUALIZER_HEIGHTS = [40, 75, 55, 90, 35, 80, 65, 95, 50, 85, 60, 70, 45, 90, 60];
 
 export default function AudioSpace() {
+  const user = useSelector((s) => s.auth?.user);
   const [isOpen, setIsOpen] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
-  const [speakers, setSpeakers] = useState([]); // Real users list
+  const [speakers, setSpeakers] = useState([]);
   const { socket } = useSocket();
+  const { add: addToast } = useToast();
+  const localStreamRef = useRef(null);
+
+  const stopMicStream = () => {
+    if (localStreamRef.current) {
+      localStreamRef.current.getTracks().forEach((t) => t.stop());
+      localStreamRef.current = null;
+    }
+  };
 
   // Handle Join/Leave
   useEffect(() => {
-    if (!socket) return;
+    if (!socket || !user) return undefined;
 
     if (isOpen) {
-        // 1. Join Room
-        socket.emit('lounge:join');
+      socket.emit('lounge:join');
 
-        // 2. Listen for updates
-        const onUpdate = (users) => {
-            setSpeakers(users);
-        };
-        socket.on('lounge:update', onUpdate);
+      const onUpdate = (users) => {
+        setSpeakers(Array.isArray(users) ? users : []);
+      };
+      socket.on('lounge:update', onUpdate);
 
-        return () => {
-            socket.emit('lounge:leave'); // Leave on close
-            socket.off('lounge:update', onUpdate);
-        };
+      return () => {
+        stopMicStream();
+        setIsMuted(true);
+        socket.emit('lounge:leave');
+        socket.off('lounge:update', onUpdate);
+      };
     }
-  }, [isOpen, socket]);
+    return undefined;
+  }, [isOpen, socket, user]);
 
-  // Handle Mute Toggle
-  const toggleMute = () => {
-      const newState = !isMuted;
-      setIsMuted(newState);
-      socket.emit('lounge:toggle_mute', { isMuted: newState });
+  // Handle Mute Toggle with live microphone capture
+  const toggleMute = async () => {
+    if (isMuted) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        localStreamRef.current = stream;
+        setIsMuted(false);
+        socket?.emit('lounge:toggle_mute', { isMuted: false });
+      } catch (_) {
+        addToast('Microphone permission denied', { type: 'error' });
+      }
+    } else {
+      stopMicStream();
+      setIsMuted(true);
+      socket?.emit('lounge:toggle_mute', { isMuted: true });
+    }
   };
+
+  if (!user) return null;
 
   return (
     <>
-      {/* Floating Trigger */}
+      {/* Floating Trigger (positioned cleanly above mobile bottom dock) */}
       <motion.button 
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-24 right-4 md:right-8 w-14 h-14 bg-gradient-to-r from-[#1D4ED8] via-[#0F766E] to-[#00F2FE] rounded-full flex items-center justify-center text-white shadow-[0_8px_30px_rgba(29,78,216,0.4)] z-40 border-2 border-white/20 group"
+        className="fixed bottom-36 md:bottom-8 right-4 md:right-8 w-14 h-14 bg-gradient-to-r from-[#1D4ED8] via-[#0F766E] to-[#00F2FE] rounded-full flex items-center justify-center text-white shadow-[0_8px_30px_rgba(29,78,216,0.4)] z-40 border-2 border-white/20 group"
       >
         {isOpen ? <FaMusic className="animate-spin text-[#F4D49A]" /> : <FaHeadphones className="text-xl text-[#F7F7FC] group-hover:scale-110 transition-transform" />}
         {/* Live Count Badge */}
@@ -132,10 +158,6 @@ export default function AudioSpace() {
           </motion.div>
         )}
       </AnimatePresence>
-      <style>{`
-        @keyframes music-bar { 0%, 100% { height: 20%; } 50% { height: 100%; } }
-        .animate-music-bar { animation: music-bar 0.8s ease-in-out infinite; }
-      `}</style>
     </>
   );
 }

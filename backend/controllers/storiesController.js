@@ -24,6 +24,10 @@ exports.createStory = async (req, res) => {
         const uploadResult = await cloudinaryUtil.uploads(req.file.path);
         mediaUrl = uploadResult.secure_url;
       } catch (uploadErr) {
+        if (process.env.NODE_ENV === 'production') {
+          try { if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path); } catch (_) {}
+          return res.status(503).json({ success: false, message: 'Media Storage Unavailable' });
+        }
         console.warn('Cloudinary story upload fallback to local:', uploadErr.message);
         mediaUrl = `/uploads/${path.basename(req.file.path)}`;
         isLocal = true;
@@ -32,31 +36,19 @@ exports.createStory = async (req, res) => {
     }
 
     if (!mediaUrl) {
-      const escapeXml = (unsafe = '') =>
-        String(unsafe)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&apos;');
-
-      const safeCaption = escapeXml(req.body.caption || 'SocialVerse Story');
-      const rawColor = String(req.body.color || '#6558F5').trim();
-      const safeColor = /^#[0-9A-Fa-f]{3,8}$/.test(rawColor) ? rawColor : '#6558F5';
-
-      const encodedSvg = encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#0E0508;stop-opacity:1"/><stop offset="50%" style="stop-color:${safeColor};stop-opacity:0.4"/><stop offset="100%" style="stop-color:#1A0B12;stop-opacity:1"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#grad)"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#F7F7FC" font-size="52" font-family="sans-serif" font-weight="bold">${safeCaption}</text></svg>`
-      );
-      mediaUrl = `data:image/svg+xml;utf8,${encodedSvg}`;
-      type = 'image';
+      // Text-only gradient story rendered safely in React UI without generating SVG data URIs
+      type = 'text';
     }
+
+    const rawColor = String(req.body.color || '#6558F5').trim();
+    const safeColor = /^#[0-9A-Fa-f]{3,8}$/.test(rawColor) ? rawColor : '#6558F5';
 
     const story = new Story({
       user: req.user._id,
       media: mediaUrl,
       type,
       caption: req.body.caption || '', 
-      color: req.body.color || '#ffffff',
+      color: safeColor,
       privacy: req.body.privacy || 'public',
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24h TTL
     });
@@ -81,15 +73,24 @@ exports.getStories = async (req, res) => {
     const currentUserId = req.user ? req.user._id.toString() : null;
 
     let followingIds = [];
+    let blockedIds = [];
     if (currentUserId) {
-      const me = await User.findById(currentUserId).select('following');
-      followingIds = me && Array.isArray(me.following) ? me.following.map(id => id) : [];
+      const [me, blockers] = await Promise.all([
+        User.findById(currentUserId).select('following blockedUsers').lean(),
+        User.find({ blockedUsers: currentUserId }).select('_id').lean(),
+      ]);
+      followingIds = me && Array.isArray(me.following) ? me.following : [];
+      blockedIds = [
+        ...(me?.blockedUsers || []),
+        ...(blockers || []).map((b) => b._id),
+      ];
     }
 
     const targetUserIds = currentUserId ? [...followingIds, req.user._id] : [];
 
     const query = {
-      expiresAt: { $gt: new Date() }
+      expiresAt: { $gt: new Date() },
+      ...(blockedIds.length ? { user: { $nin: blockedIds } } : {}),
     };
 
     if (currentUserId) {
@@ -195,7 +196,17 @@ exports.reactToStory = async (req, res) => {
     if (!story) return res.status(404).json({ message: 'Story not found' });
 
     story.reactions = story.reactions || [];
-    story.reactions.push({ user: userId, emoji, createdAt: new Date() });
+    const existingIdx = story.reactions.findIndex((r) => String(r.user) === String(userId));
+    if (existingIdx > -1) {
+      if (story.reactions[existingIdx].emoji === emoji) {
+        story.reactions.splice(existingIdx, 1);
+      } else {
+        story.reactions[existingIdx].emoji = emoji;
+        story.reactions[existingIdx].createdAt = new Date();
+      }
+    } else {
+      story.reactions.push({ user: userId, emoji, createdAt: new Date() });
+    }
     await story.save();
 
     const authorId = String(story.user?._id || story.user);
@@ -284,12 +295,16 @@ exports.replyToStory = async (req, res) => {
   }
 };
 
-// --- GET STORY VIEWERS ---
+// --- GET STORY VIEWERS (Author-only) ---
 exports.getViewers = async (req, res) => {
   try {
     const { id } = req.params;
     const story = await Story.findById(id).populate('viewers', 'name avatar username');
     if (!story) return res.status(404).json({ message: 'Story not found' });
+
+    if (String(story.user) !== String(req.user._id) && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Forbidden: Only story author can inspect viewers' });
+    }
 
     res.json({ success: true, viewers: story.viewers || [] });
   } catch (err) {

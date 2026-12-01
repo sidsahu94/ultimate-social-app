@@ -1,6 +1,8 @@
 // frontend/src/components/chat/PollBubble.jsx
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import API from '../../services/api';
+import socket from '../../services/socket';
 import { useToast } from '../ui/ToastProvider';
 import { FaChartBar, FaCheckCircle } from 'react-icons/fa';
 
@@ -8,8 +10,8 @@ export default function PollBubble({ message, isMe }) {
   const [options, setOptions] = useState(message.pollOptions || []);
   const [voted, setVoted] = useState(false);
   const { add } = useToast();
-
-  const myId = useMemo(() => localStorage.getItem('meId'), []);
+  const authUserId = useSelector((s) => s.auth?.user?._id);
+  const myId = authUserId || localStorage.getItem('meId');
 
   useEffect(() => {
     setOptions(message.pollOptions || []);
@@ -18,6 +20,16 @@ export default function PollBubble({ message, isMe }) {
     );
     setVoted(hasVoted);
   }, [message, myId]);
+
+  useEffect(() => {
+    const onMsgUpdated = (payload) => {
+      if (String(payload?.messageId) === String(message._id) && Array.isArray(payload?.pollOptions)) {
+        setOptions(payload.pollOptions);
+      }
+    };
+    socket.on('message:updated', onMsgUpdated);
+    return () => socket.off('message:updated', onMsgUpdated);
+  }, [message._id]);
 
   const totalVotes = options.reduce((acc, opt) => acc + (opt.votes?.length || 0), 0);
 

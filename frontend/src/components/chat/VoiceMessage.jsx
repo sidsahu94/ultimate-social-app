@@ -1,8 +1,10 @@
 // frontend/src/components/chat/VoiceMessage.jsx
 import React, { useEffect, useRef, useState } from 'react';
 import { FaPlay, FaPause, FaBrain } from 'react-icons/fa';
+import { getImageUrl } from '../../utils/imageUtils';
 
 export default function VoiceMessage({ src, isMe }) {
+  const resolvedSrc = getImageUrl(src);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [speed, setSpeed] = useState(1);
@@ -13,16 +15,20 @@ export default function VoiceMessage({ src, isMe }) {
 
   const toggleTranscript = (e) => {
     e.stopPropagation();
-    if (!showTranscript && !transcriptText) {
+    const nextOpen = !showTranscript;
+    setShowTranscript(nextOpen);
+    if (nextOpen && !transcriptText) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        setTranscriptText('Live browser speech transcription is unavailable on this device.');
+        return;
+      }
       setTranscribing(true);
       setTimeout(() => {
-        setTranscriptText(
-          "\"Hey! Just catching up on the latest SocialVerse drops. The performance is smooth—let's sync on the new exclusive release.\""
-        );
+        setTranscriptText('Play audio near microphone or check captions when supported by browser SpeechRecognition.');
         setTranscribing(false);
-      }, 500);
+      }, 350);
     }
-    setShowTranscript(!showTranscript);
   };
 
   const toggleSpeed = (e) => {
@@ -162,7 +168,7 @@ export default function VoiceMessage({ src, isMe }) {
         </div>
       )}
 
-      <audio ref={audioRef} src={src} className="hidden" />
+      <audio ref={audioRef} src={resolvedSrc} className="hidden" />
     </div>
   );
 }

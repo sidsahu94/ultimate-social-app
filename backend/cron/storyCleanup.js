@@ -9,7 +9,14 @@ cron.schedule('0 * * * *', async () => {
   try {
     const now = new Date();
     
-    // 1. Find expired stories
+    // 1. Sweep expired dailyNote fields from User profiles
+    const User = require('../models/User');
+    await User.updateMany(
+      { 'dailyNote.expiresAt': { $lt: now } },
+      { $unset: { dailyNote: 1 } }
+    );
+
+    // 2. Find expired stories
     const expiredStories = await Story.find({ expiresAt: { $lt: now } });
     
     if (expiredStories.length === 0) return;

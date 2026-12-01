@@ -41,6 +41,10 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: ''
     },
+    avatarCleared: {
+      type: Boolean,
+      default: false
+    },
 
     coverPhoto: {
       type: String,
@@ -116,6 +120,15 @@ const userSchema = new mongoose.Schema(
     referralCode: { type: String, unique: true, sparse: true },
     referredBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     referralBonusGiven: { type: Boolean, default: false },
+    purchasedItems: [
+      {
+        item: { type: mongoose.Schema.Types.ObjectId },
+        title: String,
+        price: Number,
+        image: String,
+        purchasedAt: { type: Date, default: Date.now }
+      }
+    ],
 
     // --- Gamification & Social ---
     streak: {

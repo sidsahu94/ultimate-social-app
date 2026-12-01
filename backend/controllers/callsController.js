@@ -37,7 +37,9 @@ exports.getIceServers = async (req, res) => {
     const apiKey = process.env.METERED_API_KEY;
 
     if (domain && apiKey) {
-      const response = await fetch(`https://${domain}/api/v1/turn/credentials?apiKey=${apiKey}`);
+      const response = await fetch(`https://${domain}/api/v1/turn/credentials?apiKey=${apiKey}`, {
+        signal: AbortSignal.timeout(3000),
+      });
       if (response.ok) {
         const iceServers = await response.json();
         return res.json({ iceServers });
@@ -75,6 +77,24 @@ exports.joinRoom = async (req, res) => {
   } catch (err) {
     console.error('Join Room Error:', err);
     res.status(500).json({ message: 'Error joining room' });
+  }
+};
+
+exports.leaveRoom = async (req, res) => {
+  try {
+    const { roomId } = req.params;
+    const call = await ActiveCall.findOneAndUpdate(
+      { roomId },
+      { $pull: { participants: req.user._id } },
+      { new: true }
+    );
+    if (call && (!call.participants || call.participants.length === 0)) {
+      await ActiveCall.deleteOne({ _id: call._id });
+    }
+    return res.json({ left: true, roomId });
+  } catch (err) {
+    console.error('Leave Room Error:', err);
+    return res.status(500).json({ message: 'Error leaving room' });
   }
 };
 
@@ -138,17 +158,17 @@ exports.handleCallSockets = (io, socket) => {
 
   socket.on('transport-connect', async ({ dtlsParameters, sender } = {}) => {
     try {
-      if (sender && producerTransport) {
+      if (sender === true) {
+        if (!producerTransport) throw new Error('Producer transport not initialized');
         await producerTransport.connect({ dtlsParameters });
-      } else if (!sender && consumerTransport) {
+      } else if (sender === false) {
+        if (!consumerTransport) throw new Error('Consumer transport not initialized');
         await consumerTransport.connect({ dtlsParameters });
-      } else if (producerTransport) {
-        await producerTransport.connect({ dtlsParameters });
-      } else if (consumerTransport) {
-        await consumerTransport.connect({ dtlsParameters });
+      } else {
+        throw new Error('Explicit sender boolean is required for transport-connect');
       }
     } catch (error) {
-      console.error('transport-connect error:', error);
+      console.error('transport-connect error:', error.message);
     }
   });
 

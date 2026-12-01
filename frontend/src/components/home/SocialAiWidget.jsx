@@ -61,9 +61,24 @@ export default function SocialAiWidget({ onUseContent }) {
     }, 600);
   };
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!response) return;
-    navigator.clipboard.writeText(response);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(response);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+    } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = response;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
     setCopied(true);
     addToast('Copied to clipboard!', { type: 'success' });
     setTimeout(() => setCopied(false), 2000);

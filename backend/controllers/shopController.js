@@ -199,10 +199,21 @@ exports.buy = async (req, res) => {
       throw new Error('Sold out');
     }
 
-    // Atomic conditional buyer balance check & debit prevents negative balance race
+    // Atomic conditional buyer balance check & debit prevents negative balance race + records order ownership
     const updatedUser = await User.findOneAndUpdate(
       { _id: userId, 'wallet.balance': { $gte: itemPrice } },
-      { $inc: { 'wallet.balance': -itemPrice, 'wallet.totalSent': itemPrice } },
+      {
+        $inc: { 'wallet.balance': -itemPrice, 'wallet.totalSent': itemPrice },
+        $push: {
+          purchasedItems: {
+            item: id,
+            title: item.title,
+            price: itemPrice,
+            image: decrementedItem.image || '',
+            purchasedAt: new Date(),
+          }
+        }
+      },
       { ...sessionOpts, new: true }
     );
     if (!updatedUser) {
@@ -285,5 +296,15 @@ exports.buy = async (req, res) => {
     });
   } finally {
     if (session) session.endSession();
+  }
+};
+
+exports.orders = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select('purchasedItems').lean();
+    const items = (user?.purchasedItems || []).slice().reverse();
+    return res.json({ success: true, data: items });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to load orders' });
   }
 };

@@ -2,8 +2,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FaMicrophone, FaStop, FaTrash, FaPaperPlane, FaPlay, FaPause } from 'react-icons/fa';
 import API from '../../services/api';
+import { useToast } from '../ui/ToastProvider';
 
-export default function AudioRecorder({ chatId, onSent, onFileReady }) {
+export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted = false, ephemeralDuration = 0 }) {
+  const { add: addToast } = useToast();
   const [recording, setRecording] = useState(false);
   const [audioBlob, setAudioBlob] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -52,7 +54,7 @@ export default function AudioRecorder({ chatId, onSent, onFileReady }) {
       mediaRecorder.current.start();
       setRecording(true);
     } catch (err) {
-      alert('Microphone access denied');
+      addToast('Microphone access denied or unavailable', { type: 'error' });
     }
   };
 
@@ -79,12 +81,14 @@ export default function AudioRecorder({ chatId, onSent, onFileReady }) {
     setUploading(true);
     const fd = new FormData();
     fd.append('audio', audioBlob, 'voice.webm');
+    if (isEncrypted) fd.append('isEncrypted', 'true');
+    if (ephemeralDuration > 0) fd.append('ephemeralDuration', String(ephemeralDuration));
     try {
       const res = await API.post(`/extra/voice/${chatId}`, fd);
-      onSent?.(res.data);
+      onSent?.(res.data?.data || res.data);
       discard();
     } catch (e) {
-      console.error(e);
+      addToast('Failed to send voice note', { type: 'error' });
     } finally {
       setUploading(false);
     }

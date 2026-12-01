@@ -18,14 +18,16 @@ export default function Whiteboard({ roomId, onClose }) {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    const onDrawEvent = ({ x, y, color: remoteColor, size, type }) => {
+    const onDrawEvent = ({ x, y, nx, ny, color: remoteColor, size, type }) => {
+      const px = typeof nx === 'number' ? nx * canvas.width : x;
+      const py = typeof ny === 'number' ? ny * canvas.height : y;
       ctx.lineWidth = size;
       ctx.strokeStyle = remoteColor;
       if (type === 'start') {
         ctx.beginPath();
-        ctx.moveTo(x, y);
+        ctx.moveTo(px, py);
       } else if (type === 'move') {
-        ctx.lineTo(x, y);
+        ctx.lineTo(px, py);
         ctx.stroke();
       }
     };
@@ -37,31 +39,35 @@ export default function Whiteboard({ roomId, onClose }) {
   const getPos = (e) => {
     const rect = canvasRef.current.getBoundingClientRect();
     const point = e.touches?.[0] || e;
+    const x = point.clientX - rect.left;
+    const y = point.clientY - rect.top;
     return {
-      x: point.clientX - rect.left,
-      y: point.clientY - rect.top,
+      x,
+      y,
+      nx: rect.width > 0 ? x / rect.width : 0,
+      ny: rect.height > 0 ? y / rect.height : 0,
     };
   };
 
   const startDraw = (e) => {
     setIsDrawing(true);
-    const { x, y } = getPos(e);
+    const { x, y, nx, ny } = getPos(e);
     const ctx = canvasRef.current.getContext('2d');
     ctx.beginPath();
     ctx.moveTo(x, y);
-    socket.emit('wb:draw', { roomId, x, y, color, size: brushSize, type: 'start' });
+    socket.emit('wb:draw', { roomId, nx, ny, x, y, color, size: brushSize, type: 'start' });
   };
 
   const moveDraw = (e) => {
     if (!isDrawing) return;
     e.preventDefault?.();
-    const { x, y } = getPos(e);
+    const { x, y, nx, ny } = getPos(e);
     const ctx = canvasRef.current.getContext('2d');
     ctx.lineWidth = brushSize;
     ctx.strokeStyle = color;
     ctx.lineTo(x, y);
     ctx.stroke();
-    socket.emit('wb:draw', { roomId, x, y, color, size: brushSize, type: 'move' });
+    socket.emit('wb:draw', { roomId, nx, ny, x, y, color, size: brushSize, type: 'move' });
   };
 
   const endDraw = () => setIsDrawing(false);

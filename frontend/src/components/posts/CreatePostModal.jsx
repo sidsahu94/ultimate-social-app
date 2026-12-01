@@ -1,5 +1,5 @@
 // frontend/src/components/posts/CreatePostModal.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import API from '../../services/api';
 import { motion } from 'framer-motion';
@@ -62,6 +62,37 @@ export default function CreatePostModal({
 
   const { add } = useToast();
   const currentUser = useSelector((s) => s.auth?.user);
+  const previewObjectUrlRef = useRef(null);
+  const tagDebounceRef = useRef(null);
+  const emojiWrapRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewObjectUrlRef.current) {
+        URL.revokeObjectURL(previewObjectUrlRef.current);
+        previewObjectUrlRef.current = null;
+      }
+      if (tagDebounceRef.current) clearTimeout(tagDebounceRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!showEmojiPicker) return;
+    const onOutside = (e) => {
+      if (emojiWrapRef.current && !emojiWrapRef.current.contains(e.target)) {
+        setShowEmojiPicker(false);
+      }
+    };
+    const onEsc = (e) => {
+      if (e.key === 'Escape') setShowEmojiPicker(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    window.addEventListener('keydown', onEsc);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      window.removeEventListener('keydown', onEsc);
+    };
+  }, [showEmojiPicker]);
 
   // Auto-restore saved draft & Escape key listener
   useEffect(() => {
@@ -124,12 +155,25 @@ export default function CreatePostModal({
     const selectedFiles = Array.from(e.target.files || []);
     if (selectedFiles.length === 0) return;
 
+    const oversized = selectedFiles.find((f) => f.size > 50 * 1024 * 1024);
+    if (oversized) {
+      add('File size must be 50MB or less.', { type: 'error' });
+      e.target.value = '';
+      return;
+    }
+
     const file = selectedFiles[0];
     setFiles(selectedFiles);
+
+    if (previewObjectUrlRef.current) {
+      URL.revokeObjectURL(previewObjectUrlRef.current);
+      previewObjectUrlRef.current = null;
+    }
 
     // Instant zero-copy object URL preview with immediate FileReader base64 fallback
     try {
       const instantUrl = URL.createObjectURL(file);
+      previewObjectUrlRef.current = instantUrl;
       setPreviewUrl(instantUrl);
     } catch (_) {}
 
@@ -146,6 +190,7 @@ export default function CreatePostModal({
     if (type === 'image') {
       import('../../utils/contentSafety').then(({ checkImageSafety }) => {
         const img = new Image();
+        const safetyUrl = URL.createObjectURL(file);
         img.onload = async () => {
           try {
             const isUnsafe = await checkImageSafety(img);
@@ -153,28 +198,34 @@ export default function CreatePostModal({
               add("Warning: Image flagged by content safety filter.", { type: 'warning' });
             }
           } catch (_) {}
+          URL.revokeObjectURL(safetyUrl);
         };
-        img.src = URL.createObjectURL(file);
+        img.onerror = () => URL.revokeObjectURL(safetyUrl);
+        img.src = safetyUrl;
       }).catch(() => {});
     }
   };
 
-  // Handle Hashtag Detection
-  const handleTextChange = async (e) => {
+  // Handle Hashtag Detection (debounced)
+  const handleTextChange = (e) => {
     const val = e.target.value;
     setText(val);
+
+    if (tagDebounceRef.current) clearTimeout(tagDebounceRef.current);
 
     const words = val.split(/[\s\n]+/);
     const lastWord = words[words.length - 1];
 
     if (lastWord.startsWith('#') && lastWord.length > 1) {
-        const query = lastWord.slice(1);
+      const query = lastWord.slice(1);
+      tagDebounceRef.current = setTimeout(async () => {
         try {
-            const res = await API.get(`/tags/search?q=${query}`);
-            setTagSuggestions(res.data || []);
-        } catch(e) { /* silent fail */ }
+          const res = await API.get(`/tags/search?q=${encodeURIComponent(query)}`);
+          setTagSuggestions(res.data || []);
+        } catch (_) { /* silent fail */ }
+      }, 250);
     } else {
-        setTagSuggestions([]);
+      setTagSuggestions([]);
     }
   };
 
@@ -232,18 +283,26 @@ export default function CreatePostModal({
          fd.append('content', text);
          fd.append('isDraft', isSaveDraft);
          fd.append('isPaywalled', isPaywalled);
-         fd.append('unlockPrice', unlockPrice); 
+         fd.append('unlockPrice', unlockPrice);
+         if (filter) fd.append('filter', filter);
+         if (aspectRatio) fd.append('aspectRatio', aspectRatio);
          
          for (const f of files) {
              let processed = f;
-             try { processed = await compressImage(f); } catch (_) { processed = f; }
-             fd.append('media', processed, f.name || 'image.jpg');
+             const isVid = f.type?.startsWith('video/');
+             if (!isVid) {
+               try { processed = await compressImage(f); } catch (_) { processed = f; }
+             }
+             const fallbackName = isVid ? 'video.mp4' : 'image.jpg';
+             fd.append('media', processed, f.name || fallbackName);
          }
 
-         const res = await API.post('/posts', fd);
+         const res = draftId
+           ? await API.put(`/posts/${draftId}`, fd)
+           : await API.post('/posts', fd);
          createdItem = res.data?.data || res.data;
          if (createdItem && createdItem._id) {
-           window.dispatchEvent(new CustomEvent('post:created', { detail: createdItem }));
+           window.dispatchEvent(new CustomEvent(draftId ? 'post:updated' : 'post:created', { detail: createdItem }));
          }
       }
 
@@ -286,7 +345,17 @@ export default function CreatePostModal({
             {['post', 'reel', 'poll'].map(tab => (
               <button 
                 key={tab}
-                onClick={() => setActiveTab(tab)}
+                onClick={() => {
+                  if (tab !== activeTab) {
+                    if (previewObjectUrlRef.current) {
+                      URL.revokeObjectURL(previewObjectUrlRef.current);
+                      previewObjectUrlRef.current = null;
+                    }
+                    setFiles([]);
+                    setPreviewUrl(null);
+                    setActiveTab(tab);
+                  }
+                }}
                 className={`flex-1 py-2 rounded-[10px] text-sm font-semibold capitalize transition-all ${
                   activeTab === tab 
                     ? 'bg-gradient-to-r from-[#1D4ED8]/25 to-[#00F2FE]/20 border border-[rgba(226,232,240,0.15)] text-[#00F2FE] font-bold shadow-sm' 
@@ -535,7 +604,8 @@ export default function CreatePostModal({
                     />
                   </label>
                   
-<div className="flex items-center gap-2">
+                  {activeTab !== 'reel' && (
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setIsPaywalled(!isPaywalled)}
@@ -559,9 +629,10 @@ export default function CreatePostModal({
                       />
                     )}
                   </div>
-                  <div className="relative">
+                  )}
+                  <div className="relative" ref={emojiWrapRef}>
                     {showEmojiPicker && (
-                      <div className="absolute bottom-10 right-0 z-30 flex flex-wrap gap-1.5 p-2 bg-[#04070D] border border-white/10 rounded-xl shadow-2xl max-w-xs">
+                      <div className="absolute bottom-10 right-0 z-30 flex flex-wrap gap-1.5 p-2 bg-[#04070D] border border-white/10 rounded-xl shadow-2xl w-[min(18rem,calc(100vw-3rem))]">
                         {['🔥', '✨', '💎', '🚀', '👑', '💯', '❤️', '🙌', '💡', '⚡', '😍', '👏'].map((emoji) => (
                           <button
                             key={emoji}

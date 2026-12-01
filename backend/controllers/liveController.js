@@ -4,6 +4,8 @@ const User = require('../models/User');
 
 exports.start = async (req,res)=>{
   const { title } = req.body;
+  // Close any stale active streams by this host so ghost streams never persist
+  await Live.updateMany({ host: req.user._id, isLive: true }, { isLive: false });
   const roomId = (req.user._id.toString().slice(-6) + Date.now().toString().slice(-4));
   const live = await Live.create({ roomId, host:req.user._id, title, isLive:true });
   res.json(live);
@@ -32,33 +34,52 @@ exports.superchat = async (req, res) => {
   try {
     const { roomId } = req.params;
     const { amount, message } = req.body;
-    const numericAmount = Number(amount);
-    if (!numericAmount || numericAmount <= 0) {
+    const numericAmount = Math.floor(Number(amount));
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
       return res.status(400).json({ message: 'Invalid superchat amount' });
-    }
-
-    const me = await User.findById(req.user._id);
-    if (!me) return res.status(404).json({ message: 'User not found' });
-    me.wallet = me.wallet || { balance: 0, totalReceived: 0, totalSent: 0 };
-
-    if ((me.wallet.balance || 0) < numericAmount) {
-      return res.status(400).json({ message: 'Insufficient balance' });
     }
 
     const live = await Live.findOne({ roomId, isLive: true });
     if (!live) return res.status(404).json({ message: 'Stream not found' });
 
-    me.wallet.balance = (me.wallet.balance || 0) - numericAmount;
-    me.wallet.totalSent = (me.wallet.totalSent || 0) + numericAmount;
-    await me.save();
-
-    const host = await User.findById(live.host);
-    if (host) {
-      host.wallet = host.wallet || { balance: 0, totalReceived: 0, totalSent: 0 };
-      host.wallet.balance = (host.wallet.balance || 0) + numericAmount;
-      host.wallet.totalReceived = (host.wallet.totalReceived || 0) + numericAmount;
-      await host.save();
+    if (String(live.host) === String(req.user._id)) {
+      return res.status(400).json({ message: 'Cannot send superchat to your own stream' });
     }
+
+    // Atomic conditional balance deduction prevents double-spend races
+    const me = await User.findOneAndUpdate(
+      { _id: req.user._id, 'wallet.balance': { $gte: numericAmount } },
+      { $inc: { 'wallet.balance': -numericAmount, 'wallet.totalSent': numericAmount } },
+      { new: true }
+    );
+    if (!me) {
+      return res.status(400).json({ message: 'Insufficient balance' });
+    }
+
+    const host = await User.findByIdAndUpdate(
+      live.host,
+      { $inc: { 'wallet.balance': numericAmount, 'wallet.totalReceived': numericAmount } },
+      { new: true }
+    );
+
+    const Transaction = require('../models/Transaction');
+    const txKey = `superchat:${roomId}:${me._id}:${Date.now()}:${Math.random().toString(36).slice(2, 6)}`;
+    await Transaction.create([
+      {
+        user: me._id,
+        type: 'debit',
+        amount: numericAmount,
+        description: `Superchat to ${host?.name || 'Creator'} in stream ${roomId}`,
+        idempotencyKey: txKey,
+      },
+      ...(host ? [{
+        user: host._id,
+        type: 'credit',
+        amount: numericAmount,
+        description: `Superchat from @${me.username || me.name}`,
+        idempotencyKey: `${txKey}:credit`,
+      }] : [])
+    ]).catch((txErr) => console.warn('Superchat tx ledger warning:', txErr.message));
 
     live.superchats = live.superchats || [];
     live.superchats.push({ from: req.user._id, amount: numericAmount, message: message || '' });

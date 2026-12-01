@@ -73,11 +73,20 @@ const { uploads, deleteFile } = require('../utils/cloudinary');
 const redactPaywalledPost = (postDoc, currentUserId) => {
   if (!postDoc) return postDoc;
   const p = postDoc.toObject ? postDoc.toObject() : { ...postDoc };
-  if (!p.isPaywalled) return p;
-
   const authorId = String(p.user?._id || p.user || '');
   const requesterId = currentUserId ? String(currentUserId) : '';
   const isAuthor = requesterId && authorId === requesterId;
+
+  const isFutureDrop = Boolean(p.isDrop && p.scheduledAt && new Date(p.scheduledAt) > new Date());
+  if (isFutureDrop && !isAuthor) {
+    p.images = [];
+    p.videos = [];
+    p.mediaUrl = null;
+    p.isDropLocked = true;
+  }
+
+  if (!p.isPaywalled) return p;
+
   const isUnlocked = requesterId && Array.isArray(p.unlockedBy) && p.unlockedBy.some(u => String(u?._id || u) === requesterId);
 
   if (!isAuthor && !isUnlocked) {
@@ -124,6 +133,12 @@ const safeUploadToCloudinary = async (filePath) => {
         return { url: res.secure_url };
     } catch (err) {
         console.error('Cloudinary Upload Error:', err.message);
+        if (process.env.NODE_ENV === 'production') {
+            try { if (fs.existsSync(filePath)) fs.unlinkSync(filePath); } catch (_) {}
+            const storageErr = new Error('Media Storage Unavailable');
+            storageErr.statusCode = 503;
+            throw storageErr;
+        }
         const localUrl = `/uploads/${path.basename(filePath)}`;
         return { url: localUrl, error: err };
     }
@@ -137,7 +152,9 @@ const parseHashtagsAndMentions = async (text = '') => {
         new Set((text.match(/#([a-zA-Z0-9_]+)/g) || []).map(h => h.slice(1).toLowerCase()))
     );
 
-    const mentionsRaw = (text.match(/@([a-zA-Z0-9_.-]+)/g) || []).map(m => m.slice(1).toLowerCase());
+    const mentionsRaw = Array.from(
+        new Set((text.match(/@([a-zA-Z0-9_.-]+)/g) || []).map(m => m.slice(1).toLowerCase()))
+    ).slice(0, 10);
     let mentions = [];
 
     if (mentionsRaw.length) {
@@ -158,7 +175,7 @@ const escapeRegex = (text) => text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
 // ---------------------------------------------------
 exports.createPost = async (req, res) => {
     try {
-        const { content = "", isDraft = false, isPaywalled = false, unlockPrice = 0 } = req.body;
+        const { content = "", isDraft = false, isPaywalled = false, unlockPrice = 0, filter = '', aspectRatio = '1:1' } = req.body;
         const images = [];
         const videos = [];
 
@@ -187,6 +204,10 @@ exports.createPost = async (req, res) => {
             isPaywalled: isPaywalled === 'true' || isPaywalled === true,
             unlockPrice: Math.max(0, parseInt(unlockPrice, 10) || 0),
             unlockedBy: [req.user._id],
+            metadata: {
+              filter: String(filter || '').slice(0, 120),
+              aspectRatio: ['1:1', '4:5', '16:9'].includes(aspectRatio) ? aspectRatio : '1:1',
+            },
             score: 0
         });
 
@@ -199,14 +220,14 @@ exports.createPost = async (req, res) => {
             addXP(req.user._id, 50, io);
 
             if (io) {
-                // Emit to author so their live client feed receives the new post immediately
+                // Emit unredacted post to author, redacted paywall payload to followers
                 io.to(req.user._id.toString()).emit('post:created', post);
 
-                // Fetch author's followers and target them specifically
+                const safeFollowerPost = redactPaywalledPost(post, null);
                 const authorData = await User.findById(req.user._id).select('followers');
                 if (authorData && authorData.followers) {
                     authorData.followers.forEach(followerId => {
-                        io.to(followerId.toString()).emit('post:created', post);
+                        io.to(followerId.toString()).emit('post:created', safeFollowerPost);
                     });
                 }
             }
@@ -215,7 +236,7 @@ exports.createPost = async (req, res) => {
         return res.status(201).json({ success: true, data: post });
     } catch (err) {
         console.error('createPost err', err);
-        return res.status(500).json({
+        return res.status(err.statusCode || 500).json({
             success: false,
             message: err.message || 'Error creating post'
         });
@@ -238,17 +259,19 @@ exports.getFeed = async (req, res) => {
             ]
         };
 
+        let blockedIds = [];
         if (userId) {
             const activeUserContext = await User.findById(userId)
                 .select('blockedUsers following')
                 .lean();
+            blockedIds = (activeUserContext?.blockedUsers || []).map(id => new mongoose.Types.ObjectId(id));
 
             if (req.query.following === 'true') {
                 const followingIds = (activeUserContext?.following || []).map(id => new mongoose.Types.ObjectId(id));
                 match.user = { $in: [...followingIds, new mongoose.Types.ObjectId(userId)] };
-            } else if (activeUserContext?.blockedUsers?.length) {
+            } else if (blockedIds.length) {
                 match.user = {
-                    $nin: activeUserContext.blockedUsers
+                    $nin: blockedIds
                 };
             }
         }
@@ -274,7 +297,7 @@ exports.getFeed = async (req, res) => {
         const posts = await Post.find(match)
             .sort({ createdAt: -1, _id: -1 })
             .select(
-                'content images videos mediaUrl poll isPaywalled unlockedBy user createdAt likesCount commentsCount likes hashtags mentions group views metadata'
+                'content images videos mediaUrl poll isPaywalled unlockedBy unlockPrice user createdAt likesCount commentsCount likes hashtags mentions group views metadata isDrop scheduledAt teaserText remindedBy'
             )
             .limit(limit)
             .populate(
@@ -317,6 +340,7 @@ exports.getFeed = async (req, res) => {
                 {
                     $match: {
                         _id: { $nin: existingIds },
+                        ...(blockedIds.length ? { user: { $nin: blockedIds } } : {}),
                         isArchived: { $ne: true },
                         isFlagged: { $ne: true },
                         isDraft: { $ne: true },
@@ -401,16 +425,16 @@ exports.getPostsByUser = async (req, res) => {
 
         // Offset Pagination Support for Profile Pages
         if (!isNaN(page)) {
-            // 🔥 FIX: Return totalPosts so the frontend profile stats display accurately
             const totalPosts = await Post.countDocuments(query); 
             const posts = await Post.find(query)
                 .sort({ createdAt: -1, _id: -1 })
-                .select('content images videos mediaUrl poll isPaywalled unlockedBy user createdAt likesCount commentsCount likes hashtags mentions views metadata')
+                .select('content images videos mediaUrl poll isPaywalled unlockedBy unlockPrice user createdAt likesCount commentsCount likes hashtags mentions views metadata')
                 .skip(page * limit)
                 .limit(limit)
                 .populate('user', 'name username avatar isVerified');
             
-            return res.json({ success: true, data: posts, totalPosts });
+            const redacted = posts.map(p => redactPaywalledPost(p, requesterId));
+            return res.json({ success: true, data: redacted, totalPosts });
         }
 
         // Stable Cursor Pagination Check (Legacy/Feed)
@@ -423,15 +447,16 @@ exports.getPostsByUser = async (req, res) => {
 
         const posts = await Post.find(query)
             .sort({ createdAt: -1, _id: -1 })
-            .select('content images videos mediaUrl poll isPaywalled unlockedBy user createdAt likesCount commentsCount likes hashtags mentions views metadata')
+            .select('content images videos mediaUrl poll isPaywalled unlockedBy unlockPrice user createdAt likesCount commentsCount likes hashtags mentions views metadata')
             .limit(limit)
             .populate('user', 'name username avatar isVerified');
 
         const lastPost = posts.length > 0 ? posts[posts.length - 1] : null;
+        const redacted = posts.map(p => redactPaywalledPost(p, requesterId));
 
         return res.json({
             success: true,
-            data: posts,
+            data: redacted,
             nextCursorDate: lastPost ? lastPost.createdAt.toISOString() : null,
             nextCursorId: lastPost ? lastPost._id.toString() : null
         });
@@ -476,15 +501,17 @@ exports.searchPosts = async (req, res) => {
 
         const results = await Post.find(query)
             .sort({ createdAt: -1, _id: -1 })
-            .select('content images videos mediaUrl poll isPaywalled unlockedBy user createdAt likesCount commentsCount likes hashtags mentions views metadata')
+            .select('content images videos mediaUrl poll isPaywalled unlockedBy unlockPrice user createdAt likesCount commentsCount likes hashtags mentions views metadata')
             .limit(limit)
             .populate('user', 'name username avatar');
 
         const lastPost = results.length > 0 ? results[results.length - 1] : null;
+        const requesterId = req.user ? String(req.user._id) : null;
+        const redactedResults = results.map(p => redactPaywalledPost(p, requesterId));
 
         return res.json({
             success: true,
-            data: results,
+            data: redactedResults,
             nextCursorDate: lastPost ? lastPost.createdAt.toISOString() : null,
             nextCursorId: lastPost ? lastPost._id.toString() : null
         });
@@ -517,19 +544,14 @@ exports.deletePost = async (req, res) => {
     ]);
     res.json({ success: true, message: "Post deleted successfully" });
 
-    // 🔥 FIX: Ensure we read from post.images and post.videos, not post.media
-    const allMedia = [...(post.images || []), ...(post.videos || [])];
-    
-    if (allMedia.length > 0) {
-      const publicIds = allMedia.map(url => extractPublicId(url)).filter(Boolean);
-      
-      // We rely on the global cloudinary instance (or standard implementation)
-      const cloudinary = require('cloudinary').v2; // Ensure required if not globally available
-      publicIds.forEach(id => {
-        cloudinary.uploader.destroy(id).catch(err => {
-          console.error(`Failed to delete Cloudinary asset ${id}:`, err);
-        });
-      });
+    // Delete Cloudinary images and videos with correct resource_type
+    const imageUrls = post.images || [];
+    const videoUrls = post.videos || [];
+    for (const url of imageUrls) {
+      deleteFile(url, { resource_type: 'image' }).catch(() => {});
+    }
+    for (const url of videoUrls) {
+      deleteFile(url, { resource_type: 'video' }).catch(() => {});
     }
   } catch (error) {
     console.error("Delete post error:", error);
@@ -553,34 +575,29 @@ exports.likePost = async (req, res) => {
     const postId = req.params.postId || req.params.id;
     const userId = req.user._id;
 
-    const post = await Post.findById(postId);
-    if (!post) {
+    // Atomic conditional toggle prevents race double-increments or negative likesCount
+    const likedPost = await Post.findOneAndUpdate(
+      { _id: postId, likes: { $ne: userId } },
+      { $addToSet: { likes: userId }, $inc: { likesCount: 1 } },
+      { new: true }
+    );
+    if (likedPost) {
+      return res.json({ success: true, message: "Post liked", likesCount: likedPost.likesCount, isLiked: true });
+    }
+
+    const unlikedPost = await Post.findOneAndUpdate(
+      { _id: postId, likes: userId },
+      { $pull: { likes: userId }, $inc: { likesCount: -1 } },
+      { new: true }
+    );
+    if (!unlikedPost) {
       return res.status(404).json({ message: "Post not found" });
     }
-
-    const isLiked = post.likes.includes(userId);
-
-    if (isLiked) {
-      const updatedPost = await Post.findByIdAndUpdate(
-        postId,
-        { 
-          $pull: { likes: userId },
-          $inc: { likesCount: -1 } 
-        },
-        { new: true }
-      );
-      return res.json({ success: true, message: "Post unliked", likesCount: updatedPost.likesCount, isLiked: false });
-    } else {
-      const updatedPost = await Post.findByIdAndUpdate(
-        postId,
-        { 
-          $addToSet: { likes: userId },
-          $inc: { likesCount: 1 } 
-        },
-        { new: true }
-      );
-      return res.json({ success: true, message: "Post liked", likesCount: updatedPost.likesCount, isLiked: true });
+    if (unlikedPost.likesCount < 0) {
+      await Post.updateOne({ _id: postId }, { $set: { likesCount: unlikedPost.likes.length } });
+      unlikedPost.likesCount = unlikedPost.likes.length;
     }
+    return res.json({ success: true, message: "Post unliked", likesCount: unlikedPost.likesCount, isLiked: false });
   } catch (error) {
     console.error("Like post error:", error);
     res.status(500).json({ message: "Server error processing like" });
@@ -592,15 +609,20 @@ exports.getPostById = async (req, res) => {
     const id = req.params.postId || req.params.id;
     if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ success: false, message: 'Invalid post id' });
 
-    const post = await Post.findById(id)
-      .populate('user', 'name avatar username privateProfile blockedUsers')
-      .populate({ 
-          path: 'comments', 
-          select: 'text user createdAt', 
-          populate: { path: 'user', select: 'name avatar' } 
-      });
+    const [post, comments] = await Promise.all([
+      Post.findById(id)
+        .populate('user', 'name avatar username privateProfile blockedUsers')
+        .lean(),
+      Comment.find({ post: id })
+        .sort({ createdAt: -1 })
+        .limit(50)
+        .select('text audio user createdAt parentComment repliesCount')
+        .populate('user', 'name avatar username')
+        .lean(),
+    ]);
 
     if (!post) return res.status(404).json({ success: false, message: 'Post not found' });
+    post.comments = comments.reverse();
 
     const requesterId = req.user ? String(req.user._id) : null;
     const isAdmin = req.user?.role === 'admin';
@@ -671,9 +693,26 @@ exports.updatePost = async (req, res) => {
       const rawRemove = Array.isArray(req.body.imagesToRemove) ? req.body.imagesToRemove : [req.body.imagesToRemove];
       const legitimateRemove = rawRemove.filter(url => post.images.includes(url));
       for (const url of legitimateRemove) {
-        await deleteFile(url);
+        await deleteFile(url, { resource_type: 'image' });
       }
       post.images = post.images.filter(imgUrl => !legitimateRemove.includes(imgUrl));
+    }
+
+    if (req.body.videosToRemove) {
+      const rawRemove = Array.isArray(req.body.videosToRemove) ? req.body.videosToRemove : [req.body.videosToRemove];
+      const legitimateRemove = rawRemove.filter(url => post.videos.includes(url));
+      for (const url of legitimateRemove) {
+        await deleteFile(url, { resource_type: 'video' });
+      }
+      post.videos = post.videos.filter(vidUrl => !legitimateRemove.includes(vidUrl));
+    }
+
+    if (req.body.filter !== undefined || req.body.aspectRatio !== undefined) {
+      post.metadata = {
+        ...(post.metadata || {}),
+        ...(req.body.filter !== undefined ? { filter: String(req.body.filter || '').slice(0, 120) } : {}),
+        ...(req.body.aspectRatio !== undefined ? { aspectRatio: ['1:1', '4:5', '16:9'].includes(req.body.aspectRatio) ? req.body.aspectRatio : '1:1' } : {}),
+      };
     }
 
     if (req.files?.length) {
@@ -800,7 +839,8 @@ exports.trending = async (req, res) => {
       ];
     }
 
-    return res.json({ success: true, data: posts });
+    const requesterId = req.user ? String(req.user._id) : null;
+    return res.json({ success: true, data: posts.map(p => redactPaywalledPost(p, requesterId)) });
   } catch (err) {
     return res.status(500).json({ success: false, message: 'Error fetching trending' });
   }
@@ -808,17 +848,23 @@ exports.trending = async (req, res) => {
 
 exports.schedulePost = async (req, res) => {
   try {
-    const { content = "", scheduledAt } = req.body;
+    const { content = "", scheduledAt, isDrop = false, teaserText = '' } = req.body;
     if (!scheduledAt) return res.status(400).json({ success: false, message: 'scheduledAt is required' });
 
     const when = new Date(scheduledAt);
     if (when.getTime() <= Date.now()) return res.status(400).json({ success: false, message: 'Future time required' });
 
     const images = [];
+    const videos = [];
     if (req.files && req.files.length) {
       for (const f of req.files) {
         const result = await safeUploadToCloudinary(f.path);
-        images.push(result.url);
+        const isVideo = f.mimetype?.startsWith('video') || /\.(mp4|mov|webm|avi|mkv)$/i.test(f.originalname || f.path);
+        if (isVideo) {
+          videos.push(result.url);
+        } else {
+          images.push(result.url);
+        }
       }
     }
 
@@ -826,15 +872,18 @@ exports.schedulePost = async (req, res) => {
       user: req.user._id,
       content,
       images,
+      videos,
       scheduledAt: when,
       status: 'scheduled',
-      isDraft: false
+      isDraft: false,
+      isDrop: isDrop === 'true' || isDrop === true,
+      teaserText: String(teaserText || '').slice(0, 280),
     });
 
     await post.save();
     return res.status(201).json({ success: true, data: post });
   } catch (err) {
-    return res.status(500).json({ success: false, message: 'Error scheduling post' });
+    return res.status(err.statusCode || 500).json({ success: false, message: err.message || 'Error scheduling post' });
   }
 };
 
@@ -851,8 +900,36 @@ exports.getScheduledPosts = async (req, res) => {
 
 exports.getPostLikes = async (req, res) => {
   try {
-    const post = await Post.findById(req.params.id).populate('likes', 'name avatar bio role isVerified');
+    const post = await Post.findById(req.params.id)
+      .populate('user', 'privateProfile blockedUsers')
+      .populate('likes', 'name avatar bio role isVerified');
     if (!post) return res.status(404).json({ success: false, message: 'Post not found' });
+
+    const requesterId = req.user ? String(req.user._id) : null;
+    const isAdmin = req.user?.role === 'admin';
+    const authorId = String(post.user?._id || post.user || '');
+    const isAuthor = Boolean(requesterId && authorId === requesterId);
+
+    if ((post.isDraft || post.isArchived || post.isFlagged) && !isAuthor && !isAdmin) {
+      return res.status(404).json({ success: false, message: 'Post not found' });
+    }
+    if (requesterId && !isAuthor && !isAdmin) {
+      if ((post.user?.blockedUsers || []).map(String).includes(requesterId)) {
+        return res.status(404).json({ success: false, message: 'Post not found' });
+      }
+      if (post.visibility === 'private') {
+        return res.status(403).json({ success: false, message: 'This post is private' });
+      }
+      if (post.visibility === 'followers' || post.user?.privateProfile) {
+        const me = await User.findById(requesterId).select('following').lean();
+        if (!(me?.following || []).map(String).includes(authorId)) {
+          return res.status(403).json({ success: false, message: 'Follow this creator to view likes' });
+        }
+      }
+    } else if (!requesterId && (post.visibility === 'private' || post.visibility === 'followers' || post.user?.privateProfile)) {
+      return res.status(403).json({ success: false, message: 'Authentication required' });
+    }
+
     res.json({ success: true, data: post.likes || [] });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Server error' });
@@ -894,6 +971,12 @@ exports.unfurlLink = async (req, res) => {
     const { url } = req.body;
     if (!url || typeof url !== 'string') return res.status(400).json({ message: 'Valid URL required' });
 
+    const redisClient = require('../config/redis');
+    try {
+      const redisCached = await redisClient.get(`unfurl:${url}`);
+      if (redisCached) return res.json(JSON.parse(redisCached));
+    } catch (_) {}
+
     // Serve cached metadata to avoid server fetch amplification
     const cached = unfurlCache.get(url);
     if (cached && cached.expiresAt > Date.now()) {
@@ -917,12 +1000,17 @@ exports.unfurlLink = async (req, res) => {
         timeout: 4000,
         maxContentLength: 1024 * 512,
         maxRedirects: 0,
+        responseType: 'text',
         validateStatus: (s) => s >= 200 && s < 400,
         lookup: (hostname, opts, cb) => cb(null, validation.resolvedIp, validation.family),
       });
 
       if (resp.status >= 300 && resp.status < 400 && resp.headers?.location) {
-        currentUrl = new URL(resp.headers.location, currentUrl).toString();
+        const nextParsed = new URL(resp.headers.location, currentUrl);
+        if (nextParsed.protocol !== 'http:' && nextParsed.protocol !== 'https:') {
+          return res.status(400).json({ message: 'Unsafe redirect protocol' });
+        }
+        currentUrl = nextParsed.toString();
         continue;
       }
 
@@ -947,6 +1035,7 @@ exports.unfurlLink = async (req, res) => {
       unfurlCache.delete(oldestKey);
     }
     unfurlCache.set(url, { meta, expiresAt: Date.now() + UNFULL_CACHE_TTL_MS });
+    redisClient.setEx(`unfurl:${url}`, meta, 900).catch(() => {});
 
     return res.json(meta);
   } catch (err) {
@@ -957,20 +1046,22 @@ exports.unfurlLink = async (req, res) => {
 exports.aiCompose = async (req, res) => {
   try {
     const { prompt = '', tone = 'obsidian' } = req.body;
+    const safePrompt = String(prompt || '').trim().slice(0, 300);
+    const safeTone = String(tone || 'obsidian').replace(/[^a-z0-9_-]/gi, '').slice(0, 30) || 'obsidian';
     
     const geminiKey = process.env.GEMINI_API_KEY;
     if (geminiKey) {
       try {
         const geminiRes = await axios.post(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`,
           {
             contents: [
               {
                 parts: [
                   {
                     text: `You are an elite creative copywriter for "SocialVerse", a luxury cinematic social media platform.
-Draft a high-engagement post caption in the tone: "${tone}".
-Topic/Prompt: "${prompt || 'everyday luxury moments and authentic connections'}".
+Draft a high-engagement post caption in the tone: "${safeTone}".
+Topic/Prompt: "${safePrompt || 'everyday luxury moments and authentic connections'}".
 Format: 1-2 punchy sentences followed by 3 trending hashtags. Do not include quotes or conversational preamble.`
                   }
                 ]
@@ -1052,26 +1143,34 @@ exports.unlockPost = async (req, res) => {
             return res.json({ success: true, message: 'Post already unlocked', data: post });
         }
 
-        const price = post.unlockPrice || 10;
-        const buyer = await User.findById(userId);
-        if (!buyer || (buyer.wallet?.balance || 0) < price) {
+        const price = Math.max(1, Number(post.unlockPrice) || 10);
+        // Atomic conditional deduction prevents double-spend races
+        const buyer = await User.findOneAndUpdate(
+            { _id: userId, 'wallet.balance': { $gte: price } },
+            { $inc: { 'wallet.balance': -price, 'wallet.totalSent': price } },
+            { new: true }
+        );
+        if (!buyer) {
             return res.status(400).json({ success: false, message: 'Insufficient coin balance. Requires ' + price + ' coins.' });
         }
 
-        await User.findByIdAndUpdate(userId, {
-            $inc: { 'wallet.balance': -price, 'wallet.totalSent': price }
-        });
+        const updatedPost = await Post.findOneAndUpdate(
+            { _id: post._id, unlockedBy: { $ne: userId } },
+            { $addToSet: { unlockedBy: userId } },
+            { new: true }
+        );
+        if (!updatedPost) {
+            // Concurrent request already unlocked it; refund buyer immediately
+            await User.findByIdAndUpdate(userId, { $inc: { 'wallet.balance': price, 'wallet.totalSent': -price } });
+            return res.json({ success: true, message: 'Post already unlocked', data: post });
+        }
 
         await User.findByIdAndUpdate(post.user, {
             $inc: { 'wallet.balance': price, 'wallet.totalReceived': price }
         });
 
-        if (!post.unlockedBy) post.unlockedBy = [];
-        post.unlockedBy.push(userId);
-        await post.save();
-
         const Transaction = require('../models/Transaction');
-        const txKey = 'postunlock:' + userId + ':' + post._id + ':' + Date.now();
+        const txKey = 'postunlock:' + userId + ':' + post._id;
         await Transaction.create([
             {
                 user: userId,
@@ -1087,17 +1186,47 @@ exports.unlockPost = async (req, res) => {
                 description: 'Exclusive post unlock reward from @' + buyer.username,
                 idempotencyKey: txKey + ':creator'
             }
-        ]);
+        ]).catch(() => {});
 
         const io = req.app.get('io');
         if (io) {
-            io.to(userId.toString()).emit('wallet:update', { balance: (buyer.wallet?.balance || 0) - price });
+            io.to(userId.toString()).emit('wallet:update', { balance: buyer.wallet?.balance || 0 });
             io.to(post.user.toString()).emit('post:unlocked', { postId: post._id, buyer: { id: buyer._id, name: buyer.name } });
         }
 
-        return res.json({ success: true, message: 'Exclusive post unlocked!', data: post });
+        return res.json({ success: true, message: 'Exclusive post unlocked!', data: updatedPost });
     } catch (err) {
         console.error('unlockPost error:', err);
         return res.status(500).json({ success: false, message: err.message || 'Unlock failed' });
+    }
+};
+
+// ---------------------------------------------------
+// TOGGLE CREATOR DROP REMINDER
+// ---------------------------------------------------
+exports.remindDrop = async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ success: false, message: 'Invalid post ID' });
+        }
+        const userId = req.user._id;
+        const post = await Post.findById(id).select('remindedBy isDrop');
+        if (!post) {
+            return res.status(404).json({ success: false, message: 'Post not found' });
+        }
+        const alreadyReminded = (post.remindedBy || []).some((uid) => String(uid) === String(userId));
+        const updateOp = alreadyReminded
+            ? { $pull: { remindedBy: userId } }
+            : { $addToSet: { remindedBy: userId } };
+        const updated = await Post.findByIdAndUpdate(id, updateOp, { new: true }).select('remindedBy');
+        return res.json({
+            success: true,
+            reminded: !alreadyReminded,
+            remindedCount: updated?.remindedBy?.length || 0,
+        });
+    } catch (err) {
+        console.error('remindDrop error:', err);
+        return res.status(500).json({ success: false, message: err.message || 'Reminder update failed' });
     }
 };

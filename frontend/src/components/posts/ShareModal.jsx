@@ -50,7 +50,12 @@ export default function ShareModal({ isOpen, onClose, post }) {
     }
   };
 
-  const getOther = (c) => c.participants?.find(p => p._id !== myId) || { name: 'User' };
+  const getOther = (c) => {
+    if (c?.isGroup) {
+      return { name: c.groupName || c.name || 'Group Chat', avatar: c.groupAvatar || '' };
+    }
+    return c.participants?.find((p) => String(p?._id || p) !== String(myId || '')) || { name: 'User' };
+  };
   const filtered = chats.filter(c => getOther(c).name?.toLowerCase().includes(search.toLowerCase()));
 
   return (

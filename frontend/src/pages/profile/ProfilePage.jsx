@@ -125,6 +125,7 @@ export default function ProfilePage() {
   const [posts, setPosts] = useState([]);
   const [followers, setFollowers] = useState([]);
   const [following, setFollowing] = useState([]);
+  const [supporters, setSupporters] = useState([]);
   const [savedPosts, setSavedPosts] = useState([]);
 
   const [page, setPage] = useState(0);
@@ -156,13 +157,15 @@ export default function ProfilePage() {
 
         const targetUserId = data?._id || targetParam;
 
-        const [folRes, followingRes] = await Promise.all([
+        const [folRes, followingRes, supRes] = await Promise.all([
           API.get(`/users/${targetUserId}/followers`).catch(() => ({ data: [] })),
           API.get(`/users/${targetUserId}/following`).catch(() => ({ data: [] })),
+          API.get(`/users/${targetUserId}/supporters`).catch(() => ({ data: [] })),
         ]);
 
         setFollowers(uniqueUsers(folRes.data.data || folRes.data || []));
         setFollowing(uniqueUsers(followingRes.data.data || followingRes.data || []));
+        setSupporters(supRes.data?.data || supRes.data || []);
 
         if (isMe) {
           API.get(`/extra/save/${targetUserId}`)
@@ -211,8 +214,8 @@ export default function ProfilePage() {
     toast("Profile link copied to clipboard!", { type: "success" });
   };
 
-  const displayName = user?.name || (isMe ? loggedInUser?.name : "Sidhanta Manoj Sahu");
-  const displayUsername = user?.username || (isMe ? loggedInUser?.username : "sidhanta");
+  const displayName = user?.name || (isMe ? loggedInUser?.name : "SocialVerse Creator");
+  const displayUsername = user?.username || (isMe ? loggedInUser?.username : "creator");
   const bioHeadline = user?.headline || "Developer | Creator | Trader";
   const bioText = user?.bio || "Building tech, trading & creative projects 🚀";
   const locationText = user?.location || "Mumbai, India";
@@ -376,6 +379,27 @@ export default function ProfilePage() {
                   </div>
                 )}
               </div>
+
+              {/* TOP SUPPORTERS PATRON BADGES */}
+              {supporters.length > 0 && (
+                <div className="mb-4 rounded-2xl border border-[#D4AF37]/25 bg-[#D4AF37]/5 p-3">
+                  <div className="text-[10px] font-black uppercase tracking-widest text-[#F4D49A] mb-2">
+                    Top Supporters &bull; Patron Hall
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {supporters.slice(0, 4).map((sup, idx) => (
+                      <div
+                        key={sup._id || idx}
+                        className="flex items-center gap-1.5 rounded-full border border-white/10 bg-[#070B14]/80 px-2.5 py-1 text-[11px]"
+                      >
+                        <UserAvatar src={sup.user?.avatar || sup.avatar} name={sup.user?.name || sup.name || 'Patron'} className="h-4 w-4" />
+                        <span className="font-semibold text-white">{sup.user?.name || sup.name || 'Patron'}</span>
+                        <span className="text-[10px] font-mono text-[#D4AF37]">{sup.totalCoins || sup.amount || 0}c</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* ACTION BUTTONS (Edit Profile / Share / QR) */}
               <div className="flex items-center gap-2 pt-1">

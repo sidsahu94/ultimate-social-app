@@ -5,11 +5,13 @@ import { motion } from 'framer-motion';
 import { FaTimes, FaHeart } from 'react-icons/fa';
 import UserAvatar from '../ui/UserAvatar';
 import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import FollowButton from '../profile/FollowButton';
 
 export default function LikesModal({ isOpen, onClose, postId }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const currentUserId = useSelector((s) => s.auth?.user?._id);
 
   useEffect(() => {
     if (isOpen && postId) {
@@ -54,7 +56,7 @@ export default function LikesModal({ isOpen, onClose, postId }) {
                   <UserAvatar src={u.avatar} name={u.name} className="w-9 h-9 border border-white/10" />
                   <span className="font-semibold text-xs text-[#F7F7FC] truncate">{u.name}</span>
                 </Link>
-                <FollowButton userId={u._id} />
+                {String(u._id) !== String(currentUserId || '') && <FollowButton userId={u._id} />}
               </div>
             ))
           )}

@@ -1,4 +1,5 @@
 // backend/controllers/groupsController.js
+const mongoose = require('mongoose');
 const Group = require('../models/Group');
 const Post = require('../models/Post');
 const User = require('../models/User');
@@ -85,6 +86,9 @@ exports.createGroup = async (req, res) => {
 
 exports.joinGroup = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid group ID' });
+    }
     const g = await Group.findById(req.params.id);
     if (!g) return res.status(404).json({ message: 'Group not found' });
     if (g.members.map(String).includes(String(req.user._id))) {
@@ -103,6 +107,9 @@ exports.joinGroup = async (req, res) => {
 
 exports.leaveGroup = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid group ID' });
+    }
     const g = await Group.findById(req.params.id);
     if (!g) return res.status(404).json({ message: 'Group not found' });
     g.members = g.members.filter(m => String(m) !== String(req.user._id));
@@ -116,6 +123,9 @@ exports.leaveGroup = async (req, res) => {
 
 exports.getGroup = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid group ID' });
+    }
     const g = await Group.findById(req.params.id)
       .populate('members', 'name avatar username')
       .populate('admins', 'name avatar username');
@@ -128,6 +138,9 @@ exports.getGroup = async (req, res) => {
 
 exports.getGroupPosts = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid group ID' });
+    }
     const posts = await Post.find({ group: req.params.id })
       .populate('user', 'name avatar username isVerified')
       .sort({ createdAt: -1 })
@@ -143,15 +156,23 @@ exports.postToGroup = async (req, res) => {
     const { text, content, images } = req.body;
     const postContent = content || text || '';
     const groupId = req.params.groupId || req.body.groupId;
+    if (!mongoose.Types.ObjectId.isValid(groupId)) {
+      return res.status(400).json({ message: 'Invalid group ID' });
+    }
 
     const group = await Group.findById(groupId);
     if (!group) return res.status(404).json({ message: "Group not found" });
+
+    // Require group membership before posting
+    const isMember = (group.members || []).map(String).includes(String(req.user._id));
+    if (!isMember && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Join this community hub before posting.' });
+    }
 
     const newPost = await Post.create({
       user: req.user._id,
       group: groupId,
       content: postContent,
-      caption: postContent,
       images: images || []
     });
 

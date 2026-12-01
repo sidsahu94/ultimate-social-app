@@ -6,11 +6,13 @@ import API from '../../services/api';
 import { useToast } from '../ui/ToastProvider';
 import ReportModal from '../ui/ReportModal';
 import EditPostModal from './EditPostModal';
+import ConfirmModal from '../common/ConfirmModal';
 
 export default function PostActionSheet({ post, isMine, onClose }) {
   const { add } = useToast();
   const [showReport, setShowReport] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   const handlePin = async () => {
     try {
@@ -24,7 +26,7 @@ export default function PostActionSheet({ post, isMine, onClose }) {
   };
 
   const handleDelete = async () => {
-    if (!confirm('Are you sure you want to delete this post?')) return;
+    setConfirmDeleteOpen(false);
     try {
       await API.delete(`/posts/${post._id}`);
       add('Post deleted', { type: 'success' });
@@ -73,7 +75,7 @@ export default function PostActionSheet({ post, isMine, onClose }) {
                   <FaEdit className="text-[#00F2FE]" size={14} /> Edit Broadcast
                 </button>
                 <button 
-                  onClick={handleDelete} 
+                  onClick={() => setConfirmDeleteOpen(true)} 
                   className="w-full p-4 flex items-center gap-3.5 hover:bg-[#052E24]/20 rounded-2xl transition font-medium text-xs text-[#F87171]"
                 >
                   <FaTrash size={14} /> Delete Broadcast
@@ -108,10 +110,21 @@ export default function PostActionSheet({ post, isMine, onClose }) {
             onClose={() => { setShowEdit(false); onClose(); }} 
             post={post}
             onUpdated={() => {
-                window.location.reload();
+                setShowEdit(false);
+                onClose();
             }} 
         />
       )}
+
+      <ConfirmModal
+        open={confirmDeleteOpen}
+        title="Delete Broadcast"
+        message="This will permanently delete this post from your profile and feed."
+        confirmText="Delete"
+        danger
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmDeleteOpen(false)}
+      />
     </>
   );
 }

@@ -144,9 +144,12 @@ exports.register = asyncHandler(async (req, res) => {
   if (req.body.username) {
     const customUser = String(req.body.username).trim().toLowerCase().replace(/[^a-z0-9_.]/g, '');
     if (customUser.length >= 3) {
-      const isTaken = await User.findOne({ username: customUser });
+      const isTaken = await User.exists({ username: customUser });
       if (!isTaken) chosenUsername = customUser;
     }
+  }
+  while (await User.exists({ username: chosenUsername })) {
+    chosenUsername = generateUsername(safeName);
   }
 
   const user = await User.create({
@@ -256,6 +259,8 @@ exports.verifyOtp = asyncHandler(async (req, res) => {
 
   const user = await User.findOne({
     email: normalizedEmail,
+    isDeleted: { $ne: true },
+    role: { $ne: 'banned' },
   }).select('+tempOtp +resetOtpExpires +otpAttempts +otpLockedUntil +refreshTokens +wallet +referralBonusGiven +referredBy');
 
   if (!user) {
@@ -299,6 +304,7 @@ exports.verifyOtp = asyncHandler(async (req, res) => {
 
   if (!user.referralBonusGiven) {
     user.referralBonusGiven = true;
+    const Transaction = require('../models/Transaction');
 
     if (user.referredBy) {
       const referrer = await User.findById(user.referredBy).select('+wallet');
@@ -310,10 +316,34 @@ exports.verifyOtp = asyncHandler(async (req, res) => {
 
         user.wallet.balance += 50;
         user.wallet.totalReceived += 50;
+
+        await Transaction.create([
+          {
+            user: referrer._id,
+            type: 'credit',
+            amount: 50,
+            description: `Referral bonus for inviting @${user.username}`,
+            idempotencyKey: `referral:${user._id}:referrer`,
+          },
+          {
+            user: user._id,
+            type: 'credit',
+            amount: 50,
+            description: `Referral signup bonus via @${referrer.username}`,
+            idempotencyKey: `referral:${user._id}:welcome`,
+          }
+        ]).catch(() => {});
       }
     } else {
       user.wallet.balance += 10;
       user.wallet.totalReceived += 10;
+      await Transaction.create({
+        user: user._id,
+        type: 'credit',
+        amount: 10,
+        description: 'Welcome verification bonus',
+        idempotencyKey: `welcome:${user._id}`,
+      }).catch(() => {});
     }
   }
 
@@ -420,7 +450,7 @@ exports.googleLogin = asyncHandler(async (req, res) => {
       user.googleId = googleId;
     }
 
-    if (!user.avatar && picture) {
+    if (!user.avatar && !user.avatarCleared && picture) {
       user.avatar = picture;
     }
 
@@ -497,15 +527,22 @@ exports.logout = asyncHandler(async (req, res) => {
     if (hashed) {
       await User.findByIdAndUpdate(req.user._id, {
         $pull: { refreshTokens: hashed },
-        ...(rawToken ? {} : { refreshToken: null }),
       });
+      await User.updateOne(
+        { _id: req.user._id, refreshToken: hashed },
+        { $set: { refreshToken: null } }
+      );
     } else {
       await User.findByIdAndUpdate(req.user._id, { refreshToken: null, refreshTokens: [] });
     }
   } else if (hashed) {
-    await User.findOneAndUpdate(
-      { $or: [{ refreshToken: hashed }, { refreshTokens: hashed }] },
-      { $pull: { refreshTokens: hashed }, $set: { refreshToken: null } }
+    await User.updateMany(
+      { refreshTokens: hashed },
+      { $pull: { refreshTokens: hashed } }
+    );
+    await User.updateOne(
+      { refreshToken: hashed },
+      { $set: { refreshToken: null } }
     );
   }
 
@@ -554,6 +591,8 @@ exports.resetPassword = asyncHandler(async (req, res) => {
 
   const user = await User.findOne({
     email: normalizedEmail,
+    isDeleted: { $ne: true },
+    role: { $ne: 'banned' },
     resetOtpExpires: { $gt: Date.now() },
   }).select('+resetOtp +otpAttempts +otpLockedUntil +refreshToken +refreshTokens');
 

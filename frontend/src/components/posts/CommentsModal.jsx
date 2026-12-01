@@ -10,6 +10,7 @@ import { useSelector } from "react-redux";
 import { getImageUrl } from "../../utils/imageUtils"; 
 import AudioRecorder from "../chat/AudioRecorder"; 
 import { playSound } from "../../utils/soundEffects";
+import ConfirmModal from "../common/ConfirmModal";
 
 const QUICK_EMOJIS = ['❤️', '🔥', '👏', '✨', '💎', '🙌', '💯', '😍', '🚀'];
 
@@ -20,6 +21,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
     const [content, setContent] = useState("");
     const [sending, setSending] = useState(false);
     const [audioFile, setAudioFile] = useState(null);
+    const [deleteTargetId, setDeleteTargetId] = useState(null);
 
     const [page, setPage] = useState(0);
     const [hasMore, setHasMore] = useState(true);
@@ -38,7 +40,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                 return;
             }
 
-            if (newComment.post === cleanPostId || (post && (post._id === cleanPostId || post._id === postId))) {
+            if (String(newComment.post?._id || newComment.post) === String(cleanPostId)) {
                 setPost(prev => ({
                     ...prev,
                     comments: [newComment, ...(prev?.comments || [])],
@@ -57,6 +59,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
         socket.on('comment:deleted', onDeleteComment); 
 
         return () => {
+            socket.emit('leaveRoom', { room: `post:${cleanPostId}` });
             socket.off('comment:created', onNewComment);
             socket.off('comment:deleted', onDeleteComment);
         };
@@ -152,8 +155,10 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
         }
     };
 
-    const deleteComment = async (commentId) => {
-        if(!window.confirm("Delete comment?")) return;
+    const confirmDeleteComment = async () => {
+        if (!deleteTargetId) return;
+        const commentId = deleteTargetId;
+        setDeleteTargetId(null);
         try {
             await API.delete(`/comments/${commentId}`);
             setPost(prev => ({
@@ -294,7 +299,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                                         {/* Delete Button for Author */}
                                         {isOwner && (
                                             <button 
-                                                onClick={() => deleteComment(c._id)}
+                                                onClick={() => setDeleteTargetId(c._id)}
                                                 className="absolute top-2.5 right-2.5 text-[#A5A9BB] hover:text-[#F87171] opacity-0 group-hover:opacity-100 transition p-1 hover:bg-[#052E24]/20 rounded"
                                                 title="Delete comment"
                                             >
@@ -375,6 +380,16 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                     </div>
                 </div>
             </motion.div>
+
+            <ConfirmModal
+                open={Boolean(deleteTargetId)}
+                title="Delete Comment"
+                message="Are you sure you want to delete this comment?"
+                confirmText="Delete"
+                danger
+                onConfirm={confirmDeleteComment}
+                onCancel={() => setDeleteTargetId(null)}
+            />
         </div>
     );
 };

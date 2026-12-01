@@ -104,13 +104,14 @@ exports.airdrop = async (req, res) => {
       return fail(res, `Come back in ${timeLeft} hours!`);
     }
 
-    // Log transaction (unique per day idempotency key)
+    // Log transaction (rolling 23h bucket prevents E11000 collision across identical UTC dates)
+    const epochBucket = Math.floor(now.getTime() / (23 * 3600 * 1000));
     Transaction.create({
       user: updatedUser._id,
       type: 'credit',
       amount: AMOUNT,
       description: 'Daily Airdrop Reward',
-      idempotencyKey: `airdrop:${updatedUser._id}:${now.toISOString().split('T')[0]}`
+      idempotencyKey: `airdrop:${updatedUser._id}:${epochBucket}`
     }).catch(err => console.warn('Airdrop transaction log error:', err.message));
 
     const io = req.app.get('io') || global.io;
@@ -196,7 +197,7 @@ exports.tip = async (req, res) => {
       type: 'credit',
       amount: numAmount,
       description: `Tip from ${sender.name}`,
-      idempotencyKey: `tip-credit:${sender._id}:${recipient._id}:${Date.now()}`
+      idempotencyKey: `${safeIdempotencyKey}:credit`
     }], sessionOpts);
 
     // 8. Commit if session is active

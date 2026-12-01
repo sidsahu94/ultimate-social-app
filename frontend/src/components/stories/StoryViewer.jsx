@@ -327,7 +327,18 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
 
         {/* Media Canvas */}
         <div className="w-full h-full flex items-center justify-center bg-black relative">
-          {isVideo ? (
+          {activeStory.type === 'text' ? (
+            <div
+              className="w-full h-full flex flex-col items-center justify-center p-8 text-center select-none"
+              style={{
+                background: `linear-gradient(135deg, #0E0508 0%, ${activeStory.color || '#1D4ED8'} 55%, #1A0B12 100%)`,
+              }}
+            >
+              <p className="text-xl md:text-2xl font-display font-bold text-white leading-relaxed drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)] max-w-xs break-words">
+                {activeStory.caption || 'SocialVerse Story'}
+              </p>
+            </div>
+          ) : isVideo ? (
             <video
               ref={videoRef}
               src={mediaUrl}
@@ -342,7 +353,7 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
           )}
 
           {/* Caption Overlay */}
-          {activeStory.caption && (
+          {activeStory.caption && activeStory.type !== 'text' && (
             <div className="absolute bottom-28 left-4 right-4 z-30 pointer-events-none text-center">
               <span
                 className="inline-block px-4 py-2 rounded-2xl text-white text-xs md:text-sm font-semibold backdrop-blur-xl border border-white/15 shadow-2xl"

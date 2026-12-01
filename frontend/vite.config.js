@@ -55,6 +55,21 @@ export default defineConfig({
               },
             },
           },
+          {
+            urlPattern: /\/api\/v1\/posts\/feed/,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'feed-api-cache',
+              networkTimeoutSeconds: 4,
+              expiration: {
+                maxEntries: 20,
+                maxAgeSeconds: 60 * 5,
+              },
+              cacheableResponse: {
+                statuses: [200],
+              },
+            },
+          },
         ],
       },
       manifest: {

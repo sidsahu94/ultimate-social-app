@@ -127,14 +127,25 @@ exports.searchUsers = async (req, res) => {
     if (!q) return res.json({ success: true, data: { users: [] } });
 
     const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regex = new RegExp(escaped, 'i'); 
-    
+    const regex = new RegExp(escaped, 'i');
+
+    let blockedIds = [];
+    if (req.user) {
+      const [me, blockers] = await Promise.all([
+        User.findById(req.user._id).select('blockedUsers').lean(),
+        User.find({ blockedUsers: req.user._id }).select('_id').lean(),
+      ]);
+      blockedIds = [...(me?.blockedUsers || []), ...(blockers || []).map((b) => b._id)];
+    }
+
     const users = await User.find({
       $or: [
         { name: { $regex: regex } },
         { username: { $regex: regex } }
       ],
-      isDeleted: { $ne: true }
+      isDeleted: { $ne: true },
+      role: { $ne: 'banned' },
+      ...(blockedIds.length ? { _id: { $nin: blockedIds } } : {}),
     }).select('_id name username avatar isVerified privateProfile');
 
     res.json({ success: true, data: { users } });
@@ -189,14 +200,36 @@ exports.updateProfile = async (req, res) => {
 
     if (req.files) {
       const avatarUrl = await handleUpload(req.files, 'avatar');
-      if (avatarUrl) updates.avatar = avatarUrl;
+      if (avatarUrl) {
+        if (currentUser.avatar) cloudinaryUtil.deleteFile(currentUser.avatar).catch(() => {});
+        updates.avatar = avatarUrl;
+        updates.avatarCleared = false;
+      }
 
       const coverUrl = await handleUpload(req.files, 'coverPhoto');
-      if (coverUrl) updates.coverPhoto = coverUrl;
+      if (coverUrl) {
+        if (currentUser.coverPhoto) cloudinaryUtil.deleteFile(currentUser.coverPhoto).catch(() => {});
+        updates.coverPhoto = coverUrl;
+      }
     }
 
     if (req.body.deleteAvatar === 'true') {
-        updates.avatar = ''; 
+        if (currentUser.avatar) cloudinaryUtil.deleteFile(currentUser.avatar).catch(() => {});
+        updates.avatar = '';
+        updates.avatarCleared = true;
+    }
+
+    // If switching from private to public, clear stale pending follow requests automatically
+    if (currentUser.privateProfile === true && updates.privateProfile === false) {
+      const pendingReqs = await FollowRequest.find({ to: currentUser._id, status: 'pending' }).lean();
+      if (pendingReqs.length > 0) {
+        const followerIds = pendingReqs.map((r) => r.from);
+        await Promise.all([
+          User.updateOne({ _id: currentUser._id }, { $addToSet: { followers: { $each: followerIds } } }),
+          User.updateMany({ _id: { $in: followerIds } }, { $addToSet: { following: currentUser._id } }),
+          FollowRequest.updateMany({ to: currentUser._id, status: 'pending' }, { $set: { status: 'accepted' } }),
+        ]);
+      }
     }
 
     // User already loaded
@@ -229,7 +262,13 @@ exports.updateSettings = async (req, res) => {
         const user = await User.findById(req.user._id);
         
         if (settings.likes !== undefined || settings.comments !== undefined || settings.follows !== undefined) {
-             user.notificationSettings = { ...user.notificationSettings, ...settings };
+             const existingNotif = user.notificationSettings?.toObject?.() || user.notificationSettings || {};
+             user.notificationSettings = {
+               ...existingNotif,
+               ...(settings.likes !== undefined ? { likes: Boolean(settings.likes) } : {}),
+               ...(settings.comments !== undefined ? { comments: Boolean(settings.comments) } : {}),
+               ...(settings.follows !== undefined ? { follows: Boolean(settings.follows) } : {}),
+             };
         }
 
         if (req.body.is2FAEnabled !== undefined) {
@@ -345,6 +384,12 @@ exports.followToggle = async (req, res) => {
         }
         
         await FollowRequest.create({ from: myId, to: targetId, status: 'pending' });
+        await createNotification(req, {
+          toUser: targetId,
+          type: 'follow_request',
+          message: `${me.name} requested to follow you.`,
+          data: { link: '/follow-requests', fromUserId: myId }
+        }).catch(() => {});
         return res.json({ message: "Follow request sent", isRequested: true });
       }
 
@@ -378,6 +423,9 @@ exports.blockUser = async (req, res) => {
       });
       await User.findByIdAndUpdate(targetId, {
         $pull: { followers: myId, following: myId }
+      });
+      await FollowRequest.deleteMany({
+        $or: [{ from: myId, to: targetId }, { from: targetId, to: myId }]
       });
     }
     res.json({ success: true, data: { blocked: !isBlocked } });
@@ -417,13 +465,14 @@ exports.getFollowers = async (req, res) => {
       return res.status(403).json({ success: false, message: 'This account is private. Follow this user to see their followers.' });
     }
 
+    const total = (user.followers || []).length;
     await user.populate({
       path: 'followers',
       select: 'name username avatar role isVerified',
       options: { skip: page * limit, limit: limit }
     });
 
-    res.json({ success: true, data: user.followers || [] });
+    res.json({ success: true, data: user.followers || [], total, hasMore: (page + 1) * limit < total });
   } catch (e) {
     res.status(500).json({ success: false, message: 'Error fetching followers' });
   }
@@ -446,13 +495,14 @@ exports.getFollowing = async (req, res) => {
       return res.status(403).json({ success: false, message: 'This account is private. Follow this user to see who they follow.' });
     }
 
+    const total = (user.following || []).length;
     await user.populate({
       path: 'following',
       select: 'name username avatar role isVerified',
       options: { skip: page * limit, limit: limit }
     });
 
-    res.json({ success: true, data: user.following || [] });
+    res.json({ success: true, data: user.following || [], total, hasMore: (page + 1) * limit < total });
   } catch (e) {
     res.status(500).json({ success: false, message: 'Error fetching following' });
   }
@@ -486,20 +536,24 @@ exports.acceptFollowRequest = async (req, res) => {
       return res.status(403).json({ success: false, message: 'Not authorized to accept this request' });
     }
 
-    const me = await User.findById(req.user._id);
-    const them = await User.findById(fr.from);
-
-    if (!me.followers.map(String).includes(String(them._id))) me.followers.push(them._id);
-    if (!them.following.map(String).includes(String(me._id))) them.following.push(me._id);
+    const [me, them] = await Promise.all([
+      User.findById(req.user._id).select('name').lean(),
+      User.findById(fr.from).select('_id').lean(),
+    ]);
+    if (!them) return res.status(404).json({ success: false, message: 'Requester no longer exists' });
 
     fr.status = 'accepted';
-    await Promise.all([fr.save(), me.save(), them.save()]);
+    await Promise.all([
+      fr.save(),
+      User.updateOne({ _id: req.user._id }, { $addToSet: { followers: them._id } }),
+      User.updateOne({ _id: them._id }, { $addToSet: { following: req.user._id } }),
+    ]);
     
     await createNotification(req, {
         toUser: them._id,
         type: 'system',
-        message: `${me.name} accepted your follow request.`,
-        data: { link: `/profile/${me._id}` }
+        message: `${me?.name || 'User'} accepted your follow request.`,
+        data: { link: `/profile/${req.user._id}` }
     });
 
     res.json({ success: true, message: 'Request approved' });
@@ -561,11 +615,20 @@ exports.deleteAccount = async (req, res) => {
       pushSubscriptions: []
     });
 
-    await Post.deleteMany({ user: userId, isDraft: true });
-    await User.updateMany(
+    const Reel = require('../models/Reel');
+    const Story = require('../models/Story');
+    const ShopItem = require('../models/ShopItem');
+    await Promise.all([
+      Post.deleteMany({ user: userId, isDraft: true }),
+      Post.updateMany({ user: userId }, { $set: { isArchived: true } }),
+      Reel.deleteMany({ user: userId }),
+      Story.deleteMany({ user: userId }),
+      ShopItem.updateMany({ createdBy: userId }, { $set: { stock: 0 } }),
+      User.updateMany(
         { $or: [{ followers: userId }, { following: userId }] },
         { $pull: { followers: userId, following: userId } }
-    );
+      ),
+    ]);
 
     const io = req.app.get('io');
     if (io) io.to(userId.toString()).emit('auth:force_logout');
@@ -593,8 +656,11 @@ exports.getDailyQuests = async (req, res) => {
     const user = await User.findById(req.user._id);
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
 
+    const tzOffsetMin = Number(req.query.tzOffset || -330); // Default IST (UTC+5:30)
     const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const localNow = new Date(now.getTime() - tzOffsetMin * 60000);
+    const localMidnight = new Date(Date.UTC(localNow.getUTCFullYear(), localNow.getUTCMonth(), localNow.getUTCDate()));
+    const todayStart = new Date(localMidnight.getTime() + tzOffsetMin * 60000);
     const lastDate = user.streak?.lastActiveDate ? new Date(user.streak.lastActiveDate) : null;
     const isNewDay = !lastDate || lastDate < todayStart;
 
@@ -627,7 +693,7 @@ exports.getDailyQuests = async (req, res) => {
     const Message = require('../models/Message');
     const [hasStory, hasTip, hasMessage] = await Promise.all([
       Story.exists({ user: user._id, createdAt: { $gte: todayStart } }),
-      Transaction.exists({ user: user._id, type: 'debit', description: /tip/i, createdAt: { $gte: todayStart } }),
+      Transaction.exists({ user: user._id, type: 'debit', description: { $regex: /^(Tip to |Tipped |Superchat to )/i }, createdAt: { $gte: todayStart } }),
       Message.exists({ sender: user._id, createdAt: { $gte: todayStart } }),
     ]);
 
@@ -723,9 +789,15 @@ exports.passkeyRegisterOptions = async (req, res) => {
   try {
     const user = await User.findById(req.user._id);
     const challenge = Buffer.from(Date.now().toString() + Math.random().toString()).toString('base64');
+    let rpId = process.env.WEBAUTHN_RP_ID || 'localhost';
+    if (!process.env.WEBAUTHN_RP_ID && process.env.FRONTEND_URL) {
+      try {
+        rpId = new URL(process.env.FRONTEND_URL).hostname;
+      } catch (_) {}
+    }
     return res.json({
       success: true,
-      rp: { name: 'SocialVerse Hardware Enclave', id: 'localhost' },
+      rp: { name: 'SocialVerse Hardware Enclave', id: rpId },
       user: { id: user._id, name: user.email, displayName: user.name },
       challenge,
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
@@ -738,22 +810,69 @@ exports.passkeyRegisterOptions = async (req, res) => {
 
 exports.passkeyRegisterVerify = async (req, res) => {
   try {
-    const { id, rawId, type } = req.body;
+    const { id, rawId } = req.body;
+    const credId = String(id || rawId || '').trim();
+    if (!credId) return res.status(400).json({ success: false, message: 'Credential ID required' });
+
     const user = await User.findById(req.user._id);
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
 
     if (!user.passkeyCredentials) user.passkeyCredentials = [];
-    user.passkeyCredentials.push({
-      credentialId: id || rawId || 'passkey_' + Date.now(),
-      publicKey: 'ENCLAVE_PUBKEY_' + Date.now(),
-      counter: 1,
-      transports: ['internal']
-    });
-    await user.save();
+    if (!user.passkeyCredentials.some((c) => c.credentialId === credId)) {
+      user.passkeyCredentials.push({
+        credentialId: credId,
+        publicKey: 'ENCLAVE_PUBKEY_' + Date.now(),
+        counter: 1,
+        transports: ['internal']
+      });
+      if (user.passkeyCredentials.length > 5) {
+        user.passkeyCredentials = user.passkeyCredentials.slice(-5);
+      }
+      await user.save();
+    }
 
-    return res.json({ success: true, message: 'Biometric Passkey bound to Hardware Enclave successfully!' });
+    return res.json({ success: true, message: 'Device Passkey bound successfully!' });
   } catch (err) {
     return res.status(500).json({ success: false, message: 'Verification failed' });
+  }
+};
+
+exports.getTopSupporters = async (req, res) => {
+  try {
+    const targetId = req.params.id;
+    if (!mongoose.Types.ObjectId.isValid(targetId)) {
+      return res.json({ success: true, data: [] });
+    }
+    const Transaction = require('../models/Transaction');
+    const credits = await Transaction.find({
+      user: targetId,
+      type: 'credit',
+      description: { $regex: /^(Tip from |Reel tip from |Superchat from )/i },
+    })
+      .select('amount description createdAt')
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
+
+    const totals = new Map();
+    for (const tx of credits) {
+      const m = String(tx.description || '').match(/from @?(.+)$/i);
+      const handle = m ? m[1].trim() : 'Supporter';
+      totals.set(handle, (totals.get(handle) || 0) + (tx.amount || 0));
+    }
+
+    const ranked = Array.from(totals.entries())
+      .map(([name, totalCoins]) => ({
+        name,
+        totalCoins,
+        tier: totalCoins >= 500 ? 'Diamond Patron' : totalCoins >= 100 ? 'Gold Backer' : 'Spark Supporter',
+      }))
+      .sort((a, b) => b.totalCoins - a.totalCoins)
+      .slice(0, 5);
+
+    return res.json({ success: true, data: ranked });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to load supporters' });
   }
 };
 

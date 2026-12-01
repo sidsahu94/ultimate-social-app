@@ -1,18 +1,33 @@
 // backend/controllers/tagSuggestionController.js
-// simple heuristics: extract hashtags + most frequent nouns via regex + stopwords
+const fs = require('fs');
+const path = require('path');
+
 const stop = new Set(['the','a','and','of','to','in','for','on','is','with','that','this','it','an','as','are']);
+let bannedWords = new Set();
+try {
+  const bwPath = path.join(__dirname, '../config/banned-words.txt');
+  if (fs.existsSync(bwPath)) {
+    bannedWords = new Set(
+      fs.readFileSync(bwPath, 'utf8')
+        .split(/\r?\n/)
+        .map((w) => w.trim().toLowerCase())
+        .filter(Boolean)
+    );
+  }
+} catch (_) {}
 
 exports.suggest = async (req,res)=>{
   const txt = (req.body.text||'').toLowerCase();
   const tags = new Set();
-  // existing hashtags
-  (txt.match(/#\w+/g) || []).forEach(h => tags.add(h.slice(1)));
-  // word frequency
+  (txt.match(/#\w+/g) || []).forEach(h => {
+    const clean = h.slice(1);
+    if (!/^\d+$/.test(clean) && !bannedWords.has(clean)) tags.add(clean);
+  });
   const words = txt.replace(/[^\w\s]/g,' ').split(/\s+/).filter(Boolean);
   const freq = {};
   for (const w of words) {
-    if (w.length<3) continue;
-    if (stop.has(w)) continue;
+    if (w.length < 3 || /^\d+$/.test(w)) continue;
+    if (stop.has(w) || bannedWords.has(w)) continue;
     freq[w] = (freq[w]||0)+1;
   }
   const candidates = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);

@@ -30,6 +30,11 @@ export default function CommandPalette({ onOpenAdminPortal }) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
+  const itemRefs = useRef([]);
+
+  useEffect(() => {
+    itemRefs.current[activeIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [activeIndex]);
 
   const nav = useNavigate();
   const { toggle: toggleTheme } = useTheme();
@@ -304,6 +309,7 @@ export default function CommandPalette({ onOpenAdminPortal }) {
                 filtered.map((action, index) => (
                   <button
                     key={action.id}
+                    ref={(el) => { itemRefs.current[index] = el; }}
                     onClick={() => execute(action.action)}
                     onMouseEnter={() => setActiveIndex(index)}
                     className={`flex w-full items-center gap-4 rounded-[20px] px-4 py-3 text-left transition-all ${

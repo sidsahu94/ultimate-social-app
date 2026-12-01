@@ -13,8 +13,12 @@ exports.nearby = async (req,res)=>{
   const { lat, lng, km = 25 } = req.query;
   if (!lat || !lng) return res.json([]);
   const users = await User.find({
+    _id: { $ne: req.user._id },
+    isDeleted: { $ne: true },
+    role: { $ne: 'banned' },
+    privateProfile: { $ne: true },
     geo: { $near: { $geometry: { type:'Point', coordinates:[Number(lng), Number(lat)] }, $maxDistance: Number(km)*1000 } }
-  }).select('name avatar geo');
+  }).select('name username avatar geo');
   res.json(users);
 };
 

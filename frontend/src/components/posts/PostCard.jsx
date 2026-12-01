@@ -29,6 +29,7 @@ import TipModal from "../wallet/TipModal";
 import Lightbox from "../ui/Lightbox";
 import LinkPreviewCard from "../ui/LinkPreviewCard";
 import PostActionSheet from "./PostActionSheet";
+import ShareModal from "./ShareModal";
 import { getImageUrl } from "../../utils/imageUtils";
 import { playCyberClick, playHeartPop, playSuccessChord } from "../../utils/soundEffects";
 
@@ -60,13 +61,19 @@ const PostCard = forwardRef(({ post }, ref) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   const [showTipModal, setShowTipModal] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [isReminded, setIsReminded] = useState(false);
+  const [touchStartX, setTouchStartX] = useState(null);
 
   const cleanPostId = post?._id ? String(post._id).split('_loop_')[0] : post?._id;
-  const isMine = post.user?._id === user?._id;
+  const isMine = Boolean(post.user?._id && user?._id && String(post.user._id) === String(user._id));
   const isPaywalledLocked =
     Boolean(localPost.isPaywalled) &&
     !isMine &&
     !(localPost.unlockedBy || []).some((u) => (u?._id || u) === user?._id);
+  const isDropLocked =
+    Boolean(localPost.isDrop && localPost.scheduledAt && new Date(localPost.scheduledAt) > new Date()) &&
+    !isMine;
 
   const handleUnlockPost = async (e) => {
     e?.stopPropagation();
@@ -88,23 +95,48 @@ const PostCard = forwardRef(({ post }, ref) => {
     }
   };
 
-  // Poll Calculation
+  // Poll Calculation (supports both votes array & pre-aggregated server count)
   const totalVotes = localPost.poll?.options?.reduce(
-    (sum, opt) => sum + (opt.votes?.length || 0), 
+    (sum, opt) => sum + Math.max(opt.count || 0, opt.votes?.length || 0),
     0
   ) || 0;
 
-  // Sync props to state
+  // Sync props & external post:updated events
   useEffect(() => {
     setLocalPost(post);
+    setActiveImgIdx(0);
     setIsLiked(post.likes?.includes(user?._id));
     setLikeCount(post.likes?.length || 0);
     setIsSaved(Boolean(post.isSaved || post.saved));
+    setIsReminded(Boolean(user?._id && (post.remindedBy || []).some((id) => String(id?._id || id) === String(user._id))));
   }, [post, user?._id]);
+
+  useEffect(() => {
+    const onUpdated = (e) => {
+      const updated = e.detail;
+      if (updated && String(updated._id) === String(cleanPostId)) {
+        setLocalPost((prev) => ({ ...prev, ...updated }));
+      }
+    };
+    window.addEventListener('post:updated', onUpdated);
+    return () => window.removeEventListener('post:updated', onUpdated);
+  }, [cleanPostId]);
+
+  // Global video playback coordination so only one feed video plays at a time
+  useEffect(() => {
+    const onOtherVideoPlay = (e) => {
+      if (e.detail !== cleanPostId && videoRef.current && !videoRef.current.paused) {
+        videoRef.current.pause();
+        setIsPlaying(false);
+      }
+    };
+    window.addEventListener('post:video-play', onOtherVideoPlay);
+    return () => window.removeEventListener('post:video-play', onOtherVideoPlay);
+  }, [cleanPostId]);
 
   // View Counter Effect (Deduplicated per session & throttled to viewport visibility)
   useEffect(() => {
-    if (!post?._id || viewedPostsSession.has(post._id)) return;
+    if (!post?._id || String(cleanPostId).startsWith('post_showcase_') || viewedPostsSession.has(post._id)) return;
     const el = internalCardRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
 
@@ -131,7 +163,7 @@ const PostCard = forwardRef(({ post }, ref) => {
       if (timer) clearTimeout(timer);
       observer.disconnect();
     };
-  }, [post?._id]);
+  }, [post?._id, cleanPostId]);
 
 
 
@@ -164,13 +196,14 @@ const PostCard = forwardRef(({ post }, ref) => {
       return;
     }
     try {
-      const res = await API.post('/translate', { text: post.content, to: 'en', targetLang: 'en' });
-      const translated = res.data?.translatedText || res.data?.text || res.data?.translation || post.content;
+      const browserLang = (navigator.language || 'en').split('-')[0].toLowerCase();
+      const targetLang = browserLang === 'en' ? 'en' : browserLang;
+      const res = await API.post('/translate', { text: localPost.content, to: targetLang, targetLang });
+      const translated = res.data?.translatedText || res.data?.text || res.data?.translation || localPost.content;
       setTranslatedText(translated);
       setIsTranslated(true);
     } catch (_) {
-      // Friendly local fallback
-      setTranslatedText(post.content);
+      setTranslatedText(localPost.content);
       setIsTranslated(true);
     }
   };
@@ -193,6 +226,7 @@ const PostCard = forwardRef(({ post }, ref) => {
   };
 
   const handleDoubleTap = () => {
+    window.getSelection?.()?.removeAllRanges?.();
     playHeartPop();
     if (!isLiked) handleLike();
     setShowHeartOverlay(true);
@@ -213,35 +247,39 @@ const PostCard = forwardRef(({ post }, ref) => {
     }
   };
 
-  const handleShare = async () => {
-    const data = {
-      title: `Post by ${post.user.name}`,
-      text: post.content,
-      url: `${window.location.origin}/post/${cleanPostId}`,
-    };
+  const handleShare = () => {
+    setShowShareModal(true);
+  };
 
-    if (navigator.share) {
-      try {
-        await navigator.share(data);
-        toast("Shared successfully", { type: "success" });
-      } catch {}
-    } else {
-      navigator.clipboard.writeText(data.url);
-      toast("Link copied to clipboard", { type: "success" });
+  const handleRemindDrop = async (e) => {
+    e?.stopPropagation();
+    try {
+      const res = await API.post(`/posts/${cleanPostId}/remind`);
+      const reminded = Boolean(res.data?.reminded ?? !isReminded);
+      setIsReminded(reminded);
+      toast(reminded ? "Drop reminder enabled!" : "Drop reminder removed", { type: "success" });
+    } catch (_) {
+      toast("Could not toggle drop reminder", { type: "error" });
     }
   };
 
   const handleVote = async (index) => {
     try {
       playSuccessChord();
+      const uid = user?._id || "guest_user";
       setLocalPost((prev) => {
         if (!prev?.poll?.options) return prev;
         const newOptions = prev.poll.options.map((opt, i) => {
-          const currentVotes = Array.isArray(opt.votes) ? [...opt.votes] : [];
-          if (i === index && !currentVotes.includes(user?._id || "guest_user")) {
-            currentVotes.push(user?._id || "guest_user");
+          const prevVotes = Array.isArray(opt.votes) ? opt.votes : [];
+          const hadVote = prevVotes.some((v) => String(v) === String(uid));
+          const filteredVotes = prevVotes.filter((v) => String(v) !== String(uid));
+          let nextCount = typeof opt.count === "number" ? opt.count : prevVotes.length;
+          if (hadVote) nextCount = Math.max(0, nextCount - 1);
+          if (i === index) {
+            filteredVotes.push(uid);
+            nextCount += 1;
           }
-          return { ...opt, votes: currentVotes };
+          return { ...opt, votes: filteredVotes, count: nextCount };
         });
         return {
           ...prev,
@@ -255,15 +293,17 @@ const PostCard = forwardRef(({ post }, ref) => {
     } catch (_) {}
   };
 
-  // Helper to render hashtags and mentions
+  // Helper to render hashtags and mentions (strips trailing punctuation before building URLs)
   const renderContent = (txt) => {
     if (!txt) return null;
     return txt.split(/(\s+)/).map((p, i) => {
       if (p.startsWith("#")) {
+        const cleanTag = p.slice(1).replace(/[.,!?;:)'"]+$/g, "");
+        if (!cleanTag) return p;
         return (
           <Link 
             key={i} 
-            to={`/tags/${p.slice(1)}`} 
+            to={`/tags/${cleanTag}`} 
             className="text-primary font-bold hover:underline decoration-primary/50"
           >
             {p}
@@ -271,10 +311,12 @@ const PostCard = forwardRef(({ post }, ref) => {
         );
       }
       if (p.startsWith("@")) {
+        const cleanHandle = p.slice(1).replace(/[.,!?;:)'"]+$/g, "");
+        if (!cleanHandle) return p;
         return (
           <Link 
             key={i} 
-            to={`/profile/${p.slice(1)}`} 
+            to={`/profile/${cleanHandle}`} 
             className="text-secondary font-bold hover:underline decoration-secondary/50"
           >
             {p}
@@ -301,23 +343,23 @@ const PostCard = forwardRef(({ post }, ref) => {
       >
         {/* === HEADER === */}
         <div className="flex justify-between items-center pb-4 relative z-10">
-          <Link to={`/profile/${post.user._id}`} className="flex items-center gap-3 group/user">
+          <Link to={post.user?._id ? `/profile/${post.user._id}` : "#"} className="flex items-center gap-3 group/user">
             <div className="relative">
               {/* Masterpiece Signature Avatar Ring on Hover */}
               <div className="absolute -inset-0.5 bg-gradient-to-tr from-[#1D4ED8] via-[#052E24] to-[#D4AF37] rounded-full blur-[2px] opacity-0 group-hover/user:opacity-100 transition-opacity duration-300"/>
               <UserAvatar 
                 src={post.user?.avatar} 
-                name={post.user?.name} 
+                name={post.user?.name || "Deleted User"} 
                 userId={post.user?._id}
                 className="relative w-10 h-10 border border-[rgba(226,232,240,0.2)]" 
               />
             </div>
             <div className="leading-tight">
               <p className="font-display font-semibold text-[15px] text-[#F8FAFC] group-hover/user:text-[#00F2FE] transition-colors">
-                {post.user.name}
+                {post.user?.name || "Deleted User"}
               </p>
               <div className="flex items-center gap-2 text-xs text-[#CBD5E1]/75 font-medium mt-0.5">
-                <span>{formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })}</span>
+                <span>{formatDistanceToNow(new Date(post.createdAt || Date.now()), { addSuffix: true })}</span>
                 {post.views > 0 && isMine && (
                   <span className="flex items-center gap-1 bg-[#070B14] border border-[rgba(226,232,240,0.12)] px-1.5 py-0.5 rounded-md text-[#CBD5E1]">
                     <IoEyeOutline /> {post.views}
@@ -360,8 +402,28 @@ const PostCard = forwardRef(({ post }, ref) => {
         </div>
 
         {/* === PREMIUM MEDIA SECTION === */}
-        {((post.images && post.images.some(Boolean)) || post.mediaUrl || (post.videos && post.videos.some(Boolean))) && (
-          <div className="relative overflow-hidden rounded-[20px] border border-[rgba(226,232,240,0.15)] my-4 aspect-video bg-black/40 z-10 cursor-pointer group/media" onDoubleClick={handleDoubleTap}>
+        {((localPost.images && localPost.images.some(Boolean)) || localPost.mediaUrl || (localPost.videos && localPost.videos.some(Boolean)) || isDropLocked) && (
+          <div
+            className={`relative overflow-hidden rounded-[20px] border border-[rgba(226,232,240,0.15)] my-4 bg-black/40 z-10 cursor-pointer group/media select-none ${
+              localPost.metadata?.aspectRatio === '4:5'
+                ? 'aspect-[4/5] max-h-[540px]'
+                : localPost.metadata?.aspectRatio === '1:1'
+                ? 'aspect-square max-h-[540px]'
+                : 'aspect-video'
+            }`}
+            onDoubleClick={handleDoubleTap}
+            onTouchStart={(e) => setTouchStartX(e.touches?.[0]?.clientX ?? null)}
+            onTouchEnd={(e) => {
+              if (touchStartX === null) return;
+              const endX = e.changedTouches?.[0]?.clientX ?? touchStartX;
+              const dx = endX - touchStartX;
+              const imgList = (localPost.images && localPost.images.length > 0) ? localPost.images.filter(Boolean) : [];
+              if (imgList.length > 1 && Math.abs(dx) > 40) {
+                setActiveImgIdx((prev) => dx < 0 ? (prev + 1) % imgList.length : (prev - 1 + imgList.length) % imgList.length);
+              }
+              setTouchStartX(null);
+            }}
+          >
             {/* Dark Red Heart Explosion Overlay */}
             <AnimatePresence>
               {showHeartOverlay && (
@@ -379,14 +441,15 @@ const PostCard = forwardRef(({ post }, ref) => {
             </AnimatePresence>
 
             {/* --- IMAGE RENDER (CAROUSEL) --- */}
-            {((post.images && post.images.some(Boolean)) || post.mediaUrl) && (() => {
-              const imgList = (post.images && post.images.length > 0) ? post.images.filter(Boolean) : (post.mediaUrl ? [post.mediaUrl] : []);
+            {((localPost.images && localPost.images.some(Boolean)) || localPost.mediaUrl) && (() => {
+              const imgList = (localPost.images && localPost.images.length > 0) ? localPost.images.filter(Boolean) : (localPost.mediaUrl ? [localPost.mediaUrl] : []);
               const currentImg = imgList[activeImgIdx] || imgList[0];
               return (
                 <div className="relative w-full h-full">
                   <img
                     src={getImageUrl(currentImg, "feed")}
                     alt="Post media content"
+                    style={{ filter: localPost.metadata?.filter || undefined }}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover/media:scale-[1.01]"
                     loading="lazy"
                     decoding="async"
@@ -475,21 +538,60 @@ const PostCard = forwardRef(({ post }, ref) => {
               </div>
             )}
 
+            {/* Creator Countdown Drop Teaser Overlay */}
+            {isDropLocked && (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#04070D]/85 backdrop-blur-2xl p-6 text-center select-none"
+              >
+                <span className="text-[10px] font-black uppercase tracking-widest text-[#00F2FE] mb-1">
+                  SCHEDULED CREATOR DROP
+                </span>
+                <h4 className="text-base font-bold text-[#F7F7FC] font-display mb-1">
+                  {localPost.teaserText || "Upcoming Exclusive Release"}
+                </h4>
+                <p className="text-xs text-[#CBD5E1]/80 mb-4">
+                  Unlocks {new Date(localPost.scheduledAt).toLocaleString()}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleRemindDrop}
+                  className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-black transition cursor-pointer ${
+                    isReminded
+                      ? "bg-[#10B981]/25 border border-[#10B981]/50 text-[#10B981]"
+                      : "bg-gradient-to-r from-[#1D4ED8] to-[#00F2FE] text-white shadow-lg shadow-[#00F2FE]/25 hover:scale-105"
+                  }`}
+                >
+                  <span>{isReminded ? "Reminder Active" : "Notify Me on Drop"}</span>
+                </button>
+              </div>
+            )}
+
             {/* --- VIDEO RENDER --- */}
-            {post.videos?.[0] && (
+            {localPost.videos?.[0] && (
               <div className="relative w-full h-full bg-black">
                 <video
                   ref={videoRef}
-                  src={getImageUrl(post.videos[0])}
+                  src={getImageUrl(localPost.videos[0])}
+                  preload="metadata"
                   className="w-full h-full object-cover"
                   loop 
                   muted={muted} 
                   playsInline
                   onClick={() => {
-                     if(videoRef.current.paused) { videoRef.current.play(); setIsPlaying(true); } 
-                     else { videoRef.current.pause(); setIsPlaying(false); }
+                     if (videoRef.current.paused) {
+                       window.dispatchEvent(new CustomEvent('post:video-play', { detail: cleanPostId }));
+                       videoRef.current.play();
+                       setIsPlaying(true);
+                     } else {
+                       videoRef.current.pause();
+                       setIsPlaying(false);
+                     }
                   }}
-                  onPlay={() => setIsPlaying(true)}
+                  onPlay={() => {
+                    window.dispatchEvent(new CustomEvent('post:video-play', { detail: cleanPostId }));
+                    setIsPlaying(true);
+                  }}
                   onPause={() => setIsPlaying(false)}
                 />
                 
@@ -524,7 +626,7 @@ const PostCard = forwardRef(({ post }, ref) => {
 
               <div className="space-y-2.5">
                 {localPost.poll.options.map((opt, i) => {
-                  const votes = opt.votes?.length || 0;
+                  const votes = Math.max(opt.count || 0, opt.votes?.length || 0);
                   const percent = totalVotes === 0 ? 0 : Math.round((votes / totalVotes) * 100);
                   const hasVoted = opt.votes?.includes(user?._id);
                   const isClosed = localPost.poll.expiresAt ? (new Date(localPost.poll.expiresAt) < new Date()) : false;
@@ -634,7 +736,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                       <button
                         key={rx.label}
                         type="button"
-                        onClick={(e) => {
+                        onClick={async (e) => {
                           e.stopPropagation();
                           playHeartPop();
                           setReactionEmoji(rx.emoji);
@@ -643,6 +745,9 @@ const PostCard = forwardRef(({ post }, ref) => {
                             setLikeCount((c) => c + 1);
                           }
                           setShowReactions(false);
+                          try {
+                            await API.post(`/posts/${cleanPostId}/react`, { emoji: rx.emoji });
+                          } catch (_) {}
                         }}
                         className="text-lg transition-transform hover:scale-135 active:scale-95 cursor-pointer p-0.5"
                         title={rx.label}
@@ -728,12 +833,21 @@ const PostCard = forwardRef(({ post }, ref) => {
       <AnimatePresence>
         {showActions && (
           <PostActionSheet 
-            post={post} 
+            post={localPost} 
             isMine={isMine} 
             onClose={() => setShowActions(false)} 
           />
         )}
       </AnimatePresence>
+
+      {/* In-App Share Modal */}
+      {showShareModal && (
+        <ShareModal
+          isOpen={showShareModal}
+          post={localPost}
+          onClose={() => setShowShareModal(false)}
+        />
+      )}
     </>
   );
 });

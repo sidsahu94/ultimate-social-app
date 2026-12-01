@@ -37,6 +37,7 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
 
   useEffect(() => {
     if (!isOpen) {
+      if (scanTimerRef.current) clearInterval(scanTimerRef.current);
       setPasskey('');
       setScanProgress(0);
       setIsScanning(false);
@@ -49,8 +50,11 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+    return () => {
+      if (scanTimerRef.current) clearInterval(scanTimerRef.current);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   const addLog = (text) => {
     setLogs((prev) => [...prev.slice(-4), text]);
@@ -58,7 +62,6 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
 
   const handleTerminalAuth = async (enteredKey = null) => {
     setIsAuthenticating(true);
-    playQuantumScan();
     addLog('> SCANNING HARDWARE ENCLAVE & VERIFYING FOUNDER CREDENTIALS...');
 
     try {
@@ -92,24 +95,19 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
         authUser = currentUser;
       }
 
-      // Verify that the authenticated account is indeed Founder Sidhanta Sahu
-      const isFounder = (
-        authUser?.role === 'admin' &&
-        (authUser?.isFounder === true ||
-         authUser?.email?.toLowerCase() === 'teamuniversal49@gmail.com')
-      );
+      // Verify that the authenticated account holds admin/founder clearance
+      const isFounder = authUser?.role === 'admin' || authUser?.isFounder === true;
 
       if (!isFounder) {
-        throw new Error('Access Denied: Only Founder Sidhanta Sahu is authorized.');
+        throw new Error('Access Denied: Only authorized Admin / Founder accounts may enter.');
       }
 
       if (authUser) {
         dispatch(setUser(authUser));
       }
 
-      playSuccessChord();
-      addLog('> [SUCCESS] FOUNDER CLEARANCE VERIFIED: WELCOME SIDHANTA SAHU');
-      addToast('🛡️ Biometric Verified: Welcome Founder Sidhanta Sahu', {
+      addLog('> [SUCCESS] FOUNDER CLEARANCE VERIFIED');
+      addToast('🛡️ Clearance Verified: Opening Founder Enclave', {
         type: 'success'
       });
 
@@ -157,6 +155,7 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
   const submitPasskey = (e) => {
     e.preventDefault();
     if (!passkey.trim()) return;
+    playQuantumScan();
     handleTerminalAuth(passkey.trim());
   };
 

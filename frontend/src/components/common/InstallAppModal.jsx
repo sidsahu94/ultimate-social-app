@@ -237,7 +237,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
                   <button
                     type="button"
                     onClick={() => {
-                      window.open(window.location.href, '_blank', 'toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,resizable=yes');
+                      window.open(`${window.location.origin}/?mode=standalone`, '_blank', 'noopener,noreferrer');
                     }}
                     title="Launch in borderless standalone window"
                     className="flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-3 py-2.5 text-xs font-bold text-white hover:bg-white/10 transition-all cursor-pointer"

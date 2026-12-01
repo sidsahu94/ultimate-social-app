@@ -11,6 +11,7 @@ export default function IncomingCallModal() {
   const navigate = useNavigate();
   const audioContextRef = useRef(null);
   const ringIntervalRef = useRef(null);
+  const ringTimeoutRef = useRef(null);
 
   // Play synthetic telephone ring tone using Web Audio API
   const startRingtone = () => {
@@ -50,6 +51,10 @@ export default function IncomingCallModal() {
   };
 
   const stopRingtone = () => {
+    if (ringTimeoutRef.current) {
+      clearTimeout(ringTimeoutRef.current);
+      ringTimeoutRef.current = null;
+    }
     if (ringIntervalRef.current) {
       clearInterval(ringIntervalRef.current);
       ringIntervalRef.current = null;
@@ -65,8 +70,18 @@ export default function IncomingCallModal() {
   useEffect(() => {
     const handleIncoming = (payload) => {
       if (!payload?.roomId) return;
-      setIncomingCall(payload);
+      const caller = payload.from || payload.caller || {
+        _id: payload.fromUserId || payload.callerId,
+        name: payload.callerName || 'Someone',
+        avatar: payload.callerAvatar || '',
+      };
+      setIncomingCall({ ...payload, from: caller });
       startRingtone();
+      if (ringTimeoutRef.current) clearTimeout(ringTimeoutRef.current);
+      ringTimeoutRef.current = setTimeout(() => {
+        stopRingtone();
+        setIncomingCall(null);
+      }, 45000);
     };
 
     const handleCallEnded = () => {

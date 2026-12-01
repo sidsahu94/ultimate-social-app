@@ -49,10 +49,13 @@ export default function UpdateNotificationBanner() {
         sessionStorage.setItem('dismissed_update', 'true');
       } catch (_) {}
 
-      // Clear old caches
+      // Clear Workbox precaches only so runtime API/media caches stay intact
       if ('caches' in window) {
         const cacheNames = await caches.keys();
-        await Promise.all(cacheNames.map((name) => caches.delete(name)));
+        const precacheNames = cacheNames.filter(
+          (name) => name.includes('workbox-precache') || name.includes('precache')
+        );
+        await Promise.all(precacheNames.map((name) => caches.delete(name)));
       }
 
       // Tell waiting service worker to activate immediately

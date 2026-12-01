@@ -210,6 +210,30 @@ module.exports = (io) => {
       }
     });
 
+    // Collaborative Watch Party inside Chat Threads
+    socket.on('watchparty:start', ({ chatId, videoUrl, title } = {}) => {
+      if (!chatId || !videoUrl || !socket.rooms.has(String(chatId))) return;
+      io.to(String(chatId)).emit('watchparty:started', {
+        chatId: String(chatId),
+        videoUrl: String(videoUrl),
+        title: String(title || 'Watch Party'),
+        host: { _id: userId, name: socket.user.name, avatar: socket.user.avatar },
+        startedAt: Date.now(),
+      });
+    });
+
+    socket.on('watchparty:sync', ({ chatId, action, currentTime, emoji } = {}) => {
+      if (!chatId || !socket.rooms.has(String(chatId))) return;
+      socket.to(String(chatId)).emit('watchparty:synced', {
+        chatId: String(chatId),
+        action,
+        currentTime: Number(currentTime || 0),
+        emoji: emoji ? String(emoji).slice(0, 8) : undefined,
+        updatedAt: Date.now(),
+        by: userId,
+      });
+    });
+
     // ===========================
     // WEBRTC CALLING EVENTS
     // ===========================

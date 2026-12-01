@@ -156,7 +156,11 @@ exports.getChatById = async (req, res) => {
 
     const limit = 50;
     const cursor = req.query.cursor || req.query.before;
-    const query = { chat: chatId };
+    const now = new Date();
+    const query = {
+      chat: chatId,
+      $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
+    };
 
     if (cursor) query.createdAt = { $lt: new Date(cursor) };
 
@@ -190,7 +194,11 @@ exports.getMessages = async (req, res) => {
 
     const limit = 50;
     const cursor = req.query.before || req.query.cursor;
-    const query = { chat: chatId };
+    const now = new Date();
+    const query = {
+      chat: chatId,
+      $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
+    };
     if (cursor) query.createdAt = { $lt: new Date(cursor) };
 
     const messages = await Message.find(query)
@@ -266,6 +274,24 @@ exports.sendMessage = async (req, res) => {
 
     await emitToChat(req, chat, 'receiveMessage', { chatId, message: populatedMsg });
 
+    // Send Web Push to participants not currently online on Socket.IO
+    try {
+      const { sendPushToUser } = require('./notificationsController');
+      const io = req.app.get('io') || global.io;
+      for (const pidRaw of chat.participants || []) {
+        const pid = toIdString(pidRaw);
+        if (!pid || pid === String(req.user._id)) continue;
+        const roomSize = io?.sockets?.adapter?.rooms?.get(pid)?.size || 0;
+        if (roomSize === 0) {
+          sendPushToUser(pid, {
+            title: req.user.name || 'New Message',
+            body: isEncrypted ? '🔒 Encrypted Secret Message' : (content || 'Sent an attachment').slice(0, 80),
+            url: `/chat/${chatId}`,
+          }).catch(() => {});
+        }
+      }
+    } catch (_) {}
+
     res.json(populatedMsg);
   } catch (err) {
     console.error('sendMessage error:', err);
@@ -289,7 +315,7 @@ exports.updateMessage = async (req, res) => {
     await msg.save();
 
     const populated = await Message.findById(msg._id).populate(messagePopulate);
-    const chat = await Chat.findById(chatId).select('participants');
+    const chat = await Chat.findById(chatId).select('participants lastMessage');
     await emitToChat(req, chat, 'message:updated', {
       chatId,
       messageId: msg._id,
@@ -297,6 +323,9 @@ exports.updateMessage = async (req, res) => {
       editedAt: populated.editedAt,
       pollOptions: populated.pollOptions,
     });
+    if (chat && String(chat.lastMessage) === String(msg._id)) {
+      await emitToChat(req, chat, 'chat:updated', { _id: chatId, lastMessage: populated });
+    }
 
     res.json(populated);
   } catch (err) {
@@ -335,13 +364,14 @@ exports.deleteMessage = async (req, res) => {
 exports.markAsRead = async (req, res) => {
   try {
     const { chatId } = req.params;
-    const chat = await Chat.findById(chatId);
+    const chat = await Chat.findById(chatId).select('participants');
     if (!chat) return res.status(404).json({ message: 'Chat not found' });
     if (!ensureParticipant(chat, req.user._id)) return res.status(403).json({ message: 'Not allowed' });
 
-    chat.unread = chat.unread || {};
-    chat.unread[String(req.user._id)] = 0;
-    await chat.save();
+    await Chat.updateOne(
+      { _id: chatId },
+      { $set: { [`unread.${String(req.user._id)}`]: 0 } }
+    );
 
     await Message.updateMany(
       { chat: chatId, readBy: { $ne: req.user._id } },
@@ -426,6 +456,11 @@ exports.manageMembers = async (req, res) => {
 
     if (!isValidId(userId)) return res.status(400).json({ message: 'Invalid user id' });
 
+    const creatorId = chat.admins?.[0] ? toIdString(chat.admins[0]) : null;
+    if ((action === 'remove' || action === 'demote') && creatorId && String(userId) === creatorId && String(req.user._id) !== creatorId) {
+      return res.status(403).json({ message: 'Cannot remove or demote the group creator' });
+    }
+
     if (action === 'add') {
       if (!chat.participants.map(toIdString).includes(String(userId))) chat.participants.push(userId);
     } else if (action === 'remove') {
@@ -437,6 +472,10 @@ exports.manageMembers = async (req, res) => {
       chat.admins = chat.admins.filter((id) => toIdString(id) !== String(userId));
     } else {
       return res.status(400).json({ message: 'Invalid action' });
+    }
+
+    if (chat.admins.length === 0 && chat.participants.length > 0) {
+      chat.admins.push(chat.participants[0]);
     }
 
     await chat.save();
@@ -464,6 +503,10 @@ exports.leaveGroup = async (req, res) => {
       return res.json({ success: true, deleted: true });
     }
 
+    if (chat.admins.length === 0 && chat.participants.length > 0) {
+      chat.admins.push(chat.participants[0]);
+    }
+
     await chat.save();
     const updated = await Chat.findById(chatId).populate(chatPopulate);
     await emitToChat(req, updated, 'chat:updated', updated);
@@ -487,10 +530,13 @@ exports.searchMessages = async (req, res) => {
     }
 
     const regex = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    const now = new Date();
     const results = await Message.find({
       chat: chatId,
       content: regex,
       deletedAt: null,
+      isEncrypted: { $ne: true },
+      $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
     })
       .sort({ createdAt: -1 })
       .limit(50)
@@ -516,6 +562,10 @@ exports.votePoll = async (req, res) => {
       return res.status(403).json({ message: 'Forbidden: You are not a member of this chat' });
     }
 
+    if (message.pollExpiresAt && new Date(message.pollExpiresAt) < new Date()) {
+      return res.status(400).json({ message: 'This poll has closed' });
+    }
+
     message.pollOptions = (message.pollOptions || []).map((opt) => ({
       ...opt.toObject?.() || opt,
       votes: (opt.votes || []).filter((id) => String(id) !== String(req.user._id)),
@@ -525,6 +575,7 @@ exports.votePoll = async (req, res) => {
     if (!target) return res.status(400).json({ message: 'Invalid option' });
     target.votes = [...(target.votes || []), req.user._id];
 
+    message.markModified('pollOptions');
     await message.save();
 
     const populated = await Message.findById(messageId).populate(messagePopulate);

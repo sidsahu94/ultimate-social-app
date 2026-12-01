@@ -1,8 +1,9 @@
 // frontend/src/components/common/HeaderTopBar.jsx
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import API from '../../services/api';
+import { useSocket } from '../../contexts/SocketContext';
 import { 
   IoSearch, 
   IoSparkles, 
@@ -16,18 +17,32 @@ import { useTheme } from '../../contexts/ThemeProvider';
 export default function HeaderTopBar({ onOpenCreate, onOpenAiStudio }) {
   const { user } = useSelector((s) => s.auth);
   const { currentTheme } = useTheme();
-  const navigate = useNavigate();
+  const location = useLocation();
+  const { socket } = useSocket();
   const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    if (location.pathname.startsWith('/notifications')) {
+      setUnreadCount(0);
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!user?._id) return;
     API.get('/notifications/unread-count')
       .then((res) => {
-        const count = res.data?.unreadCount ?? res.data?.data?.unreadCount ?? 0;
+        const count = res.data?.count ?? res.data?.unreadCount ?? res.data?.data?.unreadCount ?? 0;
         setUnreadCount(Number(count) || 0);
       })
       .catch(() => {});
   }, [user?._id]);
+
+  useEffect(() => {
+    if (!socket) return;
+    const onNotif = () => setUnreadCount((c) => c + 1);
+    socket.on('notification', onNotif);
+    return () => socket.off('notification', onNotif);
+  }, [socket]);
 
   const handleOpenSearch = () => {
     window.dispatchEvent(new CustomEvent('openCommandPalette'));

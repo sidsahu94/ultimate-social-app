@@ -12,6 +12,9 @@ router.get('/', shop.list);
 // List my items
 router.get('/mine', protect, shop.mine);
 
+// List my purchased orders
+router.get('/orders', protect, shop.orders);
+
 // Create new item
 router.post('/', protect, upload.single('image'), shop.create);
 

@@ -1,6 +1,7 @@
 // backend/controllers/searchSuggestController.js
 const User = require('../models/User');
 const Post = require('../models/Post');
+const redisClient = require('../config/redis');
 
 class BoundedLruCache {
   constructor(maxSize = 500, ttlMs = 30000) {
@@ -34,6 +35,11 @@ const searchCache = new BoundedLruCache(500, 30000);
 exports.suggestions = async (req, res) => {
   try {
     const meId = req.user ? String(req.user._id) : 'guest';
+    const cacheKey = `suggest:search:${meId}`;
+    try {
+      const redisHit = await redisClient.get(cacheKey);
+      if (redisHit) return res.status(200).json(JSON.parse(redisHit));
+    } catch (_) {}
     const cached = searchCache.get(meId);
     if (cached && Date.now() - cached.timestamp < 30000) {
       return res.status(200).json(cached.data);
@@ -102,6 +108,7 @@ exports.suggestions = async (req, res) => {
     };
 
     searchCache.set(meId, { data: responsePayload, timestamp: Date.now() });
+    redisClient.setEx(`suggest:search:${meId}`, responsePayload, 60).catch(() => {});
 
     res.status(200).json(responsePayload);
   } catch (err) {

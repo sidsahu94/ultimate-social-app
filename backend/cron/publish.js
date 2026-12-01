@@ -12,9 +12,9 @@ const publishScheduledPosts = async () => {
     }).select('_id user visibility').lean();
 
     for (const item of pending) {
-      // Update createdAt bypassing Mongoose immutable createdAt protection so scheduled posts sort at publish time
-      await Post.updateOne(
-        { _id: item._id },
+      // Atomic status lock ensures multi-instance deployments never fire duplicate broadcasts
+      const locked = await Post.findOneAndUpdate(
+        { _id: item._id, status: 'scheduled' },
         {
           $set: {
             status: 'published',
@@ -24,8 +24,9 @@ const publishScheduledPosts = async () => {
             updatedAt: now,
           }
         },
-        { timestamps: false }
+        { new: true, timestamps: false }
       );
+      if (!locked) continue;
 
       const p = await Post.findById(item._id).populate('user', 'name username avatar');
       if (!p) continue;
@@ -47,6 +48,7 @@ const publishScheduledPosts = async () => {
   }
 };
 
-setInterval(publishScheduledPosts, 20 * 1000);
+const timer = setInterval(publishScheduledPosts, 20 * 1000);
+if (timer.unref) timer.unref();
 
 module.exports = publishScheduledPosts;

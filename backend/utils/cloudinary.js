@@ -83,15 +83,16 @@ const uploadsStream = (readableStream, folder = 'ultimate_social', opts = {}) =>
 		readableStream.pipe(uploadStream);
 	});
 
-const deleteFile = async (url) => {
+const deleteFile = async (url, opts = {}) => {
     if (!url || !url.includes('cloudinary')) return;
     try {
         // Isolate sub-folder groupings and unique identifiers accurately via refined regex matching
         const matches = url.match(/\/v\d+\/(.+)\.[a-z0-9]+$/i);
         if (matches && matches[1]) {
             const publicId = matches[1];
-            await cloudinary.uploader.destroy(publicId);
-            console.log(`Deleted Cloudinary image: ${publicId}`);
+            const resourceType = opts.resource_type || (/\.(mp4|mov|webm|avi|mkv)$/i.test(url) || url.includes('/video/upload/') ? 'video' : 'image');
+            await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
+            console.log(`Deleted Cloudinary ${resourceType}: ${publicId}`);
         }
     } catch (error) {
         console.error("Remote file release task sequence failed:", error.message);

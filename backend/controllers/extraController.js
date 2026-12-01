@@ -10,10 +10,20 @@ const path = require('path');
 const fs = require('fs');
 
 exports.aiAvatar = async (req, res) => {
-  const up = await cloud.uploads(req.file.path, 'avatars');
-  req.user.avatar = up.secure_url;
-  await req.user.save();
-  res.json({ url: up.secure_url });
+  try {
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'Avatar image file is required' });
+    }
+    const up = await cloud.uploads(req.file.path, 'avatars');
+    req.user.avatar = up.secure_url;
+    await req.user.save();
+    return res.json({ url: up.secure_url });
+  } catch (err) {
+    if (req.file?.path && fs.existsSync(req.file.path)) {
+      try { fs.unlinkSync(req.file.path); } catch (_) {}
+    }
+    return res.status(503).json({ success: false, message: 'Media Storage Unavailable' });
+  }
 };
 
 exports.voice = async (req, res) => {
@@ -37,9 +47,15 @@ exports.voice = async (req, res) => {
         const up = await cloud.uploads(req.file.path, 'voice');
         audioUrl = up.secure_url || up.url;
       } catch (uploadErr) {
+        if (process.env.NODE_ENV === 'production') {
+          if (req.file.path && fs.existsSync(req.file.path)) {
+            try { fs.unlinkSync(req.file.path); } catch (_) {}
+          }
+          return res.status(503).json({ success: false, message: 'Media Storage Unavailable' });
+        }
         audioUrl = `/uploads/${req.file.filename}`;
       } finally {
-        if (req.file.path && fs.existsSync(req.file.path)) {
+        if (audioUrl && !audioUrl.startsWith('/uploads/') && req.file.path && fs.existsSync(req.file.path)) {
           try { fs.unlinkSync(req.file.path); } catch (_) {}
         }
       }
@@ -49,27 +65,45 @@ exports.voice = async (req, res) => {
       return res.status(400).json({ message: "Audio file or URL is required" });
     }
 
+    const isSecret = req.body?.isEncrypted === 'true' || req.body?.isEncrypted === true || Boolean(chat.isSecret);
+    const ephemeralDuration = Number(req.body?.ephemeralDuration || chat.ephemeralDuration || 0);
+    const expiresAt = ephemeralDuration > 0 ? new Date(Date.now() + ephemeralDuration * 1000) : null;
+
     // 1. Create a proper Message document
     const newMessage = await Message.create({
       chat: chatId,
       sender: req.user._id,
       audio: audioUrl,
       type: 'voice',
-      content: '🎤 Voice Message'
+      content: '🎤 Voice Message',
+      isEncrypted: isSecret,
+      isEphemeral: ephemeralDuration > 0,
+      ephemeralDuration,
+      expiresAt,
     });
 
     await newMessage.populate('sender', 'name username avatar');
 
-    // 2. Update Chat's lastMessage
-    chat.lastMessage = newMessage._id;
-    chat.updatedAt = Date.now();
-    await chat.save();
+    // 2. Update Chat's lastMessage & increment unread counters
+    const updateOps = {
+      $set: { lastMessage: newMessage._id, updatedAt: new Date() },
+      $inc: {},
+    };
+    (chat.participants || []).forEach((pid) => {
+      if (String(pid) !== String(req.user._id)) {
+        updateOps.$inc[`unread.${String(pid)}`] = 1;
+      }
+    });
+    await Chat.findByIdAndUpdate(chatId, updateOps);
 
-    // 3. Emit real-time socket events to conversation room
+    // 3. Emit standardized { chatId, message } payload to participant rooms and chat room
     const io = req.app.get('io') || global.io;
     if (io) {
-      io.to(String(chatId)).emit('receiveMessage', newMessage);
-      io.to(String(chatId)).emit('message:new', newMessage);
+      const payload = { chatId: String(chatId), message: newMessage };
+      (chat.participants || []).forEach((pid) => {
+        io.to(String(pid)).emit('receiveMessage', payload);
+      });
+      io.to(String(chatId)).emit('receiveMessage', payload);
     }
 
     res.status(201).json({ 
@@ -189,17 +223,10 @@ exports.getReels = async (req, res) => {
   }
 };
 
-// Simple shop placeholder
+// Route /extra/shop/items directly to live ShopItem/Product catalog
 exports.getShopItems = async (req, res) => {
-  try {
-    const items = [
-      { id: 'p1', title: 'Sponsored pack', price: 499, currency: 'INR' },
-      { id: 'p2', title: 'Creator badge', price: 199, currency: 'INR' },
-    ];
-    return res.json(items);
-  } catch (err) {
-    return res.status(500).json({ message: 'Server error' });
-  }
+  const shopController = require('./shopController');
+  return shopController.list(req, res);
 };
 
 exports.uploadFile = async (req, res) => {
@@ -213,6 +240,10 @@ exports.uploadFile = async (req, res) => {
       }
     } catch (cloudErr) {
       console.warn('Cloudinary upload fallback to disk:', cloudErr.message);
+    }
+    if (process.env.NODE_ENV === 'production') {
+      try { if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path); } catch (_) {}
+      return res.status(503).json({ success: false, message: 'Media Storage Unavailable' });
     }
     const localUrl = `/uploads/${path.basename(req.file.path)}`;
     res.json({ url: localUrl });

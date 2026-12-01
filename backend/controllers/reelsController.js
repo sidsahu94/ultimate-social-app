@@ -18,6 +18,12 @@ const safeUpload = async (filePath) => {
     try { fs.unlinkSync(filePath); } catch {}
     return r.secure_url;
   } catch (e) {
+    if (process.env.NODE_ENV === 'production') {
+      try { if (fs.existsSync(filePath)) fs.unlinkSync(filePath); } catch {}
+      const err = new Error('Media Storage Unavailable');
+      err.statusCode = 503;
+      throw err;
+    }
     console.error('Reel upload error', e);
     return `/uploads/${path.basename(filePath)}`;
   }
@@ -50,13 +56,19 @@ exports.uploadReel = async (req, res) => {
   }
 };
 
-// ---------------- FEED ----------------
+// ---------------- FEED (With Cursor Pagination) ----------------
 exports.feed = async (req, res) => {
   try {
-    const reels = await Reel.find()
+    const limit = Math.min(parseInt(req.query.limit, 10) || 20, 50);
+    const query = {};
+    if (req.query.cursor) {
+      query.createdAt = { $lt: new Date(req.query.cursor) };
+    }
+
+    const reels = await Reel.find(query)
       .populate('user', 'name avatar')
       .sort({ createdAt: -1 })
-      .limit(20);
+      .limit(limit);
 
     const reelsWithMeta = reels.map((r) => ({
       ...r.toObject(),
@@ -160,10 +172,15 @@ exports.tipReel = async (req, res) => {
     const { id } = req.params;
     const amount = Math.max(1, Math.floor(Number(req.body.amount || 10)));
     const userId = req.user._id;
+    const bcrypt = require('bcryptjs');
 
-    let reel = null;
-    if (!String(id).startsWith('demo')) {
-      reel = await Reel.findById(id).populate('user', 'name avatar');
+    if (String(id).startsWith('demo')) {
+      return res.status(400).json({ success: false, message: 'Cannot tip showcase demo reels.' });
+    }
+
+    const reel = await Reel.findById(id).populate('user', 'name avatar');
+    if (!reel) {
+      return res.status(404).json({ success: false, message: 'Reel not found' });
     }
 
     const creatorId = reel?.user?._id || reel?.user;
@@ -172,14 +189,16 @@ exports.tipReel = async (req, res) => {
     }
 
     const pin = req.body.pin;
-    const sender = await User.findById(userId).select('+walletPin wallet');
+    const sender = await User.findById(userId).select('+walletPin wallet name');
+    if (!sender) {
+      return res.status(404).json({ success: false, message: 'Sender not found' });
+    }
     const senderBalance = Number(sender?.wallet?.balance || 0);
 
     if (amount >= 5 || sender?.walletPin) {
       if (!pin) {
         return res.status(403).json({ success: false, message: 'Wallet PIN required for tips of 5 coins or more' });
       }
-      const bcrypt = require('bcryptjs');
       const isPinValid = sender.walletPin ? await bcrypt.compare(String(pin), sender.walletPin) : false;
       if (!isPinValid) {
         return res.status(401).json({ success: false, message: 'Incorrect Wallet PIN' });
@@ -193,6 +212,34 @@ exports.tipReel = async (req, res) => {
       });
     }
 
+    const idempotencyKey = req.body.idempotencyKey
+      ? `reeltip:${userId}:${String(req.body.idempotencyKey)}`
+      : `reeltip:${userId}:${id}:${Date.now()}:${Math.random().toString(36).slice(2, 6)}`;
+
+    let creatorName = reel?.user?.name || 'Creator';
+    try {
+      await Transaction.create([
+        {
+          user: userId,
+          type: 'debit',
+          amount,
+          description: `Tipped ${creatorName} on reel`,
+          idempotencyKey
+        },
+        ...(creatorId ? [{
+          user: creatorId,
+          type: 'credit',
+          amount,
+          description: `Reel tip from @${sender.username || sender.name}`,
+          idempotencyKey: `${idempotencyKey}:credit`
+        }] : [])
+      ]);
+    } catch (txErr) {
+      if (txErr.code === 11000) {
+        return res.status(409).json({ success: false, message: 'Duplicate tip ignored' });
+      }
+    }
+
     // Atomic debit sender
     const updatedSender = await User.findOneAndUpdate(
       { _id: userId, 'wallet.balance': { $gte: amount } },
@@ -203,8 +250,6 @@ exports.tipReel = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Insufficient balance or concurrent transaction' });
     }
 
-    // Credit creator if not demo
-    let creatorName = reel?.user?.name || 'Creator';
     if (creatorId) {
       const updatedCreator = await User.findByIdAndUpdate(
         creatorId,
@@ -213,7 +258,7 @@ exports.tipReel = async (req, res) => {
       );
 
       const io = req.app.get('io') || global.io;
-      if (io) {
+      if (io && updatedCreator) {
         io.to(String(creatorId)).emit('wallet:update', {
           balance: updatedCreator.wallet.balance,
           amount,
@@ -221,17 +266,6 @@ exports.tipReel = async (req, res) => {
         });
       }
     }
-
-    const txKey = `reeltip:${userId}:${id}:${Date.now()}`;
-    await Transaction.create([
-      {
-        user: userId,
-        type: 'debit',
-        amount,
-        description: `Tipped ${creatorName} on reel`,
-        idempotencyKey: txKey
-      }
-    ]).catch(e => console.warn('Tip tx log error:', e.message));
 
     const io = req.app.get('io') || global.io;
     if (io) {

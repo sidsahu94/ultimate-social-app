@@ -7,7 +7,7 @@ exports.getNotifications = async (req, res) => {
   try {
     const limit = parseInt(req.query.limit) || 20;
     const cursor = req.query.cursor;
-    const query = { user: req.user.id };
+    const query = { user: req.user._id };
 
     if (cursor) {
       query.createdAt = { $lt: new Date(cursor) };
@@ -35,7 +35,7 @@ exports.getNotifications = async (req, res) => {
 
 exports.markAsRead = async (req, res) => {
   try {
-    await Notification.updateMany({ user: req.user.id, isRead: false }, { isRead: true });
+    await Notification.updateMany({ user: req.user._id, isRead: false }, { isRead: true });
     res.status(200).json({ message: 'Notifications marked as read' });
   } catch (error) {
     console.error('markAsRead err', error);
@@ -55,7 +55,7 @@ exports.markSingleRead = async (req, res) => {
       return res.status(404).json({ message: 'Notification not found' });
     }
 
-    if (notif.user.toString() !== req.user.id.toString()) {
+    if (String(notif.user) !== String(req.user._id)) {
       return res.status(403).json({ message: 'Not allowed' });
     }
 
@@ -76,7 +76,7 @@ exports.markSingleRead = async (req, res) => {
 
 exports.getUnreadCount = async (req, res) => {
   try {
-    const count = await Notification.countDocuments({ user: req.user.id, isRead: false });
+    const count = await Notification.countDocuments({ user: req.user._id, isRead: false });
     res.json({ count });
   } catch (error) {
     res.status(500).json({ count: 0 });
@@ -90,9 +90,20 @@ exports.getPushKey = (req, res) => {
 exports.subscribe = async (req, res) => {
   try {
     const sub = req.body;
+    if (!sub || typeof sub.endpoint !== 'string' || !sub.keys?.p256dh || !sub.keys?.auth) {
+      return res.status(400).json({ message: 'Invalid Web Push subscription payload' });
+    }
+    const cleanSub = {
+      endpoint: sub.endpoint,
+      keys: { p256dh: String(sub.keys.p256dh), auth: String(sub.keys.auth) }
+    };
     await User.findByIdAndUpdate(
-      req.user.id,
-      { $addToSet: { pushSubscriptions: sub } }
+      req.user._id,
+      { $pull: { pushSubscriptions: { endpoint: cleanSub.endpoint } } }
+    );
+    await User.findByIdAndUpdate(
+      req.user._id,
+      { $push: { pushSubscriptions: { $each: [cleanSub], $slice: -10 } } }
     );
     res.status(201).json({ message: 'Push Subscribed' });
   } catch (err) {

@@ -93,15 +93,18 @@ export default function RightSidebar() {
   }, []);
 
   const toggleFollow = async (userId) => {
-    setFollowingMap((prev) => {
-      const next = !prev[userId];
-      return { ...prev, [userId]: next };
-    });
+    if (String(userId).startsWith('sugg_')) {
+      setFollowingMap((prev) => ({ ...prev, [userId]: !prev[userId] }));
+      addToast('Sign in or explore real creators in Discover People to follow.', { type: 'info' });
+      return;
+    }
+    const willFollow = !followingMap[userId];
+    setFollowingMap((prev) => ({ ...prev, [userId]: willFollow }));
     try {
       await API.post(`/users/${userId}/follow`);
-      addToast(followingMap[userId] ? 'Unfollowed user' : 'Followed user', { type: 'info' });
+      addToast(willFollow ? 'Followed user' : 'Unfollowed user', { type: 'info' });
     } catch {
-      setFollowingMap((prev) => ({ ...prev, [userId]: !prev[userId] }));
+      setFollowingMap((prev) => ({ ...prev, [userId]: !willFollow }));
     }
   };
 

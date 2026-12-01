@@ -19,6 +19,15 @@ const commentSchema = new mongoose.Schema({
   audio: {
     type: String
   },
+  parentComment: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Comment",
+    default: null
+  },
+  repliesCount: {
+    type: Number,
+    default: 0
+  },
   likes: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: "User"

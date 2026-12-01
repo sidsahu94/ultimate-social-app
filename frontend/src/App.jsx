@@ -137,16 +137,29 @@ function AppContent() {
   const { socket } = useSocket();
   const { add: addToast } = useToast();
 
+  const isAuthRoute = ['/welcome', '/login', '/register', '/forgot-password', '/reset-password', '/verify-account'].some(
+    (p) => location.pathname === p || location.pathname.startsWith(p + '/')
+  );
+
   const isImmersiveRoute =
     location.pathname.match(/\/chat\/[a-zA-Z0-9]+/) ||
     location.pathname.includes('/reels') ||
     location.pathname.includes('/live/watch');
 
   useEffect(() => {
+    setViewPostId(null);
+    setCommentPostId(null);
+    setOpenCreate(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
 
     const handleLogoutEvent = () => {
+      try { socket?.disconnect?.(); } catch (_) {}
+      localStorage.removeItem('meId');
+      localStorage.removeItem('socialverse_draft_post');
       dispatch(logout());
       navigate('/login', { replace: true });
     };
@@ -169,7 +182,10 @@ function AppContent() {
     const onOpenInstall = () => setShowInstallModal(true);
 
     const onApiError = (e) => {
-      addToast(e.detail, { type: 'error' });
+      const msg = typeof e?.detail === 'string'
+        ? e.detail
+        : (e?.detail?.message || 'Network request error');
+      addToast(msg, { type: 'error' });
     };
 
     window.addEventListener('online', handleOnline);
@@ -222,7 +238,7 @@ function AppContent() {
 
   return (
     <div className="app-layout-frame relative flex h-[100dvh] overflow-hidden bg-[#04070D] font-sans text-[#F8FAFC]">
-      <CinematicEnvironmentalBackdrop />
+      {!isImmersiveRoute && <CinematicEnvironmentalBackdrop />}
 
       {!isOnline && (
         <div className="absolute left-0 right-0 top-0 z-[9999] bg-[#070F1E] border-b border-[#00F2FE]/40 py-1 text-center text-xs font-bold text-[#00F2FE] shadow-md">
@@ -230,7 +246,7 @@ function AppContent() {
         </div>
       )}
 
-      <Navbar />
+      {!isAuthRoute && <Navbar />}
 
       <div className="pointer-events-none absolute left-[-10%] top-[-20%] h-[50%] w-[50%] rounded-full bg-[#00F2FE]/10 blur-[150px]" />
       <div className="pointer-events-none absolute top-[25%] right-[-10%] h-[45%] w-[45%] rounded-full bg-[#10B981]/08 blur-[160px]" />
@@ -238,12 +254,12 @@ function AppContent() {
 
       <main
         id="main-scroll-container"
-        className={`relative z-10 h-full w-full overflow-y-auto overflow-x-hidden scroll-smooth pt-20 md:pt-0 ${
-          isImmersiveRoute ? 'pb-0' : 'pb-24'
-        } md:pb-0 md:ml-[270px] md:w-[calc(100%-270px)]`}
+        className={`relative z-10 h-full w-full overflow-y-auto overflow-x-hidden scroll-smooth ${
+          isAuthRoute ? 'pt-0 pb-0' : `pt-14 md:pt-0 ${isImmersiveRoute ? 'pb-0' : 'pb-24'} md:pb-0 md:ml-[270px] md:w-[calc(100%-270px)]`
+        }`}
       >
         <Suspense fallback={<LoadingShell />}>
-          <ErrorBoundary>
+          <ErrorBoundary key={location.pathname}>
             <Routes>
               <Route path="/welcome" element={<PageTransition><Onboarding /></PageTransition>} />
                 <Route path="/login" element={<PageTransition><LoginPage /></PageTransition>} />

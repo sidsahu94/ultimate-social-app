@@ -16,7 +16,7 @@ export default function NewChatModal({ isOpen, onClose, onUserSelect }) {
         setLoading(true);
         try {
           const r = await API.get(`/users/search?q=${encodeURIComponent(query)}`);
-          setResults(r.data.users || r.data.data || r.data || []);
+          setResults(r.data?.data?.users || r.data?.users || r.data?.data || r.data || []);
         } catch (e) {
           console.error(e);
           setResults([]);

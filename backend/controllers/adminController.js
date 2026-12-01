@@ -96,6 +96,7 @@ exports.banUser = async (req, res) => {
     user.isBanned = isNowBanned;
     if (isNowBanned) {
       user.refreshToken = null;
+      user.refreshTokens = [];
       const io = req.app.get('io') || global.io;
       if (io) {
         io.to(user._id.toString()).emit('auth:banned', { message: 'Your account has been banned' });
@@ -135,7 +136,7 @@ exports.listPosts = async (req, res) => {
   try {
     const limit = Math.min(parseInt(req.query.limit, 10) || 20, 100);
     const cursor = req.query.cursor;
-    const query = {};
+    const query = { isDraft: { $ne: true } };
 
     if (cursor) {
       query.createdAt = { $lt: new Date(cursor) };
@@ -159,17 +160,37 @@ exports.listPosts = async (req, res) => {
 exports.getReports = async (req, res) => {
   try {
     const { status = 'open' } = req.query;
-    const reports = await Report.find({ status })
-      .populate('reportedBy', 'name email avatar')
-      .populate('targetUser', 'name email avatar')
-      .populate({
-        path: 'targetPost',
-        select: 'content images user createdAt',
-        populate: { path: 'user', select: 'name avatar' }
-      })
-      .sort({ createdAt: -1 });
+    const ModerationReport = require('../models/ModerationReport');
+    const [reports, modReports] = await Promise.all([
+      Report.find({ status })
+        .populate('reporter', 'name email avatar')
+        .populate('targetUser', 'name email avatar')
+        .populate({
+          path: 'targetPost',
+          select: 'content images user createdAt',
+          populate: { path: 'user', select: 'name avatar' }
+        })
+        .sort({ createdAt: -1 })
+        .lean(),
+      ModerationReport.find({ status })
+        .populate('reporter', 'name email avatar')
+        .sort({ createdAt: -1 })
+        .lean(),
+    ]);
 
-    res.json({ success: true, data: reports });
+    const normalizedMod = modReports.map((m) => ({
+      ...m,
+      isModerationReport: true,
+      details: m.notes || '',
+      targetUser: m.targetType === 'user' ? { _id: m.targetId } : undefined,
+      targetPost: m.targetType === 'post' ? { _id: m.targetId } : undefined,
+    }));
+
+    const combined = [...reports, ...normalizedMod].sort(
+      (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+    );
+
+    res.json({ success: true, data: combined });
   } catch (err) {
     console.error('getReports error:', err);
     res.status(500).json({ message: 'Server error fetching reports' });
@@ -180,24 +201,40 @@ exports.handleReport = async (req, res) => {
   try {
     const { id } = req.params;
     const { action } = req.body; // 'dismiss', 'delete_post', 'ban_user'
+    const ModerationReport = require('../models/ModerationReport');
 
-    const report = await Report.findById(id);
+    let report = await Report.findById(id);
+    let isModReport = false;
+    if (!report) {
+      report = await ModerationReport.findById(id);
+      isModReport = Boolean(report);
+    }
     if (!report) return res.status(404).json({ message: 'Report not found' });
 
-    if (action === 'delete_post' && report.targetPost) {
-      await Post.findByIdAndDelete(report.targetPost);
-      await Comment.deleteMany({ post: report.targetPost });
-    } else if (action === 'ban_user' && report.targetUser) {
-      await User.findByIdAndUpdate(report.targetUser, { role: 'banned', isBanned: true, refreshToken: null });
+    const targetPostId = report.targetPost || (report.targetType === 'post' ? report.targetId : null);
+    const targetUserId = report.targetUser || (report.targetType === 'user' ? report.targetId : null);
+
+    if (action === 'delete_post' && targetPostId) {
+      await Post.findByIdAndDelete(targetPostId);
+      await Comment.deleteMany({ post: targetPostId });
+    } else if (action === 'ban_user' && targetUserId) {
+      await User.findByIdAndUpdate(targetUserId, {
+        role: 'banned',
+        isBanned: true,
+        refreshToken: null,
+        refreshTokens: []
+      });
       const io = req.app.get('io') || global.io;
       if (io) {
-        io.to(report.targetUser.toString()).emit('auth:banned', { message: 'Your account has been banned' });
-        io.in(report.targetUser.toString()).disconnectSockets(true);
+        io.to(targetUserId.toString()).emit('auth:banned', { message: 'Your account has been banned' });
+        io.in(targetUserId.toString()).disconnectSockets(true);
       }
     }
 
-    report.status = 'resolved';
-    report.resolvedAt = new Date();
+    report.status = isModReport ? (action === 'dismiss' ? 'dismissed' : 'actioned') : 'resolved';
+    if (!isModReport) report.resolvedAt = new Date();
+    else report.action = action;
+    report.handledBy = req.user._id;
     await report.save();
 
     res.json({ success: true, message: `Report handled: ${action}` });
@@ -244,6 +281,15 @@ exports.grantCoins = async (req, res) => {
     user.wallet.balance = (user.wallet.balance || 0) + amount;
     user.wallet.totalReceived = (user.wallet.totalReceived || 0) + amount;
     await user.save();
+
+    const Transaction = require('../models/Transaction');
+    await Transaction.create({
+      user: user._id,
+      type: 'credit',
+      amount,
+      description: 'Founder Treasury Grant',
+      idempotencyKey: `grant:${req.user._id}:${user._id}:${Date.now()}:${Math.random().toString(36).slice(2, 6)}`,
+    }).catch(() => {});
 
     const io = req.app.get('io') || global.io;
     if (io) {

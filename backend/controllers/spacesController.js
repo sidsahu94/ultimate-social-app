@@ -84,3 +84,83 @@ exports.endSpace = async (req, res) => {
     res.status(500).json({ success: false, message: 'Server error' });
   }
 };
+
+exports.joinSpace = async (req, res) => {
+  try {
+    const uid = req.user._id;
+    const space = await Space.findByIdAndUpdate(
+      req.params.id,
+      { $addToSet: { listeners: uid } },
+      { new: true }
+    ).populate(spacePopulate);
+    if (!space) return res.status(404).json({ success: false, message: 'Space not found' });
+
+    const io = req.app.get('io') || global.io;
+    if (io) io.to(`space_${space._id}`).emit('space:updated', space);
+    res.json({ success: true, data: space });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+};
+
+exports.leaveSpace = async (req, res) => {
+  try {
+    const uid = req.user._id;
+    const space = await Space.findByIdAndUpdate(
+      req.params.id,
+      { $pull: { listeners: uid, speakers: uid, handRaises: uid } },
+      { new: true }
+    ).populate(spacePopulate);
+    if (!space) return res.status(404).json({ success: false, message: 'Space not found' });
+
+    const io = req.app.get('io') || global.io;
+    if (io) io.to(`space_${space._id}`).emit('space:updated', space);
+    res.json({ success: true, data: space });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+};
+
+exports.raiseHand = async (req, res) => {
+  try {
+    const uid = req.user._id;
+    const existing = await Space.findById(req.params.id);
+    if (!existing) return res.status(404).json({ success: false, message: 'Space not found' });
+
+    const hasRaised = (existing.handRaises || []).map(String).includes(String(uid));
+    const update = hasRaised ? { $pull: { handRaises: uid } } : { $addToSet: { handRaises: uid } };
+    const space = await Space.findByIdAndUpdate(req.params.id, update, { new: true }).populate(spacePopulate);
+
+    const io = req.app.get('io') || global.io;
+    if (io) io.to(`space_${space._id}`).emit('space:updated', space);
+    res.json({ success: true, raised: !hasRaised, data: space });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+};
+
+exports.promoteSpeaker = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const existing = await Space.findById(req.params.id);
+    if (!existing) return res.status(404).json({ success: false, message: 'Space not found' });
+    if (String(existing.host) !== String(req.user._id) && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Only the Space host can promote speakers' });
+    }
+
+    const space = await Space.findByIdAndUpdate(
+      req.params.id,
+      { $addToSet: { speakers: userId }, $pull: { listeners: userId, handRaises: userId } },
+      { new: true }
+    ).populate(spacePopulate);
+
+    const io = req.app.get('io') || global.io;
+    if (io) {
+      io.to(`space_${space._id}`).emit('space:speaker-promoted', { spaceId: space._id, targetUserId: userId });
+      io.to(`space_${space._id}`).emit('space:updated', space);
+    }
+    res.json({ success: true, data: space });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+};

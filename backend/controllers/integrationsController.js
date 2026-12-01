@@ -1,5 +1,6 @@
 // backend/controllers/integrationsController.js
-const yahooFinance = require('yahoo-finance2').default;
+const YahooFinancePkg = require('yahoo-finance2').default;
+const yahooFinance = typeof YahooFinancePkg === 'function' ? new YahooFinancePkg() : YahooFinancePkg;
 const axios = require('axios');
 
 // Cache to prevent spamming Yahoo

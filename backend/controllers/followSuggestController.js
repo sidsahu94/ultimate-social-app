@@ -1,5 +1,6 @@
 // backend/controllers/followSuggestController.js
 const User = require('../models/User');
+const redisClient = require('../config/redis');
 
 class BoundedLruCache {
   constructor(maxSize = 500, ttlMs = 30000) {
@@ -33,7 +34,11 @@ const suggestCache = new BoundedLruCache(500, 30000);
 exports.suggest = async (req, res) => {
   try {
     const meId = req.user._id;
-    const cacheKey = String(meId);
+    const cacheKey = `suggest:follow:${String(meId)}`;
+    try {
+      const redisHit = await redisClient.get(cacheKey);
+      if (redisHit) return res.json(JSON.parse(redisHit));
+    } catch (_) {}
     const cached = suggestCache.get(cacheKey);
     if (cached && Date.now() - cached.timestamp < 30000) {
       return res.json(cached.data);
@@ -83,6 +88,7 @@ exports.suggest = async (req, res) => {
 
     const result = candidates.slice(0, 20);
     suggestCache.set(cacheKey, { data: result, timestamp: Date.now() });
+    redisClient.setEx(cacheKey, result, 60).catch(() => {});
 
     res.json(result);
   } catch (err) {

@@ -16,6 +16,8 @@ import {
   FaLockOpen,
   FaHourglassHalf,
   FaShieldAlt,
+  FaFilm,
+  FaPalette,
 } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import Spinner from '../common/Spinner';
@@ -24,6 +26,9 @@ import MessageBubble from './MessageBubble';
 import AudioRecorder from './AudioRecorder';
 import ForwardModal from './ForwardModal';
 import PinnedMessage from './PinnedMessage';
+import ConfirmModal from '../common/ConfirmModal';
+import Whiteboard from './Whiteboard';
+import WatchPartyDrawer from './WatchPartyDrawer';
 import { useToast } from '../ui/ToastProvider';
 import { encryptMessage } from '../../utils/security';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -95,10 +100,16 @@ export default function ChatBox({ chatId, onBack }) {
   const [searchIndex, setSearchIndex] = useState(0);
 
   const [showNewMsgBtn, setShowNewMsgBtn] = useState(false);
+  const [hasMoreMessages, setHasMoreMessages] = useState(true);
+  const [confirmDeleteMsgId, setConfirmDeleteMsgId] = useState(null);
+  const [showWhiteboard, setShowWhiteboard] = useState(false);
+  const [showWatchParty, setShowWatchParty] = useState(false);
 
   const listRef = useRef(null);
   const bottomRef = useRef(null);
   const typingTimeoutRef = useRef(null);
+  const lastTypingEmitRef = useRef(0);
+  const fileInputRef = useRef(null);
   const atBottomRef = useRef(true);
   const mountedRef = useRef(false);
 
@@ -125,6 +136,7 @@ export default function ChatBox({ chatId, onBack }) {
       const chat = data?.data || data;
 
       setMessages((chat.messages || []).slice());
+      setHasMoreMessages((chat.messages || []).length >= 20);
       setPinnedIds(chat.pinnedMessages || []);
 
       if (typeof chat.isSecret === 'boolean') setIsSecretMode(chat.isSecret);
@@ -239,7 +251,13 @@ export default function ChatBox({ chatId, onBack }) {
 
     const handleDelete = (payload) => {
       if (payload.chatId !== chatId) return;
-      setMessages((prev) => prev.filter((m) => m._id !== payload.messageId));
+      setMessages((prev) =>
+        prev.map((m) =>
+          m._id === payload.messageId
+            ? { ...m, content: '[deleted]', deletedAt: new Date().toISOString(), media: null, audio: null }
+            : m
+        )
+      );
     };
 
     const handlePin = ({ chatId: pinnedChatId, pinnedMessages }) => {
@@ -273,14 +291,19 @@ export default function ChatBox({ chatId, onBack }) {
   }, [chatId, myId]);
 
   const loadOlderMessages = async () => {
-    if (!chatId || messages.length === 0 || loadingMore) return 0;
+    if (!chatId || messages.length === 0 || loadingMore || !hasMoreMessages) return 0;
     setLoadingMore(true);
     try {
       const oldestMsg = messages[0];
       const res = await API.get(`/chat/${chatId}/messages?before=${encodeURIComponent(oldestMsg.createdAt)}`);
       const older = Array.isArray(res.data) ? res.data : res.data?.data || [];
+      if (older.length < 20) setHasMoreMessages(false);
       if (older.length > 0) {
-        setMessages((prev) => [...older.reverse(), ...prev]);
+        setMessages((prev) => {
+          const seen = new Set(prev.map((m) => String(m._id)));
+          const mergedOlder = [...older].reverse().filter((m) => !seen.has(String(m._id)));
+          return [...mergedOlder, ...prev];
+        });
         return older.length;
       }
     } catch (e) {
@@ -292,9 +315,12 @@ export default function ChatBox({ chatId, onBack }) {
   };
 
   const handleScroll = () => {
-    if (!listRef.current || loadingMore) return;
-    if (listRef.current.scrollTop < 60 && messages.length >= 20) {
-      const prevScrollHeight = listRef.current.scrollHeight;
+    const el = listRef.current;
+    if (!el) return;
+    atBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+    if (atBottomRef.current && showNewMsgBtn) setShowNewMsgBtn(false);
+    if (!loadingMore && hasMoreMessages && el.scrollTop < 60 && messages.length >= 20) {
+      const prevScrollHeight = el.scrollHeight;
       loadOlderMessages().then((count) => {
         if (count > 0 && listRef.current) {
           listRef.current.scrollTop = listRef.current.scrollHeight - prevScrollHeight;
@@ -305,7 +331,11 @@ export default function ChatBox({ chatId, onBack }) {
 
   const handleTyping = (e) => {
     setText(e.target.value);
-    socket.emit('typing', { chatId });
+    const now = Date.now();
+    if (now - lastTypingEmitRef.current > 2000) {
+      lastTypingEmitRef.current = now;
+      socket.emit('typing', { chatId });
+    }
   };
 
   const handleSearch = async (e) => {
@@ -322,17 +352,15 @@ export default function ChatBox({ chatId, onBack }) {
     }
   };
 
-  const nextResult = () => {
+  const jumpToResult = (idx) => {
     if (searchResults.length === 0) return;
-    const nextIdx = (searchIndex + 1) % searchResults.length;
-    setSearchIndex(nextIdx);
-    const targetId = searchResults[nextIdx]?._id;
+    const bounded = ((idx % searchResults.length) + searchResults.length) % searchResults.length;
+    setSearchIndex(bounded);
+    const targetId = searchResults[bounded]?._id;
     if (!targetId) return;
-    const index = messages.findIndex((m) => m._id === targetId);
-    if (index !== -1) {
-      const el = document.getElementById(`msg-${targetId}`);
-      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    const el = document.getElementById(`msg-${targetId}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    else addToast('Match is in earlier history — scroll up to load', { type: 'info' });
   };
 
   const handleReply = (msg) => {
@@ -350,10 +378,19 @@ export default function ChatBox({ chatId, onBack }) {
 
   const handleForward = (msg) => setForwardMsg(msg);
 
-  const handleDelete = async (msgId) => {
+  const confirmDeleteMessage = async () => {
+    const msgId = confirmDeleteMsgId;
+    setConfirmDeleteMsgId(null);
+    if (!msgId) return;
     try {
       await API.delete(`/chat/${chatId}/message/${msgId}`);
-      setMessages((prev) => prev.filter((m) => m._id !== msgId));
+      setMessages((prev) =>
+        prev.map((m) =>
+          m._id === msgId
+            ? { ...m, content: '[deleted]', deletedAt: new Date().toISOString(), media: null, audio: null }
+            : m
+        )
+      );
     } catch (e) {
       addToast(e.response?.data?.message || 'Delete failed', { type: 'error' });
     }
@@ -367,12 +404,17 @@ export default function ChatBox({ chatId, onBack }) {
     }
   };
 
-  const handleStartCall = () => {
+  const handleStartCall = async () => {
     if (!otherUser?._id) {
       addToast('Cannot call this user', { type: 'error' });
       return;
     }
     const callRoomId = `call_${chatId}_${Date.now()}`;
+    try {
+      await API.post('/calls/create', { targetUserId: otherUser._id, roomId: callRoomId });
+    } catch (_) {
+      // Fallback to socket signaling below if call room already active
+    }
     socket.emit('call:start', {
       toUserId: otherUser._id,
       roomId: callRoomId,
@@ -387,6 +429,7 @@ export default function ChatBox({ chatId, onBack }) {
     setEditingMsg(null);
     setText('');
     setFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const sendMessage = async (e) => {
@@ -431,9 +474,10 @@ export default function ChatBox({ chatId, onBack }) {
       if (replyingTo) payload.replyTo = replyingTo._id;
 
       if (chatId.startsWith('demo_chat_')) {
+        const userText = text;
         const myMsg = {
           _id: 'msg_' + Date.now(),
-          content: text,
+          content: userText,
           sender: { _id: myId || 'me', name: currentUser?.name || 'You' },
           createdAt: new Date().toISOString()
         };
@@ -441,29 +485,27 @@ export default function ChatBox({ chatId, onBack }) {
         cancelAction();
         requestAnimationFrame(() => scrollToBottom('smooth'));
 
-        // Interactive AI and peer response simulation
-        setTimeout(() => {
+        if (chatId === 'demo_chat_ai') {
           setIsTyping(true);
-          setTimeout(() => {
+          try {
+            const aiRes = await API.post('/posts/ai/compose', { prompt: userText, tone: 'visionary' });
+            const replyText = aiRes.data?.caption || 'Social AI request processed.';
+            setMessages((prev) => [
+              ...prev,
+              {
+                _id: 'reply_' + Date.now(),
+                content: replyText,
+                sender: otherUser || { _id: 'system_social_ai', name: 'Social AI Assistant' },
+                createdAt: new Date().toISOString(),
+              },
+            ]);
+          } catch (_) {
+            addToast('AI service unavailable right now', { type: 'info' });
+          } finally {
             setIsTyping(false);
-            let replyText = "Received! Let me review this and get back to you shortly.";
-            if (chatId === 'demo_chat_ai') {
-              replyText = `✨ Social AI: Analyzing "${text}". High engagement potential detected! Adding smart hashtags #SocialVerse #BeyondSocial.`;
-            } else if (chatId === 'demo_chat_elena') {
-              replyText = "Sounds incredible! Looking forward to collaborating on this.";
-            } else if (chatId === 'demo_chat_aarav') {
-              replyText = "100%! Testing it right away on my phone.";
-            }
-            const replyMsg = {
-              _id: 'reply_' + Date.now(),
-              content: replyText,
-              sender: otherUser || { name: 'Peer' },
-              createdAt: new Date().toISOString()
-            };
-            setMessages((prev) => [...prev, replyMsg]);
             requestAnimationFrame(() => scrollToBottom('smooth'));
-          }, 1200);
-        }, 600);
+          }
+        }
         return;
       }
 
@@ -547,6 +589,22 @@ export default function ChatBox({ chatId, onBack }) {
           </button>
 
           <button
+            onClick={() => setShowWatchParty(true)}
+            title="Watch Party Together"
+            className="rounded-full p-2 text-[#CBD5E1]/60 transition-colors hover:text-[#00F2FE] hover:bg-white/[0.06]"
+          >
+            <FaFilm size={15} />
+          </button>
+
+          <button
+            onClick={() => setShowWhiteboard(true)}
+            title="Collaborative Whiteboard"
+            className="rounded-full p-2 text-[#CBD5E1]/60 transition-colors hover:text-[#D4AF37] hover:bg-white/[0.06]"
+          >
+            <FaPalette size={15} />
+          </button>
+
+          <button
             onClick={handleStartCall}
             title="Start Video Call"
             className="rounded-full p-2 text-[#CBD5E1]/60 transition-colors hover:text-[#00F2FE] hover:bg-white/[0.06]"
@@ -600,10 +658,10 @@ export default function ChatBox({ chatId, onBack }) {
               <span>
                 {searchIndex + 1}/{searchResults.length}
               </span>
-              <button onClick={nextResult} className="rounded-full p-2 hover:bg-white/[0.08] text-[#CBD5E1]">
+              <button type="button" onClick={() => jumpToResult(searchIndex + 1)} className="rounded-full p-2 hover:bg-white/[0.08] text-[#CBD5E1]">
                 <FaChevronDown />
               </button>
-              <button onClick={() => setSearchIndex(Math.max(0, searchIndex - 1))} className="rounded-full p-2 hover:bg-white/[0.08] text-[#CBD5E1]">
+              <button type="button" onClick={() => jumpToResult(searchIndex - 1)} className="rounded-full p-2 hover:bg-white/[0.08] text-[#CBD5E1]">
                 <FaChevronUp />
               </button>
             </div>
@@ -620,7 +678,7 @@ export default function ChatBox({ chatId, onBack }) {
 
       <div ref={listRef} onScroll={handleScroll} className="flex-1 overflow-y-auto px-3 py-4">
         <div className="mx-auto max-w-4xl space-y-2">
-          {messages.length >= 20 && (
+          {hasMoreMessages && messages.length >= 20 && (
             <div className="text-center py-2">
               <button
                 type="button"
@@ -643,10 +701,13 @@ export default function ChatBox({ chatId, onBack }) {
                   message={m}
                   isMe={String(m.sender?._id || m.sender) === String(myId)}
                   onReply={handleReply}
-                  onDelete={handleDelete}
+                  onDelete={(id) => setConfirmDeleteMsgId(id)}
                   onEdit={handleEdit}
                   onForward={handleForward}
                   onPin={handlePinAction}
+                  onMediaLoad={() => {
+                    if (atBottomRef.current) scrollToBottom('auto');
+                  }}
                 />
               </div>
             ))
@@ -687,10 +748,14 @@ export default function ChatBox({ chatId, onBack }) {
             <FaImage className="text-[#00F2FE]" />
             <span className="hidden md:inline font-semibold">Attach</span>
             <input
+              ref={fileInputRef}
               type="file"
               className="hidden"
               accept="image/*,video/*"
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              onChange={(e) => {
+                setFile(e.target.files?.[0] || null);
+                e.target.value = '';
+              }}
             />
           </label>
 
@@ -698,7 +763,14 @@ export default function ChatBox({ chatId, onBack }) {
             {file && (
               <div className="mb-2 flex items-center gap-2 rounded-2xl border border-[rgba(226,232,240,0.14)] bg-[#04070D] px-3 py-2 text-xs">
                 <span className="truncate text-[#F8FAFC]">{file.name}</span>
-                <button type="button" onClick={() => setFile(null)} className="ml-auto text-[#10B981] hover:text-red-400">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFile(null);
+                    if (fileInputRef.current) fileInputRef.current.value = '';
+                  }}
+                  className="ml-auto text-[#10B981] hover:text-red-400"
+                >
                   <FaTimes />
                 </button>
               </div>
@@ -715,6 +787,8 @@ export default function ChatBox({ chatId, onBack }) {
 
           <AudioRecorder
             chatId={chatId}
+            isEncrypted={isSecretMode}
+            ephemeralDuration={ephemeralTimer}
             onSent={(msg) => {
               if (msg?._id) setMessages((prev) => [...prev, msg]);
               requestAnimationFrame(() => scrollToBottom('smooth'));
@@ -731,6 +805,27 @@ export default function ChatBox({ chatId, onBack }) {
       </div>
 
       <ForwardModal isOpen={!!forwardMsg} onClose={() => setForwardMsg(null)} message={forwardMsg} />
+
+      {showWhiteboard && (
+        <Whiteboard roomId={chatId} onClose={() => setShowWhiteboard(false)} />
+      )}
+
+      <WatchPartyDrawer
+        isOpen={showWatchParty}
+        onClose={() => setShowWatchParty(false)}
+        roomId={chatId}
+        myName={currentUser?.name || 'Creator'}
+      />
+
+      <ConfirmModal
+        open={Boolean(confirmDeleteMsgId)}
+        title="Delete Message"
+        message="This message will be permanently removed for everyone in the conversation."
+        confirmText="Delete"
+        danger
+        onConfirm={confirmDeleteMessage}
+        onCancel={() => setConfirmDeleteMsgId(null)}
+      />
     </div>
   );
 }

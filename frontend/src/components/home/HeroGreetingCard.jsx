@@ -10,11 +10,71 @@ export default function HeroGreetingCard() {
   const { currentTheme } = useTheme();
   const [showWeatherModal, setShowWeatherModal] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
+  const city = (user?.location || 'Mumbai').split(',')[0].trim() || 'Mumbai';
+  const [weather, setWeather] = useState({
+    temp: 28,
+    summary: 'Sunny & Breezy',
+    humidity: 54,
+    morning: 24,
+    afternoon: 31,
+    night: 26,
+  });
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 60000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    const cacheKey = `sv_weather_${city.toLowerCase()}`;
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+      if (cached && Date.now() - cached.ts < 30 * 60 * 1000 && cached.data) {
+        setWeather(cached.data);
+        return;
+      }
+    } catch (_) {}
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const geoRes = await fetch(
+          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`
+        );
+        const geo = await geoRes.json();
+        const hit = geo?.results?.[0];
+        if (!hit) return;
+        const wRes = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${hit.latitude}&longitude=${hit.longitude}&current=temperature_2m,relative_humidity_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto`
+        );
+        const w = await wRes.json();
+        const curTemp = Math.round(w?.current?.temperature_2m ?? 28);
+        const minT = Math.round(w?.daily?.temperature_2m_min?.[0] ?? curTemp - 4);
+        const maxT = Math.round(w?.daily?.temperature_2m_max?.[0] ?? curTemp + 3);
+        const hum = Math.round(w?.current?.relative_humidity_2m ?? 54);
+        const code = Number(w?.current?.weather_code ?? 0);
+        const summary = code >= 51 ? 'Showers Expected' : code >= 2 ? 'Partly Cloudy' : 'Clear & Sunny';
+        const nextWeather = {
+          temp: curTemp,
+          summary,
+          humidity: hum,
+          morning: minT,
+          afternoon: maxT,
+          night: Math.round((minT + curTemp) / 2),
+        };
+        if (!cancelled) {
+          setWeather(nextWeather);
+          try {
+            sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: nextWeather }));
+          } catch (_) {}
+        }
+      } catch (_) {}
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [city]);
 
   const getGreeting = () => {
     const hours = currentTime.getHours();
@@ -23,8 +83,7 @@ export default function HeroGreetingCard() {
     return 'Good Evening';
   };
 
-  const displayName = user?.name ? user.name.split(' ')[0] : 'Sidhanta';
-  const city = user?.location || 'Mumbai';
+  const displayName = user?.name ? user.name.split(' ')[0] : 'Creator';
 
   const formattedDate = currentTime.toLocaleDateString('en-US', {
     weekday: 'short',
@@ -122,7 +181,7 @@ export default function HeroGreetingCard() {
             <IoSunny className="text-base text-[#F59E0B] animate-spin-slow" />
             <div className="flex flex-col text-left leading-tight">
               <span className="text-[10px] text-[#CBD5E1]/70 font-mono">{formattedDate}</span>
-              <span className="text-xs font-bold text-white">28°C {city}</span>
+              <span className="text-xs font-bold text-white">{weather.temp}°C {city}</span>
             </div>
             <IoChevronForward className="text-xs text-white/60 ml-1" />
           </button>
@@ -148,12 +207,12 @@ export default function HeroGreetingCard() {
               </button>
 
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#CBD5E1]">
-                <IoLocationSharp className="text-[#38BDF8]" /> {city}, India Telemetry
+                <IoLocationSharp className="text-[#38BDF8]" /> {city} Live Telemetry
               </div>
               <div className="mt-4 flex items-center justify-between">
                 <div>
-                  <div className="text-4xl font-black font-display text-white">28°C</div>
-                  <div className="text-xs text-[#CBD5E1]/70">Sunny &amp; Breezy • Humidity: 54%</div>
+                  <div className="text-4xl font-black font-display text-white">{weather.temp}°C</div>
+                  <div className="text-xs text-[#CBD5E1]/70">{weather.summary} • Humidity: {weather.humidity}%</div>
                 </div>
                 <IoPartlySunny size={48} className="text-[#F59E0B]" />
               </div>
@@ -161,15 +220,15 @@ export default function HeroGreetingCard() {
               <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/10 pt-4 text-center text-xs">
                 <div className="rounded-xl bg-white/5 p-2">
                   <span className="text-[10px] text-[#CBD5E1]/60 block">Morning</span>
-                  <span className="font-bold">24°C</span>
+                  <span className="font-bold">{weather.morning}°C</span>
                 </div>
                 <div className="rounded-xl bg-white/5 p-2 border border-white/15">
                   <span className="text-[10px] text-[#CBD5E1]/60 block">Afternoon</span>
-                  <span className="font-bold">31°C</span>
+                  <span className="font-bold">{weather.afternoon}°C</span>
                 </div>
                 <div className="rounded-xl bg-white/5 p-2">
                   <span className="text-[10px] text-[#CBD5E1]/60 block">Night</span>
-                  <span className="font-bold">26°C</span>
+                  <span className="font-bold">{weather.night}°C</span>
                 </div>
               </div>
             </motion.div>

@@ -8,6 +8,16 @@ const csvToArray = (value, fallback = []) => {
     .filter(Boolean);
 };
 
+const crypto = require('crypto');
+const isProd = process.env.NODE_ENV === 'production';
+
+if (!isProd) {
+  if (!process.env.JWT_SECRET) process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
+  if (!process.env.JWT_REFRESH_SECRET && !process.env.REFRESH_SECRET) {
+    process.env.JWT_REFRESH_SECRET = crypto.randomBytes(32).toString('hex');
+  }
+}
+
 const resolvedMongoUri = process.env.MONGO_URI || '';
 
 const config = {
@@ -15,8 +25,8 @@ const config = {
   PORT: Number.parseInt(process.env.PORT || '5000', 10),
 
   MONGO_URI: resolvedMongoUri,
-  JWT_SECRET: process.env.JWT_SECRET || 'ultimate_social_verse_master_auth_secret_key_2026',
-  JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || process.env.REFRESH_SECRET || 'ultimate_social_verse_master_refresh_secret_key_2026',
+  JWT_SECRET: process.env.JWT_SECRET || '',
+  JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || process.env.REFRESH_SECRET || '',
 
   REDIS_URL: process.env.REDIS_URL || '',
   ALLOWED_ORIGINS: csvToArray(process.env.ALLOWED_ORIGINS, ['http://localhost:5173', 'https://*.vercel.app']),

@@ -53,6 +53,7 @@ const schedulePost =
   notImplemented('schedulePost');
 
 const unlockPost = postsController.unlockPost || notImplemented("unlockPost");
+const remindDrop = postsController.remindDrop || notImplemented("remindDrop");
 
 const createPost =
   postsController.createPost ||
@@ -188,6 +189,12 @@ router.post(
   '/:id/unlock',
   protect,
   unlockPost
+);
+
+router.post(
+  '/:id/remind',
+  protect,
+  remindDrop
 );
 
 router.post(

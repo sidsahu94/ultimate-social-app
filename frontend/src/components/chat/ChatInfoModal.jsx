@@ -1,20 +1,43 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import API from '../../services/api';
 import { motion } from 'framer-motion';
-import { FaTimes, FaSignOutAlt, FaCrown, FaUserMinus, FaPen, FaCheck } from 'react-icons/fa';
+import { FaTimes, FaSignOutAlt, FaCrown, FaUserMinus, FaPen, FaCheck, FaUserPlus } from 'react-icons/fa';
 import UserAvatar from '../ui/UserAvatar';
 import { useToast } from '../ui/ToastProvider';
 import { useSelector } from 'react-redux';
+import ConfirmModal from '../common/ConfirmModal';
 
 export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate }) {
   const { user: me } = useSelector((s) => s.auth);
   const { add } = useToast();
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(chat?.name || chat?.chatName || '');
+  const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false);
+  const [addQuery, setAddQuery] = useState('');
+  const [addResults, setAddResults] = useState([]);
 
   useEffect(() => {
     setEditName(chat?.name || chat?.chatName || '');
   }, [chat]);
+
+  useEffect(() => {
+    const q = addQuery.trim();
+    if (q.length < 2) {
+      setAddResults([]);
+      return undefined;
+    }
+    const t = setTimeout(async () => {
+      try {
+        const res = await API.get(`/users/search?q=${encodeURIComponent(q)}`);
+        const list = res.data?.data?.users || res.data?.users || res.data?.data || res.data || [];
+        const existingIds = new Set((chat?.participants || []).map((p) => String(p._id || p)));
+        setAddResults(Array.isArray(list) ? list.filter((u) => !existingIds.has(String(u._id))) : []);
+      } catch (_) {
+        setAddResults([]);
+      }
+    }, 300);
+    return () => clearTimeout(t);
+  }, [addQuery, chat?.participants]);
 
   const amIAdmin = useMemo(() => {
     if (!chat || !me?._id) return false;
@@ -30,7 +53,11 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
     try {
       const res = await API.put(`/chat/${chat._id}/members`, { userId, action });
       onUpdate?.(res.data?.data || res.data);
-      add(`User ${action}ed`, { type: 'success' });
+      if (action === 'add') {
+        setAddQuery('');
+        setAddResults([]);
+      }
+      add(`Member ${action}ed`, { type: 'success' });
     } catch (e) {
       add(e.response?.data?.message || 'Action failed', { type: 'error' });
     }
@@ -48,8 +75,8 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
     }
   };
 
-  const handleLeave = async () => {
-    if (!window.confirm('Leave group?')) return;
+  const handleLeaveConfirmed = async () => {
+    setConfirmLeaveOpen(false);
     try {
       await API.post(`/chat/${chat._id}/leave`);
       onLeave?.();
@@ -102,6 +129,35 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
             Members ({chat.participants?.length || 0})
           </div>
 
+          {amIAdmin && (
+            <div className="mb-3 space-y-1.5">
+              <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#0A111E] px-3 py-2">
+                <FaUserPlus className="text-[#00F2FE] text-xs" />
+                <input
+                  value={addQuery}
+                  onChange={(e) => setAddQuery(e.target.value)}
+                  placeholder="Add member by name or username..."
+                  className="w-full bg-transparent text-xs text-white placeholder:text-white/40 outline-none"
+                />
+              </div>
+              {addResults.length > 0 && (
+                <div className="max-h-28 overflow-y-auto rounded-xl border border-white/10 bg-[#0A111E] p-1 space-y-1">
+                  {addResults.map((u) => (
+                    <button
+                      key={u._id}
+                      type="button"
+                      onClick={() => handleAction(u._id, 'add')}
+                      className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-white hover:bg-white/10"
+                    >
+                      <span className="truncate">{u.name}</span>
+                      <span className="text-[10px] text-[#00F2FE] font-bold">+ Add</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="max-h-64 space-y-2 overflow-y-auto pr-1 custom-scrollbar">
             {chat.participants?.map((p) => (
               <div key={p._id} className="group flex items-center justify-between rounded-2xl px-2.5 py-2 transition hover:bg-white/[0.04] border border-transparent hover:border-white/5">
@@ -113,9 +169,13 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
 
                 {amIAdmin && String(p._id) !== String(me?._id) && (
                   <div className="flex items-center gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100">
-                    {!isAdmin(p._id) && (
-                      <button onClick={() => handleAction(p._id, 'promote')} className="rounded-full p-2 text-[#D4AF37] hover:bg-white/10" title="Promote">
+                    {!isAdmin(p._id) ? (
+                      <button onClick={() => handleAction(p._id, 'promote')} className="rounded-full p-2 text-[#D4AF37] hover:bg-white/10" title="Promote to Admin">
                         <FaCrown />
+                      </button>
+                    ) : (
+                      <button onClick={() => handleAction(p._id, 'demote')} className="rounded-full p-2 text-[#CBD5E1]/70 hover:bg-white/10 text-xs font-bold" title="Demote Admin">
+                        Demote
                       </button>
                     )}
                     <button onClick={() => handleAction(p._id, 'remove')} className="rounded-full p-2 text-[#10B981] hover:bg-[#052E24]/20" title="Remove">
@@ -129,7 +189,7 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
         </div>
 
         <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-4">
-          <button onClick={handleLeave} className="flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold text-[#FF6B8A] hover:bg-[#052E24]/20 transition">
+          <button onClick={() => setConfirmLeaveOpen(true)} className="flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold text-[#FF6B8A] hover:bg-[#052E24]/20 transition">
             <FaSignOutAlt /> Leave
           </button>
           <button onClick={onClose} className="rounded-2xl bg-gradient-to-r from-[#1D4ED8] to-[#0F766E] px-5 py-2.5 text-sm font-bold text-white shadow-md hover:opacity-90 transition">
@@ -137,6 +197,16 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
           </button>
         </div>
       </motion.div>
+
+      <ConfirmModal
+        open={confirmLeaveOpen}
+        title="Leave Group"
+        message={`Are you sure you want to leave "${chat.name || chat.chatName || 'this group'}"?`}
+        confirmText="Leave"
+        danger
+        onConfirm={handleLeaveConfirmed}
+        onCancel={() => setConfirmLeaveOpen(false)}
+      />
     </div>
   );
 }

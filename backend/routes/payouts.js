@@ -12,5 +12,6 @@ router.post('/create', protect, financialLimiter, payoutController.create);
 // --- Admin Routes ---
 router.get('/', protect, restrictTo('admin'), payoutController.list);
 router.post('/:id/paid', protect, restrictTo('admin'), payoutController.markPaid);
+router.post('/:id/reject', protect, restrictTo('admin'), payoutController.reject);
 
 module.exports = router;

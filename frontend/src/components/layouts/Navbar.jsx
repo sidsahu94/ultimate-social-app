@@ -41,10 +41,13 @@ import {
   IoChevronUp,
   IoClose,
   IoMenuOutline,
+  IoSearch,
+  IoLogOutOutline,
 } from 'react-icons/io5';
 import { FaCrown } from 'react-icons/fa';
 
 import { useSocket } from '../../contexts/SocketContext';
+import { logout } from '../../redux/slices/authSlice';
 import ThemeSelector from '../ui/ThemeSelector';
 import UserAvatar from '../ui/UserAvatar';
 import usePWAInstall from '../../hooks/usePWAInstall';
@@ -146,7 +149,7 @@ export default function Navbar() {
     if (!user?._id) return;
     API.get('/notifications/unread-count')
       .then((res) => {
-        const count = res.data?.unreadCount || res.data?.data?.unreadCount || 0;
+        const count = res.data?.count ?? res.data?.unreadCount ?? res.data?.data?.unreadCount ?? 0;
         setActivityCount(Number(count) || 0);
       })
       .catch(() => {});
@@ -157,16 +160,27 @@ export default function Navbar() {
     const onNewMessage = () => setMsgCount((c) => c + 1);
     const onNewNotification = () => setActivityCount((c) => c + 1);
     socket.on('chat:message', onNewMessage);
+    socket.on('receiveMessage', onNewMessage);
     socket.on('notification', onNewNotification);
     return () => {
       socket.off('chat:message', onNewMessage);
+      socket.off('receiveMessage', onNewMessage);
       socket.off('notification', onNewNotification);
     };
   }, [socket]);
 
   const isActive = (path) => {
     if (path === '/' && (location.pathname === '/' || location.pathname === '/welcome')) return true;
+    if (path === '/chat' && location.pathname.startsWith('/chat/call/')) return false;
     return location.pathname.startsWith(path) && path !== '/';
+  };
+
+  const handleSignOut = () => {
+    API.post('/auth/logout').catch(() => {});
+    dispatch(logout());
+    window.dispatchEvent(new CustomEvent('auth:logout'));
+    setShowMobileDrawer(false);
+    navigate('/login', { replace: true });
   };
 
   const triggerHaptic = (ms = 15) => {
@@ -212,8 +226,8 @@ export default function Navbar() {
     { to: '/settings', label: 'Settings', icon: <IoSettingsOutline /> },
   ];
 
-  const displayName = user?.name || 'Sidhanta Sahu';
-  const username = user?.username || 'sidhanta';
+  const displayName = user?.name || 'User';
+  const username = user?.username || 'member';
 
   return (
     <>
@@ -375,9 +389,18 @@ export default function Navbar() {
           </button>
         </div>
 
-        {/* Bottom Theme Selector Widget */}
-        <div className="p-4 border-t border-white/10">
+        {/* Bottom Theme Selector & Sign Out Widget */}
+        <div className="p-4 border-t border-white/10 space-y-2.5">
           <ThemeSelector />
+          {user && (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition cursor-pointer"
+            >
+              <IoLogOutOutline size={15} /> Sign Out
+            </button>
+          )}
         </div>
       </aside>
 
@@ -413,15 +436,25 @@ export default function Navbar() {
           <Logo size={32} showText={true} subtitle="Beyond Social" />
         </div>
 
-        {/* Notification Bell on Right */}
-        <Link to="/notifications" className="relative text-white p-1">
-          <IoNotificationsOutline size={22} />
-          {activityCount > 0 && (
-            <span className="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-[#EF4444] text-[9px] font-black text-white">
-              {activityCount > 9 ? '9+' : activityCount}
-            </span>
-          )}
-        </Link>
+        {/* Search & Notification Bell on Right */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent('openCommandPalette'))}
+            aria-label="Search"
+            className="text-white/85 hover:text-white p-1 cursor-pointer"
+          >
+            <IoSearch size={20} />
+          </button>
+          <Link to="/notifications" className="relative text-white p-1">
+            <IoNotificationsOutline size={22} />
+            {activityCount > 0 && (
+              <span className="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-[#EF4444] text-[9px] font-black text-white">
+                {activityCount > 9 ? '9+' : activityCount}
+              </span>
+            )}
+          </Link>
+        </div>
       </header>
 
       {/* =========================================================================
@@ -517,9 +550,18 @@ export default function Navbar() {
                 </button>
               </div>
 
-              {/* Mobile Drawer Theme Selector */}
-              <div className="pt-3 border-t border-white/10">
+              {/* Mobile Drawer Theme Selector & Sign Out */}
+              <div className="pt-3 border-t border-white/10 space-y-2.5">
                 <ThemeSelector />
+                {user && (
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition cursor-pointer"
+                  >
+                    <IoLogOutOutline size={15} /> Sign Out
+                  </button>
+                )}
               </div>
             </motion.div>
           </div>

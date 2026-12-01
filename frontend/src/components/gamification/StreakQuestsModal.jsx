@@ -1,18 +1,23 @@
 // frontend/src/components/gamification/StreakQuestsModal.jsx
 import React, { useState, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaFire, FaTimes, FaCoins, FaCheck, FaAward, FaBolt } from 'react-icons/fa';
 import API from '../../services/api';
+import { updateAuthUser } from '../../redux/slices/authSlice';
 import { useToast } from '../ui/ToastProvider';
 import { playCyberClick, playSuccessChord } from '../../utils/soundEffects';
 
 export default function StreakQuestsModal({ isOpen, onClose }) {
+  const dispatch = useDispatch();
+  const authUser = useSelector((s) => s.auth?.user);
   const [data, setData] = useState({
     streak: { count: 1, bestStreak: 1 },
     quests: []
   });
   const [loading, setLoading] = useState(true);
   const [claimingId, setClaimingId] = useState(null);
+  const [resetLabel, setResetLabel] = useState('RESETS AT MIDNIGHT');
   const { add: addToast } = useToast();
 
   useEffect(() => {
@@ -21,10 +26,27 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const updateCountdown = () => {
+      const now = new Date();
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0);
+      const diffMs = Math.max(0, midnight.getTime() - now.getTime());
+      const hrs = Math.floor(diffMs / 3600000);
+      const mins = Math.floor((diffMs % 3600000) / 60000);
+      setResetLabel(`RESETS IN ${hrs}H ${mins}M`);
+    };
+    updateCountdown();
+    const id = setInterval(updateCountdown, 60000);
+    return () => clearInterval(id);
+  }, [isOpen]);
+
   const loadQuests = async () => {
     try {
       setLoading(true);
-      const res = await API.get('/users/quests');
+      const tzOffset = new Date().getTimezoneOffset();
+      const res = await API.get(`/users/quests?tzOffset=${tzOffset}`);
       if (res.data?.success) {
         setData({
           streak: res.data.streak || { count: 1, bestStreak: 1 },
@@ -42,7 +64,8 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
     try {
       setClaimingId(questId);
       playCyberClick();
-      const res = await API.post(`/users/quests/${questId}/claim`);
+      const tzOffset = new Date().getTimezoneOffset();
+      const res = await API.post(`/users/quests/${questId}/claim?tzOffset=${tzOffset}`);
       if (res.data?.success) {
         playSuccessChord();
         addToast(res.data.message || 'Reward claimed!', { type: 'success' });
@@ -50,6 +73,9 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
           ...prev,
           quests: prev.quests.map((q) => (q.id === questId ? { ...q, claimed: true } : q))
         }));
+        if (typeof res.data.newBalance === 'number') {
+          dispatch(updateAuthUser({ wallet: { ...(authUser?.wallet || {}), balance: res.data.newBalance } }));
+        }
       }
     } catch (err) {
       addToast(err.response?.data?.message || 'Failed to claim reward', { type: 'error' });
@@ -120,7 +146,7 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
             <span className="text-xs font-bold uppercase tracking-wider text-[#CBD5E1]/80 flex items-center gap-1.5">
               <FaBolt className="text-[#D4AF37]" /> Daily Action Quests
             </span>
-            <span className="text-[10px] font-mono text-[#00F2FE]">RESETS AT MIDNIGHT</span>
+            <span className="text-[10px] font-mono text-[#00F2FE]">{resetLabel}</span>
           </div>
 
           <div className="space-y-2.5 max-h-[280px] overflow-y-auto custom-scrollbar pr-1">

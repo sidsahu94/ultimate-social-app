@@ -30,6 +30,10 @@ const MessageSchema = new mongoose.Schema(
         ],
       },
     ],
+    pollExpiresAt: {
+      type: Date,
+      default: null,
+    },
     content: {
       type: String,
       default: '',

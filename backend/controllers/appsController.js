@@ -25,39 +25,48 @@ exports.getEvents = async (req, res) => {
 
 
     if (!events || events.length === 0) {
-      const now = Date.now();
-      events = [
-        {
-          _id: 'event_showcase_1',
-          title: 'Noir Gala 2026: Sovereign Creator Summit',
-          location: 'Neo-Tokyo Grand Pavilion & Virtual Metaverse',
-          date: new Date(now + 86400000 * 3),
-          description: 'An exclusive annual congregation of visionary artists, decentralized media founders, and luxury creators.',
-          image: 'https://images.unsplash.com/photo-1511578314322-379afb476865?w=800&auto=format&fit=crop',
-          host: { name: 'Elena Rostova', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200' },
-          attendees: ['user1', 'user2', 'user3', 'user4', 'user5']
-        },
-        {
-          _id: 'event_showcase_2',
-          title: 'Obsidian Soundscapes: Electronic Synthesis Night',
-          location: 'London Tate Modern Cyber Hall',
-          date: new Date(now + 86400000 * 7),
-          description: 'A 6-hour immersive audiovisual journey featuring modular synthesizers and binaural reactive lasers.',
-          image: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=800&auto=format&fit=crop',
-          host: { name: 'Marcus Thorne', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200' },
-          attendees: ['user1', 'user2', 'user3']
-        },
-        {
-          _id: 'event_showcase_3',
-          title: 'DeFi & Digital Treasury Round Table',
-          location: 'Zurich Cryptographic Vault Club',
-          date: new Date(now + 86400000 * 12),
-          description: 'Private closed-door summit on decentralized social liquidity, P2P creator monetization, and Web3 social graphs.',
-          image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&auto=format&fit=crop',
-          host: { name: 'Dr. Alistair Vance', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200' },
-          attendees: ['user1', 'user2']
+      const totalEvents = await Event.countDocuments();
+      if (totalEvents === 0) {
+        const now = Date.now();
+        const adminHost = await User.findOne({ role: 'admin' }).select('_id').lean();
+        const hostId = adminHost?._id || req.user?._id;
+        if (hostId) {
+          await Event.create([
+            {
+              host: hostId,
+              title: 'Noir Gala 2026: Sovereign Creator Summit',
+              location: 'Neo-Tokyo Grand Pavilion & Virtual Metaverse',
+              date: new Date(now + 86400000 * 3),
+              description: 'An exclusive annual congregation of visionary artists, decentralized media founders, and luxury creators.',
+              image: 'https://images.unsplash.com/photo-1511578314322-379afb476865?w=800&auto=format&fit=crop',
+              attendees: [hostId],
+            },
+            {
+              host: hostId,
+              title: 'Obsidian Soundscapes: Electronic Synthesis Night',
+              location: 'London Tate Modern Cyber Hall',
+              date: new Date(now + 86400000 * 7),
+              description: 'A 6-hour immersive audiovisual journey featuring modular synthesizers and binaural reactive lasers.',
+              image: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=800&auto=format&fit=crop',
+              attendees: [hostId],
+            },
+            {
+              host: hostId,
+              title: 'DeFi & Digital Treasury Round Table',
+              location: 'Zurich Cryptographic Vault Club',
+              date: new Date(now + 86400000 * 12),
+              description: 'Private closed-door summit on decentralized social liquidity, P2P creator monetization, and Web3 social graphs.',
+              image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&auto=format&fit=crop',
+              attendees: [hostId],
+            },
+          ]);
+          events = await Event.find({ date: { $gte: new Date() } })
+            .select('title date location description image host attendees createdAt')
+            .populate('host', 'name avatar')
+            .sort({ date: 1 })
+            .lean();
         }
-      ];
+      }
     }
 
     res.json({ success: true, data: events });
@@ -70,13 +79,19 @@ exports.getEvents = async (req, res) => {
 exports.createEvent = async (req, res) => {
   try {
     const { title, date, location, description, image } = req.body;
+    const cleanTitle = String(title || '').trim();
+    const parsedDate = new Date(date);
+
+    if (!cleanTitle || !String(location || '').trim() || Number.isNaN(parsedDate.getTime())) {
+      return res.status(400).json({ success: false, message: 'Valid title, location, and event date are required' });
+    }
 
     const event = await Event.create({
       host: req.user._id,
-      title,
-      date,
-      location,
-      description,
+      title: cleanTitle,
+      date: parsedDate,
+      location: String(location).trim(),
+      description: String(description || '').trim(),
       image,
     });
 
@@ -187,7 +202,7 @@ exports.getAnalytics = async (req, res) => {
       {
         $group: {
           _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
-          likes: { $sum: { $ifNull: ["$likesCount", 0] } },
+          likes: { $sum: { $size: { $ifNull: ["$likes", []] } } },
           views: { $sum: { $ifNull: ["$views", 0] } },
           count: { $sum: 1 }
         }

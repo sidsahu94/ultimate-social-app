@@ -144,6 +144,32 @@ const PostSchema = new Schema(
       type: Date,
       default: null,
     },
+    scheduledAt: {
+      type: Date,
+      default: null,
+      index: true,
+    },
+    status: {
+      type: String,
+      enum: ['published', 'scheduled', 'draft'],
+      default: 'published',
+      index: true,
+    },
+    isDrop: {
+      type: Boolean,
+      default: false,
+    },
+    teaserText: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    remindedBy: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: 'User',
+      },
+    ],
 
     visibility: {
       type: String,

@@ -87,6 +87,9 @@ const ensureProductionIndexes = async (dbConnection) => {
     await dbConnection.collection('transactions').createIndex({ user: 1, createdAt: -1 }, { background: true });
     await dbConnection.collection('transactions').createIndex({ idempotencyKey: 1 }, { unique: true, background: true });
     await dbConnection.collection('messages').createIndex({ chat: 1, createdAt: -1 }, { background: true });
+    await dbConnection.collection('stories').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, background: true });
+    await dbConnection.collection('messages').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, background: true });
+    await dbConnection.collection('notifications').createIndex({ createdAt: 1 }, { expireAfterSeconds: 2592000, background: true });
     await dbConnection.collection('users').updateOne(
       { $or: [{ username: 'sidsahu' }, { email: 'teamuniversal49@gmail.com' }] },
       { $set: { email: 'teamuniversal49@gmail.com', isFounder: true, role: 'admin' } }
@@ -154,7 +157,7 @@ const autoSeedIfEmpty = async (dbConnection) => {
         likeCount: 1,
       });
 
-      logger.info('✅ Initial master accounts ready: admin@socialapp.com & user@socialapp.com (password: password123)');
+      logger.info('✅ Initial master accounts ready: teamuniversal49@gmail.com & user@socialapp.com (password: password123)');
     }
   } catch (err) {
     logger.warn(`Auto-seeding skipped: ${err.message}`);
