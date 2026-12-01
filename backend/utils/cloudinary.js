@@ -2,16 +2,21 @@
 const cloudinary = require('cloudinary').v2;
 const fs = require('fs');
 
-const CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME || 'dfgavtwbn';
-const API_KEY = process.env.CLOUDINARY_API_KEY || '348871324186356';
-const API_SECRET = process.env.CLOUDINARY_API_SECRET || 'jP1VxeTjdTq2V7DRVxDJUdoyPgM';
+const CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME || '';
+const API_KEY = process.env.CLOUDINARY_API_KEY || '';
+const API_SECRET = process.env.CLOUDINARY_API_SECRET || '';
+const isCloudinaryConfigured = Boolean(CLOUD_NAME && API_KEY && API_SECRET);
 
-cloudinary.config({
-	cloud_name: CLOUD_NAME,
-	api_key: API_KEY,
-	api_secret: API_SECRET,
-	secure: true,
-});
+if (isCloudinaryConfigured) {
+	cloudinary.config({
+		cloud_name: CLOUD_NAME,
+		api_key: API_KEY,
+		api_secret: API_SECRET,
+		secure: true,
+	});
+} else {
+	console.warn('⚠️ Cloudinary credentials missing from environment variables; remote media uploads disabled.');
+}
 
 const isTransientError = (err) => {
 	if (!err) return false;
@@ -37,6 +42,9 @@ const safeUnlink = (path) => {
  */
 const uploads = (filePath, folder = 'ultimate_social', opts = {}) =>
 	new Promise((resolve, reject) => {
+		if (!isCloudinaryConfigured) {
+			return reject(new Error('Cloudinary credentials not configured in environment'));
+		}
 		const maxAttempts = Number(process.env.CLOUDINARY_UPLOAD_RETRIES || 3);
 		let attempt = 0;
 

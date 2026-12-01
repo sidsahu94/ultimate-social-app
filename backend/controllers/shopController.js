@@ -5,6 +5,8 @@ const User = require('../models/User');
 const Transaction = require('../models/Transaction');
 const mongoose = require('mongoose');
 const path = require('path');
+const fs = require('fs');
+const { uploads } = require('../utils/cloudinary');
 
 const toNumber = (value, fallback = 0) => {
   const parsed = Number(value);
@@ -101,18 +103,37 @@ exports.create = async (req, res) => {
     const { title, description, desc, price, stock, category } = req.body;
     const safeTitle = String(title || '').trim();
     const safeDescription = String(description || desc || '').trim();
+    const numPrice = Math.floor(toNumber(price, -1));
 
     if (!safeTitle) {
+      if (req.file?.path && fs.existsSync(req.file.path)) {
+        try { fs.unlinkSync(req.file.path); } catch (_) {}
+      }
       return res.status(400).json({ success: false, message: 'Title is required' });
     }
 
-    const image = req.file ? `/uploads/${path.basename(req.file.path)}` : (req.body.image || '');
+    if (!Number.isFinite(numPrice) || numPrice < 1) {
+      if (req.file?.path && fs.existsSync(req.file.path)) {
+        try { fs.unlinkSync(req.file.path); } catch (_) {}
+      }
+      return res.status(400).json({ success: false, message: 'Price must be a positive integer (>= 1 coin)' });
+    }
+
+    let image = req.body.image || '';
+    if (req.file?.path) {
+      try {
+        const uploaded = await uploads(req.file.path, 'socialverse_shop');
+        image = uploaded.secure_url;
+      } catch (uploadErr) {
+        image = `/uploads/${path.basename(req.file.path)}`;
+      }
+    }
 
     const item = await ShopItem.create({
       title: safeTitle,
       description: safeDescription,
-      price: toNumber(price, 0),
-      stock: Math.max(1, toNumber(stock, 1)),
+      price: numPrice,
+      stock: Math.max(1, Math.floor(toNumber(stock, 1))),
       category: category || 'Digital',
       image,
       createdBy: req.user._id,
@@ -123,7 +144,6 @@ exports.create = async (req, res) => {
     return res.status(400).json({
       success: false,
       message: 'Error creating shop item',
-      error: err.message,
     });
   }
 };
@@ -160,27 +180,36 @@ exports.buy = async (req, res) => {
     }
 
     if (!item) throw new Error('Item not found');
-    if (item.stock < 1) throw new Error('Sold out');
+    const itemPrice = toNumber(item.price, 0);
+    if (!Number.isFinite(itemPrice) || itemPrice <= 0) {
+      throw new Error('Invalid listing price');
+    }
     if (String(item.createdBy) === String(userId)) {
       throw new Error('You cannot buy your own listing');
     }
 
-    const user = session ? await User.findById(userId).session(session) : await User.findById(userId);
-    if (!user) throw new Error('User not found');
-
-    const currentBalance = toNumber(user.wallet?.balance, 0);
-    if (currentBalance < item.price) throw new Error('Insufficient balance');
-
-    const updatedUser = await User.findByIdAndUpdate(
-      userId,
-      { $inc: { 'wallet.balance': -item.price } },
+    // Atomic conditional stock decrement prevents overselling under concurrency
+    const StockModel = isProduct ? Product : ShopItem;
+    const decrementedItem = await StockModel.findOneAndUpdate(
+      { _id: id, stock: { $gte: 1 } },
+      { $inc: { stock: -1 } },
       { ...sessionOpts, new: true }
     );
+    if (!decrementedItem) {
+      throw new Error('Sold out');
+    }
 
-    if (isProduct) {
-      await Product.findByIdAndUpdate(id, { $inc: { stock: -1 } }, sessionOpts);
-    } else {
-      await ShopItem.findByIdAndUpdate(id, { $inc: { stock: -1 } }, sessionOpts);
+    // Atomic conditional buyer balance check & debit prevents negative balance race
+    const updatedUser = await User.findOneAndUpdate(
+      { _id: userId, 'wallet.balance': { $gte: itemPrice } },
+      { $inc: { 'wallet.balance': -itemPrice, 'wallet.totalSent': itemPrice } },
+      { ...sessionOpts, new: true }
+    );
+    if (!updatedUser) {
+      if (!session) {
+        await StockModel.findByIdAndUpdate(id, { $inc: { stock: 1 } }).catch(() => {});
+      }
+      throw new Error('Insufficient balance');
     }
 
     await Transaction.create(
@@ -188,10 +217,10 @@ exports.buy = async (req, res) => {
         {
           user: userId,
           type: 'debit',
-          amount: item.price,
-          description: `Purchased: ${item.title}`,
+          amount: itemPrice,
+          description: `Purchased Order: ${item.title} [${id}]`,
           status: 'success',
-          idempotencyKey: `shop:${userId}:${id}:${Date.now()}`,
+          idempotencyKey: `shop:${userId}:${id}:${Date.now()}:${Math.random().toString(36).slice(2, 6)}`,
         },
       ],
       sessionOpts
@@ -201,7 +230,7 @@ exports.buy = async (req, res) => {
     if (item.createdBy && String(item.createdBy) !== String(userId)) {
       await User.findByIdAndUpdate(
         item.createdBy,
-        { $inc: { 'wallet.balance': item.price } },
+        { $inc: { 'wallet.balance': itemPrice, 'wallet.totalReceived': itemPrice } },
         sessionOpts
       );
 
@@ -210,10 +239,10 @@ exports.buy = async (req, res) => {
           {
             user: item.createdBy,
             type: 'credit',
-            amount: item.price,
-            description: `Sale proceeds: ${item.title}`,
+            amount: itemPrice,
+            description: `Sale proceeds: ${item.title} [${id}]`,
             status: 'success',
-            idempotencyKey: `sale:${item.createdBy}:${id}:${Date.now()}`,
+            idempotencyKey: `sale:${item.createdBy}:${id}:${Date.now()}:${Math.random().toString(36).slice(2, 6)}`,
           },
         ],
         sessionOpts
@@ -232,8 +261,8 @@ exports.buy = async (req, res) => {
     }
     if (io && item.createdBy && String(item.createdBy) !== String(userId)) {
       io.to(String(item.createdBy)).emit('wallet:update', {
-        amount: item.price,
-        message: `Sale proceeds: ₹${item.price} earned for "${item.title}"!`,
+        amount: itemPrice,
+        message: `Sale proceeds: ₹${itemPrice} earned for "${item.title}"!`,
       });
     }
 
@@ -241,8 +270,8 @@ exports.buy = async (req, res) => {
       success: true,
       message: 'Purchase successful',
       data: {
-        item,
-        balance: updatedUser?.wallet?.balance ?? currentBalance - item.price,
+        item: decrementedItem,
+        balance: updatedUser.wallet?.balance ?? 0,
       },
     });
   } catch (err) {

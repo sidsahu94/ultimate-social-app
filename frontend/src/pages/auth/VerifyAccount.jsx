@@ -45,13 +45,13 @@ export default function VerifyAccount() {
       
       // Handle the response (unified format)
       const payload = res.data.data || res.data;
-      const { token, refreshToken, user } = payload;
+      const { token, user } = payload;
       
       if (!token || !user) throw new Error("Invalid response from server");
 
-      // 1. Store Session
+      // 1. Store Session (refresh token kept strictly in HttpOnly cookie)
       localStorage.setItem('token', token);
-      if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
+      localStorage.removeItem('refreshToken');
       localStorage.setItem('meId', user._id);
       
       // 2. Update Redux State

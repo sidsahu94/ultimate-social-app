@@ -104,10 +104,6 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            // Isolate AI/TensorFlow models into their own lazy chunk so they never bloat initial load
-            if (id.includes('@tensorflow') || id.includes('nsfwjs')) {
-              return 'ai-models';
-            }
             if (id.includes('react/') || id.includes('react-dom/') || id.includes('react-router-dom') || id.includes('react-redux') || id.includes('@reduxjs/toolkit')) {
               return 'react-core';
             }
@@ -117,10 +113,10 @@ export default defineConfig({
             if (id.includes('chart.js') || id.includes('react-chartjs-2')) {
               return 'charts';
             }
-            if (id.includes('qrcode.react') || id.includes('react-qr-code') || id.includes('react-qr-reader')) {
+            if (id.includes('qrcode.react')) {
               return 'qr-tools';
             }
-            if (id.includes('lucide-react') || id.includes('react-icons')) {
+            if (id.includes('react-icons')) {
               return 'icons';
             }
             if (id.includes('date-fns') || id.includes('axios') || id.includes('socket.io-client')) {

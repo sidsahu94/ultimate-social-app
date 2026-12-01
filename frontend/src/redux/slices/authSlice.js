@@ -13,11 +13,11 @@ export const loginUser = createAsyncThunk(
       // Handle both Unified ({ success: true, data: {...} }) and Legacy formats
       const payload = res.data.data || res.data;
       
-      const { token, refreshToken, user } = payload;
+      const { token, user } = payload;
       
-      // Store credentials securely
+      // Store short-lived access token only; long-lived refresh token lives in HttpOnly cookie
       if (token) localStorage.setItem("token", token);
-      if (refreshToken) localStorage.setItem("refreshToken", refreshToken);
+      localStorage.removeItem("refreshToken");
       if (user && user._id) localStorage.setItem("meId", user._id);
       
       return user;

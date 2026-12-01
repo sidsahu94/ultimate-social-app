@@ -67,15 +67,16 @@ router.post('/claim-daily-bonus', protect, async (req, res) => {
 });
 
 
-// Coin Pack Purchasing Endpoint (Secured with Package Verification and Atomic Balance Updates)
+// Coin Pack Purchasing Endpoint (Cryptographically Verified + Replay Protected)
 router.post('/purchase', protect, financialLimiter, async (req, res) => {
   try {
-    const { packageId, paymentToken } = req.body;
+    const { packageId, paymentToken, orderId } = req.body;
+    const crypto = require('crypto');
 
-    if (!paymentToken) {
+    if (!paymentToken || typeof paymentToken !== 'string' || paymentToken.trim().length < 16) {
       return res.status(403).json({
         success: false,
-        error: 'Payment verification token required. Direct unverified coin minting is strictly disabled.'
+        error: 'Valid cryptographic payment verification token required.'
       });
     }
 
@@ -93,8 +94,57 @@ router.post('/purchase', protect, financialLimiter, async (req, res) => {
       });
     }
 
+    const gatewaySecret = process.env.PAYMENT_GATEWAY_SECRET || process.env.STRIPE_WEBHOOK_SECRET || '';
+    if (!gatewaySecret) {
+      return res.status(501).json({
+        success: false,
+        error: 'Payment verification gateway is not configured. Direct coin minting is disabled.'
+      });
+    }
+
+    // Verify HMAC-SHA256 payment receipt signature: payload = `${userId}:${packageId}:${orderId || ''}`
+    const safeOrderId = String(orderId || '').trim();
+    if (!safeOrderId) {
+      return res.status(400).json({ success: false, error: 'orderId is required for receipt verification' });
+    }
+    const expectedSig = crypto
+      .createHmac('sha256', gatewaySecret)
+      .update(`${String(req.user._id)}:${packageId}:${safeOrderId}`)
+      .digest('hex');
+
+    const receivedBuf = Buffer.from(paymentToken.trim(), 'utf8');
+    const expectedBuf = Buffer.from(expectedSig, 'utf8');
+    if (receivedBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(receivedBuf, expectedBuf)) {
+      return res.status(403).json({
+        success: false,
+        error: 'Payment token signature verification failed.'
+      });
+    }
+
     const selectedPack = coinPacks[packageId];
     const coinsToAdd = selectedPack.coins;
+    const tokenHash = crypto.createHash('sha256').update(paymentToken.trim()).digest('hex');
+    const idempotencyKey = `purchase_token:${tokenHash}`;
+
+    // Atomic replay protection BEFORE crediting balance: unique index on idempotencyKey blocks duplicates/races
+    const Transaction = require('../models/Transaction');
+    try {
+      await Transaction.create({
+        user: req.user._id,
+        type: 'credit',
+        amount: coinsToAdd,
+        description: `Purchased ${selectedPack.coins} SocialVerse Coins (${packageId}) [${safeOrderId}]`,
+        idempotencyKey,
+      });
+    } catch (txErr) {
+      if (txErr.code === 11000) {
+        return res.status(409).json({
+          success: false,
+          error: 'Payment token has already been redeemed.'
+        });
+      }
+      throw txErr;
+    }
 
     const user = await User.findByIdAndUpdate(
       req.user._id,
@@ -108,16 +158,6 @@ router.post('/purchase', protect, financialLimiter, async (req, res) => {
     );
     if (!user) return res.status(404).json({ error: 'User not found' });
 
-    const Transaction = require('../models/Transaction');
-    const idempotencyKey = `purchase:${user._id}:${Date.now()}:${Math.random().toString(36).slice(2, 7)}`;
-    await Transaction.create({
-      user: user._id,
-      type: 'credit',
-      amount: coinsToAdd,
-      description: `Purchased ${selectedPack.coins} SocialVerse Coins (${packageId})`,
-      idempotencyKey,
-    }).catch(() => {});
-
     const io = req.app.get('io') || global.io;
     if (io) {
       io.to(String(user._id)).emit('wallet:update', { balance: user.wallet?.balance || 0 });
@@ -130,7 +170,7 @@ router.post('/purchase', protect, financialLimiter, async (req, res) => {
       wallet: user.wallet,
     });
   } catch (err) {
-    return res.status(500).json({ error: 'Transaction failed', message: err.message });
+    return res.status(500).json({ error: 'Transaction failed' });
   }
 });
 

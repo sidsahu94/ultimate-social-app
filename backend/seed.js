@@ -54,6 +54,10 @@ const connectDB = async () => {
 };
 
 const seedData = async () => {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DESTRUCTIVE_SCRIPT !== 'true') {
+    console.error('❌ REFUSED: seed.js deletes all data and cannot run in production without ALLOW_DESTRUCTIVE_SCRIPT=true');
+    process.exit(1);
+  }
   await connectDB();
 
   console.log('🧹 Purging outdated collections...');

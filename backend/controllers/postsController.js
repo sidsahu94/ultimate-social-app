@@ -1,21 +1,62 @@
 
 function isPrivateIpAddress(ip) {
   if (!ip) return true;
-  if (net.isIPv4(ip)) {
-    const p = ip.split('.').map(Number);
+  const cleanIp = String(ip).trim().toLowerCase();
+  // Strip IPv4-mapped IPv6 prefix (::ffff:127.0.0.1 / ::ffff:169.254.169.254)
+  if (cleanIp.startsWith('::ffff:')) {
+    return isPrivateIpAddress(cleanIp.slice(7));
+  }
+  if (net.isIPv4(cleanIp)) {
+    const p = cleanIp.split('.').map(Number);
     if (p[0] === 0 || p[0] === 127) return true;
     if (p[0] === 10) return true;
+    if (p[0] === 100 && p[1] >= 64 && p[1] <= 127) return true; // CGNAT 100.64.0.0/10
     if (p[0] === 172 && p[1] >= 16 && p[1] <= 31) return true;
     if (p[0] === 192 && p[1] === 168) return true;
     if (p[0] === 169 && p[1] === 254) return true;
     return false;
   }
-  if (net.isIPv6(ip)) {
-    const l = ip.toLowerCase();
-    if (l === '::1' || l === '::' || l.startsWith('fe80:') || l.startsWith('fc') || l.startsWith('fd')) return true;
+  if (net.isIPv6(cleanIp)) {
+    if (cleanIp === '::1' || cleanIp === '::' || cleanIp.startsWith('fe80:') || cleanIp.startsWith('fc') || cleanIp.startsWith('fd')) {
+      return true;
+    }
     return false;
   }
   return true;
+}
+
+const unfurlCache = new Map();
+const UNFULL_CACHE_TTL_MS = 15 * 60 * 1000;
+
+async function validateAndResolveSafeUrl(rawUrl) {
+  const parsed = new URL(rawUrl);
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error('Only HTTP and HTTPS URLs are permitted');
+  }
+  const hostname = parsed.hostname.toLowerCase();
+  if (
+    hostname === 'localhost' ||
+    hostname.endsWith('.localhost') ||
+    hostname.endsWith('.internal') ||
+    hostname.endsWith('.local') ||
+    hostname === 'metadata.google.internal' ||
+    hostname === 'instance-data'
+  ) {
+    throw new Error('Restricted domain destination');
+  }
+  if (net.isIP(hostname) && isPrivateIpAddress(hostname)) {
+    throw new Error('Restricted IP address destination');
+  }
+  const records = await dns.promises.lookup(hostname, { all: true });
+  if (!records || records.length === 0) {
+    throw new Error('Could not resolve domain name');
+  }
+  for (const rec of records) {
+    if (isPrivateIpAddress(rec.address)) {
+      throw new Error('Restricted IP address destination');
+    }
+  }
+  return { parsed, resolvedIp: records[0].address, family: records[0].family };
 }
 
 const dns = require('dns');
@@ -552,7 +593,7 @@ exports.getPostById = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ success: false, message: 'Invalid post id' });
 
     const post = await Post.findById(id)
-      .populate('user', 'name avatar')
+      .populate('user', 'name avatar username privateProfile blockedUsers')
       .populate({ 
           path: 'comments', 
           select: 'text user createdAt', 
@@ -560,7 +601,41 @@ exports.getPostById = async (req, res) => {
       });
 
     if (!post) return res.status(404).json({ success: false, message: 'Post not found' });
-    const requesterId = req.user ? req.user._id : null;
+
+    const requesterId = req.user ? String(req.user._id) : null;
+    const isAdmin = req.user?.role === 'admin';
+    const authorId = String(post.user?._id || post.user || '');
+    const isAuthor = Boolean(requesterId && authorId === requesterId);
+
+    // Block drafts, archived, and flagged posts from non-authors / non-admins
+    if ((post.isDraft || post.isArchived || post.isFlagged || post.isPublished === false) && !isAuthor && !isAdmin) {
+      return res.status(404).json({ success: false, message: 'Post not found' });
+    }
+
+    // Block users blocked by the author or blocking the author
+    if (requesterId && !isAuthor && !isAdmin) {
+      const authorBlocked = (post.user?.blockedUsers || []).map(String);
+      if (authorBlocked.includes(requesterId)) {
+        return res.status(404).json({ success: false, message: 'Post not found' });
+      }
+      const me = await User.findById(requesterId).select('following blockedUsers').lean();
+      if ((me?.blockedUsers || []).map(String).includes(authorId)) {
+        return res.status(404).json({ success: false, message: 'Post not found' });
+      }
+
+      const isFollowing = (me?.following || []).map(String).includes(authorId);
+      if (post.visibility === 'private') {
+        return res.status(403).json({ success: false, message: 'This post is private' });
+      }
+      if ((post.visibility === 'followers' || post.user?.privateProfile) && !isFollowing) {
+        return res.status(403).json({ success: false, message: 'Follow this private creator to view this post' });
+      }
+    } else if (!requesterId) {
+      if (post.visibility === 'private' || post.visibility === 'followers' || post.user?.privateProfile) {
+        return res.status(403).json({ success: false, message: 'Authentication required to view this post' });
+      }
+    }
+
     return res.json({ success: true, data: redactPaywalledPost(post, requesterId) });
   } catch (err) {
     return res.status(500).json({ success: false, message: 'Error getting post' });
@@ -819,54 +894,60 @@ exports.unfurlLink = async (req, res) => {
     const { url } = req.body;
     if (!url || typeof url !== 'string') return res.status(400).json({ message: 'Valid URL required' });
 
-    let parsed;
-    try {
-      parsed = new URL(url);
-    } catch {
-      return res.status(400).json({ message: 'Invalid URL format' });
+    // Serve cached metadata to avoid server fetch amplification
+    const cached = unfurlCache.get(url);
+    if (cached && cached.expiresAt > Date.now()) {
+      return res.json(cached.meta);
     }
 
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      return res.status(400).json({ message: 'Only HTTP and HTTPS URLs are permitted' });
-    }
+    let currentUrl = url;
+    let responseData = null;
 
-    const hostname = parsed.hostname.toLowerCase();
-    if (
-      hostname === 'localhost' ||
-      hostname.endsWith('.localhost') ||
-      hostname.endsWith('.internal') ||
-      hostname.endsWith('.local') ||
-      hostname === 'metadata.google.internal' ||
-      hostname === 'instance-data'
-    ) {
-      return res.status(400).json({ message: 'Restricted domain destination' });
-    }
-
-    try {
-      const records = await dns.promises.lookup(hostname, { all: true });
-      for (const rec of records) {
-        if (isPrivateIpAddress(rec.address)) {
-          return res.status(400).json({ message: 'Restricted IP address destination' });
-        }
+    // Validate DNS & private IP before every redirect hop (blocks redirect-to-metadata & DNS rebinding)
+    for (let hop = 0; hop <= 3; hop += 1) {
+      let validation;
+      try {
+        validation = await validateAndResolveSafeUrl(currentUrl);
+      } catch (valErr) {
+        return res.status(400).json({ message: valErr.message || 'Unsafe URL' });
       }
-    } catch (dnsErr) {
-      return res.status(400).json({ message: 'Could not resolve domain name' });
+
+      const resp = await axios.get(currentUrl, {
+        headers: { 'User-Agent': 'SocialVerse-Bot/1.0 (SafeMetadataExtractor)' },
+        timeout: 4000,
+        maxContentLength: 1024 * 512,
+        maxRedirects: 0,
+        validateStatus: (s) => s >= 200 && s < 400,
+        lookup: (hostname, opts, cb) => cb(null, validation.resolvedIp, validation.family),
+      });
+
+      if (resp.status >= 300 && resp.status < 400 && resp.headers?.location) {
+        currentUrl = new URL(resp.headers.location, currentUrl).toString();
+        continue;
+      }
+
+      responseData = resp.data;
+      break;
     }
 
-    const { data } = await axios.get(url, {
-      headers: { 'User-Agent': 'SocialVerse-Bot/1.0 (SafeMetadataExtractor)' },
-      timeout: 4000,
-      maxContentLength: 1024 * 512,
-      maxRedirects: 3
-    });
+    if (!responseData || typeof responseData !== 'string') {
+      return res.json({ title: '', description: '', image: '', url });
+    }
 
-    const $ = cheerio.load(data);
+    const $ = cheerio.load(responseData);
     const meta = {
       title: $('meta[property="og:title"]').attr('content') || $('title').text() || '',
       description: $('meta[property="og:description"]').attr('content') || '',
       image: $('meta[property="og:image"]').attr('content') || '',
-      url: url
+      url
     };
+
+    if (unfurlCache.size > 500) {
+      const oldestKey = unfurlCache.keys().next().value;
+      unfurlCache.delete(oldestKey);
+    }
+    unfurlCache.set(url, { meta, expiresAt: Date.now() + UNFULL_CACHE_TTL_MS });
+
     return res.json(meta);
   } catch (err) {
     return res.json({ title: '', description: '', image: '', url: req.body?.url || '' });

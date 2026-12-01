@@ -86,12 +86,18 @@ export default function SettingsPage() {
   // --- 2. HANDLE 2FA TOGGLE ---
   const toggle2FA = async (e) => {
     const newVal = e.target.checked;
+    let password = '';
+    if (!newVal) {
+      const entered = window.prompt('Enter your current account password to disable Two-Factor Authentication:');
+      if (entered === null) return;
+      password = entered;
+    }
     try {
-      await API.put('/users/settings/notifications', { is2FAEnabled: newVal });
+      await API.put('/users/settings/notifications', { is2FAEnabled: newVal, ...(password ? { password } : {}) });
       setIs2FAEnabled(newVal);
       add(newVal ? "2FA Enabled" : "2FA Disabled", { type: 'success' });
     } catch (err) {
-      add("Failed to update security settings", { type: 'error' });
+      add(err.response?.data?.message || "Failed to update security settings", { type: 'error' });
     }
   };
 
@@ -104,12 +110,12 @@ export default function SettingsPage() {
     
     setDeleting(true);
     try {
-      await API.delete('/users/me'); 
+      await API.delete('/users/me', { data: { confirmText: deleteInput } }); 
       dispatch(logout());
       navigate('/login');
       add("Account deleted successfully", { type: 'info' });
     } catch (err) {
-      add("Failed to delete account", { type: 'error' });
+      add(err.response?.data?.message || "Failed to delete account", { type: 'error' });
       setDeleting(false);
     }
   };
@@ -279,23 +285,23 @@ export default function SettingsPage() {
               </label>
             </div>
 
-            {/* End-to-End Cryptography Engine Status */}
+            {/* Transport & Session Security Status */}
             <div className="p-4 bg-[#171A26]/80 border border-white/10 rounded-2xl space-y-3">
               <h4 className="font-bold text-[#F7F7FC] flex items-center gap-2 text-sm">
-                <FaShieldAlt className="text-[#00F2FE]" /> Defense-in-Depth Cryptography
+                <FaShieldAlt className="text-[#00F2FE]" /> Transport & Session Security
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div className="p-3.5 rounded-xl bg-[#0A111E] border border-white/5 space-y-1">
                   <span className="font-bold text-[#00F2FE] flex items-center gap-1.5">
-                    <FaLock /> SubtleCrypto AES-GCM
+                    <FaLock /> Encrypted Secret Mode
                   </span>
-                  <p className="text-[#CBD5E1]">Client-side zero-knowledge encryption active for secret chats.</p>
+                  <p className="text-[#CBD5E1]">TLS transport and ephemeral chat payload obfuscation enabled.</p>
                 </div>
                 <div className="p-3.5 rounded-xl bg-[#0A111E] border border-white/5 space-y-1">
                   <span className="font-bold text-[#D4AF37] flex items-center gap-1.5">
-                    <FaKey /> WebAuthn / Passkeys
+                    <FaKey /> Passkey Enrollment
                   </span>
-                  <p className="text-[#CBD5E1]">FIDO2 biometric authentication hardware enabled.</p>
+                  <p className="text-[#CBD5E1]">Device credential registration supported for quick re-entry.</p>
                 </div>
               </div>
             </div>

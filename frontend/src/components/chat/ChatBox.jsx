@@ -569,7 +569,7 @@ export default function ChatBox({ chatId, onBack }) {
         <div className="flex items-center justify-center gap-3 bg-[#070B14] border-b border-[rgba(226,232,240,0.08)] px-4 py-1.5 text-[11px] font-medium select-none">
           {isSecretMode && (
             <span className="flex items-center gap-1.5 text-[#0F766E] font-semibold">
-              <FaShieldAlt className="text-[10px] text-[#00F2FE]" /> End-to-End Encrypted (AES-GCM-256)
+              <FaShieldAlt className="text-[10px] text-[#00F2FE]" /> Secret Mode (Client-Obfuscated AES-GCM)
             </span>
           )}
           {isSecretMode && ephemeralTimer > 0 && <span className="text-white/20">•</span>}

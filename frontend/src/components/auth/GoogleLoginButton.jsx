@@ -21,14 +21,14 @@ export default function GoogleLoginButton() {
         });
         
         const payload = res.data.data || res.data;
-        const { token, refreshToken, user } = payload;
+        const { token, user } = payload;
         
         if (!user || !user._id) {
           throw new Error("Invalid user data received");
         }
         
         localStorage.setItem('token', token);
-        if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
+        localStorage.removeItem('refreshToken');
         localStorage.setItem('meId', user._id);
         
         dispatch(setUser(user));

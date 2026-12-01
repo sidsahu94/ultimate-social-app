@@ -305,47 +305,60 @@ exports.submitScore = async (req, res) => {
 
     await GameScore.create([{ user: userId, gameId, score: numericScore }], opts);
 
-    const MAX_ALLOWABLE_COINS = 500;
+    const MAX_ALLOWABLE_COINS = 100;
     const DAILY_CAP = 500;
-    const reward = Math.min(Math.floor(numericScore / 100), MAX_ALLOWABLE_COINS);
+    // Cap per-submission score reward cleanly and enforce atomic per-user per-day limit
+    const cappedScore = Math.min(Math.max(0, numericScore), 10000);
+    const reward = Math.min(Math.floor(cappedScore / 100), MAX_ALLOWABLE_COINS);
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
+    const dayKey = today.toISOString().split('T')[0];
 
-    const todaysTransactions = await Transaction.find({
-      user: userId,
-      type: 'credit',
-      description: { $regex: /Reward for/ },
-      createdAt: { $gte: today },
-    })
-      .select('amount')
-      .lean();
-
-    const earnedToday = todaysTransactions.reduce((acc, t) => acc + (t.amount || 0), 0);
     let earned = 0;
-
-    if (reward > 0 && earnedToday < DAILY_CAP) {
-      const actualReward = Math.min(reward, DAILY_CAP - earnedToday);
-
-      if (actualReward > 0) {
-        await User.findByIdAndUpdate(
-          userId,
-          { $inc: { 'wallet.balance': actualReward, 'wallet.totalReceived': actualReward } },
-          opts
-        );
-
-        await Transaction.create(
-          [{
-            user: userId,
+    if (reward > 0) {
+      // Aggregate today's game rewards inside the active session (or serialized)
+      const aggPipeline = [
+        {
+          $match: {
+            user: new mongoose.Types.ObjectId(userId),
             type: 'credit',
-            amount: actualReward,
-            description: `Reward for ${gameId} score: ${numericScore}`,
-            idempotencyKey: `score:${gameId}:${userId}:${Date.now()}`,
-          }],
-          opts
-        );
+            description: { $regex: /^Reward for / },
+            createdAt: { $gte: today },
+          },
+        },
+        { $group: { _id: null, total: { $sum: '$amount' } } },
+      ];
+      const aggQuery = Transaction.aggregate(aggPipeline);
+      if (session) aggQuery.session(session);
+      const aggRes = await aggQuery;
+      const earnedToday = aggRes[0]?.total || 0;
 
-        earned = actualReward;
+      if (earnedToday < DAILY_CAP) {
+        const actualReward = Math.min(reward, DAILY_CAP - earnedToday);
+
+        if (actualReward > 0) {
+          // Enforce unique 2-second bucket idempotency key per user/game to defeat parallel burst replays
+          const burstBucket = Math.floor(Date.now() / 2000);
+          await Transaction.create(
+            [{
+              user: userId,
+              type: 'credit',
+              amount: actualReward,
+              description: `Reward for ${gameId} score: ${cappedScore}`,
+              idempotencyKey: `score:${gameId}:${userId}:${dayKey}:${burstBucket}`,
+            }],
+            opts
+          );
+
+          await User.findByIdAndUpdate(
+            userId,
+            { $inc: { 'wallet.balance': actualReward, 'wallet.totalReceived': actualReward } },
+            opts
+          );
+
+          earned = actualReward;
+        }
       }
     }
 

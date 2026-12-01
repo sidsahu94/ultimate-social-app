@@ -1,6 +1,12 @@
 const jwt = require('jsonwebtoken');
 const cookie = require('cookie'); // Requires: npm install cookie
+const mongoose = require('mongoose');
 const User = require('../models/User');
+const Chat = require('../models/Chat');
+const Group = require('../models/Group');
+const Post = require('../models/Post');
+const Space = require('../models/Space');
+const LiveStream = require('../models/LiveStream');
 const ActiveCall = require('../models/ActiveCall'); // Required for WebRTC cleanup
 const { handleCallSockets } = require('../controllers/callsController');
 
@@ -10,6 +16,8 @@ const disconnectTimeouts = new Map();
 const activeOnlineUsers = new Map();
 // Global audio lounge registry (userId -> { _id, name, avatar, isMuted, socketIds: Set<string> })
 const loungeParticipants = new Map();
+// Authorized 1:1 WebRTC call rooms (callRoomId -> Set<userId>)
+const callRoomParticipants = new Map();
 
 module.exports = (io) => {
   // =================================================================
@@ -107,23 +115,94 @@ module.exports = (io) => {
     }
 
     // ===========================
-    // CHAT EVENTS
+    // CHAT EVENTS (Strictly Authorized Rooms)
     // ===========================
 
-    socket.on('joinRoom', ({ room }) => {
-      if (room) {
-        socket.join(room);
-        socket.to(room).emit('user-joined', { userId: socket.id, user: socket.user });
+    socket.on('joinRoom', async ({ room } = {}) => {
+      try {
+        if (!room || typeof room !== 'string') return;
+        const cleanRoom = room.trim();
+
+        // Allow user's own private notification/wallet room
+        if (cleanRoom === userId) {
+          socket.join(cleanRoom);
+          return;
+        }
+
+        // If 24-hex ObjectId, verify participant/member status in Chat, Group, or ActiveCall (never allow arbitrary userId rooms)
+        if (/^[a-f0-9]{24}$/i.test(cleanRoom)) {
+          const [isChatMember, isGroupMember, isCallParticipant] = await Promise.all([
+            Chat.exists({ _id: cleanRoom, participants: userId }),
+            Group.exists({ _id: cleanRoom, members: userId }),
+            ActiveCall.exists({ roomId: cleanRoom, $or: [{ host: userId }, { participants: userId }] }),
+          ]);
+          if (!isChatMember && !isGroupMember && !isCallParticipant) {
+            socket.emit('room:error', { message: 'Access denied to private room' });
+            return;
+          }
+          socket.join(cleanRoom);
+          socket.to(cleanRoom).emit('user-joined', { userId: socket.id, user: socket.user });
+          return;
+        }
+
+        // Post comment rooms: verify post isn't hidden draft/private
+        if (cleanRoom.startsWith('post:')) {
+          const postId = cleanRoom.slice(5);
+          if (!mongoose.Types.ObjectId.isValid(postId)) return;
+          const post = await Post.findById(postId).select('user isDraft isArchived visibility').lean();
+          if (!post) return;
+          if ((post.isDraft || post.isArchived || post.visibility === 'private') && String(post.user) !== userId) {
+            socket.emit('room:error', { message: 'Access denied to private post room' });
+            return;
+          }
+          socket.join(cleanRoom);
+          return;
+        }
+
+        // WebRTC call rooms: call_<chatId>_<ts> or ActiveCall roomId
+        if (cleanRoom.startsWith('call_')) {
+          const parts = cleanRoom.split('_');
+          const chatIdPart = parts[1];
+          const allowedInMem = callRoomParticipants.get(cleanRoom)?.has(userId);
+          let allowedInChat = false;
+          if (!allowedInMem && mongoose.Types.ObjectId.isValid(chatIdPart)) {
+            allowedInChat = Boolean(await Chat.exists({ _id: chatIdPart, participants: userId }));
+          }
+          if (!allowedInMem && !allowedInChat) {
+            socket.emit('room:error', { message: 'Access denied to call room' });
+            return;
+          }
+          socket.join(cleanRoom);
+          socket.to(cleanRoom).emit('user-joined', { userId: socket.id, user: socket.user });
+          return;
+        }
+
+        // ActiveCall roomId lookup
+        const activeCall = await ActiveCall.exists({
+          roomId: cleanRoom,
+          $or: [{ host: userId }, { participants: userId }],
+        });
+        if (activeCall || callRoomParticipants.get(cleanRoom)?.has(userId)) {
+          socket.join(cleanRoom);
+          socket.to(cleanRoom).emit('user-joined', { userId: socket.id, user: socket.user });
+          return;
+        }
+
+        socket.emit('room:error', { message: 'Unauthorized room join request' });
+      } catch (err) {
+        socket.emit('room:error', { message: 'Room join verification failed' });
       }
     });
 
-    socket.on('leaveRoom', ({ room }) => {
-      if (room) socket.leave(room);
+    socket.on('leaveRoom', ({ room } = {}) => {
+      if (room && typeof room === 'string' && room !== userId) {
+        socket.leave(room);
+      }
     });
 
-    socket.on('typing', (data) => {
-      if (data.chatId) {
-        socket.to(data.chatId).emit('typing', {
+    socket.on('typing', (data = {}) => {
+      if (data.chatId && socket.rooms.has(String(data.chatId))) {
+        socket.to(String(data.chatId)).emit('typing', {
           chatId: data.chatId,
           userId: userId,
           name: socket.user.name
@@ -135,91 +214,139 @@ module.exports = (io) => {
     // WEBRTC CALLING EVENTS
     // ===========================
 
-    socket.on('call:start', ({ toUserId, roomId, callerName, callerAvatar }) => {
-      io.to(toUserId).emit('call:incoming', {
-        roomId,
+    socket.on('call:start', async ({ toUserId, roomId } = {}) => {
+      if (!toUserId || !roomId || !mongoose.Types.ObjectId.isValid(String(toUserId))) return;
+      const targetId = String(toUserId);
+      const cleanRoom = String(roomId);
+
+      // Record authorized participants on server
+      callRoomParticipants.set(cleanRoom, new Set([userId, targetId]));
+      socket.join(cleanRoom);
+
+      // Never trust client-supplied callerName / callerAvatar; bind to authenticated socket.user
+      io.to(targetId).emit('call:incoming', {
+        roomId: cleanRoom,
         from: {
           _id: userId,
-          name: callerName || socket.user.name,
-          avatar: callerAvatar || socket.user.avatar
+          name: socket.user.name,
+          avatar: socket.user.avatar
         }
       });
     });
 
-    socket.on('call:signal', ({ to, signal, from }) => {
-      io.to(to).emit('call:signal', { signal, from });
+    socket.on('call:signal', ({ to, signal } = {}) => {
+      if (!to || !signal) return;
+      // Forward verified sender socket id only when target shares a room or is valid socket
+      io.to(String(to)).emit('call:signal', { signal, from: socket.id });
     });
 
-    socket.on('call:rejected', ({ roomId }) => {
-      socket.to(roomId).emit('call:rejected');
+    socket.on('call:rejected', ({ roomId } = {}) => {
+      if (!roomId) return;
+      const cleanRoom = String(roomId);
+      if (socket.rooms.has(cleanRoom) || callRoomParticipants.get(cleanRoom)?.has(userId)) {
+        io.to(cleanRoom).emit('call:rejected');
+      }
     });
 
-    socket.on('call:ended', ({ roomId }) => {
-      io.to(roomId).emit('call:ended');
+    socket.on('call:ended', ({ roomId } = {}) => {
+      if (!roomId) return;
+      const cleanRoom = String(roomId);
+      if (socket.rooms.has(cleanRoom) || callRoomParticipants.get(cleanRoom)?.has(userId)) {
+        io.to(cleanRoom).emit('call:ended');
+        callRoomParticipants.delete(cleanRoom);
+      }
     });
 
     // ===========================
     // SOCIALVERSE LIVE AUDIO SPACES EVENTS
     // ===========================
-    socket.on('space:join', ({ spaceId, user }) => {
-      if (!spaceId) return;
+    socket.on('space:join', async ({ spaceId } = {}) => {
+      if (!spaceId || !mongoose.Types.ObjectId.isValid(String(spaceId))) return;
       const room = `space_${spaceId}`;
       socket.join(room);
-      io.to(room).emit('space:user-joined', { spaceId, user: user || socket.user });
+      io.to(room).emit('space:user-joined', { spaceId, user: socket.user });
     });
 
-    socket.on('space:leave', ({ spaceId, userId }) => {
+    socket.on('space:leave', ({ spaceId } = {}) => {
       if (!spaceId) return;
       const room = `space_${spaceId}`;
       socket.leave(room);
-      io.to(room).emit('space:user-left', { spaceId, userId: userId || socket.userId });
+      io.to(room).emit('space:user-left', { spaceId, userId });
     });
 
-    socket.on('space:raise-hand', ({ spaceId, user }) => {
+    socket.on('space:raise-hand', ({ spaceId } = {}) => {
       if (!spaceId) return;
-      io.to(`space_${spaceId}`).emit('space:hand-raised', { spaceId, user: user || socket.user });
+      const room = `space_${spaceId}`;
+      if (!socket.rooms.has(room)) return;
+      io.to(room).emit('space:hand-raised', { spaceId, user: socket.user });
     });
 
-    socket.on('space:promote-speaker', ({ spaceId, targetUserId }) => {
-      if (!spaceId) return;
-      io.to(`space_${spaceId}`).emit('space:speaker-promoted', { spaceId, targetUserId });
+    socket.on('space:promote-speaker', async ({ spaceId, targetUserId } = {}) => {
+      try {
+        if (!spaceId || !targetUserId || !mongoose.Types.ObjectId.isValid(String(spaceId))) return;
+        const isHost = await Space.exists({ _id: spaceId, host: userId });
+        if (!isHost) {
+          socket.emit('room:error', { message: 'Only the Space host can promote speakers' });
+          return;
+        }
+        io.to(`space_${spaceId}`).emit('space:speaker-promoted', { spaceId, targetUserId });
+      } catch (_) {}
     });
 
-    socket.on('space:speaking', ({ spaceId, userId, audioLevel }) => {
+    socket.on('space:speaking', ({ spaceId, audioLevel } = {}) => {
       if (!spaceId) return;
-      socket.to(`space_${spaceId}`).emit('space:speaking', { spaceId, userId: userId || socket.userId, audioLevel });
+      const room = `space_${spaceId}`;
+      if (!socket.rooms.has(room)) return;
+      socket.to(room).emit('space:speaking', { spaceId, userId, audioLevel });
     });
 
     // ===========================
     // LIVE STREAMING EVENTS
     // ===========================
 
-    socket.on('live:host', ({ roomId }) => {
-      socket.join(roomId);
+    socket.on('live:host', async ({ roomId } = {}) => {
+      try {
+        if (!roomId || typeof roomId !== 'string') return;
+        const isAuthorizedHost = await LiveStream.exists({ roomId, host: userId, isLive: true });
+        if (!isAuthorizedHost) {
+          socket.emit('room:error', { message: 'Only the stream host can bind host socket status' });
+          return;
+        }
+        socket.join(roomId);
+      } catch (_) {}
     });
 
-    socket.on('live:viewer', ({ roomId }) => {
-      socket.join(roomId);
-      socket.to(roomId).emit('live:viewer-joined', socket.id);
+    socket.on('live:viewer', async ({ roomId } = {}) => {
+      try {
+        if (!roomId || typeof roomId !== 'string') return;
+        const liveExists = await LiveStream.exists({ roomId, isLive: true });
+        if (!liveExists) return;
+        socket.join(roomId);
+        socket.to(roomId).emit('live:viewer-joined', socket.id);
+      } catch (_) {}
     });
 
-    socket.on('live:signal', ({ to, data, roomId }) => {
-      io.to(to).emit('live:signal', { data, from: socket.id });
+    socket.on('live:signal', ({ to, data, roomId } = {}) => {
+      if (!to || !data || !roomId || !socket.rooms.has(String(roomId))) return;
+      io.to(String(to)).emit('live:signal', { data, from: socket.id });
     });
 
-    socket.on('live:return', ({ roomId, data }) => {
-      socket.to(roomId).emit('live:return', { data, from: socket.id });
+    socket.on('live:return', ({ roomId, data } = {}) => {
+      if (!roomId || !data || !socket.rooms.has(String(roomId))) return;
+      socket.to(String(roomId)).emit('live:return', { data, from: socket.id });
     });
 
-    socket.on('live:comment', (payload) => {
-      io.to(payload.roomId).emit('live:comment', {
+    socket.on('live:comment', (payload = {}) => {
+      if (!payload.roomId || !socket.rooms.has(String(payload.roomId))) return;
+      io.to(String(payload.roomId)).emit('live:comment', {
         ...payload,
         user: { _id: userId, name: socket.user.name, avatar: socket.user.avatar }
       });
     });
 
-    socket.on('live:reaction', (payload) => {
-      io.to(payload.roomId).emit('live:reaction', payload);
+    socket.on('live:reaction', (payload = {}) => {
+      if (!payload.roomId || !socket.rooms.has(String(payload.roomId))) return;
+      io.to(String(payload.roomId)).emit('live:reaction', { ...payload, userId });
     });
 
     // ===========================

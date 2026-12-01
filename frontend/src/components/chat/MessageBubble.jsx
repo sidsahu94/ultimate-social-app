@@ -162,7 +162,7 @@ export default function MessageBubble({ message, isMe, onReply, onDelete, onEdit
 
             <div className={`flex items-center justify-end gap-1.5 px-3 pb-2 text-[10px] ${isMe ? 'text-white/80' : 'text-[#CBD5E1]/60'}`}>
               {message.isEncrypted && (
-                <FaLock className="text-[#00F2FE] text-[9px]" title="End-to-End Encrypted (AES-GCM-256)" />
+                <FaLock className="text-[#00F2FE] text-[9px]" title="Secret Mode Payload (AES-GCM)" />
               )}
               {secondsRemaining !== null && (
                 <span className="flex items-center gap-0.5 text-[#D4AF37] font-semibold bg-[#D4AF37]/20 px-1.5 py-0.5 rounded-full text-[9px] border border-[#D4AF37]/40">

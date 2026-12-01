@@ -4,7 +4,12 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const { sendOtpEmail } = require('../utils/email');
 const asyncHandler = require('../utils/asyncHandler');
+const { OAuth2Client } = require('google-auth-library');
 const config = require('../config/env');
+
+const googleOAuthClient = process.env.GOOGLE_CLIENT_ID
+  ? new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
+  : null;
 
 const generateSecureOTP = () => crypto.randomInt(100000, 1000000).toString();
 
@@ -60,7 +65,7 @@ const generateUsername = (name) => {
   return `${base || 'user'}${suffix}`;
 };
 
-const createTokensAndSetCookie = async (user, req, res) => {
+const createTokensAndSetCookie = async (user, req, res, replacedHashedToken = null) => {
   const fingerprint = getFingerprint(req);
 
   const accessToken = jwt.sign(
@@ -70,12 +75,18 @@ const createTokensAndSetCookie = async (user, req, res) => {
   );
 
   const refreshToken = jwt.sign(
-    { id: user._id, fp: fingerprint },
+    { id: user._id, fp: fingerprint, jti: crypto.randomBytes(8).toString('hex') },
     config.JWT_REFRESH_SECRET,
     { expiresIn: '7d' }
   );
 
-  user.refreshToken = hashText(refreshToken);
+  const hashedNew = hashText(refreshToken);
+  const existingTokens = Array.isArray(user.refreshTokens) ? user.refreshTokens : [];
+  const filtered = replacedHashedToken
+    ? existingTokens.filter((t) => t !== replacedHashedToken)
+    : existingTokens;
+  user.refreshTokens = [...filtered, hashedNew].slice(-5);
+  user.refreshToken = hashedNew;
   await user.save({ validateBeforeSave: false });
 
   res.cookie('jwt', refreshToken, {
@@ -180,7 +191,7 @@ exports.login = asyncHandler(async (req, res) => {
   const user = await User.findOne({
     email: normalizedEmail,
     isDeleted: { $ne: true },
-  }).select('+password +is2FAEnabled +tempOtp +resetOtpExpires +refreshToken +wallet +referralBonusGiven +referredBy');
+  }).select('+password +is2FAEnabled +tempOtp +resetOtpExpires +refreshToken +refreshTokens +wallet +referralBonusGiven +referredBy');
 
   if (!user || !user.password) {
     return res.status(401).json({ success: false, message: 'Invalid credentials' });
@@ -193,6 +204,14 @@ exports.login = asyncHandler(async (req, res) => {
 
   if (user.role === 'banned') {
     return res.status(403).json({ success: false, message: 'Account has been banned' });
+  }
+
+  if (!user.isVerified) {
+    return res.status(403).json({
+      success: false,
+      message: 'Please verify your email before logging in.',
+      data: { requiresVerification: true, email: user.email },
+    });
   }
 
   if (user.is2FAEnabled) {
@@ -237,10 +256,17 @@ exports.verifyOtp = asyncHandler(async (req, res) => {
 
   const user = await User.findOne({
     email: normalizedEmail,
-  }).select('+tempOtp +resetOtpExpires +wallet +referralBonusGiven +referredBy');
+  }).select('+tempOtp +resetOtpExpires +otpAttempts +otpLockedUntil +refreshTokens +wallet +referralBonusGiven +referredBy');
 
   if (!user) {
     return res.status(404).json({ success: false, message: 'User not found' });
+  }
+
+  if (user.otpLockedUntil && Number(user.otpLockedUntil) > Date.now()) {
+    return res.status(429).json({
+      success: false,
+      message: 'Too many failed OTP attempts. Please try again in 15 minutes.',
+    });
   }
 
   if (!user.tempOtp || !user.resetOtpExpires) {
@@ -253,12 +279,21 @@ exports.verifyOtp = asyncHandler(async (req, res) => {
 
   const isMatch = await bcrypt.compare(String(otp || ''), user.tempOtp);
   if (!isMatch) {
+    const attempts = (user.otpAttempts || 0) + 1;
+    user.otpAttempts = attempts;
+    if (attempts >= 5) {
+      user.otpLockedUntil = new Date(Date.now() + 15 * 60 * 1000);
+      user.otpAttempts = 0;
+    }
+    await user.save({ validateBeforeSave: false });
     return res.status(400).json({ success: false, message: 'Invalid OTP' });
   }
 
   user.isVerified = true;
   user.tempOtp = undefined;
   user.resetOtpExpires = undefined;
+  user.otpAttempts = 0;
+  user.otpLockedUntil = undefined;
 
   ensureWallet(user);
 
@@ -300,25 +335,47 @@ exports.verifyOtp = asyncHandler(async (req, res) => {
 exports.googleLogin = asyncHandler(async (req, res) => {
   const { token } = req.body;
 
-  if (!token) {
+  if (!token || typeof token !== 'string') {
     return res.status(400).json({ success: false, message: 'No token provided' });
   }
 
+  const expectedClientId = process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '';
   let payload;
   try {
-    const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    if (token.split('.').length === 3 && googleOAuthClient && expectedClientId) {
+      // Verify signed Google ID Token (JWT) with strict audience validation
+      const ticket = await googleOAuthClient.verifyIdToken({
+        idToken: token,
+        audience: expectedClientId,
+      });
+      payload = ticket.getPayload();
+    } else {
+      // Verify OAuth2 access token audience via Google tokeninfo before fetching profile
+      const tokenInfoRes = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(token)}`
+      );
+      if (!tokenInfoRes.ok) {
+        return res.status(401).json({ success: false, message: 'Invalid or expired Google token' });
+      }
+      const tokenInfo = await tokenInfoRes.json();
+      if (expectedClientId && tokenInfo.aud !== expectedClientId && tokenInfo.azp !== expectedClientId) {
+        return res.status(401).json({ success: false, message: 'Google token audience mismatch' });
+      }
 
-    if (!response.ok) {
-      return res.status(401).json({ success: false, message: 'Invalid or expired Google access token' });
+      const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) {
+        return res.status(401).json({ success: false, message: 'Invalid or expired Google access token' });
+      }
+      payload = await response.json();
     }
-
-    payload = await response.json();
   } catch (error) {
-    return res.status(500).json({ success: false, message: 'Failed to verify Google token' });
+    return res.status(401).json({ success: false, message: 'Failed to verify Google token' });
+  }
+
+  if (!payload || payload.email_verified === false) {
+    return res.status(401).json({ success: false, message: 'Google email is not verified' });
   }
 
   const normalizedEmail = normalizeEmail(payload.email);
@@ -333,7 +390,7 @@ exports.googleLogin = asyncHandler(async (req, res) => {
   let user = await User.findOne({
     email: normalizedEmail,
     isDeleted: { $ne: true },
-  }).select('+wallet +refreshToken');
+  }).select('+wallet +refreshToken +refreshTokens');
 
   if (!user) {
     user = await User.create({
@@ -351,16 +408,20 @@ exports.googleLogin = asyncHandler(async (req, res) => {
       return res.status(403).json({ success: false, message: 'Account has been banned' });
     }
 
+    // Security: if an attacker squatted this email unverified with a password, clear the unverified password
+    if (!user.isVerified) {
+      user.password = undefined;
+      user.tempOtp = undefined;
+      user.resetOtpExpires = undefined;
+      user.isVerified = true;
+    }
+
     if (!user.googleId) {
       user.googleId = googleId;
     }
 
     if (!user.avatar && picture) {
       user.avatar = picture;
-    }
-
-    if (!user.isVerified) {
-      user.isVerified = true;
     }
 
     ensureWallet(user);
@@ -399,7 +460,7 @@ exports.refresh = asyncHandler(async (req, res) => {
     return res.status(403).json({ success: false, message: 'Token expired or invalid signature' });
   }
 
-  const user = await User.findById(decoded.id).select('+refreshToken +isDeleted +wallet');
+  const user = await User.findById(decoded.id).select('+refreshToken +refreshTokens +isDeleted +wallet');
 
   if (!user || user.isDeleted || user.role === 'banned') {
     clearAuthCookie(res);
@@ -407,23 +468,15 @@ exports.refresh = asyncHandler(async (req, res) => {
   }
 
   const hashedToken = hashText(refreshToken);
+  const storedTokens = Array.isArray(user.refreshTokens) ? user.refreshTokens : [];
+  const isTokenValid = (user.refreshToken === hashedToken) || storedTokens.includes(hashedToken);
 
-  if (!user.refreshToken || user.refreshToken !== hashedToken) {
-    user.refreshToken = null;
-    await user.save({ validateBeforeSave: false });
+  if (!isTokenValid) {
     clearAuthCookie(res);
     return res.status(403).json({ success: false, message: 'Invalid or revoked refresh token' });
   }
 
-  const currentFingerprint = getFingerprint(req);
-  if (config.NODE_ENV === 'production' && decoded.fp && decoded.fp !== currentFingerprint) {
-    user.refreshToken = null;
-    await user.save({ validateBeforeSave: false });
-    clearAuthCookie(res);
-    return res.status(403).json({ success: false, message: 'Session hijack detected. Please log in again.' });
-  }
-
-  const { accessToken, refreshToken: newRefreshToken } = await createTokensAndSetCookie(user, req, res);
+  const { accessToken, refreshToken: newRefreshToken } = await createTokensAndSetCookie(user, req, res, hashedToken);
 
   return res.json({
     success: true,
@@ -439,11 +492,21 @@ exports.logout = asyncHandler(async (req, res) => {
   clearAuthCookie(res);
 
   const rawToken = req.cookies?.jwt || req.body?.refreshToken || req.headers['x-refresh-token'];
+  const hashed = rawToken ? hashText(rawToken) : null;
   if (req.user?._id) {
-    await User.findByIdAndUpdate(req.user._id, { refreshToken: null });
-  } else if (rawToken) {
-    const hashed = hashText(rawToken);
-    await User.findOneAndUpdate({ refreshToken: hashed }, { refreshToken: null });
+    if (hashed) {
+      await User.findByIdAndUpdate(req.user._id, {
+        $pull: { refreshTokens: hashed },
+        ...(rawToken ? {} : { refreshToken: null }),
+      });
+    } else {
+      await User.findByIdAndUpdate(req.user._id, { refreshToken: null, refreshTokens: [] });
+    }
+  } else if (hashed) {
+    await User.findOneAndUpdate(
+      { $or: [{ refreshToken: hashed }, { refreshTokens: hashed }] },
+      { $pull: { refreshTokens: hashed }, $set: { refreshToken: null } }
+    );
   }
 
   return res.json({ success: true, message: 'Logged out' });
@@ -460,12 +523,15 @@ exports.requestPasswordReset = asyncHandler(async (req, res) => {
   });
 
   if (!user) {
-    return res.status(404).json({ success: false, message: 'User not found' });
+    // Anti-enumeration: identical response regardless of whether account exists
+    return res.json({ success: true, message: 'If an account exists for that email, a reset code has been sent.' });
   }
 
   const otp = generateSecureOTP();
   user.resetOtp = await bcrypt.hash(otp, 10);
   user.resetOtpExpires = Date.now() + 10 * 60 * 1000;
+  user.otpAttempts = 0;
+  user.otpLockedUntil = undefined;
   await user.save({ validateBeforeSave: false });
 
   const emailSent = await sendOtpEmail(normalizedEmail, otp, 'Password Reset Code');
@@ -478,7 +544,7 @@ exports.requestPasswordReset = asyncHandler(async (req, res) => {
     console.log(`[DEV] Reset OTP for ${normalizedEmail}: ${otp}`);
   }
 
-  return res.json({ success: true, message: 'Reset code sent' });
+  return res.json({ success: true, message: 'If an account exists for that email, a reset code has been sent.' });
 });
 
 // 8) RESET PASSWORD
@@ -489,21 +555,38 @@ exports.resetPassword = asyncHandler(async (req, res) => {
   const user = await User.findOne({
     email: normalizedEmail,
     resetOtpExpires: { $gt: Date.now() },
-  }).select('+resetOtp +refreshToken');
+  }).select('+resetOtp +otpAttempts +otpLockedUntil +refreshToken +refreshTokens');
 
   if (!user || !user.resetOtp) {
     return res.status(400).json({ success: false, message: 'Invalid or expired code' });
   }
 
+  if (user.otpLockedUntil && Number(user.otpLockedUntil) > Date.now()) {
+    return res.status(429).json({
+      success: false,
+      message: 'Too many failed attempts. Please request a new reset code later.',
+    });
+  }
+
   const isMatch = await bcrypt.compare(String(otp || ''), user.resetOtp);
   if (!isMatch) {
+    const attempts = (user.otpAttempts || 0) + 1;
+    user.otpAttempts = attempts;
+    if (attempts >= 5) {
+      user.otpLockedUntil = new Date(Date.now() + 15 * 60 * 1000);
+      user.otpAttempts = 0;
+    }
+    await user.save({ validateBeforeSave: false });
     return res.status(400).json({ success: false, message: 'Invalid code' });
   }
 
   user.password = String(newPassword || '');
   user.resetOtp = undefined;
   user.resetOtpExpires = undefined;
+  user.otpAttempts = 0;
+  user.otpLockedUntil = undefined;
   user.refreshToken = null;
+  user.refreshTokens = [];
 
   await user.save();
   clearAuthCookie(res);
@@ -516,6 +599,7 @@ exports.logoutAll = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user._id);
   if (user) {
     user.refreshToken = null;
+    user.refreshTokens = [];
     await user.save({ validateBeforeSave: false });
   }
   clearAuthCookie(res);

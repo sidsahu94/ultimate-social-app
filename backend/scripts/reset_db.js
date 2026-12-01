@@ -14,6 +14,10 @@ const Chat = require('../models/Chat');
 const Message = require('../models/Message');
 
 const reset = async () => {
+    if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DESTRUCTIVE_SCRIPT !== 'true') {
+        console.error('❌ REFUSED: reset_db.js cannot run in production without ALLOW_DESTRUCTIVE_SCRIPT=true');
+        process.exit(1);
+    }
     try {
         console.log("🔥 Connecting to DB...");
         await mongoose.connect(process.env.MONGO_URI);

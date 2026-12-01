@@ -52,6 +52,12 @@ const userSchema = new mongoose.Schema(
       default: ''
     },
 
+    location: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+
     website: {
       type: String,
       default: ''
@@ -107,7 +113,7 @@ const userSchema = new mongoose.Schema(
     walletPin: { type: String, select: false }, // Hashed PIN for transactions
     lastAirdrop: { type: Date },
     lastDailyBonus: { type: Date },
-    referralCode: { type: String },
+    referralCode: { type: String, unique: true, sparse: true },
     referredBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     referralBonusGiven: { type: Boolean, default: false },
 
@@ -173,9 +179,12 @@ const userSchema = new mongoose.Schema(
       secret: { type: String }
     },
     refreshToken: { type: String, select: false },
+    refreshTokens: { type: [String], default: [], select: false },
     tempOtp: { type: String, select: false },
     resetOtp: { type: String, select: false },
     resetOtpExpires: { type: Date, select: false },
+    otpAttempts: { type: Number, default: 0, select: false },
+    otpLockedUntil: { type: Date, select: false },
     googleId: { type: String, unique: true, sparse: true }, // Added sparse flag configuration for partial validation indexing on federated signups
     notificationSettings: {
       likes: { type: Boolean, default: true },
@@ -216,6 +225,12 @@ userSchema.index({ createdAt: -1 });
 userSchema.pre(
   'save',
   async function (next) {
+    if (!this.referralCode) {
+      const crypto = require('crypto');
+      const prefix = String(this.username || 'SV').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 4) || 'SV';
+      this.referralCode = `${prefix}${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    }
+
     if (!this.isModified('password') || !this.password) {
       return next();
     }

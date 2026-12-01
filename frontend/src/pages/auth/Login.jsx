@@ -69,15 +69,23 @@ export default function Login() {
       }
 
       const payload = res.data?.data || res.data;
-      const { token, refreshToken, user: authUser } = payload || {};
+      const { token, user: authUser } = payload || {};
       if (token) localStorage.setItem('token', token);
-      if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
+      localStorage.removeItem('refreshToken');
       if (authUser?._id) localStorage.setItem('meId', authUser._id);
 
       if (authUser) dispatch(setUser(authUser));
       addToast('Signed in successfully! Welcome back.', { type: 'success' });
       navigate(from, { replace: true });
     } catch (err) {
+      const errData = err.response?.data?.data || err.response?.data;
+      if (errData?.requiresVerification) {
+        addToast(err.response?.data?.message || 'Please verify your email first.', { type: 'info' });
+        navigate('/verify-account', {
+          state: { email: errData.email || form.email }
+        });
+        return;
+      }
       const msg = err.response?.data?.message || err.message || 'Login failed';
       addToast(msg, { type: 'error' });
     } finally {

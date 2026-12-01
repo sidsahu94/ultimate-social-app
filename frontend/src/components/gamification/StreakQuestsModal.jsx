@@ -145,18 +145,18 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
                         <FaCoins size={10} className="text-[#F59E0B]" /> +{q.reward} Coins
                       </span>
                       <span className="text-[10px] text-[#CBD5E1]/50 font-mono">
-                        Progress: {q.progress || 1}/{q.target || 1}
+                        Progress: {q.progress || 0}/{q.target || 1}
                       </span>
                     </div>
                   </div>
 
                   <button
-                    disabled={q.claimed || claimingId === q.id}
+                    disabled={!q.completed || q.claimed || claimingId === q.id}
                     onClick={() => claimQuest(q.id)}
-                    className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition shrink-0 cursor-pointer ${
-                      q.claimed
-                        ? 'bg-white/5 text-[#CBD5E1]/40 border border-white/5 cursor-default'
-                        : 'bg-gradient-to-r from-[#00F2FE] via-[#1D4ED8] to-[#10B981] text-white shadow-md shadow-[#00F2FE]/25 hover:scale-105 active:scale-95'
+                    className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition shrink-0 ${
+                      q.claimed || !q.completed
+                        ? 'bg-white/5 text-[#CBD5E1]/40 border border-white/5 cursor-not-allowed'
+                        : 'bg-gradient-to-r from-[#00F2FE] via-[#1D4ED8] to-[#10B981] text-white shadow-md shadow-[#00F2FE]/25 hover:scale-105 active:scale-95 cursor-pointer'
                     }`}
                   >
                     {q.claimed ? (
@@ -164,6 +164,8 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
                         <FaCheck size={11} className="text-[#10B981]" />
                         <span>Claimed</span>
                       </>
+                    ) : !q.completed ? (
+                      'In Progress'
                     ) : claimingId === q.id ? (
                       'Claiming...'
                     ) : (

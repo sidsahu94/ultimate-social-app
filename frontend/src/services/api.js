@@ -134,11 +134,10 @@ API.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        // Attempt refresh using the HTTP-Only cookie
-        const localRefreshToken = localStorage.getItem('refreshToken');
+        // Attempt refresh strictly using the HttpOnly cookie (never store refreshToken in localStorage)
         const { data } = await axios.post(
           `${API_URL}/auth/refresh`,
-          { refreshToken: localRefreshToken },
+          {},
           { withCredentials: true }
         );
 
@@ -148,11 +147,9 @@ API.interceptors.response.use(
 
         if (!newToken) throw new Error('Invalid refresh response');
 
-        // Update Local Storage with new Access Token & rotated Refresh Token
+        // Update Local Storage with new short-lived Access Token
         localStorage.setItem('token', newToken);
-        if (payload.refreshToken) {
-          localStorage.setItem('refreshToken', payload.refreshToken);
-        }
+        localStorage.removeItem('refreshToken');
 
         // Update default headers for future requests
         API.defaults.headers.common['Authorization'] = 'Bearer ' + newToken;

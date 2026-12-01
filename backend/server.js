@@ -17,7 +17,19 @@ async function gracefulShutdown(exitCode = 1) {
   if (isShuttingDown) return;
   isShuttingDown = true;
 
+  const forceTimer = setTimeout(() => {
+    logger.warn('Graceful shutdown timed out after 10s; forcing exit.');
+    process.exit(exitCode);
+  }, 10000);
+  forceTimer.unref();
+
   try {
+    if (global.io) {
+      try {
+        global.io.close();
+      } catch (_) {}
+    }
+
     server.close(async () => {
       try {
         if (mongoose.connection.readyState !== 0) {
@@ -26,12 +38,12 @@ async function gracefulShutdown(exitCode = 1) {
         logger.info('Graceful shutdown completed');
         process.exit(exitCode);
       } catch (err) {
-        logger.error('Shutdown error:', err);
+        logger.error(`Shutdown error: ${err?.message || err}`);
         process.exit(1);
       }
     });
   } catch (err) {
-    logger.error(err);
+    logger.error(`Shutdown exception: ${err?.message || err}`);
     process.exit(1);
   }
 }
@@ -139,6 +151,9 @@ const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
 const isOriginAllowed = (origin) => {
   if (!origin) return true;
   if (allowedOrigins.includes(origin)) return true;
+  if (allowedOrigins.includes('https://*.vercel.app') && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)) {
+    return true;
+  }
   if (config.NODE_ENV !== 'production') {
     if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
       return true;
@@ -155,7 +170,7 @@ app.use(cors({
     return callback(new Error('Not allowed by CORS'));
   },
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept']
 }));
 
@@ -170,17 +185,25 @@ const { checkMaintenance } = require('./middleware/maintenanceMiddleware');
 app.use(checkMaintenance);
 
 app.use(requestLogger);
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/uploads', (req, res, next) => {
+  res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; media-src 'self'");
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+  next();
+}, express.static(path.join(__dirname, 'uploads')));
 app.get(['/health', '/api/health', '/api/v1/health'], (req, res) => {
   const mem = process.memoryUsage();
-  return res.status(200).json({
-    status: 'healthy',
+  const isDbConnected = mongoose.connection.readyState === 1;
+  const dbStatusMap = { 0: 'disconnected', 1: 'connected', 2: 'connecting', 3: 'disconnecting' };
+  const dbStatus = dbStatusMap[mongoose.connection.readyState] || 'unknown';
+  return res.status(isDbConnected ? 200 : 503).json({
+    status: isDbConnected ? 'healthy' : 'degraded',
     platform: 'SocialVerse ∞ — Beyond Social',
     version: '2.0.0-PROD',
     uptimeSeconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
     database: {
-      status: mongoose.connection.readyState === 1 ? 'connected' : 'connecting',
+      status: dbStatus,
       name: mongoose.connection.name || 'socialverse_db'
     },
     system: {
@@ -194,7 +217,7 @@ app.get(['/health', '/api/health', '/api/v1/health'], (req, res) => {
 // --- DATABASE ---
 const connectDatabase = require('./config/db');
 connectDatabase().catch((err) => {
-  logger.error(`Database initialization failure: `);
+  logger.error(`Database initialization failure: ${err?.message || err}`);
 });
 
 // --- HARDENED SOCKET.IO & REDIS ---
@@ -333,6 +356,14 @@ app.use('/api/v1', apiRouter);
 app.use('/api', apiRouter);
 
 // --- DYNAMIC SSR OPENGRAPH PREVIEWS FOR SOCIAL CRAWLERS ---
+const escapeHtml = (str = '') =>
+  String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 app.get(['/post/:id', '/reels/:id'], async (req, res, next) => {
   const userAgent = req.headers['user-agent'] || '';
   const isBot = /facebookexternalhit|Twitterbot|WhatsApp|TelegramBot|Slackbot|LinkedInBot|Discordbot/i.test(userAgent);
@@ -340,11 +371,20 @@ app.get(['/post/:id', '/reels/:id'], async (req, res, next) => {
 
   try {
     const Post = require('./models/Post');
-    const post = await Post.findById(req.params.id).populate('user', 'name avatar username');
-    if (post) {
-      const title = `${post.user?.name || 'Creator'} on SocialVerse ∞`;
-      const desc = (post.content || post.caption || 'Beyond Social Networking').slice(0, 160);
-      const img = post.mediaUrl || post.images?.[0] || post.thumbnail || 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=1200';
+    const post = await Post.findById(req.params.id).populate('user', 'name avatar username privateProfile');
+    if (
+      post &&
+      !post.isDraft &&
+      !post.isArchived &&
+      !post.isFlagged &&
+      post.visibility === 'public' &&
+      !post.user?.privateProfile &&
+      !post.isPaywalled
+    ) {
+      const title = escapeHtml(`${post.user?.name || 'Creator'} on SocialVerse ∞`);
+      const desc = escapeHtml((post.content || post.caption || 'Beyond Social Networking').slice(0, 160));
+      const rawImg = post.mediaUrl || post.images?.[0] || post.thumbnail || 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=1200';
+      const img = escapeHtml(rawImg);
       return res.status(200).send(`<!DOCTYPE html>
 <html lang="en">
 <head>

@@ -1,38 +1,46 @@
 // backend/scripts/create_admin.js
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
 require('dotenv').config();
 const User = require('../models/User');
 
 const createAdmin = async () => {
-  await mongoose.connect(process.env.MONGO_URI);
-  
+  if (!process.env.MONGO_URI) {
+    console.error('❌ MONGO_URI is required');
+    process.exit(1);
+  }
   const email = process.env.ADMIN_EMAIL || 'teamuniversal49@gmail.com';
-  const password = process.env.ADMIN_PASSWORD || 'admin123';
-  
-  // Check if exists
+  const password = process.env.ADMIN_PASSWORD;
+  if (!password || password.length < 10) {
+    console.error('❌ ADMIN_PASSWORD environment variable (min 10 chars) is required.');
+    process.exit(1);
+  }
+
+  await mongoose.connect(process.env.MONGO_URI);
+
+  // User model pre('save') hook hashes password automatically — do not pre-hash here
   let admin = await User.findOne({ email });
   if (admin) {
-      console.log('Admin already exists. Updating role and password...');
-      admin.role = 'admin';
-      admin.isVerified = true;
-      admin.password = await bcrypt.hash(password, 12);
-      await admin.save();
+    console.log('Admin already exists. Updating role and password...');
+    admin.role = 'admin';
+    admin.isFounder = true;
+    admin.isVerified = true;
+    admin.password = password;
+    await admin.save();
   } else {
-      console.log('Creating new SocialVerse admin...');
-      const hashed = await bcrypt.hash(password, 12);
-      admin = await User.create({
-          name: 'Sidhanta Sahu (Founder)',
-          username: 'admin',
-          email,
-          password: hashed,
-          role: 'admin',
-          isVerified: true
-      });
+    console.log('Creating new SocialVerse admin...');
+    admin = await User.create({
+      name: 'Sidhanta Sahu (Founder)',
+      username: 'sidsahu',
+      email,
+      password,
+      role: 'admin',
+      isFounder: true,
+      isVerified: true
+    });
   }
-  
-  console.log(`Admin ready.\nEmail: ${email}\nPass: ${password}`);
-  process.exit();
+
+  console.log(`Admin ready for ${email}.`);
+  process.exit(0);
 };
 
 createAdmin();

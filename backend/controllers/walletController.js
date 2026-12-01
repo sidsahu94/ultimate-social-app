@@ -10,10 +10,18 @@ const fail = (res, message, status = 400) => res.status(status).json({ success: 
 // --- 1. GET MY WALLET ---
 exports.me = async (req, res) => {
   try {
-    const me = await User.findById(req.user._id)
-      .select('wallet lastAirdrop referralCode walletPin')
+    let me = await User.findById(req.user._id)
+      .select('wallet lastAirdrop referralCode walletPin username')
       .lean();
-      
+
+    if (me && !me.referralCode) {
+      const crypto = require('crypto');
+      const prefix = String(me.username || 'SV').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 4) || 'SV';
+      const generated = `${prefix}${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+      await User.updateOne({ _id: me._id, referralCode: { $in: [null, undefined, ''] } }, { $set: { referralCode: generated } });
+      me.referralCode = generated;
+    }
+
     res.json({
       ...me.wallet,
       lastAirdrop: me.lastAirdrop,
@@ -64,42 +72,50 @@ exports.checkPinStatus = async (req, res) => {
   }
 };
 
-// --- 4. DAILY AIRDROP ---
+// --- 4. DAILY AIRDROP (Atomic 24-Hour Rate Guard) ---
 exports.airdrop = async (req, res) => {
   try {
-    const me = await User.findById(req.user._id);
     const now = new Date();
-    
-    if (me.lastAirdrop) {
-      const diff = now - new Date(me.lastAirdrop);
+    const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const AMOUNT = 200;
+
+    // Atomic check-and-update prevents concurrent race conditions from paying multiple airdrops
+    const updatedUser = await User.findOneAndUpdate(
+      {
+        _id: req.user._id,
+        $or: [
+          { lastAirdrop: null },
+          { lastAirdrop: { $exists: false } },
+          { lastAirdrop: { $lte: twentyFourHoursAgo } }
+        ]
+      },
+      {
+        $inc: { 'wallet.balance': AMOUNT, 'wallet.totalReceived': AMOUNT },
+        $set: { lastAirdrop: now }
+      },
+      { new: true }
+    );
+
+    if (!updatedUser) {
+      const me = await User.findById(req.user._id).select('lastAirdrop').lean();
+      const diff = me?.lastAirdrop ? now - new Date(me.lastAirdrop) : 0;
       const hours = diff / (1000 * 60 * 60);
-      if (hours < 24) {
-        const timeLeft = Math.ceil(24 - hours);
-        return fail(res, `Come back in ${timeLeft} hours!`);
-      }
+      const timeLeft = Math.max(1, Math.ceil(24 - hours));
+      return fail(res, `Come back in ${timeLeft} hours!`);
     }
 
-    const AMOUNT = 200;
-    
-    // 🔥 FIX: Use { new: true } to return the updated document, preventing stale socket emits
-    const updatedUser = await User.findByIdAndUpdate(req.user._id, {
-      $inc: { "wallet.balance": AMOUNT },
-      $set: { lastAirdrop: now }
-    }, { new: true });
-
-    // Log transaction (fire and forget for airdrop)
+    // Log transaction (unique per day idempotency key)
     Transaction.create({
-      user: me._id,
+      user: updatedUser._id,
       type: 'credit',
       amount: AMOUNT,
       description: 'Daily Airdrop Reward',
-      idempotencyKey: `airdrop:${me._id}:${now.toISOString().split('T')[0]}`
+      idempotencyKey: `airdrop:${updatedUser._id}:${now.toISOString().split('T')[0]}`
     }).catch(err => console.warn('Airdrop transaction log error:', err.message));
 
     const io = req.app.get('io') || global.io;
     if (io) {
-      // Broadcast the exact new balance
-      io.to(String(me._id)).emit('wallet:update', { balance: updatedUser.wallet.balance });
+      io.to(String(updatedUser._id)).emit('wallet:update', { balance: updatedUser.wallet.balance });
     }
 
     res.json({ success: true, message: `Received ${AMOUNT} coins!`, balance: updatedUser.wallet.balance });

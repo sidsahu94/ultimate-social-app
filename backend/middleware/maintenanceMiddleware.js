@@ -1,4 +1,6 @@
 const SystemSetting = require('../models/SystemSetting');
+const jwt = require('jsonwebtoken');
+const User = require('../models/User');
 
 let cachedMaintenance = false;
 let lastCheck = 0;
@@ -6,12 +8,11 @@ let lastCheck = 0;
 exports.checkMaintenance = async (req, res, next) => {
   const path = req.originalUrl || req.path || '';
 
-  // Skip maintenance enforcement for health checks, auth login/refresh, and admin routes
+  // Skip maintenance enforcement for health checks, auth login/refresh, and admin routes (both /api and /api/v1)
   if (
     path.includes('/health') ||
-    path.includes('/api/auth/login') ||
-    path.includes('/api/auth/refresh') ||
-    path.includes('/api/admin')
+    /\/api(\/v1)?\/auth\/(login|refresh|logout|google-login)/i.test(path) ||
+    /\/api(\/v1)?\/admin/i.test(path)
   ) {
     return next();
   }
@@ -29,8 +30,25 @@ exports.checkMaintenance = async (req, res, next) => {
   }
 
   if (cachedMaintenance) {
-    // If request has authenticated user who is founder, allow bypass
-    const u = req.user;
+    // Allow Founder bypass even if protect middleware hasn't run yet by checking Authorization/cookie JWT
+    let u = req.user;
+    if (!u) {
+      try {
+        let token = null;
+        if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+          token = req.headers.authorization.split(' ')[1];
+        } else if (req.cookies && req.cookies.jwt) {
+          token = req.cookies.jwt;
+        }
+        if (token && process.env.JWT_SECRET) {
+          const decoded = jwt.verify(token, process.env.JWT_SECRET);
+          if (decoded?.id) {
+            u = await User.findById(decoded.id).select('role isFounder email').lean();
+          }
+        }
+      } catch (_) {}
+    }
+
     if (u && u.role === 'admin' && (u.isFounder || u.email === 'teamuniversal49@gmail.com')) {
       return next();
     }

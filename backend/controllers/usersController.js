@@ -233,7 +233,22 @@ exports.updateSettings = async (req, res) => {
         }
 
         if (req.body.is2FAEnabled !== undefined) {
-            user.is2FAEnabled = req.body.is2FAEnabled;
+            const want2FA = Boolean(req.body.is2FAEnabled);
+            // Require password re-authentication before disabling 2FA on password-protected accounts
+            if (!want2FA && user.is2FAEnabled) {
+                const userWithPass = await User.findById(req.user._id).select('+password');
+                if (userWithPass?.password) {
+                    const providedPassword = req.body.password || req.body.currentPassword || '';
+                    if (!providedPassword) {
+                        return res.status(403).json({ success: false, message: 'Password confirmation is required to disable 2FA' });
+                    }
+                    const ok = await bcrypt.compare(String(providedPassword), userWithPass.password);
+                    if (!ok) {
+                        return res.status(401).json({ success: false, message: 'Incorrect password' });
+                    }
+                }
+            }
+            user.is2FAEnabled = want2FA;
         }
 
         await user.save();
@@ -267,7 +282,7 @@ exports.pinPost = async (req, res) => {
 exports.changePassword = async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
-    const user = await User.findById(req.user._id).select('+password');
+    const user = await User.findById(req.user._id).select('+password +refreshToken +refreshTokens');
 
     if (user.password) {
         if (!currentPassword) return res.status(400).json({ success: false, message: 'Current password required' });
@@ -280,8 +295,19 @@ exports.changePassword = async (req, res) => {
     }
 
     user.password = newPassword;
+    // Revoke all active sessions on password change
+    user.refreshToken = null;
+    user.refreshTokens = [];
     await user.save();
-    res.json({ success: true, message: 'Password updated' });
+
+    res.clearCookie('jwt', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      path: '/',
+    });
+
+    res.json({ success: true, message: 'Password updated and other sessions revoked' });
   } catch (e) {
     res.status(500).json({ success: false, message: 'Server error' });
   }
@@ -503,14 +529,39 @@ exports.rejectRequest = exports.declineFollowRequest;
 exports.deleteAccount = async (req, res) => {
   try {
     const userId = req.user._id;
+    const { password, confirmText } = req.body || {};
+    const existing = await User.findById(userId).select('+password');
+    if (!existing) return res.status(404).json({ success: false, message: 'User not found' });
+
+    if (existing.password) {
+      if (password) {
+        const ok = await bcrypt.compare(String(password), existing.password);
+        if (!ok) return res.status(401).json({ success: false, message: 'Incorrect password confirmation' });
+      } else if (confirmText !== 'DELETE') {
+        return res.status(400).json({ success: false, message: 'Password or DELETE confirmation required' });
+      }
+    } else if (confirmText !== 'DELETE') {
+      return res.status(400).json({ success: false, message: 'Type DELETE confirmation required' });
+    }
 
     await User.findByIdAndUpdate(userId, {
       isDeleted: true,
       deletedAt: new Date(),
+      name: 'Deleted User',
+      bio: '',
+      location: '',
+      website: '',
+      avatar: '',
+      coverPhoto: '',
+      dailyNote: { text: '', emoji: '', expiresAt: null },
       email: `deleted_${userId}_${Date.now()}@deleted.com`,
-      refreshToken: null
+      refreshToken: null,
+      refreshTokens: [],
+      is2FAEnabled: false,
+      pushSubscriptions: []
     });
 
+    await Post.deleteMany({ user: userId, isDraft: true });
     await User.updateMany(
         { $or: [{ followers: userId }, { following: userId }] },
         { $pull: { followers: userId, following: userId } }
@@ -519,7 +570,7 @@ exports.deleteAccount = async (req, res) => {
     const io = req.app.get('io');
     if (io) io.to(userId.toString()).emit('auth:force_logout');
 
-    res.json({ success: true, message: 'Account deactivated and social links removed.' });
+    res.json({ success: true, message: 'Account deactivated, personal profile scrubbed, and social links removed.' });
   } catch (e) {
     res.status(500).json({ success: false, message: 'Server error' });
   }
@@ -531,10 +582,10 @@ exports.deleteMe = exports.deleteAccount;
 // DAILY QUESTS & PRESTIGE STREAKS
 // ==========================================
 const DEFAULT_QUESTS = [
+  { id: 'daily_checkin', title: 'Daily Platform Check-In', reward: 15, target: 1 },
   { id: 'drop_story', title: 'Drop a 24h Story to Friends', reward: 25, target: 1 },
   { id: 'tip_creator', title: 'Send a Creator Tip on Reels', reward: 15, target: 1 },
-  { id: 'explore_reels', title: 'Stream 3 Trending Reels', reward: 20, target: 3 },
-  { id: 'send_dm', title: 'Exchange an Encrypted Direct Message', reward: 10, target: 1 }
+  { id: 'send_dm', title: 'Send a Direct Message', reward: 10, target: 1 }
 ];
 
 exports.getDailyQuests = async (req, res) => {
@@ -543,8 +594,10 @@ exports.getDailyQuests = async (req, res) => {
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
 
     const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const lastDate = user.streak?.lastActiveDate ? new Date(user.streak.lastActiveDate) : null;
-    
+    const isNewDay = !lastDate || lastDate < todayStart;
+
     let streakCount = user.streak?.count || 1;
     if (lastDate) {
       const diffHours = (now - lastDate) / (1000 * 60 * 60);
@@ -558,14 +611,42 @@ exports.getDailyQuests = async (req, res) => {
     const bestStreak = Math.max(streakCount, user.streak?.bestStreak || 1);
     user.streak = { count: streakCount, lastActiveDate: now, bestStreak };
 
-    if (!user.dailyQuests || user.dailyQuests.length === 0) {
+    // Reset daily quests at midnight on a new calendar day (never pre-complete unpaid action quests)
+    if (!user.dailyQuests || user.dailyQuests.length === 0 || isNewDay) {
       user.dailyQuests = DEFAULT_QUESTS.map(q => ({
         ...q,
-        completed: true,
+        completed: q.id === 'daily_checkin',
         claimed: false,
-        progress: q.target
+        progress: q.id === 'daily_checkin' ? 1 : 0
       }));
     }
+
+    // Evaluate real server-side progress for today's activity
+    const Story = require('../models/Story');
+    const Transaction = require('../models/Transaction');
+    const Message = require('../models/Message');
+    const [hasStory, hasTip, hasMessage] = await Promise.all([
+      Story.exists({ user: user._id, createdAt: { $gte: todayStart } }),
+      Transaction.exists({ user: user._id, type: 'debit', description: /tip/i, createdAt: { $gte: todayStart } }),
+      Message.exists({ sender: user._id, createdAt: { $gte: todayStart } }),
+    ]);
+
+    const completionMap = {
+      daily_checkin: true,
+      drop_story: Boolean(hasStory),
+      tip_creator: Boolean(hasTip),
+      send_dm: Boolean(hasMessage),
+    };
+
+    user.dailyQuests = user.dailyQuests.map((q) => {
+      const qObj = q.toObject ? q.toObject() : { ...q };
+      const isDone = completionMap[qObj.id] ?? qObj.completed;
+      return {
+        ...qObj,
+        completed: Boolean(isDone),
+        progress: isDone ? (qObj.target || 1) : (qObj.progress || 0),
+      };
+    });
 
     await user.save();
     return res.json({
@@ -582,39 +663,55 @@ exports.getDailyQuests = async (req, res) => {
 exports.claimDailyQuest = async (req, res) => {
   try {
     const { id } = req.params;
-    const user = await User.findById(req.user._id);
-    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+    const questMeta = DEFAULT_QUESTS.find((q) => q.id === id);
+    const fallbackReward = questMeta?.reward || 15;
 
-    const quest = (user.dailyQuests || []).find(q => q.id === id);
+    // Inspect quest status first
+    const existingUser = await User.findById(req.user._id).select('dailyQuests');
+    if (!existingUser) return res.status(404).json({ success: false, message: 'User not found' });
+
+    const quest = (existingUser.dailyQuests || []).find((q) => q.id === id);
     if (!quest) return res.status(404).json({ success: false, message: 'Quest not found' });
+    if (!quest.completed) return res.status(400).json({ success: false, message: 'Complete the quest action first' });
     if (quest.claimed) return res.status(400).json({ success: false, message: 'Reward already claimed' });
 
-    quest.claimed = true;
-    const reward = quest.reward || 15;
+    const reward = quest.reward || fallbackReward;
+    const todayKey = new Date().toISOString().split('T')[0];
 
-    if (!user.wallet) user.wallet = { balance: 0, totalReceived: 0, totalSent: 0 };
-    user.wallet.balance = (user.wallet.balance || 0) + reward;
-    user.wallet.totalReceived = (user.wallet.totalReceived || 0) + reward;
+    // Atomic conditional update prevents concurrent double-claim races
+    const updatedUser = await User.findOneAndUpdate(
+      {
+        _id: req.user._id,
+        dailyQuests: { $elemMatch: { id, completed: true, claimed: false } }
+      },
+      {
+        $set: { 'dailyQuests.$.claimed': true },
+        $inc: { 'wallet.balance': reward, 'wallet.totalReceived': reward }
+      },
+      { new: true }
+    );
 
-    await user.save();
+    if (!updatedUser) {
+      return res.status(400).json({ success: false, message: 'Reward already claimed or quest incomplete' });
+    }
 
     const Transaction = require('../models/Transaction');
     await Transaction.create({
-      user: user._id,
+      user: updatedUser._id,
       amount: reward,
       type: 'credit',
       description: 'Daily Quest Reward: ' + quest.title,
-      idempotencyKey: 'quest:' + user._id + ':' + id + ':' + new Date().toDateString()
+      idempotencyKey: `quest:${updatedUser._id}:${id}:${todayKey}`
     }).catch(() => {});
 
     const io = req.app.get('io');
-    if (io) io.to(user._id.toString()).emit('wallet:update', { balance: user.wallet.balance });
+    if (io) io.to(updatedUser._id.toString()).emit('wallet:update', { balance: updatedUser.wallet.balance });
 
     return res.json({
       success: true,
       message: 'Claimed ' + reward + ' coins!',
-      newBalance: user.wallet.balance,
-      quests: user.dailyQuests
+      newBalance: updatedUser.wallet.balance,
+      quests: updatedUser.dailyQuests
     });
   } catch (err) {
     console.error('claimDailyQuest err:', err);

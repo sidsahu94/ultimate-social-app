@@ -77,10 +77,10 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
         });
 
         const payload = res.data?.data || res.data;
-        const { token, refreshToken, user: rawUser } = payload || {};
+        const { token, user: rawUser } = payload || {};
 
         if (token) localStorage.setItem('token', token);
-        if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
+        localStorage.removeItem('refreshToken');
         if (rawUser?._id) localStorage.setItem('meId', rawUser._id);
 
         authUser = rawUser;

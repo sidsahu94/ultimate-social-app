@@ -7,9 +7,13 @@ const SENDER_EMAIL = process.env.EMAIL_USER || 'noreply@socialverse.app';
 
 exports.sendOtpEmail = async (to, otp, subject = 'Your Verification Code') => {
   try {
-    // If credentials are not configured in environment, use clean fallback log so auth never fails
+    // If credentials are not configured in environment
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      console.log(`[📧 MOCK MODE] Email service not configured in environment. Verification code for ${to}: [${otp}]`);
+      if (process.env.NODE_ENV === 'production' && process.env.ALLOW_MOCK_EMAIL !== 'true') {
+        console.error('❌ EMAIL CONFIGURATION ERROR: EMAIL_USER / EMAIL_PASS not set in production.');
+        return false;
+      }
+      console.log(`[📧 MOCK MODE] Email service not configured in dev. Verification code for ${to}: [${otp}]`);
       return true;
     }
 
@@ -54,8 +58,7 @@ exports.sendOtpEmail = async (to, otp, subject = 'Your Verification Code') => {
     return true;
 
   } catch (error) {
-    console.error('❌ EMAIL DISPATCH WARNING:', error.message);
-    // Return true in development/fallback so signups are not blocked
-    return true;
+    console.error('❌ EMAIL DISPATCH ERROR:', error.message);
+    return process.env.NODE_ENV === 'development';
   }
 };

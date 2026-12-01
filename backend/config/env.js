@@ -8,12 +8,7 @@ const csvToArray = (value, fallback = []) => {
     .filter(Boolean);
 };
 
-const VERIFIED_MONGO_URI = 'mongodb+srv://UltimateSocial:Ultimate123@socialo.8fcmyqk.mongodb.net/ultimate_social?retryWrites=true&w=majority&appName=Socialo';
-
-let resolvedMongoUri = process.env.MONGO_URI || VERIFIED_MONGO_URI;
-if (resolvedMongoUri.includes('prbw3fo.mongodb.net')) {
-  resolvedMongoUri = VERIFIED_MONGO_URI;
-}
+const resolvedMongoUri = process.env.MONGO_URI || '';
 
 const config = {
   NODE_ENV: process.env.NODE_ENV || 'development',
