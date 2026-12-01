@@ -148,8 +148,17 @@ exports.handleCallSockets = (io, socket) => {
         preferUdp: true,
       });
 
-      if (sender) producerTransport = transport;
-      else consumerTransport = transport;
+      if (sender) {
+        if (producerTransport) {
+          try { producerTransport.close(); } catch (_) {}
+        }
+        producerTransport = transport;
+      } else {
+        if (consumerTransport) {
+          try { consumerTransport.close(); } catch (_) {}
+        }
+        consumerTransport = transport;
+      }
 
       callback({
         id: transport.id,

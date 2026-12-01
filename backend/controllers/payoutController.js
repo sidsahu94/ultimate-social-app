@@ -15,7 +15,7 @@ exports.create = async (req, res) => {
   const sessionOpts = session ? { session } : {};
 
   try {
-    const amount = Number(req.body.amount);
+    const amount = Math.floor(Number(req.body.amount));
     const { method = "manual", details } = req.body;
 
     if (!Number.isFinite(amount) || amount < 10) {
@@ -49,6 +49,19 @@ exports.create = async (req, res) => {
           method,
           note: details || "Withdrawal Request",
           status: "pending"
+        }
+      ],
+      sessionOpts
+    );
+
+    const Transaction = require("../models/Transaction");
+    await Transaction.create(
+      [
+        {
+          user: req.user._id,
+          type: "debit",
+          amount,
+          description: `Creator Payout Withdrawal (${method})`
         }
       ],
       sessionOpts

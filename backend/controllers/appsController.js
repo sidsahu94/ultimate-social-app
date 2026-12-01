@@ -174,6 +174,8 @@ exports.getWallet = async (req, res) => {
       success: true,
       data: {
         balance: user?.wallet?.balance || 0,
+        totalReceived: user?.wallet?.totalReceived || 0,
+        totalSent: user?.wallet?.totalSent || 0,
         transactions,
       },
     });

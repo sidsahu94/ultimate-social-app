@@ -161,7 +161,7 @@ const safeUploadToCloudinary = async (filePath) => {
 const parseHashtagsAndMentions = async (text = '') => {
     const hashtags = Array.from(
         new Set((text.match(/#([a-zA-Z0-9_]+)/g) || []).map(h => h.slice(1).toLowerCase()))
-    );
+    ).slice(0, 15);
 
     const mentionsRaw = Array.from(
         new Set((text.match(/@([a-zA-Z0-9_.-]+)/g) || []).map(m => m.slice(1).toLowerCase()))

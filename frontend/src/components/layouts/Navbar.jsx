@@ -156,9 +156,13 @@ export default function Navbar() {
   }, [user?._id]);
 
   useEffect(() => {
-    if (!socket) return;
+    if (!socket) return undefined;
     const onNewMessage = () => setMsgCount((c) => c + 1);
-    const onNewNotification = () => setActivityCount((c) => c + 1);
+    const onNewNotification = () => {
+      if (!location.pathname.startsWith('/notifications')) {
+        setActivityCount((c) => c + 1);
+      }
+    };
     socket.on('chat:message', onNewMessage);
     socket.on('receiveMessage', onNewMessage);
     socket.on('notification', onNewNotification);
@@ -167,7 +171,7 @@ export default function Navbar() {
       socket.off('receiveMessage', onNewMessage);
       socket.off('notification', onNewNotification);
     };
-  }, [socket]);
+  }, [socket, location.pathname]);
 
   const isActive = (path) => {
     if (path === '/' && (location.pathname === '/' || location.pathname === '/welcome')) return true;

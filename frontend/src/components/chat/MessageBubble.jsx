@@ -196,7 +196,7 @@ export default function MessageBubble({ message, isMe, myId, onReply, onDelete, 
                 if (!r?.emoji) return acc;
                 if (!acc[r.emoji]) acc[r.emoji] = { count: 0, mine: false };
                 acc[r.emoji].count += 1;
-                if (myId && String(r.user) === String(myId)) acc[r.emoji].mine = true;
+                if (myId && String(r.by || r.user) === String(myId)) acc[r.emoji].mine = true;
                 return acc;
               }, {})
             );

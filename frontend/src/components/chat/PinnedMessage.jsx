@@ -31,7 +31,7 @@ export default function PinnedMessage({ messages = [], onUnpin }) {
         </div>
 
         <div className="min-w-0 flex-1 truncate border-l-2 border-[#D4AF37]/30 pl-2 font-medium text-[#F8FAFC]">
-          {latest.content || 'Media attachment'}
+          {latest.isEncrypted ? '🔒 Encrypted Pinned Message' : (latest.content || 'Media attachment')}
         </div>
 
         <FaChevronDown className={`text-[#CBD5E1]/60 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
@@ -52,7 +52,7 @@ export default function PinnedMessage({ messages = [], onUnpin }) {
                   className="flex items-center justify-between gap-3 border-b border-[rgba(226,232,240,0.06)] px-3 py-2 transition hover:bg-white/[0.04]"
                 >
                   <span className="min-w-0 flex-1 truncate text-xs text-[#F8FAFC]">
-                    {m.content || 'Media'}
+                    {m.isEncrypted ? '🔒 Encrypted Pinned Message' : (m.content || 'Media')}
                   </span>
                   {onUnpin && (
                     <button

@@ -130,25 +130,36 @@ exports.feed = async (req, res) => {
 exports.likeReel = async (req, res) => {
   try {
     const { id } = req.params;
-    const reel = await Reel.findById(id);
+    const userId = req.user._id;
 
-    if (!reel) {
+    // Try atomic like first
+    let updated = await Reel.findOneAndUpdate(
+      { _id: id, likes: { $ne: userId } },
+      { $addToSet: { likes: userId } },
+      { new: true }
+    ).select('likes');
+
+    let isLiked = true;
+
+    if (!updated) {
+      // Either already liked (so unlike) or not found
+      updated = await Reel.findOneAndUpdate(
+        { _id: id, likes: userId },
+        { $pull: { likes: userId } },
+        { new: true }
+      ).select('likes');
+      isLiked = false;
+    }
+
+    if (!updated) {
       return res.status(404).json({ message: 'Reel not found' });
     }
 
-    const uid = req.user._id.toString();
-    const index = reel.likes.findIndex(
-      (u) => u.toString() === uid
-    );
-
-    if (index === -1) {
-      reel.likes.push(req.user._id);
-    } else {
-      reel.likes.splice(index, 1);
-    }
-
-    await reel.save();
-    res.json({ success: true, likes: reel.likes });
+    res.json({
+      success: true,
+      likesCount: (updated.likes || []).length,
+      isLiked,
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Server error' });

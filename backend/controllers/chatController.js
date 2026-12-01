@@ -255,7 +255,7 @@ exports.sendMessage = async (req, res) => {
       (chat.admins || []).map(toIdString).includes(String(req.user._id)) ||
       String(req.user.role) === 'admin';
 
-    if (chat.isGroup && chat.announcementsOnly && !isGroupAdmin) {
+    if (chat.isGroup && (chat.announcementsOnly || chat.adminsOnly) && !isGroupAdmin) {
       return res.status(403).json({ message: 'This group is set to Admin-Only Announcements.' });
     }
 
@@ -522,8 +522,13 @@ exports.updateGroupSettings = async (req, res) => {
       const secs = Math.max(0, Math.min(300, Number(req.body.slowModeSeconds) || 0));
       chat.slowModeSeconds = secs;
     }
-    if (typeof req.body.announcementsOnly === 'boolean') {
-      chat.announcementsOnly = req.body.announcementsOnly;
+    const adminOnlyFlag =
+      typeof req.body.adminsOnly === 'boolean'
+        ? req.body.adminsOnly
+        : req.body.announcementsOnly;
+    if (typeof adminOnlyFlag === 'boolean') {
+      chat.announcementsOnly = adminOnlyFlag;
+      chat.adminsOnly = adminOnlyFlag;
     }
 
     await chat.save();
@@ -716,14 +721,22 @@ exports.votePoll = async (req, res) => {
       return res.status(400).json({ message: 'This poll has closed' });
     }
 
+    const idx = Number(optionIndex);
+    const targetBefore = message.pollOptions?.[idx];
+    if (!Number.isInteger(idx) || !targetBefore) {
+      return res.status(400).json({ message: 'Invalid option' });
+    }
+    const alreadyVoted = (targetBefore.votes || []).some((id) => String(id) === String(req.user._id));
+
     message.pollOptions = (message.pollOptions || []).map((opt) => ({
       ...opt.toObject?.() || opt,
       votes: (opt.votes || []).filter((id) => String(id) !== String(req.user._id)),
     }));
 
-    const target = message.pollOptions[Number(optionIndex)];
-    if (!target) return res.status(400).json({ message: 'Invalid option' });
-    target.votes = [...(target.votes || []), req.user._id];
+    const target = message.pollOptions[idx];
+    if (!alreadyVoted) {
+      target.votes = [...(target.votes || []), req.user._id];
+    }
 
     message.markModified('pollOptions');
     await message.save();

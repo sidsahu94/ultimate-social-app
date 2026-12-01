@@ -64,6 +64,11 @@ const chatSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+
+    adminsOnly: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,
@@ -75,6 +80,11 @@ chatSchema.pre('save', function normalize(next) {
   if (!this.name && this.chatName) this.name = this.chatName;
   if (typeof this.isGroupChat !== 'boolean') this.isGroupChat = !!this.isGroup;
   if (typeof this.isGroup !== 'boolean') this.isGroup = !!this.isGroupChat;
+  if (this.adminsOnly || this.announcementsOnly) {
+    const val = Boolean(this.adminsOnly || this.announcementsOnly);
+    this.adminsOnly = val;
+    this.announcementsOnly = val;
+  }
   next();
 });
 

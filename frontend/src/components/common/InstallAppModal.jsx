@@ -18,6 +18,7 @@ import {
 import { useTheme } from '../../contexts/ThemeProvider';
 import usePWAInstall from '../../hooks/usePWAInstall';
 import { playSound } from '../../utils/soundEffects';
+import Logo from '../ui/Logo';
 
 export default function InstallAppModal({ isOpen, onClose }) {
   const { currentTheme } = useTheme();
@@ -136,14 +137,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
               }}
             >
               <div className="h-full w-full rounded-[14px] bg-[#04070D] flex items-center justify-center overflow-hidden">
-                <img
-                  src="/socialverse-logo.jpg"
-                  alt="SocialVerse"
-                  className="h-full w-full object-cover"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
+                <Logo showText={false} size={44} />
               </div>
             </div>
 

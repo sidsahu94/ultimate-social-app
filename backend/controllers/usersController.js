@@ -317,11 +317,20 @@ exports.updateSettings = async (req, res) => {
 exports.pinPost = async (req, res) => {
     try {
         const { postId } = req.body;
+        if (!postId || !mongoose.Types.ObjectId.isValid(String(postId))) {
+            return res.status(400).json({ success: false, message: "Invalid post ID" });
+        }
+
         const user = await User.findById(req.user._id);
-        
+        if (!user) return res.status(404).json({ success: false, message: "User not found" });
+
         if (user.pinnedPost && String(user.pinnedPost) === String(postId)) {
             user.pinnedPost = null;
         } else {
+            const ownsPost = await Post.exists({ _id: postId, user: req.user._id });
+            if (!ownsPost) {
+                return res.status(403).json({ success: false, message: "Post not found or does not belong to you" });
+            }
             user.pinnedPost = postId;
         }
         

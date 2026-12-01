@@ -316,8 +316,12 @@ export default function CreatePostModal({
       let createdItem = null;
 
       if (activeTab === 'poll') {
-        if (!pollQ || pollOpts.some(o => !o.trim())) throw new Error("Incomplete poll data");
-        const res = await API.post('/polls', { question: pollQ, options: pollOpts });
+        const cleanQ = pollQ.trim();
+        const cleanedOpts = Array.from(new Set(pollOpts.map((o) => o.trim()).filter(Boolean)));
+        if (!cleanQ || cleanedOpts.length < 2) {
+          throw new Error("Poll needs a question and at least 2 distinct choices");
+        }
+        const res = await API.post('/polls', { question: cleanQ, options: cleanedOpts });
         createdItem = res.data?.data || res.data;
         if (createdItem && createdItem._id) {
           window.dispatchEvent(new CustomEvent('post:created', { detail: createdItem }));

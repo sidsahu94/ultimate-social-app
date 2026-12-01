@@ -151,7 +151,11 @@ export default function ChatBox({ chatId, onBack }) {
       const other = chat.participants?.find((p) => String(p._id) !== String(myId)) || chat.participants?.[0] || null;
       setOtherUser(other);
 
-      API.post(`/chat/${chatId}/read`).catch(() => {});
+      API.post(`/chat/${chatId}/read`)
+        .then(() => {
+          window.dispatchEvent(new CustomEvent('chat:read', { detail: { chatId } }));
+        })
+        .catch(() => {});
       requestAnimationFrame(() => scrollToBottom('auto'));
     } catch (err) {
       if (DEMO_CHAT_MESSAGES[chatId]) {
@@ -282,7 +286,11 @@ export default function ChatBox({ chatId, onBack }) {
         requestAnimationFrame(() => {
           scrollToBottom('smooth');
         });
-        API.post(`/chat/${chatId}/read`).catch(() => {});
+        API.post(`/chat/${chatId}/read`)
+        .then(() => {
+          window.dispatchEvent(new CustomEvent('chat:read', { detail: { chatId } }));
+        })
+        .catch(() => {});
       } else {
         setShowNewMsgBtn(true);
       }

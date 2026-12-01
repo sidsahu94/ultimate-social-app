@@ -182,12 +182,26 @@ export default function ChatPage() {
       }, 2500);
     };
 
+    const onChatRead = (e) => {
+      const readId = e?.detail?.chatId;
+      if (!readId || !myId) return;
+      setConversations((prev) =>
+        prev.map((c) =>
+          String(c._id) === String(readId)
+            ? { ...c, unread: { ...(c.unread || {}), [myId]: 0 } }
+            : c
+        )
+      );
+    };
+
     socket.on('receiveMessage', onMsg);
     socket.on('typing', onTyping);
+    window.addEventListener('chat:read', onChatRead);
 
     return () => {
       socket.off('receiveMessage', onMsg);
       socket.off('typing', onTyping);
+      window.removeEventListener('chat:read', onChatRead);
     };
   }, [myId]);
 

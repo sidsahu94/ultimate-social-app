@@ -481,9 +481,11 @@ const PostCard = forwardRef(({ post }, ref) => {
           </div>
         )}
         
-        <div className="pb-4 relative z-10">
-          <LinkPreviewCard text={post.content} />
-        </div>
+        {!(localPost.images?.some(Boolean) || localPost.videos?.some(Boolean) || localPost.mediaUrl) && (
+          <div className="pb-4 relative z-10">
+            <LinkPreviewCard text={post.content} />
+          </div>
+        )}
 
         {/* === PREMIUM MEDIA SECTION === */}
         {((localPost.images && localPost.images.some(Boolean)) || localPost.mediaUrl || (localPost.videos && localPost.videos.some(Boolean)) || isDropLocked) && (
