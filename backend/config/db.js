@@ -18,7 +18,9 @@ const connectDatabase = async () => {
     socketTimeoutMS: 45000,
   };
 
-  const targetUri = process.env.MONGO_URI || '';
+  const rawUri = (process.env.MONGO_URI || '').trim().replace(/^["']+|["']+$/g, '');
+  const targetUri = (rawUri.startsWith('MONGO_URI=') ? rawUri.slice('MONGO_URI='.length).trim() : rawUri)
+    .replace(/^["']+|["']+$/g, '');
 
   if (targetUri && (targetUri.startsWith('mongodb+srv://') || targetUri.includes('mongodb.net'))) {
     try {
@@ -29,7 +31,12 @@ const connectDatabase = async () => {
       await autoSeedIfEmpty(DBConnectionInstance.connection);
       return DBConnectionInstance;
     } catch (err) {
-      logger.error(`Remote MongoDB connection failed: ${err.message}`);
+      let debugInfo = '';
+      try {
+        const parsed = new URL(targetUri.replace(/^mongodb\+srv:\/\//i, 'https://').replace(/^mongodb:\/\//i, 'http://'));
+        debugInfo = ` (user="${decodeURIComponent(parsed.username || '')}", host="${parsed.hostname}", db="${parsed.pathname.replace(/^\//, '')}")`;
+      } catch (_) {}
+      logger.error(`Remote MongoDB connection failed${debugInfo}: ${err.message}`);
     }
   } else if (targetUri && (targetUri.includes('127.0.0.1') || targetUri.includes('localhost'))) {
     try {
