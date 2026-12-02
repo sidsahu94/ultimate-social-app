@@ -50,11 +50,13 @@ async function gracefulShutdown(exitCode = 1) {
 
 // --- CRITICAL PROCESS ERROR HANDLERS ---
 process.on('unhandledRejection', async (reason) => {
+  console.error('Unhandled Rejection detected within operational stack:', reason);
   logger.error('Unhandled Rejection detected within operational stack:', reason);
   await gracefulShutdown(1);
 });
 
 process.on('uncaughtException', async (error) => {
+  console.error('Uncaught Exception thrown inside main thread:', error);
   logger.error('Uncaught Exception thrown inside main thread:', error);
   await gracefulShutdown(1);
 });

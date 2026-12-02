@@ -170,3 +170,81 @@ exports.markPaid = async (req, res) => {
     });
   }
 };
+
+
+exports.reject = async (req, res) => {
+  let session = null;
+  try {
+    session = await mongoose.startSession();
+    session.startTransaction();
+  } catch (_) {
+    session = null;
+  }
+  const sessionOpts = session ? { session } : {};
+
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(String(id))) {
+      if (session) {
+        await session.abortTransaction();
+        session.endSession();
+      }
+      return res.status(400).json({ message: "Invalid payout ID" });
+    }
+
+    const payout = await Payout.findOneAndUpdate(
+      { _id: id, status: "pending" },
+      { $set: { status: "rejected" } },
+      { ...sessionOpts, new: true }
+    );
+
+    if (!payout) {
+      if (session) {
+        await session.abortTransaction();
+        session.endSession();
+      }
+      return res.status(404).json({ message: "Pending payout not found" });
+    }
+
+    const refundAmount = Math.max(1, Math.floor(Number(payout.amount || 0)));
+    await User.findByIdAndUpdate(
+      payout.creator,
+      { $inc: { "wallet.balance": refundAmount, "wallet.totalSent": -refundAmount } },
+      sessionOpts
+    );
+
+    const Transaction = require("../models/Transaction");
+    await Transaction.create(
+      [
+        {
+          user: payout.creator,
+          type: "credit",
+          amount: refundAmount,
+          description: `Payout Rejected & Refunded (${payout.method || "manual"})`
+        }
+      ],
+      sessionOpts
+    );
+
+    if (session) {
+      await session.commitTransaction();
+      session.endSession();
+    }
+
+    req.app
+      .get("io")
+      ?.to(String(payout.creator))
+      .emit("notification", {
+        type: "system",
+        message: `Your withdrawal of ${refundAmount} coins was rejected and refunded to your wallet.`
+      });
+
+    return res.json({ success: true, payout });
+  } catch (err) {
+    if (session) {
+      try { await session.abortTransaction(); } catch (_) {}
+      session.endSession();
+    }
+    return res.status(500).json({ message: err.message || "Server error rejecting payout" });
+  }
+};
