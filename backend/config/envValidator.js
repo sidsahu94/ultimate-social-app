@@ -15,7 +15,7 @@ if (!isProd) {
   process.env.JWT_REFRESH_SECRET = process.env.REFRESH_SECRET;
 }
 
-process.env.ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS || 'http://localhost:5173,https://*.vercel.app';
+process.env.ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS || 'http://localhost:5173,https://ultimate-social-app.vercel.app';
 
 const baseSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
@@ -26,7 +26,7 @@ const baseSchema = z.object({
   JWT_REFRESH_SECRET: z.string().min(16, 'JWT_REFRESH_SECRET required').optional().default(''),
 
   REDIS_URL: z.string().optional().default(''),
-  ALLOWED_ORIGINS: z.string().optional().default('http://localhost:5173,https://*.vercel.app'),
+  ALLOWED_ORIGINS: z.string().optional().default('http://localhost:5173,https://ultimate-social-app.vercel.app'),
 
   CLOUDINARY_CLOUD_NAME: z.string().optional().default(''),
   CLOUDINARY_API_KEY: z.string().optional().default(''),
@@ -40,8 +40,6 @@ const baseSchema = z.object({
   VAPID_PUBLIC_KEY: z.string().optional().default(''),
   VAPID_PRIVATE_KEY: z.string().optional().default(''),
   VAPID_EMAIL: z.string().optional().default(''),
-
-  MASTER_OTP: z.string().optional().default(''),
 });
 
 const productionOnlyKeys = [

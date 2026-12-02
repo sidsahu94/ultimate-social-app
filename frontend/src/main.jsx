@@ -13,6 +13,14 @@ import "./index.css";
 import useKeyboardShortcuts from './hooks/useKeyboardShortcuts';
 import { fetchMe } from './redux/slices/authSlice';
 
+try {
+  const mode = localStorage.getItem('socialverse_theme_mode');
+  if (mode === 'light') document.documentElement.classList.remove('dark');
+  else document.documentElement.classList.add('dark');
+} catch (_) {
+  document.documentElement.classList.add('dark');
+}
+
 // --- Push Notification Utilities ---
 
 // Helper to convert VAPID key from string to Uint8Array
@@ -41,17 +49,15 @@ const registerPush = async () => {
         // 2. Fetch Public Key from Backend
         // Note: Using relative path assumes Vite proxy is working or base URL set in API util
         // For fetch here, we need the full URL or rely on the same origin if proxied
-        const res = await fetch('/api/notifications/push-key', { 
+        const res = await fetch('/api/v1/notifications/push-key', { 
             headers: { Authorization: `Bearer ${token}` }
         });
         
         if (!res.ok) {
-            // Silently fail if endpoint not ready or auth failed
             return; 
         }
         
         const data = await res.json();
-        // Handle both "unified response" (data.data.publicKey) and "legacy response" (data.publicKey)
         const publicKey = data.data?.publicKey || data.publicKey; 
         
         if (!publicKey) return;
@@ -63,7 +69,7 @@ const registerPush = async () => {
         });
 
         // 4. Send subscription object to Backend
-        await fetch('/api/notifications/subscribe', {
+        await fetch('/api/v1/notifications/subscribe', {
             method: 'POST',
             body: JSON.stringify(sub),
             headers: { 
@@ -71,11 +77,8 @@ const registerPush = async () => {
                 Authorization: `Bearer ${token}` 
             }
         });
-        
-        console.log("✅ Push Notifications Subscribed");
     } catch (e) {
-        // Common errors: User denied permission, VAPID key mismatch, or incognito mode
-        console.warn("Push registration failed/skipped:", e.message);
+        console.warn("Push registration skipped:", e.message);
     }
 };
 
@@ -83,12 +86,12 @@ const registerPush = async () => {
 // Ensures user session is validated on app load before rendering children
 function AuthInitializer({ children }) {
   React.useEffect(() => {
-    // 🔥 FIX: Only dispatch fetchMe if a token actually exists in storage
-    // This prevents the immediate 401 error loop on fresh loads for guests
     const token = localStorage.getItem('token');
     if (token) {
         store.dispatch(fetchMe());
-        // registerPush(); // Uncomment when VAPID keys are configured in .env
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          registerPush();
+        }
     }
   }, []);
   

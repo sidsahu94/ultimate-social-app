@@ -41,6 +41,12 @@ export default function WalletPage() {
   const [hasPin, setHasPin] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [newPin, setNewPin] = useState('');
+  const [oldPinInput, setOldPinInput] = useState('');
+  const [pinSaving, setPinSaving] = useState(false);
+  const [withdrawAmount, setWithdrawAmount] = useState(50);
+  const [withdrawMethod, setWithdrawMethod] = useState('manual');
+  const [withdrawDetails, setWithdrawDetails] = useState('');
+  const [withdrawing, setWithdrawing] = useState(false);
   const [claiming, setClaiming] = useState(false);
 
   const { add: addToast } = useToast();
@@ -186,6 +192,10 @@ export default function WalletPage() {
     playCyberClick();
     try {
       const res = await API.post('/wallet/claim-daily-bonus');
+      if (res.data?.alreadyClaimed) {
+        addToast?.(res.data?.message || 'Daily bonus already claimed today', { type: 'info' });
+        return;
+      }
       playSuccessChord();
       addToast?.(`Daily bonus claimed! Balance: ${res.data?.newBalance ?? data.balance} Coins`, {
         type: 'success',
@@ -197,6 +207,54 @@ export default function WalletPage() {
       });
     } finally {
       setClaiming(false);
+    }
+  };
+
+  const handleSavePin = async (e) => {
+    e?.preventDefault();
+    if (!/^\d{6}$/.test(newPin.trim())) {
+      addToast?.('Security PIN must be exactly 6 numeric digits', { type: 'error' });
+      return;
+    }
+    setPinSaving(true);
+    try {
+      await API.post('/wallet/pin', {
+        pin: newPin.trim(),
+        ...(hasPin && oldPinInput ? { oldPin: oldPinInput } : {}),
+      });
+      addToast?.('6-digit Wallet PIN saved successfully', { type: 'success' });
+      setNewPin('');
+      setOldPinInput('');
+      setHasPin(true);
+    } catch (err) {
+      addToast?.(err.response?.data?.message || 'Failed to update Wallet PIN', { type: 'error' });
+    } finally {
+      setPinSaving(false);
+    }
+  };
+
+  const handleRequestPayout = async (e) => {
+    e?.preventDefault();
+    const num = Math.floor(Number(withdrawAmount));
+    if (!Number.isFinite(num) || num < 10) {
+      addToast?.('Minimum withdrawal is 10 coins', { type: 'error' });
+      return;
+    }
+    setWithdrawing(true);
+    try {
+      await API.post('/payouts/create', {
+        amount: num,
+        method: withdrawMethod,
+        details: withdrawDetails.trim() || 'Creator Withdrawal Request',
+      });
+      playSuccessChord();
+      addToast?.('Withdrawal request submitted!', { type: 'success' });
+      setWithdrawDetails('');
+      load();
+    } catch (err) {
+      addToast?.(err.response?.data?.message || 'Withdrawal request failed', { type: 'error' });
+    } finally {
+      setWithdrawing(false);
     }
   };
 
@@ -383,9 +441,10 @@ export default function WalletPage() {
                 </span>
                 <input
                   type="password"
+                  maxLength={6}
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value)}
-                  placeholder="Create 4-digit PIN"
+                  placeholder="Enter 6-digit PIN"
                   className="w-full rounded-xl bg-[#04070D] border border-white/15 px-4 py-3 outline-none text-[#F7F7FC] placeholder-[#CBD5E1]/40 focus:border-[#00F2FE] text-sm"
                 />
               </label>
@@ -412,6 +471,81 @@ export default function WalletPage() {
               Target creator address confirmed: {recipientId}
             </div>
           )}
+
+          {/* Wallet Security PIN & Creator Withdrawal Controls */}
+          <div className="mt-6 grid gap-4 border-t border-white/10 pt-6 md:grid-cols-2">
+            <form onSubmit={handleSavePin} className="rounded-2xl border border-white/10 bg-[#04070D]/80 p-4 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#F7F7FC]">
+                <FaKey className="text-[#D4AF37]" />
+                <span>{hasPin ? 'Update 6-Digit PIN' : 'Setup 6-Digit Security PIN'}</span>
+              </div>
+              {hasPin && (
+                <input
+                  type="password"
+                  maxLength={6}
+                  value={oldPinInput}
+                  onChange={(e) => setOldPinInput(e.target.value)}
+                  placeholder="Current 6-digit PIN"
+                  className="w-full rounded-xl border border-white/15 bg-[#070B14] px-3 py-2 text-xs text-white outline-none focus:border-[#00F2FE]"
+                />
+              )}
+              <input
+                type="password"
+                maxLength={6}
+                value={newPin}
+                onChange={(e) => setNewPin(e.target.value)}
+                placeholder="New 6-digit numeric PIN"
+                className="w-full rounded-xl border border-white/15 bg-[#070B14] px-3 py-2 text-xs text-white outline-none focus:border-[#00F2FE]"
+              />
+              <button
+                type="submit"
+                disabled={pinSaving}
+                className="w-full rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/15 py-2 text-xs font-bold text-[#F4D49A] hover:bg-[#D4AF37]/25 transition disabled:opacity-50"
+              >
+                {pinSaving ? 'Saving PIN...' : (hasPin ? 'Update PIN' : 'Save 6-Digit PIN')}
+              </button>
+            </form>
+
+            <form onSubmit={handleRequestPayout} className="rounded-2xl border border-white/10 bg-[#04070D]/80 p-4 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#F7F7FC]">
+                <FaCoins className="text-[#00F2FE]" />
+                <span>Request Creator Payout</span>
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="number"
+                  min={10}
+                  step={1}
+                  value={withdrawAmount}
+                  onChange={(e) => setWithdrawAmount(e.target.value)}
+                  placeholder="Min 10"
+                  className="w-24 rounded-xl border border-white/15 bg-[#070B14] px-3 py-2 text-xs text-white outline-none focus:border-[#00F2FE]"
+                />
+                <select
+                  value={withdrawMethod}
+                  onChange={(e) => setWithdrawMethod(e.target.value)}
+                  className="flex-1 rounded-xl border border-white/15 bg-[#070B14] px-2.5 py-2 text-xs text-white outline-none focus:border-[#00F2FE]"
+                >
+                  <option value="manual">Manual / UPI</option>
+                  <option value="scheduled">Scheduled</option>
+                </select>
+              </div>
+              <input
+                type="text"
+                value={withdrawDetails}
+                onChange={(e) => setWithdrawDetails(e.target.value)}
+                placeholder="UPI ID / payout note..."
+                className="w-full rounded-xl border border-white/15 bg-[#070B14] px-3 py-2 text-xs text-white outline-none focus:border-[#00F2FE]"
+              />
+              <button
+                type="submit"
+                disabled={withdrawing}
+                className="w-full rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#00F2FE] py-2 text-xs font-bold text-white hover:opacity-95 transition disabled:opacity-50"
+              >
+                {withdrawing ? 'Submitting...' : 'Withdraw Coins'}
+              </button>
+            </form>
+          </div>
         </div>
 
         {/* Transaction History Section */}

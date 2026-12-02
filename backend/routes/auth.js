@@ -5,7 +5,7 @@ const router = express.Router();
 
 // Middleware
 const validate = require('../middleware/validate');
-const { authLimiter, otpLimiter, passwordResetLimiter } = require('../middleware/rateLimit');
+const { authLimiter, refreshLimiter, usernameCheckLimiter, otpLimiter, passwordResetLimiter } = require('../middleware/rateLimit');
 const { protect } = require('../middleware/authMiddleware');
 
 // Validators
@@ -26,7 +26,7 @@ const authController = require('../controllers/authController');
 // ==========================================
 
 // Check username availability
-router.get('/check-username', authController.checkUsername);
+router.get('/check-username', usernameCheckLimiter, authController.checkUsername);
 
 // Register
 router.post(
@@ -63,7 +63,7 @@ router.post(
 // Refresh Token
 router.post(
   '/refresh',
-  authLimiter,
+  refreshLimiter,
   authController.refresh
 );
 

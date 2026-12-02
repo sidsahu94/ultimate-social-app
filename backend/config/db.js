@@ -55,10 +55,10 @@ const connectDatabase = async () => {
     throw new Error('Database connection failed in production');
   }
 
-  // Development Fallback: Start MongoMemoryServer for instant execution without cloud wait
+  // Development Fallback: Start MongoMemoryServer loudly when not in production
   try {
     const { MongoMemoryServer } = require('mongodb-memory-server');
-    logger.info('🚀 Launching Embedded In-Memory MongoDB Server...');
+    logger.warn('⚠️ DEV FALLBACK ACTIVE: Launching Ephemeral In-Memory MongoDB Server — data will NOT persist across restarts.');
     memServer = await MongoMemoryServer.create({
       instance: {
         dbName: 'ultimate_social'
@@ -79,6 +79,16 @@ const connectDatabase = async () => {
   }
 };
 
+const ensureIndex = async (dbConnection, collectionName, keys, options = {}) => {
+  try {
+    await dbConnection.collection(collectionName).createIndex(keys, { background: true, ...options });
+  } catch (err) {
+    if (!String(err.message || '').includes('already exists')) {
+      logger.warn(`Notice ensuring index on ${collectionName}: ${err.message}`);
+    }
+  }
+};
+
 const ensureProductionIndexes = async (dbConnection) => {
   try {
     if (dbConnection.readyState !== 1) {
@@ -87,22 +97,20 @@ const ensureProductionIndexes = async (dbConnection) => {
         dbConnection.once('open', resolve);
       });
     }
-    await dbConnection.collection('posts').createIndex({ hashtags: 1, createdAt: -1 }, { background: true });
-    await dbConnection.collection('users').createIndex({ geo: '2dsphere' }, { background: true });
-    await dbConnection.collection('users').createIndex({ email: 1 }, { unique: true, background: true });
-    await dbConnection.collection('users').createIndex({ username: 1 }, { unique: true, background: true });
-    await dbConnection.collection('transactions').createIndex({ user: 1, createdAt: -1 }, { background: true });
-    await dbConnection.collection('transactions').createIndex({ idempotencyKey: 1 }, { unique: true, background: true });
-    await dbConnection.collection('messages').createIndex({ chat: 1, createdAt: -1 }, { background: true });
-    await dbConnection.collection('stories').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, background: true });
-    await dbConnection.collection('messages').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, background: true });
-    await dbConnection.collection('notifications').createIndex({ createdAt: 1 }, { expireAfterSeconds: 2592000, background: true });
-    await dbConnection.collection('saveds').createIndex({ user: 1 }, { unique: true, background: true });
-    await dbConnection.collection('users').updateOne(
-      { $or: [{ username: 'sidsahu' }, { email: 'teamuniversal49@gmail.com' }] },
-      { $set: { email: 'teamuniversal49@gmail.com', isFounder: true, role: 'admin' } }
-    );
-    logger.info(' ==> Performance Optimization Matrix Indexes established successfully across target entities.');
+    await Promise.all([
+      ensureIndex(dbConnection, 'posts', { hashtags: 1, createdAt: -1 }),
+      ensureIndex(dbConnection, 'users', { geo: '2dsphere' }),
+      ensureIndex(dbConnection, 'users', { email: 1 }, { unique: true }),
+      ensureIndex(dbConnection, 'users', { username: 1 }, { unique: true }),
+      ensureIndex(dbConnection, 'transactions', { user: 1, createdAt: -1 }),
+      ensureIndex(dbConnection, 'transactions', { idempotencyKey: 1 }, { unique: true }),
+      ensureIndex(dbConnection, 'messages', { chat: 1, createdAt: -1 }),
+      ensureIndex(dbConnection, 'stories', { expiresAt: 1 }, { expireAfterSeconds: 0 }),
+      ensureIndex(dbConnection, 'messages', { expiresAt: 1 }, { expireAfterSeconds: 0 }),
+      ensureIndex(dbConnection, 'notifications', { createdAt: 1 }, { expireAfterSeconds: 2592000 }),
+      ensureIndex(dbConnection, 'saveds', { user: 1 }, { unique: true }),
+    ]);
+    logger.info(' ==> Performance Optimization Matrix Indexes verified successfully across target entities.');
   } catch (err) {
     logger.warn(`Notice during index verification: ${err.message}`);
   }

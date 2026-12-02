@@ -10,6 +10,10 @@ const getBackendWs = () => {
       return new URL(envApi).origin;
     } catch (_) {}
   }
+  // Direct WebSocket origin on Vercel production (rewrites do not carry WebSocket upgrades reliably)
+  if (window.location.hostname.endsWith('.vercel.app')) {
+    return 'https://ultimate-social-app.onrender.com';
+  }
   return window.location.origin;
 };
 
@@ -24,8 +28,9 @@ const socket = io(getBackendWs(), {
     cb({ token, userId: meId });
   },
   reconnection: true,
-  reconnectionAttempts: 5,
-  reconnectionDelay: 1000,
+  reconnectionAttempts: 25,
+  reconnectionDelay: 1500,
+  reconnectionDelayMax: 15000,
 });
 
 socket.on('connect_error', (err) => {

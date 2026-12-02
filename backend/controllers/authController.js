@@ -19,16 +19,23 @@ const hashText = (value) =>
   crypto.createHash('sha256').update(String(value)).digest('hex');
 
 const getFingerprint = (req) => {
-  const ua = req.headers['user-agent'] || 'unknown-agent';
-  const deviceId = req.headers['x-device-id'] || 'unknown-device';
-  return hashText(`${ua}-${deviceId}`);
+  const deviceId = String(req.headers['x-device-id'] || '').trim();
+  const ua = String(req.headers['user-agent'] || '');
+  // Avoid brittle full-UA version matching across minor browser auto-updates
+  const uaFamily = /Mobile|Android|iPhone|iPad/i.test(ua) ? 'mobile' : 'desktop';
+  return hashText(deviceId ? `dev:${deviceId}` : `ua:${uaFamily}`);
+};
+
+const getCookieSameSite = () => {
+  if (config.NODE_ENV !== 'production') return 'lax';
+  return process.env.COOKIE_SAMESITE || 'lax';
 };
 
 const clearAuthCookie = (res) => {
   res.clearCookie('jwt', {
     httpOnly: true,
     secure: config.NODE_ENV === 'production',
-    sameSite: config.NODE_ENV === 'production' ? 'none' : 'lax',
+    sameSite: getCookieSameSite(),
     path: '/',
   });
 };
@@ -38,9 +45,14 @@ const sanitizeUser = (user) => {
 
   delete obj.password;
   delete obj.refreshToken;
+  delete obj.refreshTokens;
+  delete obj.previousRefreshTokens;
   delete obj.tempOtp;
   delete obj.resetOtp;
   delete obj.resetOtpExpires;
+  delete obj.otpAttempts;
+  delete obj.otpLockedUntil;
+  delete obj.registrationIp;
   delete obj.__v;
 
   return obj;
@@ -85,14 +97,23 @@ const createTokensAndSetCookie = async (user, req, res, replacedHashedToken = nu
   const filtered = replacedHashedToken
     ? existingTokens.filter((t) => t !== replacedHashedToken)
     : existingTokens;
-  user.refreshTokens = [...filtered, hashedNew].slice(-5);
+  user.refreshTokens = [...filtered, hashedNew].slice(-10);
   user.refreshToken = hashedNew;
+
+  const nowMs = Date.now();
+  const prevEntries = (Array.isArray(user.previousRefreshTokens) ? user.previousRefreshTokens : [])
+    .filter((entry) => entry?.expiresAt && new Date(entry.expiresAt).getTime() > nowMs)
+    .slice(-5);
+  if (replacedHashedToken) {
+    prevEntries.push({ hash: replacedHashedToken, expiresAt: new Date(nowMs + 30 * 1000) });
+  }
+  user.previousRefreshTokens = prevEntries;
   await user.save({ validateBeforeSave: false });
 
   res.cookie('jwt', refreshToken, {
     httpOnly: true,
     secure: config.NODE_ENV === 'production',
-    sameSite: config.NODE_ENV === 'production' ? 'none' : 'lax',
+    sameSite: getCookieSameSite(),
     path: '/',
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
@@ -134,7 +155,19 @@ exports.register = asyncHandler(async (req, res) => {
 
   let referrer = null;
   if (referralCode) {
-    referrer = await User.findOne({ referralCode, isDeleted: { $ne: true }, role: { $ne: 'banned' } });
+    referrer = await User.findOne({ referralCode, isDeleted: { $ne: true }, role: { $ne: 'banned' } }).select('+registrationIp');
+  }
+
+  const DISPOSABLE_DOMAINS = new Set([
+    'mailinator.com', 'guerrillamail.com', 'temp-mail.org', '10minutemail.com',
+    'yopmail.com', 'trashmail.com', 'throwawaymail.com', 'fakeinbox.com', 'sharklasers.com'
+  ]);
+  const emailDomain = normalizedEmail.split('@')[1] || '';
+  if (DISPOSABLE_DOMAINS.has(emailDomain)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Please register with a valid personal or work email address.',
+    });
   }
 
   const otp = generateSecureOTP();
@@ -159,13 +192,14 @@ exports.register = asyncHandler(async (req, res) => {
     password,
     isVerified: false,
     referredBy: referrer ? referrer._id : null,
+    registrationIp: req.ip || '',
     wallet: { balance: 0, totalReceived: 0, totalSent: 0 },
     referralBonusGiven: false,
     tempOtp: otpHash,
     resetOtpExpires: Date.now() + 15 * 60 * 1000,
   });
 
-  const emailSent = await sendOtpEmail(normalizedEmail, otp, 'Verify your account');
+  const emailSent = await sendOtpEmail(normalizedEmail, otp, 'Verify your account', 'verify');
 
   if (!emailSent && config.NODE_ENV === 'production') {
     await User.findByIdAndDelete(user._id);
@@ -205,7 +239,7 @@ exports.login = asyncHandler(async (req, res) => {
     return res.status(401).json({ success: false, message: 'Invalid credentials' });
   }
 
-  if (user.role === 'banned') {
+  if (user.role === 'banned' || user.isBanned) {
     return res.status(403).json({ success: false, message: 'Account has been banned' });
   }
 
@@ -223,7 +257,7 @@ exports.login = asyncHandler(async (req, res) => {
     user.resetOtpExpires = Date.now() + 10 * 60 * 1000;
     await user.save({ validateBeforeSave: false });
 
-    const emailSent = await sendOtpEmail(user.email, otp, '2FA Verification Code');
+    const emailSent = await sendOtpEmail(user.email, otp, '2FA Verification Code', '2fa');
 
     if (!emailSent && config.NODE_ENV === 'production') {
       return res.status(500).json({ success: false, message: 'Failed to send 2FA code' });
@@ -240,13 +274,12 @@ exports.login = asyncHandler(async (req, res) => {
     });
   }
 
-  const { accessToken, refreshToken } = await createTokensAndSetCookie(user, req, res);
+  const { accessToken } = await createTokensAndSetCookie(user, req, res);
 
   return res.json({
     success: true,
     data: {
       token: accessToken,
-      refreshToken,
       user: sanitizeUser(user),
     },
   });
@@ -261,7 +294,7 @@ exports.verifyOtp = asyncHandler(async (req, res) => {
     email: normalizedEmail,
     isDeleted: { $ne: true },
     role: { $ne: 'banned' },
-  }).select('+tempOtp +resetOtpExpires +otpAttempts +otpLockedUntil +refreshTokens +wallet +referralBonusGiven +referredBy');
+  }).select('+tempOtp +resetOtpExpires +otpAttempts +otpLockedUntil +refreshTokens +wallet +referralBonusGiven +referredBy +registrationIp');
 
   if (!user) {
     return res.status(404).json({ success: false, message: 'User not found' });
@@ -307,8 +340,13 @@ exports.verifyOtp = asyncHandler(async (req, res) => {
     const Transaction = require('../models/Transaction');
 
     if (user.referredBy) {
-      const referrer = await User.findById(user.referredBy).select('+wallet');
-      if (referrer) {
+      const referrer = await User.findById(user.referredBy).select('+wallet +registrationIp');
+      const sameIpFarm = Boolean(
+        referrer?.registrationIp &&
+        user.registrationIp &&
+        referrer.registrationIp === user.registrationIp
+      );
+      if (referrer && !sameIpFarm) {
         ensureWallet(referrer);
         referrer.wallet.balance += 50;
         referrer.wallet.totalReceived += 50;
@@ -349,13 +387,12 @@ exports.verifyOtp = asyncHandler(async (req, res) => {
 
   await user.save({ validateBeforeSave: false });
 
-  const { accessToken, refreshToken } = await createTokensAndSetCookie(user, req, res);
+  const { accessToken } = await createTokensAndSetCookie(user, req, res);
 
   return res.json({
     success: true,
     data: {
       token: accessToken,
-      refreshToken,
       user: sanitizeUser(user),
     },
   });
@@ -370,9 +407,16 @@ exports.googleLogin = asyncHandler(async (req, res) => {
   }
 
   const expectedClientId = process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '';
+  if (!expectedClientId) {
+    return res.status(503).json({
+      success: false,
+      message: 'Google authentication is not configured on the server',
+    });
+  }
+
   let payload;
   try {
-    if (token.split('.').length === 3 && googleOAuthClient && expectedClientId) {
+    if (token.split('.').length === 3 && googleOAuthClient) {
       // Verify signed Google ID Token (JWT) with strict audience validation
       const ticket = await googleOAuthClient.verifyIdToken({
         idToken: token,
@@ -388,7 +432,7 @@ exports.googleLogin = asyncHandler(async (req, res) => {
         return res.status(401).json({ success: false, message: 'Invalid or expired Google token' });
       }
       const tokenInfo = await tokenInfoRes.json();
-      if (expectedClientId && tokenInfo.aud !== expectedClientId && tokenInfo.azp !== expectedClientId) {
+      if (tokenInfo.aud !== expectedClientId && tokenInfo.azp !== expectedClientId) {
         return res.status(401).json({ success: false, message: 'Google token audience mismatch' });
       }
 
@@ -404,7 +448,7 @@ exports.googleLogin = asyncHandler(async (req, res) => {
     return res.status(401).json({ success: false, message: 'Failed to verify Google token' });
   }
 
-  if (!payload || payload.email_verified === false) {
+  if (!payload || payload.email_verified !== true) {
     return res.status(401).json({ success: false, message: 'Google email is not verified' });
   }
 
@@ -430,11 +474,12 @@ exports.googleLogin = asyncHandler(async (req, res) => {
       googleId,
       avatar: picture,
       isVerified: true,
+      registrationIp: req.ip || '',
       wallet: { balance: 20, totalReceived: 20, totalSent: 0 },
       referralBonusGiven: true,
     });
   } else {
-    if (user.role === 'banned') {
+    if (user.role === 'banned' || user.isBanned) {
       return res.status(403).json({ success: false, message: 'Account has been banned' });
     }
 
@@ -458,17 +503,16 @@ exports.googleLogin = asyncHandler(async (req, res) => {
     await user.save({ validateBeforeSave: false });
   }
 
-  if (user.role === 'banned') {
+  if (user.role === 'banned' || user.isBanned) {
     return res.status(403).json({ success: false, message: 'Account has been banned' });
   }
 
-  const { accessToken, refreshToken } = await createTokensAndSetCookie(user, req, res);
+  const { accessToken } = await createTokensAndSetCookie(user, req, res);
 
   return res.json({
     success: true,
     data: {
       token: accessToken,
-      refreshToken,
       user: sanitizeUser(user),
     },
   });
@@ -476,6 +520,19 @@ exports.googleLogin = asyncHandler(async (req, res) => {
 
 // 5) REFRESH TOKEN
 exports.refresh = asyncHandler(async (req, res) => {
+  const origin = req.headers.origin;
+  if (origin && config.NODE_ENV === 'production') {
+    const allowed = [
+      'https://ultimate-social-app.vercel.app',
+      'https://ultimate-social-app.onrender.com',
+      ...(Array.isArray(config.ALLOWED_ORIGINS) ? config.ALLOWED_ORIGINS : []),
+    ];
+    const isVercelProject = /^https:\/\/ultimate-social-app(-[a-z0-9-]+)?\.vercel\.app$/i.test(origin);
+    if (!allowed.includes(origin) && !isVercelProject) {
+      return res.status(403).json({ success: false, message: 'Cross-origin refresh rejected' });
+    }
+  }
+
   const refreshToken = req.cookies?.refreshToken || req.cookies?.jwt || req.body?.refreshToken || req.headers['x-refresh-token'];
 
   if (!refreshToken) {
@@ -496,9 +553,9 @@ exports.refresh = asyncHandler(async (req, res) => {
     return res.status(403).json({ success: false, message: 'Device fingerprint mismatch' });
   }
 
-  const user = await User.findById(decoded.id).select('+refreshToken +refreshTokens +isDeleted +wallet');
+  const user = await User.findById(decoded.id).select('+refreshToken +refreshTokens +previousRefreshTokens +isDeleted +isBanned +wallet');
 
-  if (!user || user.isDeleted || user.role === 'banned') {
+  if (!user || user.isDeleted || user.role === 'banned' || user.isBanned) {
     clearAuthCookie(res);
     return res.status(403).json({ success: false, message: 'User invalid' });
   }
@@ -508,17 +565,33 @@ exports.refresh = asyncHandler(async (req, res) => {
   const isTokenValid = (user.refreshToken === hashedToken) || storedTokens.includes(hashedToken);
 
   if (!isTokenValid) {
+    // 30-second rotation grace window for concurrent tabs or burst 401 retries
+    const nowMs = Date.now();
+    const graceMatch = (Array.isArray(user.previousRefreshTokens) ? user.previousRefreshTokens : [])
+      .some((entry) => entry?.hash === hashedToken && entry?.expiresAt && new Date(entry.expiresAt).getTime() > nowMs);
+
+    if (graceMatch) {
+      const graceAccessToken = jwt.sign(
+        { id: user._id, fp: reqFingerprint },
+        config.JWT_SECRET,
+        { expiresIn: '15m' }
+      );
+      return res.json({
+        success: true,
+        data: { token: graceAccessToken },
+      });
+    }
+
     clearAuthCookie(res);
     return res.status(403).json({ success: false, message: 'Invalid or revoked refresh token' });
   }
 
-  const { accessToken, refreshToken: newRefreshToken } = await createTokensAndSetCookie(user, req, res, hashedToken);
+  const { accessToken } = await createTokensAndSetCookie(user, req, res, hashedToken);
 
   return res.json({
     success: true,
     data: {
       token: accessToken,
-      refreshToken: newRefreshToken,
     },
   });
 });
@@ -526,6 +599,18 @@ exports.refresh = asyncHandler(async (req, res) => {
 // 6) LOGOUT
 exports.logout = asyncHandler(async (req, res) => {
   clearAuthCookie(res);
+
+  // Blacklist active access token in Redis so it cannot be reused until 15m expiry
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const activeToken = authHeader.split(' ')[1];
+    if (activeToken) {
+      try {
+        const redisClient = require('../config/redis');
+        await redisClient.setEx(`blacklist:${activeToken}`, '1', 900);
+      } catch (_) {}
+    }
+  }
 
   const rawToken = req.cookies?.jwt || req.body?.refreshToken || req.headers['x-refresh-token'];
   const hashed = rawToken ? hashText(rawToken) : null;
@@ -539,7 +624,7 @@ exports.logout = asyncHandler(async (req, res) => {
         { $set: { refreshToken: null } }
       );
     } else {
-      await User.findByIdAndUpdate(req.user._id, { refreshToken: null, refreshTokens: [] });
+      await User.findByIdAndUpdate(req.user._id, { refreshToken: null, refreshTokens: [], previousRefreshTokens: [] });
     }
   } else if (hashed) {
     await User.updateMany(
@@ -577,7 +662,7 @@ exports.requestPasswordReset = asyncHandler(async (req, res) => {
   user.otpLockedUntil = undefined;
   await user.save({ validateBeforeSave: false });
 
-  const emailSent = await sendOtpEmail(normalizedEmail, otp, 'Password Reset Code');
+  const emailSent = await sendOtpEmail(normalizedEmail, otp, 'Password Reset Code', 'reset');
 
   if (!emailSent && config.NODE_ENV === 'production') {
     return res.status(500).json({ success: false, message: 'Failed to send reset email' });

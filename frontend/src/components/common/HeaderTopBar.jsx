@@ -39,11 +39,15 @@ export default function HeaderTopBar({ onOpenCreate, onOpenAiStudio }) {
   }, [user?._id]);
 
   useEffect(() => {
-    if (!socket) return;
-    const onNotif = () => setUnreadCount((c) => c + 1);
+    if (!socket) return undefined;
+    const onNotif = () => {
+      if (!location.pathname.startsWith('/notifications')) {
+        setUnreadCount((c) => c + 1);
+      }
+    };
     socket.on('notification', onNotif);
     return () => socket.off('notification', onNotif);
-  }, [socket]);
+  }, [socket, location.pathname]);
 
   const handleOpenSearch = () => {
     window.dispatchEvent(new CustomEvent('openCommandPalette'));

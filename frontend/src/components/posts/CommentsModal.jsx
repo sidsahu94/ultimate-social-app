@@ -101,20 +101,43 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
     };
 
     useEffect(() => {
-        if (isOpen && postId) {
+        if (isOpen && cleanPostId) {
             setPage(0);
             setHasMore(true);
-            loadComments(true);
+            setPost(null);
+            if (!/^[a-f0-9]{24}$/i.test(String(cleanPostId))) {
+                setLoading(false);
+                return undefined;
+            }
+            setLoading(true);
+            API.get(`/comments/${cleanPostId}?page=0`)
+              .then((res) => {
+                  const payload = res.data?.data || res.data;
+                  const newComments = Array.isArray(payload) ? payload : [];
+                  if (newComments.length < 20) setHasMore(false);
+                  setPost((prev) => ({ ...prev, comments: newComments }));
+                  setPage(1);
+              })
+              .catch(async () => {
+                  try {
+                      const r = await API.get(`/posts/${cleanPostId}`);
+                      setPost(r.data?.data || r.data);
+                      setHasMore(false);
+                  } catch (_) {
+                      onClose?.();
+                  }
+              })
+              .finally(() => setLoading(false));
         }
 
         const handleKeyDown = (e) => {
             if (e.key === 'Escape' && isOpen) {
-                onClose();
+                onClose?.();
             }
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, postId]);
+    }, [isOpen, cleanPostId, onClose]);
 
     const submit = async (e) => {
         e.preventDefault();

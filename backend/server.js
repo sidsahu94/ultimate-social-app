@@ -49,10 +49,9 @@ async function gracefulShutdown(exitCode = 1) {
 }
 
 // --- CRITICAL PROCESS ERROR HANDLERS ---
-process.on('unhandledRejection', async (reason) => {
+process.on('unhandledRejection', (reason) => {
   console.error('Unhandled Rejection detected within operational stack:', reason);
   logger.error('Unhandled Rejection detected within operational stack:', reason);
-  await gracefulShutdown(1);
 });
 
 process.on('uncaughtException', async (error) => {
@@ -93,13 +92,50 @@ server.headersTimeout = 65000;
 server.keepAliveTimeout = 61000;
 
 // --- SECURITY & PERFORMANCE ---
+const defaultOrigins = [
+  'https://ultimate-social-app.vercel.app',
+  'https://ultimate-social-app.onrender.com'
+];
+const envOrigins = Array.isArray(config.ALLOWED_ORIGINS)
+  ? config.ALLOWED_ORIGINS
+  : (config.ALLOWED_ORIGINS ? String(config.ALLOWED_ORIGINS).split(',').map(s => s.trim()) : []);
+const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins])).filter((o) => o !== 'https://*.vercel.app');
+
+const isOriginAllowed = (origin) => {
+  if (!origin) return true;
+  if (allowedOrigins.includes(origin)) return true;
+  // Permit only Vercel preview deployments belonging to ultimate-social-app, never arbitrary *.vercel.app apps
+  if (/^https:\/\/ultimate-social-app(-[a-z0-9-]+)?\.vercel\.app$/i.test(origin)) {
+    return true;
+  }
+  if (config.NODE_ENV !== 'production') {
+    if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+      return true;
+    }
+  }
+  return false;
+};
+
+// Mount CORS BEFORE rate limiters so 429/403 responses always carry CORS headers
+app.use(cors({
+  origin: function (origin, callback) {
+    if (isOriginAllowed(origin)) {
+      return callback(null, true);
+    }
+    return callback(new AppError('Not allowed by CORS', 403));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'X-Device-Id']
+}));
+
 app.use(compression());
 app.use(helmet({
   crossOriginResourcePolicy: false,
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'"],
+      scriptSrc: ["'self'"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
       imgSrc: [
@@ -117,13 +153,12 @@ app.use(helmet({
       mediaSrc: ["'self'", "https://res.cloudinary.com", "blob:", "data:"],
       connectSrc: [
         "'self'",
-        "ws:",
-        "wss:",
         "https://ultimate-social-app.onrender.com",
         "wss://ultimate-social-app.onrender.com",
         "https://ultimate-social-app.vercel.app",
         "https://newsdata.io",
-        "https://www.googleapis.com"
+        "https://www.googleapis.com",
+        ...(config.NODE_ENV !== 'production' ? ["ws://localhost:5000", "ws://127.0.0.1:5000"] : []),
       ],
       objectSrc: ["'none'"],
       baseUri: ["'self'"],
@@ -141,41 +176,6 @@ app.use('/api', globalApiLimiter);
 app.use(['/api/auth/login', '/api/v1/auth/login', '/api/auth/register', '/api/v1/auth/register'], authLimiter);
 app.use(['/api/posts/upload', '/api/v1/posts/upload'], uploadLimiter);
 app.use(['/api/posts/feed', '/api/v1/posts/feed'], feedLimiter);
-
-const defaultOrigins = [
-  'https://ultimate-social-app.vercel.app',
-  'https://ultimate-social-app.onrender.com'
-];
-const envOrigins = Array.isArray(config.ALLOWED_ORIGINS)
-  ? config.ALLOWED_ORIGINS
-  : (config.ALLOWED_ORIGINS ? String(config.ALLOWED_ORIGINS).split(',').map(s => s.trim()) : []);
-const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
-
-const isOriginAllowed = (origin) => {
-  if (!origin) return true;
-  if (allowedOrigins.includes(origin)) return true;
-  if (allowedOrigins.includes('https://*.vercel.app') && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)) {
-    return true;
-  }
-  if (config.NODE_ENV !== 'production') {
-    if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
-      return true;
-    }
-  }
-  return false;
-};
-
-app.use(cors({
-  origin: function (origin, callback) {
-    if (isOriginAllowed(origin)) {
-      return callback(null, true);
-    }
-    return callback(new Error('Not allowed by CORS'));
-  },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept']
-}));
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
@@ -217,6 +217,17 @@ app.get(['/health', '/api/health', '/api/v1/health'], (req, res) => {
   });
 });
 
+// DB readiness gate: return 503 instead of Mongoose buffer-timeout 401/500 while cold-starting
+app.use(['/api', '/api/v1'], (req, res, next) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({
+      success: false,
+      message: 'Service warming up, please retry in a moment.',
+    });
+  }
+  return next();
+});
+
 // --- DATABASE ---
 const connectDatabase = require('./config/db');
 connectDatabase().catch((err) => {
@@ -241,30 +252,32 @@ const io = new Server(server, {
 if (config.REDIS_URL) {
   (async () => {
     try {
+      const formatRedisErr = (err) => {
+        if (!err) return 'Unknown error';
+        if (err.message) return err.message;
+        if (Array.isArray(err.errors) && err.errors.length > 0) {
+          return err.errors.map((e) => e?.message || e?.code || String(e)).join('; ');
+        }
+        return err.code || String(err);
+      };
       const redisOptions = {
         url: config.REDIS_URL,
         socket: {
-          reconnectStrategy: (retries) => {
-            if (retries > 3) {
-              logger.warn('Redis reconnection attempts exhausted; continuing with in-memory adapter');
-              return false;
-            }
-            return Math.min(retries * 500, 2000);
-          },
+          reconnectStrategy: (retries) => Math.min(retries * 2000, 30000),
         },
       };
       const pubClient = createClient(redisOptions);
       const subClient = pubClient.duplicate();
 
-      pubClient.on('error', (err) => logger.warn(`Redis Pub Error: ${err.message}`));
-      subClient.on('error', (err) => logger.warn(`Redis Sub Error: ${err.message}`));
+      pubClient.on('error', (err) => logger.warn(`Redis Pub Error: ${formatRedisErr(err)}`));
+      subClient.on('error', (err) => logger.warn(`Redis Sub Error: ${formatRedisErr(err)}`));
 
       await Promise.all([pubClient.connect(), subClient.connect()]);
 
       io.adapter(createAdapter(pubClient, subClient));
       logger.info('Redis Adapter Connected');
     } catch(err) {
-      logger.warn(`Redis adapter disabled: ${err.message}`);
+      logger.warn(`Redis adapter disabled: ${err?.message || err?.code || String(err)}`);
     }
   })();
 }

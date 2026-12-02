@@ -116,9 +116,9 @@ const RootRoute = () => {
 
   const isHydrating = Boolean(loading || checkingAuth || isLoading);
   if (isHydrating) return <LoadingShell />;
+  if (user) return <Feed />;
   if (!hasSeenOnboarding) return <Navigate to="/welcome" replace />;
-  if (!user) return <Navigate to="/login" replace />;
-  return <Feed />;
+  return <Navigate to="/login" replace />;
 };
 
 function AppContent() {
@@ -135,6 +135,8 @@ function AppContent() {
   const [showInstallModal, setShowInstallModal] = useState(false);
 
   const { socket } = useSocket();
+  const socketRef = React.useRef(socket);
+  socketRef.current = socket;
   const { add: addToast } = useToast();
 
   const isAuthRoute = ['/welcome', '/login', '/register', '/forgot-password', '/reset-password', '/verify-account'].some(
@@ -157,11 +159,16 @@ function AppContent() {
     const handleOffline = () => setIsOnline(false);
 
     const handleLogoutEvent = () => {
-      try { socket?.disconnect?.(); } catch (_) {}
+      try { socketRef.current?.disconnect?.(); } catch (_) {}
       const prevId = localStorage.getItem('meId');
       if (prevId) localStorage.removeItem(`socialverse_draft_post_${prevId}`);
       localStorage.removeItem('meId');
       localStorage.removeItem('socialverse_draft_post');
+      if (typeof window !== 'undefined' && 'caches' in window) {
+        caches.keys()
+          .then((keys) => Promise.all(keys.filter((k) => k.includes('feed') || k.includes('api')).map((k) => caches.delete(k))))
+          .catch(() => {});
+      }
       dispatch(logout());
       navigate('/login', { replace: true });
     };

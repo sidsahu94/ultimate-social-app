@@ -91,16 +91,15 @@ API.interceptors.response.use(
       return API(originalRequest);
     }
 
-    // Global 5xx Error Handling (Debounced, never alarms for GET requests)
+    // Global 5xx Error Handling (Debounced, never misleads users about automatic mutation retries)
     if (error.response?.status >= 500) {
       const now = Date.now();
       const method = (originalRequest?.method || 'get').toLowerCase();
-      // Only notify for user mutations (POST/PUT/DELETE) and debounce to at most once per 15 seconds
       if (typeof window !== 'undefined' && method !== 'get' && (!window._lastApiErrorTime || now - window._lastApiErrorTime > 15000)) {
         window._lastApiErrorTime = now;
         window.dispatchEvent(
           new CustomEvent('api:error', {
-            detail: 'Connecting to server... Your request will process automatically.',
+            detail: 'Server is warming up or temporarily unavailable. Please try again shortly.',
           })
         );
       }
@@ -161,18 +160,16 @@ API.interceptors.response.use(
         // Retry the original request
         return API(originalRequest);
       } catch (refreshError) {
-        // Refresh failed (Cookie expired or invalid)
         processQueue(refreshError, null);
 
-        // Critical Cleanup
-        localStorage.removeItem('token');
-        localStorage.removeItem('refreshToken');
-        localStorage.removeItem('meId');
-
-        // Dispatch Logout Event (App.jsx listens to this)
-        window.dispatchEvent(new Event('auth:logout'));
-
-        // Session expired - auth:logout handled by router
+        const refreshStatus = refreshError?.response?.status;
+        // Only force logout on a real 401/403 from /auth/refresh — never on 429, 5xx cold-starts, or offline errors
+        if (refreshStatus === 401 || refreshStatus === 403) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('refreshToken');
+          localStorage.removeItem('meId');
+          window.dispatchEvent(new Event('auth:logout'));
+        }
 
         return Promise.reject(refreshError);
       } finally {

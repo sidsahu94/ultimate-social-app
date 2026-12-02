@@ -15,11 +15,11 @@ router.post('/tip', protect, financialLimiter, wallet.tip);
 router.post('/pin', protect, financialLimiter, wallet.setPin);
 router.get('/pin/status', protect, wallet.checkPinStatus);
 
-// Daily Bonus Route
+// Daily Bonus Route (UTC Midnight + Transactional Ledger)
 router.post('/claim-daily-bonus', protect, async (req, res) => {
   try {
     const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const todayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
     const BONUS_AMOUNT = 50;
 
     const updatedUser = await User.findOneAndUpdate(
@@ -32,27 +32,37 @@ router.post('/claim-daily-bonus', protect, async (req, res) => {
         ]
       },
       {
-        $inc: { 'wallet.balance': BONUS_AMOUNT },
+        $inc: { 'wallet.balance': BONUS_AMOUNT, 'wallet.totalReceived': BONUS_AMOUNT },
         $set: { lastDailyBonus: now }
       },
       { new: true }
     );
 
     if (!updatedUser) {
-      return res.status(400).json({ error: 'Bonus already claimed today.' });
+      return res.status(200).json({
+        success: false,
+        alreadyClaimed: true,
+        message: 'Bonus already claimed today.'
+      });
     }
 
     const user = updatedUser;
     const newBal = updatedUser.wallet?.balance || 0;
 
     const Transaction = require('../models/Transaction');
-    Transaction.create({
-      user: user._id,
-      type: 'credit',
-      amount: BONUS_AMOUNT,
-      description: 'Daily Bonus Reward',
-      idempotencyKey: `dailybonus:${user._id}:${now.toISOString().split('T')[0]}`
-    }).catch(err => console.warn('Daily bonus tx log error:', err.message));
+    try {
+      await Transaction.create({
+        user: user._id,
+        type: 'credit',
+        amount: BONUS_AMOUNT,
+        description: 'Daily Bonus Reward',
+        idempotencyKey: `dailybonus:${user._id}:${now.toISOString().split('T')[0]}`
+      });
+    } catch (txErr) {
+      if (txErr.code !== 11000) {
+        console.warn('Daily bonus tx log error:', txErr.message);
+      }
+    }
 
     const io = req.app.get('io') || global.io;
     if (io) {

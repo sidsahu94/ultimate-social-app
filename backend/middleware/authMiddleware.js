@@ -106,12 +106,21 @@ async function protect(req, res, next) {
         next();
 
     } catch (err) {
-
+        if (
+            err?.name === 'JsonWebTokenError' ||
+            err?.name === 'TokenExpiredError' ||
+            err?.name === 'NotBeforeError'
+        ) {
+            return res
+                .status(401)
+                .json({
+                    message: 'Token invalid or expired',
+                });
+        }
         return res
-            .status(401)
+            .status(503)
             .json({
-                message:
-                    'Token invalid or expired',
+                message: 'Authentication service temporarily unavailable',
             });
     }
 }

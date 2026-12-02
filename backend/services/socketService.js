@@ -10,6 +10,8 @@ const LiveStream = require('../models/LiveStream');
 const ActiveCall = require('../models/ActiveCall'); // Required for WebRTC cleanup
 const { handleCallSockets } = require('../controllers/callsController');
 
+const redisClient = require('../config/redis');
+
 // Global timeout registry for reconnect grace period
 const disconnectTimeouts = new Map();
 // Global online users registry (userId -> Set of socketIds)
@@ -19,6 +21,19 @@ const loungeParticipants = new Map();
 // Authorized 1:1 WebRTC call rooms (callRoomId -> Set<userId>)
 const callRoomParticipants = new Map();
 
+const createSocketRateLimiter = () => {
+  const hits = new Map();
+  return (event, maxCount = 20, windowMs = 10000) => {
+    const now = Date.now();
+    const entry = hits.get(event) || [];
+    const recent = entry.filter((t) => now - t < windowMs);
+    if (recent.length >= maxCount) return false;
+    recent.push(now);
+    hits.set(event, recent);
+    return true;
+  };
+};
+
 module.exports = (io) => {
   // =================================================================
   // MIDDLEWARE: Authentication & Session Validation
@@ -27,46 +42,36 @@ module.exports = (io) => {
     try {
       let token = null;
 
-      // 1. Priority: Try HttpOnly Cookie (Secure Production Method)
-      if (socket.handshake.headers.cookie) {
-        const parsedCookies = cookie.parse(socket.handshake.headers.cookie);
-        token = parsedCookies.jwt; // Must match cookie name in authController
-      }
-
-      // 2. Fallback: Handshake Auth (For Mobile Apps / Dev testing)
-      if (!token && socket.handshake.auth && socket.handshake.auth.token) {
+      // 1. Handshake Auth short-lived access token first
+      if (socket.handshake.auth && socket.handshake.auth.token) {
         token = socket.handshake.auth.token;
       }
 
       if (!token) {
-        return next(new Error('Authentication error: No token provided'));
+        return next(new Error('Authentication error: No access token provided'));
       }
 
-      // 3. Verify Token
-      // Supports both Access Token (handshake.auth) and long-lived Refresh Token (HttpOnly cookie)
-      let decoded = null;
-      try {
-        decoded = jwt.verify(token, process.env.JWT_SECRET || '');
-      } catch (err1) {
-        try {
-          decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET || '');
-        } catch (err2) {
-          return next(new Error('Authentication error: Invalid credentials'));
-        }
+      const blacklisted = await redisClient.get(`blacklist:${token}`).catch(() => null);
+      if (blacklisted) {
+        return next(new Error('Authentication error: Token revoked'));
       }
 
-      // 4. Validate User in DB
-      const user = await User.findById(decoded.id).select('_id name avatar role isDeleted');
+      // 2. Verify strictly against JWT_SECRET (never accept long-lived refresh tokens here)
+      const decoded = jwt.verify(token, process.env.JWT_SECRET || '');
+
+      // 3. Validate User & Ban Status in DB + Redis
+      const user = await User.findById(decoded.id).select('_id name avatar role isBanned isDeleted');
 
       if (!user || user.isDeleted) {
         return next(new Error('Authentication error: User not found or deactivated'));
       }
 
-      if (user.role === 'banned') {
+      const redisBanned = await redisClient.get(`banned:${user._id}`).catch(() => null);
+      if (user.role === 'banned' || user.isBanned || redisBanned) {
         return next(new Error('Authentication error: Account banned'));
       }
 
-      // 5. Attach User Context to Socket
+      // 4. Attach User Context to Socket
       socket.user = user;
       socket.userId = user._id.toString();
 
@@ -84,6 +89,7 @@ module.exports = (io) => {
   // =================================================================
   io.on('connection', async (socket) => {
     const userId = socket.userId;
+    const allowSocketEvent = createSocketRateLimiter();
 
     // Attach mediasoup/WebRTC call signaling
     handleCallSockets(io, socket);
@@ -239,9 +245,26 @@ module.exports = (io) => {
     // ===========================
 
     socket.on('call:start', async ({ toUserId, roomId } = {}) => {
+      if (!allowSocketEvent('call:start', 10, 60000)) return;
       if (!toUserId || !roomId || !mongoose.Types.ObjectId.isValid(String(toUserId))) return;
       const targetId = String(toUserId);
-      const cleanRoom = String(roomId);
+      const cleanRoom = String(roomId).trim();
+
+      // Prevent hijacking an existing call room owned by other users
+      const existingParticipants = callRoomParticipants.get(cleanRoom);
+      if (existingParticipants && !existingParticipants.has(userId)) {
+        socket.emit('room:error', { message: 'Cannot hijack an active call room' });
+        return;
+      }
+      const foreignDbCall = await ActiveCall.exists({
+        roomId: cleanRoom,
+        host: { $ne: userId },
+        participants: { $ne: userId },
+      });
+      if (foreignDbCall) {
+        socket.emit('room:error', { message: 'Unauthorized call room ID' });
+        return;
+      }
 
       // Record authorized participants on server
       callRoomParticipants.set(cleanRoom, new Set([userId, targetId]));
@@ -258,10 +281,17 @@ module.exports = (io) => {
       });
     });
 
-    socket.on('call:signal', ({ to, signal } = {}) => {
+    socket.on('call:signal', async ({ to, signal, roomId } = {}) => {
       if (!to || !signal) return;
-      // Forward verified sender socket id only when target shares a room or is valid socket
-      io.to(String(to)).emit('call:signal', { signal, from: socket.id });
+      const targetSocketId = String(to);
+      // Verify target socket shares an authorized call room with sender
+      const targetSocket = io.sockets.sockets.get(targetSocketId);
+      if (!targetSocket) return;
+      const sharedRoom = roomId
+        ? (socket.rooms.has(String(roomId)) && targetSocket.rooms.has(String(roomId)))
+        : Array.from(socket.rooms).some((r) => r !== socket.id && r !== userId && targetSocket.rooms.has(r));
+      if (!sharedRoom) return;
+      io.to(targetSocketId).emit('call:signal', { signal, from: socket.id });
     });
 
     socket.on('call:rejected', ({ roomId } = {}) => {
@@ -269,6 +299,7 @@ module.exports = (io) => {
       const cleanRoom = String(roomId);
       if (socket.rooms.has(cleanRoom) || callRoomParticipants.get(cleanRoom)?.has(userId)) {
         io.to(cleanRoom).emit('call:rejected');
+        callRoomParticipants.delete(cleanRoom);
       }
     });
 
@@ -285,10 +316,17 @@ module.exports = (io) => {
     // SOCIALVERSE LIVE AUDIO SPACES EVENTS
     // ===========================
     socket.on('space:join', async ({ spaceId } = {}) => {
-      if (!spaceId || !mongoose.Types.ObjectId.isValid(String(spaceId))) return;
-      const room = `space_${spaceId}`;
-      socket.join(room);
-      io.to(room).emit('space:user-joined', { spaceId, user: socket.user });
+      try {
+        if (!spaceId || !mongoose.Types.ObjectId.isValid(String(spaceId))) return;
+        const activeSpace = await Space.exists({ _id: spaceId, isActive: { $ne: false } });
+        if (!activeSpace) {
+          socket.emit('room:error', { message: 'Audio space is inactive or unavailable' });
+          return;
+        }
+        const room = `space_${spaceId}`;
+        socket.join(room);
+        io.to(room).emit('space:user-joined', { spaceId, user: socket.user });
+      } catch (_) {}
     });
 
     socket.on('space:leave', ({ spaceId } = {}) => {
@@ -299,6 +337,7 @@ module.exports = (io) => {
     });
 
     socket.on('space:raise-hand', ({ spaceId } = {}) => {
+      if (!allowSocketEvent('space:raise-hand', 5, 30000)) return;
       if (!spaceId) return;
       const room = `space_${spaceId}`;
       if (!socket.rooms.has(room)) return;
@@ -321,7 +360,8 @@ module.exports = (io) => {
       if (!spaceId) return;
       const room = `space_${spaceId}`;
       if (!socket.rooms.has(room)) return;
-      socket.to(room).emit('space:speaking', { spaceId, userId, audioLevel });
+      const safeLevel = Math.max(0, Math.min(100, Number(audioLevel) || 0));
+      socket.to(room).emit('space:speaking', { spaceId, userId, audioLevel: safeLevel });
     });
 
     // ===========================
@@ -361,16 +401,24 @@ module.exports = (io) => {
     });
 
     socket.on('live:comment', (payload = {}) => {
+      if (!allowSocketEvent('live:comment', 15, 10000)) return;
       if (!payload.roomId || !socket.rooms.has(String(payload.roomId))) return;
+      const text = String(payload.text || payload.message || payload.content || '').trim().slice(0, 300);
+      if (!text) return;
       io.to(String(payload.roomId)).emit('live:comment', {
-        ...payload,
+        roomId: String(payload.roomId),
+        text,
+        message: text,
+        createdAt: new Date().toISOString(),
         user: { _id: userId, name: socket.user.name, avatar: socket.user.avatar }
       });
     });
 
     socket.on('live:reaction', (payload = {}) => {
+      if (!allowSocketEvent('live:reaction', 20, 10000)) return;
       if (!payload.roomId || !socket.rooms.has(String(payload.roomId))) return;
-      io.to(String(payload.roomId)).emit('live:reaction', { ...payload, userId });
+      const emoji = String(payload.emoji || '❤️').slice(0, 8);
+      io.to(String(payload.roomId)).emit('live:reaction', { roomId: String(payload.roomId), emoji, userId });
     });
 
     // ===========================
@@ -454,11 +502,14 @@ module.exports = (io) => {
     socket.on('disconnect', () => {
       // Clean up user from activeOnlineUsers registry
       const userSockets = activeOnlineUsers.get(userId);
+      let stillOnlineElsewhere = false;
       if (userSockets) {
         userSockets.delete(socket.id);
         if (userSockets.size === 0) {
           activeOnlineUsers.delete(userId);
           io.emit('user:offline', userId);
+        } else {
+          stillOnlineElsewhere = true;
         }
       }
 
@@ -474,22 +525,29 @@ module.exports = (io) => {
         }
       }
 
-      // Start grace-period cleanup instead of destroying immediately
+      // Only schedule ActiveCall destruction if this user has no other open tabs/sockets
+      if (stillOnlineElsewhere) {
+        return;
+      }
+
       const timeoutId = setTimeout(async () => {
         try {
+          if (activeOnlineUsers.has(userId)) {
+            disconnectTimeouts.delete(userId);
+            return;
+          }
           const calls = await ActiveCall.find({ host: userId });
 
           if (calls.length > 0) {
-            // Notify participants that the room is closed
             calls.forEach((call) => {
               if (call.roomId) {
                 io.to(call.roomId).emit('call:ended', {
                   reason: 'host_disconnected'
                 });
+                callRoomParticipants.delete(call.roomId);
               }
             });
 
-            // Remove active call records after notifying clients
             await ActiveCall.deleteMany({ host: userId });
 
             console.log(`[WebRTC] Host ${userId} dropped. Room destroyed after grace period.`);
@@ -498,9 +556,8 @@ module.exports = (io) => {
           console.error('Error cleaning up WebRTC call:', err);
         }
 
-        // Cleanup timeout registry
         disconnectTimeouts.delete(userId);
-      }, 15000); // 15 seconds grace period
+      }, 15000);
 
       disconnectTimeouts.set(userId, timeoutId);
     });

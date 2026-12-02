@@ -193,6 +193,12 @@ const userSchema = new mongoose.Schema(
     },
     refreshToken: { type: String, select: false },
     refreshTokens: { type: [String], default: [], select: false },
+    previousRefreshTokens: {
+      type: [{ hash: String, expiresAt: Date }],
+      default: [],
+      select: false,
+    },
+    registrationIp: { type: String, select: false },
     tempOtp: { type: String, select: false },
     resetOtp: { type: String, select: false },
     resetOtpExpires: { type: Date, select: false },

@@ -12,8 +12,12 @@ const crypto = require('crypto');
 const isProd = process.env.NODE_ENV === 'production';
 
 if (!isProd) {
-  if (!process.env.JWT_SECRET) process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
+  if (!process.env.JWT_SECRET) {
+    console.warn('⚠️ DEV NOTICE: JWT_SECRET missing; generating ephemeral dev secret (sessions will reset on restart).');
+    process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
+  }
   if (!process.env.JWT_REFRESH_SECRET && !process.env.REFRESH_SECRET) {
+    console.warn('⚠️ DEV NOTICE: JWT_REFRESH_SECRET missing; generating ephemeral dev secret.');
     process.env.JWT_REFRESH_SECRET = crypto.randomBytes(32).toString('hex');
   }
 }
@@ -29,7 +33,7 @@ const config = {
   JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || process.env.REFRESH_SECRET || '',
 
   REDIS_URL: process.env.REDIS_URL || '',
-  ALLOWED_ORIGINS: csvToArray(process.env.ALLOWED_ORIGINS, ['http://localhost:5173', 'https://*.vercel.app']),
+  ALLOWED_ORIGINS: csvToArray(process.env.ALLOWED_ORIGINS, ['http://localhost:5173', 'https://ultimate-social-app.vercel.app']),
 
   CLOUDINARY: {
     CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME || '',

@@ -5,6 +5,9 @@ let publicKey = process.env.VAPID_PUBLIC_KEY;
 let privateKey = process.env.VAPID_PRIVATE_KEY;
 
 if (!publicKey || !privateKey) {
+  if (process.env.NODE_ENV === 'production') {
+    console.warn('⚠️ VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY missing in production. Set persistent VAPID keys in env so push subscriptions survive restarts.');
+  }
   try {
     const generated = webpush.generateVAPIDKeys();
     publicKey = generated.publicKey;

@@ -40,8 +40,8 @@ exports.setPin = async (req, res) => {
     const { pin, oldPin } = req.body;
     const user = await User.findById(req.user._id).select('+walletPin');
 
-    if (!pin || pin.length !== 6 || isNaN(pin)) {
-      return fail(res, 'PIN must be exactly 6 digits');
+    if (!/^\d{6}$/.test(String(pin || ''))) {
+      return fail(res, 'PIN must be exactly 6 numeric digits');
     }
 
     // Verify old PIN if it exists to prevent unauthorized overwrite
@@ -133,9 +133,12 @@ exports.tip = async (req, res) => {
     const to = req.body.to || req.body.recipientId || req.body.targetUserId;
     const pin = req.body.pin || req.body.newPin;
     const idempotencyKey = req.body.idempotencyKey;
-    const numAmount = Math.abs(Number(req.body.amount));
+    const rawAmount = Number(req.body.amount);
+    const numAmount = Math.floor(rawAmount);
 
-    if (!numAmount || numAmount < 1) return fail(res, 'Invalid amount (min 1 coin)');
+    if (!Number.isFinite(rawAmount) || !Number.isInteger(rawAmount) || numAmount < 1) {
+      return fail(res, 'Tip amount must be a whole integer of at least 1 coin');
+    }
 
     // 1. Fetch Sender & Verify PIN (Read Operation)
     const sender = await User.findById(req.user._id).select('+walletPin wallet');
@@ -148,7 +151,7 @@ exports.tip = async (req, res) => {
     if (sender.wallet.balance < numAmount) return fail(res, 'Insufficient balance');
 
     // 2. Resolve Recipient
-    if (!to) return fail(res, 'Recipient ID is required', 400);
+    if (!to || !mongoose.Types.ObjectId.isValid(String(to))) return fail(res, 'Valid Recipient ID is required', 400);
     const recipient = await User.findById(to);
     if (!recipient) return fail(res, 'User not found', 404);
     if (sender._id.equals(recipient._id)) return fail(res, 'Cannot tip yourself');
@@ -162,18 +165,11 @@ exports.tip = async (req, res) => {
     }
     const sessionOpts = session ? { session } : {};
 
-    const safeIdempotencyKey = idempotencyKey || `tip:${sender._id}:${Date.now()}`;
+    // Scope idempotency keys strictly per sender so one user's key can never block another user
+    const rawKey = idempotencyKey ? String(idempotencyKey).trim() : String(Date.now());
+    const safeIdempotencyKey = `tip:${sender._id}:${rawKey}`;
 
-    // 4. Log Transaction FIRST (Idempotency Guard)
-    await Transaction.create([{
-      user: sender._id,
-      type: 'debit',
-      amount: numAmount,
-      description: `Tip to ${recipient.name}`,
-      idempotencyKey: safeIdempotencyKey
-    }], sessionOpts);
-
-    // 5. Deduct from Sender (Atomic decrement with balance guard)
+    // 4. Deduct from Sender FIRST (Atomic decrement with balance guard)
     const updatedSender = await User.findOneAndUpdate(
       { _id: sender._id, "wallet.balance": { $gte: numAmount } },
       { $inc: { "wallet.balance": -numAmount, "wallet.totalSent": numAmount } },
@@ -181,24 +177,44 @@ exports.tip = async (req, res) => {
     );
 
     if (!updatedSender) {
-        throw new Error("Balance check failed during atomic update");
+      throw new Error("Balance check failed during atomic update");
     }
 
-    // 6. Add to Recipient
-    await User.findByIdAndUpdate(
-      recipient._id,
-      { $inc: { "wallet.balance": numAmount, "wallet.totalReceived": numAmount } },
-      sessionOpts
-    );
+    try {
+      // 5. Log Debit Transaction (Idempotency Guard)
+      await Transaction.create([{
+        user: sender._id,
+        type: 'debit',
+        amount: numAmount,
+        description: `Tip to ${recipient.name}`,
+        idempotencyKey: safeIdempotencyKey
+      }], sessionOpts);
 
-    // 7. Log Recipient Credit Side
-    await Transaction.create([{
-      user: recipient._id,
-      type: 'credit',
-      amount: numAmount,
-      description: `Tip from ${sender.name}`,
-      idempotencyKey: `${safeIdempotencyKey}:credit`
-    }], sessionOpts);
+      // 6. Add to Recipient
+      await User.findByIdAndUpdate(
+        recipient._id,
+        { $inc: { "wallet.balance": numAmount, "wallet.totalReceived": numAmount } },
+        sessionOpts
+      );
+
+      // 7. Log Recipient Credit Side
+      await Transaction.create([{
+        user: recipient._id,
+        type: 'credit',
+        amount: numAmount,
+        description: `Tip from ${sender.name}`,
+        idempotencyKey: `${safeIdempotencyKey}:credit`
+      }], sessionOpts);
+    } catch (innerErr) {
+      // If running without replica-set transactions, compensate sender deduction before rethrowing
+      if (!session) {
+        await User.findByIdAndUpdate(
+          sender._id,
+          { $inc: { "wallet.balance": numAmount, "wallet.totalSent": -numAmount } }
+        ).catch(() => {});
+      }
+      throw innerErr;
+    }
 
     // 8. Commit if session is active
     if (session) {

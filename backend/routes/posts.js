@@ -170,7 +170,7 @@ router.get(
 
 router.post(
   '/:id/view',
-  optionalAuth,
+  protect,
   viewPost
 );
 

@@ -37,9 +37,14 @@ export default function CallRoom() {
   const [isScreenSharing, setIsScreenSharing] = useState(false);
 
   useEffect(() => {
-    if (initialized.current) return;
+    initialized.current = false;
+  }, [roomId]);
+
+  useEffect(() => {
+    if (initialized.current) return undefined;
     initialized.current = true;
 
+    let active = true;
     const initCall = async () => {
       try {
         let iceServers = FALLBACK_ICE;
@@ -56,6 +61,11 @@ export default function CallRoom() {
           video: true,
           audio: true,
         });
+
+        if (!active) {
+          localStream.getTracks().forEach((t) => t.stop());
+          return;
+        }
 
         setStream(localStream);
         streamRef.current = localStream;
@@ -76,12 +86,16 @@ export default function CallRoom() {
 
         socket.on('call:rejected', () => {
           add('Call rejected or busy', { type: 'error' });
-          cleanupAndLeave();
+          if (peerRef.current) peerRef.current.destroy();
+          streamRef.current?.getTracks().forEach((t) => t.stop());
+          navigate('/chat');
         });
 
         socket.on('call:ended', () => {
           add('Call ended', { type: 'info' });
-          cleanupAndLeave();
+          if (peerRef.current) peerRef.current.destroy();
+          streamRef.current?.getTracks().forEach((t) => t.stop());
+          navigate('/chat');
         });
       } catch (err) {
         console.error('Media Error:', err);
@@ -93,6 +107,7 @@ export default function CallRoom() {
     initCall();
 
     return () => {
+      active = false;
       socket.off('user-joined');
       socket.off('call:signal');
       socket.off('call:rejected');

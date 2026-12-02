@@ -183,19 +183,20 @@ const PostCard = forwardRef(({ post }, ref) => {
     return () => window.removeEventListener('post:video-play', onOtherVideoPlay);
   }, [cleanPostId]);
 
-  // View Counter Effect (Deduplicated per session & throttled to viewport visibility)
+  // View Counter Effect (Deduplicated strictly by cleanPostId per session & skipped for non-ObjectIds)
   useEffect(() => {
-    if (!post?._id || String(cleanPostId).startsWith('post_showcase_') || viewedPostsSession.has(post._id)) return;
+    const isRealId = Boolean(cleanPostId && /^[a-f0-9]{24}$/i.test(String(cleanPostId)));
+    if (!isRealId || viewedPostsSession.has(cleanPostId)) return undefined;
     const el = internalCardRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
 
     let timer = null;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !viewedPostsSession.has(post._id)) {
+        if (entry.isIntersecting && !viewedPostsSession.has(cleanPostId)) {
           timer = setTimeout(() => {
-            if (!viewedPostsSession.has(post._id)) {
-              viewedPostsSession.add(post._id);
+            if (!viewedPostsSession.has(cleanPostId)) {
+              viewedPostsSession.add(cleanPostId);
               API.post(`/posts/${cleanPostId}/view`).catch(() => {});
             }
           }, 800);
@@ -212,7 +213,7 @@ const PostCard = forwardRef(({ post }, ref) => {
       if (timer) clearTimeout(timer);
       observer.disconnect();
     };
-  }, [post?._id, cleanPostId]);
+  }, [cleanPostId]);
 
 
 
@@ -266,6 +267,8 @@ const PostCard = forwardRef(({ post }, ref) => {
       if (window.navigator?.vibrate) window.navigator.vibrate(50);
     }
 
+    if (!/^[a-f0-9]{24}$/i.test(String(cleanPostId || ''))) return;
+
     try {
       await API.put(`/posts/like/${cleanPostId}`);
     } catch {
@@ -289,6 +292,7 @@ const PostCard = forwardRef(({ post }, ref) => {
     playCyberClick();
     const prev = isSaved;
     setIsSaved(!prev);
+    if (!/^[a-f0-9]{24}$/i.test(String(cleanPostId || ''))) return;
 
     try {
       const res = await API.post(`/posts/${cleanPostId}/bookmark`);
@@ -306,6 +310,7 @@ const PostCard = forwardRef(({ post }, ref) => {
 
   const handleRemindDrop = async (e) => {
     e?.stopPropagation();
+    if (!/^[a-f0-9]{24}$/i.test(String(cleanPostId || ''))) return;
     try {
       const res = await API.post(`/posts/${cleanPostId}/remind`);
       const reminded = Boolean(res.data?.reminded ?? !isReminded);

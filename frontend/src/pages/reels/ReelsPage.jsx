@@ -723,24 +723,32 @@ export default function ReelsPage() {
     }
   };
 
+  const handleScrollRef = useRef(null);
+  handleScrollRef.current = handleScroll;
+
   useEffect(() => {
     const el = containerRef.current;
-    if (el) el.addEventListener("scroll", handleScroll, { passive: true });
-    return () => el && el.removeEventListener("scroll", handleScroll);
-  }, [activeIndex, reels.length]);
+    const onScroll = (ev) => handleScrollRef.current?.(ev);
+    if (el) el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el && el.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Arrow Key Navigation with Infinite Loop
+  const navStateRef = useRef({ activeIndex, reels });
+  navStateRef.current = { activeIndex, reels };
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (!containerRef.current) return;
+      const { activeIndex: curIdx, reels: curReels } = navStateRef.current;
       const h = containerRef.current.clientHeight;
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        if (activeIndex < reels.length - 1) {
-          containerRef.current.scrollTo({ top: (activeIndex + 1) * h, behavior: "smooth" });
+        if (curIdx < curReels.length - 1) {
+          containerRef.current.scrollTo({ top: (curIdx + 1) * h, behavior: "smooth" });
         } else {
           const loopIdx = (loopCountRef.current = (loopCountRef.current || 0) + 1);
-          const base = initialReelsRef.current.length > 0 ? initialReelsRef.current : (reels.length > 0 ? reels.slice(0, 8) : DEMO_REELS);
+          const base = initialReelsRef.current.length > 0 ? initialReelsRef.current : (curReels.length > 0 ? curReels.slice(0, 8) : DEMO_REELS);
           const looped = base.map((r, i) => {
             const cleanId = String(r._id).split('_loop_')[0];
             return {
@@ -751,20 +759,20 @@ export default function ReelsPage() {
           setReels((prev) => [...prev, ...looped]);
           setTimeout(() => {
             if (containerRef.current) {
-              containerRef.current.scrollTo({ top: (activeIndex + 1) * h, behavior: "smooth" });
+              containerRef.current.scrollTo({ top: (curIdx + 1) * h, behavior: "smooth" });
             }
           }, 50);
         }
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        if (activeIndex > 0) {
-          containerRef.current.scrollTo({ top: (activeIndex - 1) * h, behavior: "smooth" });
+        if (curIdx > 0) {
+          containerRef.current.scrollTo({ top: (curIdx - 1) * h, behavior: "smooth" });
         }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeIndex, reels.length]);
+  }, []);
 
   const handleToggleLikeReel = async (reelId) => {
     try {

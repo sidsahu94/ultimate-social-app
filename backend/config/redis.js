@@ -2,6 +2,17 @@ const { createClient } = require('redis');
 
 let redisClient = null;
 
+let lastLogAt = 0;
+
+const formatRedisError = (err) => {
+  if (!err) return 'Unknown error';
+  if (err.message) return err.message;
+  if (Array.isArray(err.errors) && err.errors.length > 0) {
+    return err.errors.map((e) => e?.message || e?.code || String(e)).join('; ');
+  }
+  return err.code || String(err);
+};
+
 async function connectRedis() {
   if (!process.env.REDIS_URL) {
     return;
@@ -10,29 +21,22 @@ async function connectRedis() {
     redisClient = createClient({
       url: process.env.REDIS_URL,
       socket: {
-        reconnectStrategy: (retries) => {
-          if (retries > 3) {
-            console.warn('Redis reconnection retries exhausted; continuing without token blacklist.');
-            return false;
-          }
-          return Math.min(retries * 500, 2000);
-        },
+        reconnectStrategy: (retries) => Math.min(retries * 2000, 30000),
       },
     });
 
     redisClient.on('error', (err) => {
-      console.warn('Redis Client Warning:', err.message);
+      const now = Date.now();
+      if (now - lastLogAt > 30000) {
+        lastLogAt = now;
+        console.warn('Redis Client Warning:', formatRedisError(err));
+      }
     });
 
     await redisClient.connect();
-
     console.log('✅ Redis Connected');
-
   } catch (err) {
-    console.warn(
-      '⚠ Redis unavailable. Continuing without blacklist.'
-    );
-
+    console.warn(`⚠ Redis unavailable (${formatRedisError(err)}). Continuing without cache/blacklist.`);
     redisClient = null;
   }
 }

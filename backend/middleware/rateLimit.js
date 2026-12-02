@@ -34,6 +34,18 @@ exports.authLimiter = createLimiter({
   message: 'Too many login attempts',
 });
 
+exports.refreshLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 120,
+  message: 'Too many session refresh requests',
+});
+
+exports.usernameCheckLimiter = createLimiter({
+  windowMs: 60 * 1000,
+  max: 30,
+  message: 'Too many username checks, try again shortly',
+});
+
 exports.chatLimiter = createLimiter({
   windowMs: 60 * 1000,
   max: 60,

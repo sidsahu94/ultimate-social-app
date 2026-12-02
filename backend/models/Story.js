@@ -20,6 +20,6 @@ const StorySchema = new mongoose.Schema({
 
 // --- INDEXES ---
 StorySchema.index({ user: 1 });
-StorySchema.index({ expiresAt: 1 });
+StorySchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 module.exports = mongoose.model('Story', StorySchema);
