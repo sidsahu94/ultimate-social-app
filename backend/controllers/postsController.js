@@ -89,6 +89,7 @@ const redactPaywalledPost = (postDoc, currentUserId) => {
     p.images = [];
     p.videos = [];
     p.mediaUrl = null;
+    p.content = p.teaserText || '⏳ Upcoming Creator Drop — Set a reminder to get notified when it unlocks!';
     p.isDropLocked = true;
   }
 
@@ -103,6 +104,7 @@ const redactPaywalledPost = (postDoc, currentUserId) => {
     p.images = [];
     p.videos = [];
     p.mediaUrl = null;
+    p.content = p.teaserText || '🔒 Exclusive Paywalled Content — Unlock to view full post & media.';
     p.isLocked = true;
   } else {
     p.isLocked = false;
@@ -120,15 +122,6 @@ const cheerio = require('cheerio');
 
 const processMentions = require('../utils/processMentions');
 const { addXP } = require('../utils/gamification');
-
-// ---------------------------------------------------
-// ROBUST CLOUDINARY REGEX HELPER
-// ---------------------------------------------------
-const extractPublicId = (url) => {
-    if (!url) return null;
-    const matches = url.match(/\/upload\/(?:v\d+\/)?([^\.]+)/);
-    return matches ? matches[1] : null;
-};
 
 // ---------------------------------------------------
 // SAFE CLOUDINARY UPLOAD
@@ -218,26 +211,37 @@ exports.createPost = async (req, res) => {
           : (typeof collaborators === 'string' && collaborators.trim() ? collaborators.split(',') : []);
         const validPendingCollabs = [...new Set(rawCollabs.map((c) => String(c).trim()).filter((id) => mongoose.Types.ObjectId.isValid(id) && id !== String(req.user._id)))];
 
-        const post = new Post({
-            user: req.user._id,
-            content,
-            images,
-            videos,
-            hashtags,
-            mentions,
-            visibility: ['public', 'followers', 'private'].includes(visibility) ? visibility : 'public',
-            isDraft: isDraft === 'true' || isDraft === true,
-            isPaywalled: isPaywalled === 'true' || isPaywalled === true,
-            unlockPrice: Math.max(0, parseInt(unlockPrice, 10) || 0),
-            unlockedBy: [req.user._id],
-            pendingCollaborators: validPendingCollabs,
-            metadata: {
-              filter: String(filter || '').slice(0, 120),
-              aspectRatio: ['1:1', '4:5', '16:9'].includes(aspectRatio) ? aspectRatio : '1:1',
-              ...(mood ? { mood: String(mood).trim().slice(0, 40) } : {}),
-            },
-            score: 0
-        });
+    const safePrice = isPaywalled === 'true' || isPaywalled === true
+      ? Math.min(Math.max(1, parseInt(unlockPrice, 10) || 10), 10000)
+      : 0;
+
+    if (isDraft === 'true' || isDraft === true) {
+      const draftCount = await Post.countDocuments({ user: req.user._id, isDraft: true });
+      if (draftCount >= 25) {
+        return res.status(400).json({ success: false, message: 'Maximum of 25 drafts reached. Publish or delete older drafts first.' });
+      }
+    }
+
+    const post = new Post({
+      user: req.user._id,
+      content,
+      images,
+      videos,
+      hashtags,
+      mentions,
+      visibility: ['public', 'followers', 'private'].includes(visibility) ? visibility : 'public',
+      isDraft: isDraft === 'true' || isDraft === true,
+      isPaywalled: isPaywalled === 'true' || isPaywalled === true,
+      unlockPrice: safePrice,
+      unlockedBy: [req.user._id],
+      pendingCollaborators: validPendingCollabs,
+      metadata: {
+        filter: String(filter || '').slice(0, 120),
+        aspectRatio: ['1:1', '4:5', '16:9'].includes(aspectRatio) ? aspectRatio : '1:1',
+        ...(mood ? { mood: String(mood).trim().slice(0, 40) } : {}),
+      },
+      score: 0
+    });
 
         await post.save();
         await post.populate('user', 'name avatar username isVerified');
@@ -306,20 +310,35 @@ exports.getFeed = async (req, res) => {
         };
 
         let blockedIds = [];
+        let followingIds = [];
         if (userId) {
-            const activeUserContext = await User.findById(userId)
-                .select('blockedUsers following')
-                .lean();
-            blockedIds = (activeUserContext?.blockedUsers || []).map(id => new mongoose.Types.ObjectId(id));
+            const [activeUserContext, blockers] = await Promise.all([
+                User.findById(userId).select('blockedUsers following').lean(),
+                User.find({ blockedUsers: userId }).select('_id').lean(),
+            ]);
+            followingIds = (activeUserContext?.following || []).map(id => new mongoose.Types.ObjectId(id));
+            blockedIds = [
+                ...(activeUserContext?.blockedUsers || []).map(id => new mongoose.Types.ObjectId(id)),
+                ...(blockers || []).map(b => new mongoose.Types.ObjectId(b._id)),
+            ];
 
             if (req.query.following === 'true') {
-                const followingIds = (activeUserContext?.following || []).map(id => new mongoose.Types.ObjectId(id));
                 match.user = { $in: [...followingIds, new mongoose.Types.ObjectId(userId)] };
-            } else if (blockedIds.length) {
-                match.user = {
-                    $nin: blockedIds
-                };
+                match.visibility = { $in: ['public', 'followers'] };
+            } else {
+                if (blockedIds.length) {
+                    match.user = { $nin: blockedIds };
+                }
+                match.$and.push({
+                    $or: [
+                        { visibility: 'public' },
+                        { user: new mongoose.Types.ObjectId(userId) },
+                        ...(followingIds.length ? [{ visibility: 'followers', user: { $in: followingIds } }] : [])
+                    ]
+                });
             }
+        } else {
+            match.visibility = 'public';
         }
 
         if (cursorDate && cursorId) {
@@ -389,6 +408,7 @@ exports.getFeed = async (req, res) => {
                     $match: {
                         _id: { $nin: existingIds },
                         ...(blockedIds.length ? { user: { $nin: blockedIds } } : {}),
+                        visibility: 'public',
                         isArchived: { $ne: true },
                         isFlagged: { $ne: true },
                         isDraft: { $ne: true },
@@ -528,13 +548,25 @@ exports.getPostsByUser = async (req, res) => {
 exports.searchPosts = async (req, res) => {
     try {
         const q = (req.query.q || '').trim();
-        const limit = parseInt(req.query.limit) || 20;
+        const limit = Math.min(parseInt(req.query.limit, 10) || 20, 50);
         const { cursorDate, cursorId } = req.query;
 
         if (!q) return res.json({ success: true, data: [] });
 
         const safeQ = escapeRegex(q);
         const regex = new RegExp(safeQ, 'i');
+
+        let blockedIds = [];
+        if (req.user) {
+            const [me, blockers] = await Promise.all([
+                User.findById(req.user._id).select('blockedUsers').lean(),
+                User.find({ blockedUsers: req.user._id }).select('_id').lean(),
+            ]);
+            blockedIds = [
+                ...(me?.blockedUsers || []).map((id) => new mongoose.Types.ObjectId(id)),
+                ...(blockers || []).map((b) => new mongoose.Types.ObjectId(b._id)),
+            ];
+        }
 
         const query = {
             $and: [
@@ -544,8 +576,12 @@ exports.searchPosts = async (req, res) => {
                         { hashtags: q.replace('#', '').toLowerCase() }
                     ]
                 },
+                { visibility: 'public' },
+                { isArchived: { $ne: true } },
                 { isFlagged: { $ne: true } },
-                { isDraft: { $ne: true } }
+                { isDraft: { $ne: true } },
+                { status: { $ne: 'scheduled' } },
+                ...(blockedIds.length ? [{ user: { $nin: blockedIds } }] : []),
             ]
         };
 
@@ -577,6 +613,36 @@ exports.searchPosts = async (req, res) => {
 
     } catch (err) {
         return res.status(500).json({ success: false, message: 'Error searching posts' });
+    }
+};
+
+exports.batchViewPosts = async (req, res) => {
+    try {
+        const rawIds = Array.isArray(req.body?.postIds) ? req.body.postIds : [];
+        const validIds = [...new Set(rawIds.map(String).filter((id) => mongoose.Types.ObjectId.isValid(id)))].slice(0, 50);
+        if (validIds.length === 0) return res.json({ success: true, counted: 0 });
+
+        const viewerKey = req.user?._id ? String(req.user._id) : String(req.ip || 'anon');
+        let idsToIncrement = validIds;
+        try {
+            const redisClient = require('../config/redis');
+            const freshIds = [];
+            for (const pid of validIds) {
+                const dedupeKey = `view:${pid}:${viewerKey}`;
+                if (!(await redisClient.get(dedupeKey))) {
+                    freshIds.push(pid);
+                    await redisClient.setEx(dedupeKey, '1', 3600).catch(() => {});
+                }
+            }
+            idsToIncrement = freshIds;
+        } catch (_) {}
+
+        if (idsToIncrement.length > 0) {
+            await Post.updateMany({ _id: { $in: idsToIncrement } }, { $inc: { views: 1 } });
+        }
+        return res.json({ success: true, counted: idsToIncrement.length });
+    } catch (err) {
+        return res.status(200).json({ success: false, counted: 0 });
     }
 };
 
@@ -819,11 +885,19 @@ exports.updatePost = async (req, res) => {
       await Post.updateOne({ _id: post._id }, { $set: { createdAt: Date.now() } }, { timestamps: false });
       post.createdAt = new Date();
     }
+    if (!post.isDraft && req.body.content !== undefined) {
+      await processMentions(post.content, req, post._id).catch(() => {});
+    }
     await post.populate('user', 'name username avatar isVerified');
     
     return res.json({ success: true, data: post });
   } catch (err) {
-    return res.status(500).json({ success: false, message: 'Error updating post' });
+    if (req.files?.length) {
+      for (const f of req.files) {
+        try { if (f.path && fs.existsSync(f.path)) fs.unlinkSync(f.path); } catch (_) {}
+      }
+    }
+    return res.status(err.statusCode || 500).json({ success: false, message: 'Error updating post' });
   }
 };
 
@@ -951,7 +1025,14 @@ exports.schedulePost = async (req, res) => {
     if (!scheduledAt) return res.status(400).json({ success: false, message: 'scheduledAt is required' });
 
     const when = new Date(scheduledAt);
-    if (when.getTime() <= Date.now()) return res.status(400).json({ success: false, message: 'Future time required' });
+    if (Number.isNaN(when.getTime()) || when.getTime() <= Date.now()) {
+      return res.status(400).json({ success: false, message: 'Future time required' });
+    }
+
+    const scheduledCount = await Post.countDocuments({ user: req.user._id, status: 'scheduled' });
+    if (scheduledCount >= 25) {
+      return res.status(400).json({ success: false, message: 'Maximum of 25 scheduled posts allowed' });
+    }
 
     const images = [];
     const videos = [];
@@ -975,6 +1056,7 @@ exports.schedulePost = async (req, res) => {
       scheduledAt: when,
       status: 'scheduled',
       isDraft: false,
+      isPaywalled: false,
       isDrop: isDrop === 'true' || isDrop === true,
       teaserText: String(teaserText || '').slice(0, 280),
     });
@@ -982,6 +1064,11 @@ exports.schedulePost = async (req, res) => {
     await post.save();
     return res.status(201).json({ success: true, data: post });
   } catch (err) {
+    if (req.files?.length) {
+      for (const f of req.files) {
+        try { if (f.path && fs.existsSync(f.path)) fs.unlinkSync(f.path); } catch (_) {}
+      }
+    }
     return res.status(err.statusCode || 500).json({ success: false, message: err.message || 'Error scheduling post' });
   }
 };
@@ -1073,22 +1160,33 @@ exports.reactPost = async (req, res) => {
 
 exports.unfurlLink = async (req, res) => {
   try {
-    const { url } = req.body;
-    if (!url || typeof url !== 'string') return res.status(400).json({ message: 'Valid URL required' });
+    const rawUrl = req.body?.url;
+    if (!rawUrl || typeof rawUrl !== 'string') return res.status(400).json({ message: 'Valid URL required' });
+
+    let normalizedUrl;
+    try {
+      normalizedUrl = new URL(rawUrl.trim()).toString();
+    } catch (_) {
+      return res.status(400).json({ message: 'Valid URL required' });
+    }
 
     const redisClient = require('../config/redis');
     try {
-      const redisCached = await redisClient.get(`unfurl:${url}`);
+      const redisCached = await redisClient.get(`unfurl:${normalizedUrl}`);
       if (redisCached) return res.json(JSON.parse(redisCached));
     } catch (_) {}
 
-    // Serve cached metadata to avoid server fetch amplification
-    const cached = unfurlCache.get(url);
-    if (cached && cached.expiresAt > Date.now()) {
+    // Sweep expired entries and serve cached metadata to avoid fetch amplification
+    const nowMs = Date.now();
+    for (const [k, entry] of unfurlCache.entries()) {
+      if (!entry || entry.expiresAt <= nowMs) unfurlCache.delete(k);
+    }
+    const cached = unfurlCache.get(normalizedUrl);
+    if (cached && cached.expiresAt > nowMs) {
       return res.json(cached.meta);
     }
 
-    let currentUrl = url;
+    let currentUrl = normalizedUrl;
     let responseData = null;
 
     // Validate DNS & private IP before every redirect hop (blocks redirect-to-metadata & DNS rebinding)
@@ -1124,7 +1222,7 @@ exports.unfurlLink = async (req, res) => {
     }
 
     if (!responseData || typeof responseData !== 'string') {
-      return res.json({ title: '', description: '', image: '', url });
+      return res.json({ title: '', description: '', image: '', url: normalizedUrl });
     }
 
     const $ = cheerio.load(responseData);
@@ -1132,15 +1230,15 @@ exports.unfurlLink = async (req, res) => {
       title: $('meta[property="og:title"]').attr('content') || $('title').text() || '',
       description: $('meta[property="og:description"]').attr('content') || '',
       image: $('meta[property="og:image"]').attr('content') || '',
-      url
+      url: normalizedUrl
     };
 
     if (unfurlCache.size > 500) {
       const oldestKey = unfurlCache.keys().next().value;
       unfurlCache.delete(oldestKey);
     }
-    unfurlCache.set(url, { meta, expiresAt: Date.now() + UNFULL_CACHE_TTL_MS });
-    redisClient.setEx(`unfurl:${url}`, meta, 900).catch(() => {});
+    unfurlCache.set(normalizedUrl, { meta, expiresAt: Date.now() + UNFULL_CACHE_TTL_MS });
+    redisClient.setEx(`unfurl:${normalizedUrl}`, meta, 900).catch(() => {});
 
     return res.json(meta);
   } catch (err) {

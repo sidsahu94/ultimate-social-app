@@ -116,6 +116,9 @@ export default function CreatePostModal({
       if (e.key === 'Escape' && isOpen) {
         onClose();
       }
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && isOpen && !loading) {
+        handleSubmit(false);
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);

@@ -81,21 +81,25 @@ export default function RightSidebar() {
       })
       .catch(() => {});
 
-    // 2. Fetch live suggested users
-    API.get('/follow-suggest/suggest')
-      .then((res) => {
-        const users = res.data?.data || res.data || [];
-        if (Array.isArray(users) && users.length > 0) {
-          setSuggestedUsers(
-            users.slice(0, 3).map(u => ({
-              id: u._id,
-              name: u.name,
-              mutuals: u.bio ? u.bio.slice(0, 24) + '...' : 'Suggested for you',
-              avatar: u.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80'
-            }))
-          );
-        }
-      })
+    // 2. Fetch live suggested users (authenticated only)
+    const token = localStorage.getItem('token');
+    if (token) {
+      API.get('/follow-suggest/suggest')
+        .then((res) => {
+          const users = res.data?.data || res.data || [];
+          if (Array.isArray(users) && users.length > 0) {
+            setSuggestedUsers(
+              users.slice(0, 3).map(u => ({
+                id: u._id,
+                name: u.name,
+                mutuals: u.bio ? u.bio.slice(0, 24) + '...' : 'Suggested for you',
+                avatar: u.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80'
+              }))
+            );
+          }
+        })
+        .catch(() => {});
+    }
     // 3. Fetch nearest upcoming event
     API.get('/apps/events')
       .then((res) => {

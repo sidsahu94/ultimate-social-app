@@ -54,8 +54,8 @@ exports.broadcastAnnouncement = async (req, res) => {
     if (recipients.length > 0) {
       await Notification.insertMany(
         recipients.map((u) => ({
-          recipient: u._id,
-          sender: req.user?._id || u._id,
+          user: u._id,
+          actor: req.user?._id || u._id,
           type: 'system',
           message: cleanMsg,
         })),
@@ -77,15 +77,36 @@ exports.broadcastAnnouncement = async (req, res) => {
   }
 };
 
+const parseCompoundCursor = (cursor) => {
+  if (!cursor) return null;
+  const parts = String(cursor).split('|');
+  const d = new Date(parts[0]);
+  if (Number.isNaN(d.getTime())) return null;
+  const mongoose = require('mongoose');
+  const id = parts[1] && mongoose.Types.ObjectId.isValid(parts[1]) ? new mongoose.Types.ObjectId(parts[1]) : null;
+  return id
+    ? { $or: [{ createdAt: { $lt: d } }, { createdAt: d, _id: { $lt: id } }] }
+    : { createdAt: { $lt: d } };
+};
+
 exports.listUsers = async (req, res) => {
   try {
     const limit = Math.min(parseInt(req.query.limit, 10) || 50, 100);
-    const cursor = req.query.cursor;
-    const query = {};
+    const { cursor, q, role } = req.query;
+    const andClauses = [];
 
-    if (cursor) {
-      query.createdAt = { $lt: new Date(cursor) };
+    if (q && String(q).trim()) {
+      const escaped = String(q).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(escaped, 'i');
+      andClauses.push({ $or: [{ name: regex }, { username: regex }, { email: regex }] });
     }
+    if (role && ['user', 'admin', 'banned', 'moderator'].includes(String(role))) {
+      andClauses.push({ role: String(role) });
+    }
+    const cursorFilter = parseCompoundCursor(cursor);
+    if (cursorFilter) andClauses.push(cursorFilter);
+
+    const query = andClauses.length ? { $and: andClauses } : {};
 
     const users = await User.find(query)
       .setOptions({ includeDeleted: true })
@@ -94,7 +115,8 @@ exports.listUsers = async (req, res) => {
       .limit(limit)
       .lean();
 
-    const nextCursor = users.length > 0 ? users[users.length - 1].createdAt : null;
+    const last = users.length > 0 ? users[users.length - 1] : null;
+    const nextCursor = last ? `${new Date(last.createdAt).toISOString()}|${last._id}` : null;
 
     res.json({ success: true, data: users, nextCursor });
   } catch (err) {
@@ -122,6 +144,7 @@ exports.banUser = async (req, res) => {
     if (isNowBanned) {
       user.refreshToken = null;
       user.refreshTokens = [];
+      user.previousRefreshTokens = [];
       await redisClient.setEx(`banned:${user._id}`, '1', 900).catch(() => {});
       const io = req.app.get('io') || global.io;
       if (io) {
@@ -164,12 +187,17 @@ exports.deleteUser = async (req, res) => {
 exports.listPosts = async (req, res) => {
   try {
     const limit = Math.min(parseInt(req.query.limit, 10) || 20, 100);
-    const cursor = req.query.cursor;
-    const query = { isDraft: { $ne: true } };
+    const { cursor, q } = req.query;
+    const andClauses = [{ isDraft: { $ne: true } }];
 
-    if (cursor) {
-      query.createdAt = { $lt: new Date(cursor) };
+    if (q && String(q).trim()) {
+      const escaped = String(q).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      andClauses.push({ content: { $regex: new RegExp(escaped, 'i') } });
     }
+    const cursorFilter = parseCompoundCursor(cursor);
+    if (cursorFilter) andClauses.push(cursorFilter);
+
+    const query = andClauses.length === 1 ? andClauses[0] : { $and: andClauses };
 
     const posts = await Post.find(query)
       .populate('user', 'name avatar')
@@ -177,7 +205,8 @@ exports.listPosts = async (req, res) => {
       .limit(limit)
       .lean();
 
-    const nextCursor = posts.length > 0 ? posts[posts.length - 1].createdAt : null;
+    const last = posts.length > 0 ? posts[posts.length - 1] : null;
+    const nextCursor = last ? `${new Date(last.createdAt).toISOString()}|${last._id}` : null;
 
     res.json({ success: true, data: posts, nextCursor });
   } catch (err) {
@@ -247,11 +276,22 @@ exports.handleReport = async (req, res) => {
       await Post.findByIdAndDelete(targetPostId);
       await Comment.deleteMany({ post: targetPostId });
     } else if (action === 'ban_user' && targetUserId) {
+      const targetUser = await User.findById(targetUserId).select('role isFounder email username');
+      if (
+        targetUser &&
+        (targetUser.role === 'admin' ||
+          targetUser.isFounder ||
+          targetUser.email === 'teamuniversal49@gmail.com' ||
+          targetUser.username === 'sidsahu')
+      ) {
+        return res.status(403).json({ message: 'Prohibited: Founder & Admin account cannot be banned.' });
+      }
       await User.findByIdAndUpdate(targetUserId, {
         role: 'banned',
         isBanned: true,
         refreshToken: null,
-        refreshTokens: []
+        refreshTokens: [],
+        previousRefreshTokens: []
       });
       await redisClient.setEx(`banned:${targetUserId}`, '1', 900).catch(() => {});
       const io = req.app.get('io') || global.io;
@@ -294,8 +334,8 @@ exports.toggleVerifyUser = async (req, res) => {
       ? 'Congratulations! Your profile has received Verified Badge status.'
       : 'Your profile verification badge has been updated.';
     await Notification.create({
-      recipient: user._id,
-      sender: req.user._id,
+      user: user._id,
+      actor: req.user._id,
       type: 'system',
       message: verMsg,
       data: { link: `/profile/${user._id}`, isVerified: user.isVerified },
@@ -321,9 +361,10 @@ exports.toggleVerifyUser = async (req, res) => {
 exports.grantCoins = async (req, res) => {
   try {
     const { id } = req.params;
-    const amount = parseInt(req.body.amount, 10);
-    if (!amount || isNaN(amount) || amount <= 0) {
-      return res.status(400).json({ message: 'Valid coin amount required' });
+    const rawAmount = Number(req.body.amount);
+    const amount = Math.floor(rawAmount);
+    if (!Number.isFinite(rawAmount) || !Number.isInteger(rawAmount) || amount <= 0 || amount > 100000) {
+      return res.status(400).json({ message: 'Coin amount must be a whole integer between 1 and 100,000' });
     }
     const user = await User.findById(id);
     if (!user) return res.status(404).json({ message: 'User not found' });
@@ -342,12 +383,21 @@ exports.grantCoins = async (req, res) => {
       idempotencyKey: `grant:${req.user._id}:${user._id}:${Date.now()}:${Math.random().toString(36).slice(2, 6)}`,
     }).catch(() => {});
 
+    const grantMsg = `🪙 Founder Treasury Grant: +${amount} Coins added to your creator wallet!`;
+    await Notification.create({
+      user: user._id,
+      actor: req.user._id,
+      type: 'coin',
+      message: grantMsg,
+      data: { link: '/wallet', amount },
+    }).catch(() => {});
+
     const io = req.app.get('io') || global.io;
     if (io) {
       io.to(String(user._id)).emit('wallet:update', {
         balance: user.wallet.balance,
         delta: amount,
-        message: `🪙 Founder Treasury Grant: +${amount} Coins added to your creator wallet!`
+        message: grantMsg
       });
     }
 

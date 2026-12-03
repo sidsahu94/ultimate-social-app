@@ -32,32 +32,30 @@ export default function SnakeGame({ onClose, onScoreSaved }) {
     return () => { document.body.style.overflow = ''; };
   }, []);
 
-  // Keyboard Controls
+  // Keyboard Controls (checks dirRef.current to prevent rapid multi-key 180-degree self-collision)
   useEffect(() => {
     const handleKey = (e) => {
-      if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
-      
-      // Use current direction from state to prevent 180 turns
-      // We check against the current dir state to prevent reversing
-      switch(e.key) {
-        case 'ArrowUp': 
-          if(dir[0] !== 1) setDir([-1, 0]); 
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
+      const [dy, dx] = dirRef.current;
+      switch (e.key) {
+        case 'ArrowUp':
+          if (dy !== 1) { dirRef.current = [-1, 0]; setDir([-1, 0]); }
           break;
-        case 'ArrowDown': 
-          if(dir[0] !== -1) setDir([1, 0]); 
+        case 'ArrowDown':
+          if (dy !== -1) { dirRef.current = [1, 0]; setDir([1, 0]); }
           break;
-        case 'ArrowLeft': 
-          if(dir[1] !== 1) setDir([0, -1]); 
+        case 'ArrowLeft':
+          if (dx !== 1) { dirRef.current = [0, -1]; setDir([0, -1]); }
           break;
-        case 'ArrowRight': 
-          if(dir[1] !== -1) setDir([0, 1]); 
+        case 'ArrowRight':
+          if (dx !== -1) { dirRef.current = [0, 1]; setDir([0, 1]); }
           break;
         default: break;
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [dir]);
+  }, []);
 
   // Core Game Logic
   const moveSnake = () => {

@@ -19,11 +19,11 @@ try {
 exports.suggest = async (req,res)=>{
   const txt = (req.body.text||'').toLowerCase();
   const tags = new Set();
-  (txt.match(/#\w+/g) || []).forEach(h => {
+  (txt.match(/#[\p{L}\p{N}_]+/gu) || []).forEach(h => {
     const clean = h.slice(1);
     if (!/^\d+$/.test(clean) && !bannedWords.has(clean)) tags.add(clean);
   });
-  const words = txt.replace(/[^\w\s]/g,' ').split(/\s+/).filter(Boolean);
+  const words = txt.replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean);
   const freq = {};
   for (const w of words) {
     if (w.length < 3 || /^\d+$/.test(w)) continue;

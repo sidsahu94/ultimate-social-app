@@ -31,10 +31,22 @@ export default function NewChatModal({ isOpen, onClose, onUserSelect }) {
     return () => clearTimeout(timer);
   }, [query]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
+    <div
+      onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+    >
       <motion.div initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-md rounded-[28px] border border-[rgba(226,232,240,0.16)] bg-[#070B14] p-6 shadow-2xl text-[#F8FAFC]">
         <div className="mb-4 flex items-center justify-between border-b border-[rgba(226,232,240,0.1)] pb-3">
           <h2 className="text-xl font-black text-[#F8FAFC]">New Message</h2>

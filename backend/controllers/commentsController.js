@@ -32,6 +32,26 @@ exports.create = async (req, res) => {
 
     if (!post) return res.status(404).json({ message: "Post or Reel not found" });
 
+    const User = require('../models/User');
+    if (!isReel && (post.isDraft || post.isArchived || post.isFlagged) && String(post.user) !== String(req.user._id)) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+    if (String(post.user) !== String(req.user._id) && req.user.role !== 'admin') {
+      const [author, me] = await Promise.all([
+        User.findById(post.user).select('blockedUsers privateProfile followers').lean(),
+        User.findById(req.user._id).select('blockedUsers').lean(),
+      ]);
+      if (
+        (author?.blockedUsers || []).map(String).includes(String(req.user._id)) ||
+        (me?.blockedUsers || []).map(String).includes(String(post.user))
+      ) {
+        return res.status(403).json({ message: "Cannot comment on this user's post" });
+      }
+      if (!isReel && (post.visibility === 'private' || ((post.visibility === 'followers' || author?.privateProfile) && !(author?.followers || []).map(String).includes(String(req.user._id))))) {
+        return res.status(403).json({ message: "This post is restricted" });
+      }
+    }
+
     let validParent = null;
     if (parentComment && mongoose.Types.ObjectId.isValid(parentComment)) {
       validParent = await Comment.findById(parentComment);

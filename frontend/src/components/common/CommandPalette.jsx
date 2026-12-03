@@ -268,7 +268,11 @@ export default function CommandPalette({ onOpenAdminPortal }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={onKeyDown}
-                placeholder="Type command, destination, or keyword… (Ctrl+K)"
+                placeholder={
+                  typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '')
+                    ? 'Type command, destination, or keyword… (⌘+K)'
+                    : 'Type command, destination, or keyword… (Ctrl+K)'
+                }
                 className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-[#F8FAFC] outline-none placeholder:text-[#CBD5E1]/40"
               />
               <div className="rounded-full border border-[rgba(226,232,240,0.15)] bg-white/[0.04] px-2.5 py-1 text-[11px] font-mono font-semibold tracking-wide text-[#CBD5E1]/70">

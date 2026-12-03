@@ -44,14 +44,20 @@ exports.suggest = async (req, res) => {
       return res.json(cached.data);
     }
 
-    const me = await User.findById(meId).select('following blockedUsers').lean();
+    const [me, blockers] = await Promise.all([
+      User.findById(meId).select('following blockedUsers').lean(),
+      User.find({ blockedUsers: meId }).select('_id').lean(),
+    ]);
     if (!me) return res.json([]);
 
     const following = new Set((me.following || []).map(String));
-    const blocked = new Set((me.blockedUsers || []).map(String));
+    const blocked = new Set([
+      ...(me.blockedUsers || []).map(String),
+      ...(blockers || []).map((b) => String(b._id)),
+    ]);
 
     const popular = await User.aggregate([
-      { $match: { _id: { $ne: meId }, isDeleted: { $ne: true } } },
+      { $match: { _id: { $ne: meId }, isDeleted: { $ne: true }, role: { $ne: 'banned' } } },
       {
         $addFields: {
           followerCount: { $size: { $ifNull: ['$followers', []] } },

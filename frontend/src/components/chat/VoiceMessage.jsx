@@ -23,6 +23,7 @@ export default function VoiceMessage({ src, isMe }) {
   const [showTranscript, setShowTranscript] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [transcriptText, setTranscriptText] = useState('');
+  const [playbackError, setPlaybackError] = useState(false);
 
   const toggleTranscript = (e) => {
     e.stopPropagation();
@@ -35,10 +36,27 @@ export default function VoiceMessage({ src, isMe }) {
         return;
       }
       setTranscribing(true);
-      setTimeout(() => {
-        setTranscriptText('Play audio near microphone or check captions when supported by browser SpeechRecognition.');
+      try {
+        const rec = new SpeechRec();
+        rec.lang = 'en-US';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        rec.onresult = (ev) => {
+          const text = ev?.results?.[0]?.[0]?.transcript || '';
+          setTranscriptText(text || 'No speech detected in audio.');
+          setTranscribing(false);
+        };
+        rec.onerror = () => {
+          setTranscriptText('Browser speech recognition could not capture audio.');
+          setTranscribing(false);
+        };
+        rec.onend = () => setTranscribing(false);
+        rec.start();
+        if (!playing) togglePlay();
+      } catch (_) {
+        setTranscriptText('Speech recognition blocked or unavailable.');
         setTranscribing(false);
-      }, 350);
+      }
     }
   };
 
@@ -113,9 +131,13 @@ export default function VoiceMessage({ src, isMe }) {
       }
       activeVoiceAudio = audio;
       audio.playbackRate = speed;
+      setPlaybackError(false);
       await audio.play();
       setPlaying(true);
-    } catch (_) {}
+    } catch (_) {
+      setPlaying(false);
+      setPlaybackError(true);
+    }
   };
 
   const handleScrub = (e) => {
@@ -168,7 +190,7 @@ export default function VoiceMessage({ src, isMe }) {
             ))}
           </div>
           <div className={`text-[10px] font-mono ${isMe ? 'text-white/75' : 'text-[#CBD5E1]/70'}`}>
-            {formatTime(currentSec)} / {formatTime(durationSec)}
+            {playbackError ? 'Audio unavailable' : `${formatTime(currentSec)} / ${formatTime(durationSec)}`}
           </div>
         </div>
 

@@ -6,9 +6,12 @@ import { FaPhoneAlt, FaPhoneSlash, FaVideo } from 'react-icons/fa';
 import socket from '../../services/socket';
 import UserAvatar from '../ui/UserAvatar';
 
+import { useToast } from '../ui/ToastProvider';
+
 export default function IncomingCallModal() {
   const [incomingCall, setIncomingCall] = useState(null);
   const navigate = useNavigate();
+  const { add: addToast } = useToast();
   const audioContextRef = useRef(null);
   const ringIntervalRef = useRef(null);
   const ringTimeoutRef = useRef(null);
@@ -80,6 +83,7 @@ export default function IncomingCallModal() {
       if (ringTimeoutRef.current) clearTimeout(ringTimeoutRef.current);
       ringTimeoutRef.current = setTimeout(() => {
         stopRingtone();
+        addToast(`Missed call from ${caller.name || 'Someone'}`, { type: 'info' });
         setIncomingCall(null);
       }, 45000);
     };
@@ -99,11 +103,12 @@ export default function IncomingCallModal() {
       socket.off('call:ended', handleCallEnded);
       socket.off('call:rejected', handleCallEnded);
     };
-  }, []);
+  }, [addToast]);
 
   const handleAccept = () => {
     if (!incomingCall?.roomId) return;
     const roomId = incomingCall.roomId;
+    window.dispatchEvent(new CustomEvent('lounge:force_leave'));
     stopRingtone();
     setIncomingCall(null);
     navigate(`/chat/call/${roomId}`);

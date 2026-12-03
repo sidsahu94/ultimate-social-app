@@ -18,6 +18,7 @@ import {
   FaShieldAlt,
   FaFilm,
   FaPalette,
+  FaChartBar,
 } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import Spinner from '../common/Spinner';
@@ -84,8 +85,14 @@ export default function ChatBox({ chatId, onBack }) {
   const [chatData, setChatData] = useState(null);
   const [otherUser, setOtherUser] = useState(null);
   const [isTyping, setIsTyping] = useState(false);
+  const [typingUserName, setTypingUserName] = useState('');
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+
+  const [showPollComposer, setShowPollComposer] = useState(false);
+  const [pollQuestion, setPollQuestion] = useState('');
+  const [pollOptions, setPollOptions] = useState(['', '']);
 
   const [isSecretMode, setIsSecretMode] = useState(false);
   const [ephemeralTimer, setEphemeralTimer] = useState(0); // 0, 10, 60, 3600, 86400
@@ -144,6 +151,7 @@ export default function ChatBox({ chatId, onBack }) {
       setMessages((chat.messages || []).slice());
       setHasMoreMessages((chat.messages || []).length >= 20);
       setPinnedIds(chat.pinnedMessages || []);
+      setSlowModeLeft(Number(chat.slowModeRemainingSeconds || 0));
 
       if (typeof chat.isSecret === 'boolean') setIsSecretMode(chat.isSecret);
       if (typeof chat.ephemeralDuration === 'number') setEphemeralTimer(chat.ephemeralDuration);
@@ -348,9 +356,32 @@ export default function ChatBox({ chatId, onBack }) {
     const onTyping = (data) => {
       if (data.chatId === chatId && data.userId !== myId) {
         setIsTyping(true);
+        if (data.userName || data.name) setTypingUserName(data.userName || data.name);
         window.clearTimeout(typingTimeoutRef.current);
-        typingTimeoutRef.current = window.setTimeout(() => setIsTyping(false), 2500);
+        typingTimeoutRef.current = window.setTimeout(() => {
+          setIsTyping(false);
+          setTypingUserName('');
+        }, 2500);
       }
+    };
+
+    const onMessagesRead = ({ chatId: readChatId, userId }) => {
+      if (String(readChatId) !== String(chatId) || String(userId) === String(myId)) return;
+      setMessages((prev) =>
+        prev.map((m) =>
+          String(m.sender?._id || m.sender) === String(myId)
+            ? {
+                ...m,
+                isRead: true,
+                readBy: Array.isArray(m.readBy)
+                  ? m.readBy.map(String).includes(String(userId))
+                    ? m.readBy
+                    : [...m.readBy, userId]
+                  : [userId],
+              }
+            : m
+        )
+      );
     };
 
     socket.on('receiveMessage', handleMsg);
@@ -359,6 +390,7 @@ export default function ChatBox({ chatId, onBack }) {
     socket.on('chat:pinned', handlePin);
     socket.on('message:reacted', handleReacted);
     socket.on('typing', onTyping);
+    socket.on('messages:read', onMessagesRead);
 
     return () => {
       socket.emit('leaveRoom', { room: chatId });
@@ -368,6 +400,7 @@ export default function ChatBox({ chatId, onBack }) {
       socket.off('chat:pinned', handlePin);
       socket.off('message:reacted', handleReacted);
       socket.off('typing', onTyping);
+      socket.off('messages:read', onMessagesRead);
       window.clearTimeout(typingTimeoutRef.current);
     };
   }, [chatId, myId]);
@@ -535,6 +568,7 @@ export default function ChatBox({ chatId, onBack }) {
       return;
     }
     let activeRoomId = `call_${chatId}_${Date.now()}`;
+    window.dispatchEvent(new CustomEvent('lounge:force_leave'));
     try {
       const res = await API.post('/calls/create', { targetUserId: otherUser._id, roomId: activeRoomId });
       if (res.data?.roomId) activeRoomId = res.data.roomId;
@@ -559,9 +593,43 @@ export default function ChatBox({ chatId, onBack }) {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
+  const handleSendPoll = async (e) => {
+    e?.preventDefault();
+    const cleanQ = pollQuestion.trim();
+    const cleanOpts = pollOptions.map((o) => o.trim()).filter(Boolean);
+    if (!cleanQ || cleanOpts.length < 2) {
+      addToast('Poll requires a question and at least 2 options', { type: 'info' });
+      return;
+    }
+    if (isSending) return;
+    setIsSending(true);
+    try {
+      const res = await API.post(`/chat/${chatId}/message`, {
+        type: 'poll',
+        content: cleanQ,
+        pollOptions: cleanOpts,
+      });
+      const sent = res.data?.data || res.data;
+      if (sent?._id) setMessages((prev) => [...prev, sent]);
+      setShowPollComposer(false);
+      setPollQuestion('');
+      setPollOptions(['', '']);
+      requestAnimationFrame(() => scrollToBottom('smooth'));
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Failed to create poll', { type: 'error' });
+    } finally {
+      setIsSending(false);
+    }
+  };
+
   const sendMessage = async (e) => {
     e?.preventDefault();
-    if (!text.trim() && !file) return;
+    if (editingMsg && !text.trim()) {
+      addToast('Edited message cannot be empty', { type: 'info' });
+      return;
+    }
+    if ((!text.trim() && !file) || isSending) return;
+    setIsSending(true);
 
     if (editingMsg) {
       try {
@@ -573,6 +641,8 @@ export default function ChatBox({ chatId, onBack }) {
         cancelAction();
       } catch (e2) {
         addToast('Edit failed', { type: 'error' });
+      } finally {
+        setIsSending(false);
       }
       return;
     }
@@ -653,6 +723,8 @@ export default function ChatBox({ chatId, onBack }) {
         setSlowModeLeft(Number(err.response.data.retryAfter));
       }
       addToast(err.response?.data?.message || 'Send failed', { type: 'error' });
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -690,7 +762,11 @@ export default function ChatBox({ chatId, onBack }) {
             </h3>
             <div className="h-4">
               {isTyping ? (
-                <span className="text-[10px] font-bold text-[#00F2FE] animate-pulse">Typing…</span>
+                <span className="text-[10px] font-bold text-[#00F2FE] animate-pulse">
+                  {(chatData?.isGroup || chatData?.isGroupChat) && typingUserName
+                    ? `${typingUserName} is typing…`
+                    : 'Typing…'}
+                </span>
               ) : (
                 <span className="text-[10px] text-[#CBD5E1]/60">
                   {(chatData?.isGroup || chatData?.isGroupChat)
@@ -808,7 +884,14 @@ export default function ChatBox({ chatId, onBack }) {
               </button>
             </div>
           )}
-          <button onClick={() => { setShowSearch(false); setSearchResults([]); }} className="rounded-full p-2 text-[#CBD5E1]/60 hover:text-[#10B981]">
+          <button
+            onClick={() => {
+              setShowSearch(false);
+              setSearchResults([]);
+              setSearchQuery('');
+            }}
+            className="rounded-full p-2 text-[#CBD5E1]/60 hover:text-[#10B981]"
+          >
             <FaTimes />
           </button>
         </div>
@@ -847,6 +930,12 @@ export default function ChatBox({ chatId, onBack }) {
                   message={m}
                   isMe={String(m.sender?._id || m.sender) === String(myId)}
                   myId={myId}
+                  searchQuery={searchQuery}
+                  onJumpToMessage={(targetId) => {
+                    const el = document.getElementById(`msg-${targetId}`);
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    else addToast('Original message is in earlier history — scroll up to load', { type: 'info' });
+                  }}
                   onReply={handleReply}
                   onDelete={(id) => setConfirmDeleteMsgId(id)}
                   onEdit={handleEdit}
@@ -883,6 +972,54 @@ export default function ChatBox({ chatId, onBack }) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {showPollComposer && !chatId.startsWith('demo_chat_') && (
+        <form onSubmit={handleSendPoll} className="border-t border-[rgba(226,232,240,0.1)] bg-[#070B14] px-4 py-3">
+          <div className="mx-auto max-w-4xl space-y-2 rounded-2xl border border-[#D4AF37]/30 bg-[#04070D] p-3">
+            <div className="flex items-center justify-between text-xs font-bold text-[#D4AF37]">
+              <span>Create In-Chat Poll</span>
+              <button type="button" onClick={() => setShowPollComposer(false)} className="text-white/60 hover:text-white">
+                <FaTimes />
+              </button>
+            </div>
+            <input
+              value={pollQuestion}
+              onChange={(e) => setPollQuestion(e.target.value)}
+              placeholder="Ask a question..."
+              className="w-full rounded-xl border border-white/15 bg-[#070B14] px-3 py-2 text-xs text-white outline-none focus:border-[#00F2FE]"
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {pollOptions.map((opt, idx) => (
+                <input
+                  key={idx}
+                  value={opt}
+                  onChange={(e) => setPollOptions((prev) => prev.map((v, i) => (i === idx ? e.target.value : v)))}
+                  placeholder={`Option ${idx + 1}`}
+                  className="w-full rounded-xl border border-white/15 bg-[#070B14] px-3 py-1.5 text-xs text-white outline-none focus:border-[#00F2FE]"
+                />
+              ))}
+            </div>
+            <div className="flex items-center justify-between pt-1">
+              {pollOptions.length < 4 ? (
+                <button
+                  type="button"
+                  onClick={() => setPollOptions((prev) => [...prev, ''])}
+                  className="text-[11px] font-semibold text-[#00F2FE] hover:underline"
+                >
+                  + Add Option
+                </button>
+              ) : <span />}
+              <button
+                type="submit"
+                disabled={isSending}
+                className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F59E0B] px-4 py-1.5 text-xs font-bold text-black disabled:opacity-50"
+              >
+                Send Poll
+              </button>
+            </div>
+          </div>
+        </form>
+      )}
 
       <div className="relative border-t border-[rgba(226,232,240,0.1)] bg-[#070B14]/95 p-3.5 backdrop-blur-xl">
         {mentionCandidates.length > 0 && (
@@ -930,16 +1067,39 @@ export default function ChatBox({ chatId, onBack }) {
               className="hidden"
               accept="image/*,video/*"
               onChange={(e) => {
-                setFile(e.target.files?.[0] || null);
+                const picked = e.target.files?.[0] || null;
+                if (picked && picked.size > 25 * 1024 * 1024) {
+                  addToast('Attachment must be 25MB or smaller', { type: 'error' });
+                  e.target.value = '';
+                  return;
+                }
+                setFile(picked);
                 e.target.value = '';
               }}
             />
           </label>
 
+          {!chatId.startsWith('demo_chat_') && (
+            <button
+              type="button"
+              onClick={() => setShowPollComposer((v) => !v)}
+              title="Create Poll"
+              className={`rounded-2xl border px-3 py-2.5 text-xs transition-colors ${
+                showPollComposer
+                  ? 'border-[#D4AF37]/60 bg-[#D4AF37]/15 text-[#D4AF37]'
+                  : 'border-[rgba(226,232,240,0.14)] bg-[#04070D] text-[#D4AF37]/80 hover:border-[#D4AF37]/50'
+              }`}
+            >
+              <FaChartBar />
+            </button>
+          )}
+
           <div className="flex-1">
             {file && (
               <div className="mb-2 flex items-center gap-2 rounded-2xl border border-[rgba(226,232,240,0.14)] bg-[#04070D] px-3 py-2 text-xs">
-                <span className="truncate text-[#F8FAFC]">{file.name}</span>
+                <span className="truncate text-[#F8FAFC]">
+                  {file.name} ({Math.max(1, Math.round(file.size / 1024))} KB)
+                </span>
                 <button
                   type="button"
                   onClick={() => {
@@ -981,7 +1141,7 @@ export default function ChatBox({ chatId, onBack }) {
 
           <button
             type="submit"
-            disabled={slowModeLeft > 0 || ((chatData?.isGroup || chatData?.isGroupChat) && chatData?.announcementsOnly && !amIAdmin)}
+            disabled={isSending || slowModeLeft > 0 || ((chatData?.isGroup || chatData?.isGroupChat) && chatData?.announcementsOnly && !amIAdmin)}
             className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#00F2FE] text-white transition shadow-sapphireGlow hover:scale-[1.04] active:scale-95 disabled:opacity-45"
           >
             <FaPaperPlane />

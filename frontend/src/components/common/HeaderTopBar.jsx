@@ -39,6 +39,17 @@ export default function HeaderTopBar({ onOpenCreate, onOpenAiStudio }) {
   }, [user?._id]);
 
   useEffect(() => {
+    const onRead = () => setUnreadCount(0);
+    const onDec = () => setUnreadCount((c) => Math.max(0, c - 1));
+    window.addEventListener('notificationsRead', onRead);
+    window.addEventListener('notificationDecremented', onDec);
+    return () => {
+      window.removeEventListener('notificationsRead', onRead);
+      window.removeEventListener('notificationDecremented', onDec);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!socket) return undefined;
     const onNotif = () => {
       if (!location.pathname.startsWith('/notifications')) {
@@ -48,6 +59,8 @@ export default function HeaderTopBar({ onOpenCreate, onOpenAiStudio }) {
     socket.on('notification', onNotif);
     return () => socket.off('notification', onNotif);
   }, [socket, location.pathname]);
+
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '');
 
   const handleOpenSearch = () => {
     window.dispatchEvent(new CustomEvent('openCommandPalette'));
@@ -85,7 +98,7 @@ export default function HeaderTopBar({ onOpenCreate, onOpenAiStudio }) {
         </div>
 
         <kbd className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-[#CBD5E1]/70">
-          Ctrl + K
+          {isMac ? '⌘ + K' : 'Ctrl + K'}
         </kbd>
       </div>
 

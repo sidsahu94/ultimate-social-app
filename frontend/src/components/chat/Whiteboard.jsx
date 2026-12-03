@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import socket from '../../services/socket';
-import { FaEraser, FaTimes } from 'react-icons/fa';
+import { FaEraser, FaTimes, FaTrash, FaDownload } from 'react-icons/fa';
 
 export default function Whiteboard({ roomId, onClose }) {
   const canvasRef = useRef(null);
+  const lastPosRef = useRef(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [color, setColor] = useState('#00F2FE');
   const [brushSize, setBrushSize] = useState(5);
@@ -18,22 +19,36 @@ export default function Whiteboard({ roomId, onClose }) {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    const onDrawEvent = ({ x, y, nx, ny, color: remoteColor, size, type }) => {
+    const onDrawEvent = ({ x, y, nx, ny, prevNx, prevNy, color: remoteColor, size, type }) => {
       const px = typeof nx === 'number' ? nx * canvas.width : x;
       const py = typeof ny === 'number' ? ny * canvas.height : y;
-      ctx.lineWidth = size;
-      ctx.strokeStyle = remoteColor;
+      ctx.lineWidth = size || 5;
+      ctx.strokeStyle = remoteColor || '#00F2FE';
       if (type === 'start') {
         ctx.beginPath();
-        ctx.moveTo(px, py);
+        ctx.arc(px, py, (size || 5) / 2, 0, Math.PI * 2);
+        ctx.fillStyle = remoteColor || '#00F2FE';
+        ctx.fill();
       } else if (type === 'move') {
+        const sx = typeof prevNx === 'number' ? prevNx * canvas.width : px;
+        const sy = typeof prevNy === 'number' ? prevNy * canvas.height : py;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
         ctx.lineTo(px, py);
         ctx.stroke();
       }
     };
 
+    const onClearEvent = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    };
+
     socket.on('wb:draw', onDrawEvent);
-    return () => socket.off('wb:draw', onDrawEvent);
+    socket.on('wb:clear', onClearEvent);
+    return () => {
+      socket.off('wb:draw', onDrawEvent);
+      socket.off('wb:clear', onClearEvent);
+    };
   }, []);
 
   const getPos = (e) => {
@@ -52,9 +67,12 @@ export default function Whiteboard({ roomId, onClose }) {
   const startDraw = (e) => {
     setIsDrawing(true);
     const { x, y, nx, ny } = getPos(e);
+    lastPosRef.current = { x, y, nx, ny };
     const ctx = canvasRef.current.getContext('2d');
     ctx.beginPath();
-    ctx.moveTo(x, y);
+    ctx.arc(x, y, brushSize / 2, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
     socket.emit('wb:draw', { roomId, nx, ny, x, y, color, size: brushSize, type: 'start' });
   };
 
@@ -62,15 +80,49 @@ export default function Whiteboard({ roomId, onClose }) {
     if (!isDrawing) return;
     e.preventDefault?.();
     const { x, y, nx, ny } = getPos(e);
+    const prev = lastPosRef.current || { x, y, nx, ny };
     const ctx = canvasRef.current.getContext('2d');
     ctx.lineWidth = brushSize;
     ctx.strokeStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(prev.x, prev.y);
     ctx.lineTo(x, y);
     ctx.stroke();
-    socket.emit('wb:draw', { roomId, nx, ny, x, y, color, size: brushSize, type: 'move' });
+    socket.emit('wb:draw', {
+      roomId,
+      nx,
+      ny,
+      prevNx: prev.nx,
+      prevNy: prev.ny,
+      x,
+      y,
+      color,
+      size: brushSize,
+      type: 'move',
+    });
+    lastPosRef.current = { x, y, nx, ny };
   };
 
-  const endDraw = () => setIsDrawing(false);
+  const endDraw = () => {
+    setIsDrawing(false);
+    lastPosRef.current = null;
+  };
+
+  const handleClear = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    socket.emit('wb:clear', { roomId });
+  };
+
+  const handleDownload = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const link = document.createElement('a');
+    link.download = `whiteboard-${Date.now()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  };
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 backdrop-blur-md">
@@ -88,7 +140,13 @@ export default function Whiteboard({ roomId, onClose }) {
             onChange={(e) => setBrushSize(Number(e.target.value))}
             className="mb-4 mt-8 w-20 -rotate-90 accent-[#00F2FE]"
           />
-          <button onClick={onClose} className="rounded bg-[#052E24]/30 p-2 text-[#FF6B8A] hover:bg-[#052E24]/60 transition">
+          <button onClick={handleClear} title="Clear Board" className="rounded p-2 text-[#CBD5E1] hover:bg-white/10 transition">
+            <FaTrash size={13} />
+          </button>
+          <button onClick={handleDownload} title="Save PNG" className="rounded p-2 text-[#00F2FE] hover:bg-white/10 transition">
+            <FaDownload size={13} />
+          </button>
+          <button onClick={onClose} title="Close Whiteboard" className="rounded bg-[#052E24]/30 p-2 text-[#FF6B8A] hover:bg-[#052E24]/60 transition">
             <FaTimes />
           </button>
         </div>

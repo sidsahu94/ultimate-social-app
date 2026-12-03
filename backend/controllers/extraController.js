@@ -14,9 +14,13 @@ exports.aiAvatar = async (req, res) => {
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'Avatar image file is required' });
     }
+    const oldAvatar = req.user.avatar;
     const up = await cloud.uploads(req.file.path, 'avatars');
     req.user.avatar = up.secure_url;
     await req.user.save();
+    if (oldAvatar && String(oldAvatar).includes('cloudinary')) {
+      cloud.deleteFile(oldAvatar).catch(() => {});
+    }
     return res.json({ url: up.secure_url });
   } catch (err) {
     if (req.file?.path && fs.existsSync(req.file.path)) {
@@ -122,8 +126,8 @@ exports.insights = async (req, res) => {
     const Post = require('../models/Post');
     const userId = req.user?._id;
     const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
-    sevenDaysAgo.setHours(0, 0, 0, 0);
+    sevenDaysAgo.setUTCDate(sevenDaysAgo.getUTCDate() - 6);
+    sevenDaysAgo.setUTCHours(0, 0, 0, 0);
 
     const matchQuery = { createdAt: { $gte: sevenDaysAgo } };
     if (userId) matchQuery.user = userId;
@@ -132,7 +136,7 @@ exports.insights = async (req, res) => {
       { $match: matchQuery },
       {
         $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "UTC" } },
           views: { $sum: { $ifNull: ["$views", 0] } }
         }
       }
@@ -145,9 +149,9 @@ exports.insights = async (req, res) => {
 
     for (let i = 6; i >= 0; i--) {
       const d = new Date();
-      d.setDate(d.getDate() - i);
+      d.setUTCDate(d.getUTCDate() - i);
       const dateKey = d.toISOString().split('T')[0];
-      dates.push(dayNames[d.getDay()]);
+      dates.push(dayNames[d.getUTCDay()]);
       views.push(statsMap.get(dateKey) || 0);
     }
 
@@ -186,27 +190,31 @@ exports.toggleSave = async (req, res) => {
   }
 };
 
-// 🔥 UPDATED: Get saved posts for a user with Pagination
+// Get saved posts for a user (owner or admin only) with Pagination
 exports.getSavedByUser = async (req, res) => {
   try {
     const userId = req.params.id;
-    const page = parseInt(req.query.page || 0);
-    const limit = parseInt(req.query.limit || 12); // Fetch 12 at a time
+    const page = Math.max(0, parseInt(req.query.page || 0, 10) || 0);
+    const limit = Math.min(Math.max(1, parseInt(req.query.limit || 12, 10) || 12), 50);
 
     if (!mongoose.Types.ObjectId.isValid(userId)) return res.status(400).json({ message: 'Invalid user id' });
-    
-    // Slice projection for pagination
+    if (String(req.user._id) !== String(userId) && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Saved bookmarks are private' });
+    }
+
     const record = await Saved.findOne({ user: userId })
       .populate({
         path: 'posts',
         match: req.query.cursor ? { createdAt: { $lt: new Date(req.query.cursor) } } : {},
-        options: { sort: { createdAt: -1 }, limit: limit },
+        options: { sort: { createdAt: -1 } },
         populate: { path: 'user', select: 'name avatar' }
       });
 
-    const validPosts = (record?.posts || []).filter(post => post !== null);
+    const allValid = (record?.posts || []).filter((post) => post !== null);
+    const start = req.query.cursor ? 0 : page * limit;
+    const paginated = allValid.slice(start, start + limit);
 
-    return res.json(validPosts);
+    return res.json(paginated);
   } catch (err) {
     console.error('getSavedByUser err', err);
     return res.status(500).json({ message: 'Server error' });

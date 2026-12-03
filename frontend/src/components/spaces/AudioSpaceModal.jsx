@@ -57,7 +57,7 @@ export default function AudioSpaceModal({ space, isOpen, onClose, onSpaceEnded }
     const handleUserJoined = ({ user }) => {
       if (!user?._id) return;
       setListeners((prev) => {
-        if (prev.some((p) => String(p._id) === String(user._id))) return prev;
+        if (prev.some((p) => String(p._id || p) === String(user._id))) return prev;
         return [...prev, user];
       });
     };

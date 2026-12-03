@@ -34,16 +34,12 @@ export default function PollBubble({ message, isMe }) {
   const totalVotes = options.reduce((acc, opt) => acc + (opt.votes?.length || 0), 0);
 
   const handleVote = async (idx) => {
-    if (voted) return;
-    setVoted(true);
-
     try {
       const res = await API.post(`/chat/message/${message._id}/vote`, { optionIndex: idx });
       const next = res.data?.pollOptions || res.data?.data?.pollOptions || [];
       if (next.length) setOptions(next);
-      add('Vote recorded!', { type: 'success' });
+      add(voted ? 'Vote updated!' : 'Vote recorded!', { type: 'success' });
     } catch (e) {
-      setVoted(false);
       add(e.response?.data?.message || 'Failed to vote', { type: 'error' });
     }
   };
@@ -71,8 +67,7 @@ export default function PollBubble({ message, isMe }) {
                 e.stopPropagation();
                 handleVote(i);
               }}
-              disabled={voted}
-              className={`relative h-9 w-full overflow-hidden rounded-xl border border-[rgba(226,232,240,0.12)] transition-all ${voted ? 'cursor-default' : 'cursor-pointer hover:border-[#00F2FE]/60'} ${
+              className={`relative h-9 w-full overflow-hidden rounded-xl border border-[rgba(226,232,240,0.12)] transition-all cursor-pointer hover:border-[#00F2FE]/60 ${
                 isMe ? 'bg-black/30' : 'bg-[#070B14]'
               }`}
             >

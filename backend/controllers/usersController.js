@@ -53,9 +53,9 @@ exports.getUserById = async (req, res) => {
       user = await User.findById(targetId).select("-password").lean();
     }
     if (!user) {
-      user = await User.findOne({ username: targetId }).select("-password").lean();
+      user = await User.findOne({ username: String(targetId).toLowerCase() }).select("-password").lean();
     }
-    if (!user) {
+    if (!user || user.isDeleted || user.role === 'banned') {
       return res.status(404).json({ success: false, message: "User not found" });
     }
 
@@ -186,11 +186,28 @@ exports.updateProfile = async (req, res) => {
       return res.status(403).json({ success: false, message: 'Forbidden' });
     }
 
+    const sanitizeUrl = (u) => {
+      const s = String(u || '').trim();
+      if (!s) return '';
+      if (/^https?:\/\//i.test(s)) return s.slice(0, 300);
+      if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(s) && !s.includes(':')) return `https://${s}`.slice(0, 300);
+      return null;
+    };
+
     const updates = {};
-    if (req.body.name) updates.name = req.body.name;
-    if (req.body.bio !== undefined) updates.bio = req.body.bio;
-    if (req.body.website !== undefined) updates.website = req.body.website;
-    if (req.body.location !== undefined) updates.location = req.body.location;
+    if (req.body.name !== undefined) {
+      const cleanName = String(req.body.name || '').trim().slice(0, 60);
+      if (cleanName) updates.name = cleanName;
+    }
+    if (req.body.bio !== undefined) updates.bio = String(req.body.bio || '').trim().slice(0, 300);
+    if (req.body.website !== undefined) {
+      const cleanSite = sanitizeUrl(req.body.website);
+      if (cleanSite === null) {
+        return res.status(400).json({ success: false, message: 'Website must be a valid HTTP or HTTPS URL' });
+      }
+      updates.website = cleanSite;
+    }
+    if (req.body.location !== undefined) updates.location = String(req.body.location || '').trim().slice(0, 80);
 
     if (
       req.body['socialLinks[twitter]'] !== undefined ||
@@ -198,11 +215,17 @@ exports.updateProfile = async (req, res) => {
       req.body['socialLinks[linkedin]'] !== undefined
     ) {
       const existingLinks = currentUser.socialLinks?.toObject?.() || currentUser.socialLinks || {};
+      const nextTwitter = req.body['socialLinks[twitter]'] !== undefined ? sanitizeUrl(req.body['socialLinks[twitter]']) : existingLinks.twitter;
+      const nextInsta = req.body['socialLinks[instagram]'] !== undefined ? sanitizeUrl(req.body['socialLinks[instagram]']) : existingLinks.instagram;
+      const nextLinkedin = req.body['socialLinks[linkedin]'] !== undefined ? sanitizeUrl(req.body['socialLinks[linkedin]']) : existingLinks.linkedin;
+      if (nextTwitter === null || nextInsta === null || nextLinkedin === null) {
+        return res.status(400).json({ success: false, message: 'Social links must use HTTP or HTTPS URLs' });
+      }
       updates.socialLinks = {
         ...existingLinks,
-        ...(req.body['socialLinks[twitter]'] !== undefined ? { twitter: req.body['socialLinks[twitter]'] } : {}),
-        ...(req.body['socialLinks[instagram]'] !== undefined ? { instagram: req.body['socialLinks[instagram]'] } : {}),
-        ...(req.body['socialLinks[linkedin]'] !== undefined ? { linkedin: req.body['socialLinks[linkedin]'] } : {}),
+        ...(req.body['socialLinks[twitter]'] !== undefined ? { twitter: nextTwitter } : {}),
+        ...(req.body['socialLinks[instagram]'] !== undefined ? { instagram: nextInsta } : {}),
+        ...(req.body['socialLinks[linkedin]'] !== undefined ? { linkedin: nextLinkedin } : {}),
       };
     }
 
@@ -327,9 +350,15 @@ exports.pinPost = async (req, res) => {
         if (user.pinnedPost && String(user.pinnedPost) === String(postId)) {
             user.pinnedPost = null;
         } else {
-            const ownsPost = await Post.exists({ _id: postId, user: req.user._id });
+            const ownsPost = await Post.exists({
+              _id: postId,
+              user: req.user._id,
+              isDraft: { $ne: true },
+              isArchived: { $ne: true },
+              isFlagged: { $ne: true },
+            });
             if (!ownsPost) {
-                return res.status(403).json({ success: false, message: "Post not found or does not belong to you" });
+                return res.status(403).json({ success: false, message: "Post not found or cannot be pinned" });
             }
             user.pinnedPost = postId;
         }
@@ -377,7 +406,7 @@ exports.changePassword = async (req, res) => {
     res.clearCookie('jwt', {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      sameSite: process.env.NODE_ENV === 'production' ? (process.env.COOKIE_SAMESITE || 'lax') : 'lax',
       path: '/',
     });
 
@@ -394,18 +423,29 @@ exports.followToggle = async (req, res) => {
     const targetId = req.params.id;
     const myId = req.user._id;
 
-    if (targetId === myId.toString()) {
+    if (!mongoose.Types.ObjectId.isValid(String(targetId))) {
+      return res.status(400).json({ message: "Invalid user ID" });
+    }
+    if (String(targetId) === String(myId)) {
       return res.status(400).json({ message: "You cannot follow yourself" });
     }
 
-    const targetUser = await User.findById(targetId);
-    const me = await User.findById(myId);
+    const [targetUser, me] = await Promise.all([
+      User.findById(targetId),
+      User.findById(myId),
+    ]);
 
-    if (!targetUser || !me) {
+    if (!targetUser || !me || targetUser.isDeleted || targetUser.role === 'banned') {
       return res.status(404).json({ message: "User not found" });
     }
 
-    const isFollowing = me.following.includes(targetId);
+    const targetBlockedMe = (targetUser.blockedUsers || []).map(String).includes(String(myId));
+    const iBlockedTarget = (me.blockedUsers || []).map(String).includes(String(targetId));
+    if (targetBlockedMe || iBlockedTarget) {
+      return res.status(403).json({ message: "Action unavailable for blocked user" });
+    }
+
+    const isFollowing = (me.following || []).map(String).includes(String(targetId));
 
     if (isFollowing) {
       await User.findByIdAndUpdate(myId, { $pull: { following: targetId } });
@@ -413,12 +453,15 @@ exports.followToggle = async (req, res) => {
       return res.json({ message: "Unfollowed successfully", isFollowing: false });
     } else {
       if (targetUser.privateProfile) {
-        const existingReq = await FollowRequest.findOne({ from: myId, to: targetId, status: 'pending' });
-        if (existingReq) {
+        const upsertedReq = await FollowRequest.findOneAndUpdate(
+          { from: myId, to: targetId, status: 'pending' },
+          { $setOnInsert: { from: myId, to: targetId, status: 'pending' } },
+          { upsert: true, new: false }
+        );
+        if (upsertedReq) {
           return res.status(400).json({ message: "Follow request already sent" });
         }
-        
-        await FollowRequest.create({ from: myId, to: targetId, status: 'pending' });
+
         await createNotification(req, {
           toUser: targetId,
           type: 'follow_request',
@@ -473,7 +516,7 @@ exports.updateCloseFriends = async (req, res) => {
   try {
     const user = await User.findById(req.user._id);
     const rawIds = Array.isArray(req.body.userIds) ? req.body.userIds : [];
-    const validUniqueIds = [...new Set(rawIds.map(String).filter((id) => mongoose.Types.ObjectId.isValid(id)))];
+    const validUniqueIds = [...new Set(rawIds.map(String).filter((id) => mongoose.Types.ObjectId.isValid(id)))].slice(0, 100);
     user.closeFriends = validUniqueIds;
     await user.save();
 
@@ -487,10 +530,10 @@ exports.updateCloseFriends = async (req, res) => {
 exports.getFollowers = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 0;
-    const limit = parseInt(req.query.limit) || 20;
+    const limit = Math.min(parseInt(req.query.limit) || 20, 50);
 
     const user = await User.findById(req.params.id);
-    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+    if (!user || user.isDeleted || user.role === 'banned') return res.status(404).json({ success: false, message: 'User not found' });
 
     const requesterId = req.user ? String(req.user._id) : null;
     const isOwner = requesterId === String(user._id);
@@ -501,14 +544,19 @@ exports.getFollowers = async (req, res) => {
       return res.status(403).json({ success: false, message: 'This account is private. Follow this user to see their followers.' });
     }
 
+    const me = requesterId ? await User.findById(requesterId).select('blockedUsers').lean() : null;
+    const blockedSet = new Set((me?.blockedUsers || []).map(String));
+
     const total = (user.followers || []).length;
     await user.populate({
       path: 'followers',
+      match: { isDeleted: { $ne: true }, role: { $ne: 'banned' } },
       select: 'name username avatar role isVerified',
       options: { skip: page * limit, limit: limit }
     });
+    const list = (user.followers || []).filter((f) => f && !blockedSet.has(String(f._id)));
 
-    res.json({ success: true, data: user.followers || [], total, hasMore: (page + 1) * limit < total });
+    res.json({ success: true, data: list, total, hasMore: (page + 1) * limit < total });
   } catch (e) {
     res.status(500).json({ success: false, message: 'Error fetching followers' });
   }
@@ -517,10 +565,10 @@ exports.getFollowers = async (req, res) => {
 exports.getFollowing = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 0;
-    const limit = parseInt(req.query.limit) || 20;
+    const limit = Math.min(parseInt(req.query.limit) || 20, 50);
 
     const user = await User.findById(req.params.id);
-    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+    if (!user || user.isDeleted || user.role === 'banned') return res.status(404).json({ success: false, message: 'User not found' });
 
     const requesterId = req.user ? String(req.user._id) : null;
     const isOwner = requesterId === String(user._id);
@@ -531,14 +579,19 @@ exports.getFollowing = async (req, res) => {
       return res.status(403).json({ success: false, message: 'This account is private. Follow this user to see who they follow.' });
     }
 
+    const me = requesterId ? await User.findById(requesterId).select('blockedUsers').lean() : null;
+    const blockedSet = new Set((me?.blockedUsers || []).map(String));
+
     const total = (user.following || []).length;
     await user.populate({
       path: 'following',
+      match: { isDeleted: { $ne: true }, role: { $ne: 'banned' } },
       select: 'name username avatar role isVerified',
       options: { skip: page * limit, limit: limit }
     });
+    const list = (user.following || []).filter((f) => f && !blockedSet.has(String(f._id)));
 
-    res.json({ success: true, data: user.following || [], total, hasMore: (page + 1) * limit < total });
+    res.json({ success: true, data: list, total, hasMore: (page + 1) * limit < total });
   } catch (e) {
     res.status(500).json({ success: false, message: 'Error fetching following' });
   }
@@ -566,10 +619,18 @@ exports.getFollowRequests = async (req, res) => {
 
 exports.acceptFollowRequest = async (req, res) => {
   try {
-    const fr = await FollowRequest.findById(req.params.id);
-    if (!fr) return res.status(404).json({ success: false, message: 'Request not found' });
-    if (String(fr.to) !== String(req.user._id)) {
-      return res.status(403).json({ success: false, message: 'Not authorized to accept this request' });
+    const fr = await FollowRequest.findOneAndUpdate(
+      { _id: req.params.id, to: req.user._id, status: 'pending' },
+      { $set: { status: 'accepted' } },
+      { new: false }
+    );
+    if (!fr) {
+      const existing = await FollowRequest.findById(req.params.id).select('to status').lean();
+      if (!existing) return res.status(404).json({ success: false, message: 'Request not found' });
+      if (String(existing.to) !== String(req.user._id)) {
+        return res.status(403).json({ success: false, message: 'Not authorized to accept this request' });
+      }
+      return res.json({ success: true, message: 'Request already processed' });
     }
 
     const [me, them] = await Promise.all([
@@ -578,9 +639,7 @@ exports.acceptFollowRequest = async (req, res) => {
     ]);
     if (!them) return res.status(404).json({ success: false, message: 'Requester no longer exists' });
 
-    fr.status = 'accepted';
     await Promise.all([
-      fr.save(),
       User.updateOne({ _id: req.user._id }, { $addToSet: { followers: them._id } }),
       User.updateOne({ _id: them._id }, { $addToSet: { following: req.user._id } }),
     ]);
@@ -647,6 +706,7 @@ exports.deleteAccount = async (req, res) => {
       email: `deleted_${userId}_${Date.now()}@deleted.com`,
       refreshToken: null,
       refreshTokens: [],
+      previousRefreshTokens: [],
       is2FAEnabled: false,
       pushSubscriptions: []
     });
@@ -654,12 +714,22 @@ exports.deleteAccount = async (req, res) => {
     const Reel = require('../models/Reel');
     const Story = require('../models/Story');
     const ShopItem = require('../models/ShopItem');
+    const Group = require('../models/Group');
     await Promise.all([
       Post.deleteMany({ user: userId, isDraft: true }),
       Post.updateMany({ user: userId }, { $set: { isArchived: true } }),
+      Post.updateMany(
+        { $or: [{ collaborators: userId }, { pendingCollaborators: userId }] },
+        { $pull: { collaborators: userId, pendingCollaborators: userId } }
+      ),
       Reel.deleteMany({ user: userId }),
       Story.deleteMany({ user: userId }),
       ShopItem.updateMany({ createdBy: userId }, { $set: { stock: 0 } }),
+      FollowRequest.deleteMany({ $or: [{ from: userId }, { to: userId }] }),
+      Group.updateMany(
+        { $or: [{ members: userId }, { admins: userId }] },
+        { $pull: { members: userId, admins: userId } }
+      ),
       User.updateMany(
         { $or: [{ followers: userId }, { following: userId }] },
         { $pull: { followers: userId, following: userId } }
@@ -692,7 +762,8 @@ exports.getDailyQuests = async (req, res) => {
     const user = await User.findById(req.user._id);
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
 
-    const tzOffsetMin = Number(req.query.tzOffset || -330); // Default IST (UTC+5:30)
+    const rawTz = Number(req.query.tzOffset);
+    const tzOffsetMin = Number.isFinite(rawTz) ? Math.min(Math.max(rawTz, -840), 840) : -330; // Default IST (UTC+5:30)
     const now = new Date();
     const localNow = new Date(now.getTime() - tzOffsetMin * 60000);
     const localMidnight = new Date(Date.UTC(localNow.getUTCFullYear(), localNow.getUTCMonth(), localNow.getUTCDate()));

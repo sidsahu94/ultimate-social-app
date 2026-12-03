@@ -234,41 +234,51 @@ exports.buy = async (req, res) => {
       throw new Error('Insufficient balance');
     }
 
-    await Transaction.create(
-      [
-        {
-          user: userId,
-          type: 'debit',
-          amount: itemPrice,
-          description: `Purchased Order: ${item.title} [${id}]`,
-          status: 'success',
-          idempotencyKey: `shop:${userId}:${id}:${Date.now()}:${Math.random().toString(36).slice(2, 6)}`,
-        },
-      ],
-      sessionOpts
-    );
-
-    // Credit seller if creator is distinct from buyer
-    if (item.createdBy && String(item.createdBy) !== String(userId)) {
-      await User.findByIdAndUpdate(
-        item.createdBy,
-        { $inc: { 'wallet.balance': itemPrice, 'wallet.totalReceived': itemPrice } },
-        sessionOpts
-      );
-
+    try {
       await Transaction.create(
         [
           {
-            user: item.createdBy,
-            type: 'credit',
+            user: userId,
+            type: 'debit',
             amount: itemPrice,
-            description: `Sale proceeds: ${item.title} [${id}]`,
+            description: `Purchased Order: ${item.title} [${id}]`,
             status: 'success',
-            idempotencyKey: `sale:${item.createdBy}:${id}:${Date.now()}:${Math.random().toString(36).slice(2, 6)}`,
+            idempotencyKey: `shop:${userId}:${id}:${Date.now()}:${Math.random().toString(36).slice(2, 6)}`,
           },
         ],
         sessionOpts
       );
+
+      // Credit seller if creator is distinct from buyer
+      if (item.createdBy && String(item.createdBy) !== String(userId)) {
+        await User.findByIdAndUpdate(
+          item.createdBy,
+          { $inc: { 'wallet.balance': itemPrice, 'wallet.totalReceived': itemPrice } },
+          sessionOpts
+        );
+
+        await Transaction.create(
+          [
+            {
+              user: item.createdBy,
+              type: 'credit',
+              amount: itemPrice,
+              description: `Sale proceeds: ${item.title} [${id}]`,
+              status: 'success',
+              idempotencyKey: `sale:${item.createdBy}:${id}:${Date.now()}:${Math.random().toString(36).slice(2, 6)}`,
+            },
+          ],
+          sessionOpts
+        );
+      }
+    } catch (innerErr) {
+      if (!session) {
+        await User.findByIdAndUpdate(userId, {
+          $inc: { 'wallet.balance': itemPrice, 'wallet.totalSent': -itemPrice },
+        }).catch(() => {});
+        await StockModel.findByIdAndUpdate(id, { $inc: { stock: 1 } }).catch(() => {});
+      }
+      throw innerErr;
     }
 
     if (session) {
@@ -284,7 +294,7 @@ exports.buy = async (req, res) => {
     if (io && item.createdBy && String(item.createdBy) !== String(userId)) {
       io.to(String(item.createdBy)).emit('wallet:update', {
         amount: itemPrice,
-        message: `Sale proceeds: ₹${itemPrice} earned for "${item.title}"!`,
+        message: `Sale proceeds: ${itemPrice} Coins earned for "${item.title}"!`,
       });
     }
 

@@ -10,26 +10,32 @@ exports.updateGeo = async (req,res)=>{
 };
 
 exports.nearby = async (req,res)=>{
-  const { lat, lng, km = 25 } = req.query;
-  if (!lat || !lng) return res.json([]);
+  const latNum = Number(req.query.lat);
+  const lngNum = Number(req.query.lng);
+  if (!Number.isFinite(latNum) || !Number.isFinite(lngNum)) return res.json([]);
+  const radiusKm = Math.min(Math.max(Number(req.query.km) || 25, 1), 100);
   const users = await User.find({
     _id: { $ne: req.user._id },
     isDeleted: { $ne: true },
     role: { $ne: 'banned' },
     privateProfile: { $ne: true },
-    geo: { $near: { $geometry: { type:'Point', coordinates:[Number(lng), Number(lat)] }, $maxDistance: Number(km)*1000 } }
+    geo: { $near: { $geometry: { type:'Point', coordinates:[lngNum, latNum] }, $maxDistance: radiusKm * 1000 } }
   }).select('name username avatar geo');
   res.json(users);
 };
 
 exports.badges = async (req,res)=>{
   const meId = req.user._id;
-  const posts = await Post.find({ user: meId });
+  const [posts, userDoc] = await Promise.all([
+    Post.find({ user: meId }),
+    User.findById(meId).select('isVerified badges'),
+  ]);
   const likes = posts.reduce((n,p)=> n + (p.likes?.length||0), 0);
-  const badges = new Set();
+  const SPECIAL_BADGES = new Set(['founder', 'architect', 'vip', 'early-adopter']);
+  const badges = new Set((userDoc?.badges || []).filter((b) => SPECIAL_BADGES.has(b)));
   if (likes >= 50) badges.add('popular');
   if (posts.length >= 20) badges.add('creator');
-  if ((await User.findById(meId)).isVerified) badges.add('verified');
+  if (userDoc?.isVerified) badges.add('verified');
   await User.findByIdAndUpdate(meId, { badges:[...badges] });
   res.json({ badges:[...badges] });
 };
@@ -60,7 +66,10 @@ exports.memories = async (req, res) => {
 };
 
 exports.linkNft = async (req,res)=>{
-  const { nftUrl } = req.body;
-  await User.findByIdAndUpdate(req.user._id, { nftPfpUrl:nftUrl });
-  res.json({ ok:true, nftPfpUrl:nftUrl });
+  const nftUrl = String(req.body.nftUrl || '').trim();
+  if (nftUrl && !/^https?:\/\/.+/i.test(nftUrl)) {
+    return res.status(400).json({ ok: false, message: 'Invalid NFT URL protocol' });
+  }
+  await User.findByIdAndUpdate(req.user._id, { nftPfpUrl: nftUrl });
+  res.json({ ok:true, nftPfpUrl: nftUrl });
 };

@@ -98,6 +98,9 @@ exports.leaveRoom = async (req, res) => {
   }
 };
 
+// Track active producer IDs per room so late joiners receive existing peers
+const roomProducers = new Map();
+
 // SOCKET.IO: Mediasoup WebRTC Signaling
 exports.handleCallSockets = (io, socket) => {
   const router = getRouter();
@@ -107,6 +110,15 @@ exports.handleCallSockets = (io, socket) => {
   let currentRoomId = null;
   const activeProducers = new Map();
   const activeConsumers = new Map();
+
+  const removeRoomProducer = (producerId) => {
+    if (!currentRoomId) return;
+    const map = roomProducers.get(currentRoomId);
+    if (map) {
+      map.delete(producerId);
+      if (map.size === 0) roomProducers.delete(currentRoomId);
+    }
+  };
 
   socket.on('join-socket-room', async ({ roomId }) => {
     if (!roomId) return;
@@ -118,6 +130,10 @@ exports.handleCallSockets = (io, socket) => {
       }
       currentRoomId = roomId;
       socket.join(roomId);
+      const existing = Array.from(roomProducers.get(roomId)?.values() || []).filter(
+        (p) => p.socketId !== socket.id
+      );
+      socket.emit('existing-producers', existing);
     } catch (_) {}
   });
 
@@ -172,7 +188,7 @@ exports.handleCallSockets = (io, socket) => {
     }
   });
 
-  socket.on('transport-connect', async ({ dtlsParameters, sender } = {}) => {
+  socket.on('transport-connect', async ({ dtlsParameters, sender } = {}, callback = () => {}) => {
     try {
       if (sender === true) {
         if (!producerTransport) throw new Error('Producer transport not initialized');
@@ -183,8 +199,10 @@ exports.handleCallSockets = (io, socket) => {
       } else {
         throw new Error('Explicit sender boolean is required for transport-connect');
       }
+      callback({ connected: true });
     } catch (error) {
       console.error('transport-connect error:', error.message);
+      callback({ error: error.message });
     }
   });
 
@@ -202,6 +220,8 @@ exports.handleCallSockets = (io, socket) => {
       activeProducers.set(producer.id, producer);
 
       if (currentRoomId) {
+        if (!roomProducers.has(currentRoomId)) roomProducers.set(currentRoomId, new Map());
+        roomProducers.get(currentRoomId).set(producer.id, { producerId: producer.id, socketId: socket.id });
         socket.to(currentRoomId).emit('new-producer', {
           producerId: producer.id,
           socketId: socket.id,
@@ -212,6 +232,7 @@ exports.handleCallSockets = (io, socket) => {
         try {
           producer.close();
           activeProducers.delete(producer.id);
+          removeRoomProducer(producer.id);
         } catch (_) {}
       });
 
@@ -272,7 +293,10 @@ exports.handleCallSockets = (io, socket) => {
     activeConsumers.clear();
 
     for (const producer of activeProducers.values()) {
-      try { producer.close(); } catch (_) {}
+      try {
+        producer.close();
+        removeRoomProducer(producer.id);
+      } catch (_) {}
     }
     activeProducers.clear();
 

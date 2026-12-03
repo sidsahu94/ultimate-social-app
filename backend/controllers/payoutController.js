@@ -55,13 +55,17 @@ exports.create = async (req, res) => {
     );
 
     const Transaction = require("../models/Transaction");
+    const payoutKey = req.body.idempotencyKey
+      ? `payout:create:${req.user._id}:${String(req.body.idempotencyKey).trim()}`
+      : `payout:create:${payoutList[0]._id}`;
     await Transaction.create(
       [
         {
           user: req.user._id,
           type: "debit",
           amount,
-          description: `Creator Payout Withdrawal (${method})`
+          description: `Creator Payout Withdrawal (${method})`,
+          idempotencyKey: payoutKey
         }
       ],
       sessionOpts
@@ -220,7 +224,8 @@ exports.reject = async (req, res) => {
           user: payout.creator,
           type: "credit",
           amount: refundAmount,
-          description: `Payout Rejected & Refunded (${payout.method || "manual"})`
+          description: `Payout Rejected & Refunded (${payout.method || "manual"})`,
+          idempotencyKey: `payout:reject:${payout._id}`
         }
       ],
       sessionOpts

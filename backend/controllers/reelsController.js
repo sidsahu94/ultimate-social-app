@@ -170,6 +170,20 @@ exports.likeReel = async (req, res) => {
 exports.viewReel = async (req, res) => {
   try {
     const { id } = req.params;
+    const mongoose = require('mongoose');
+    if (!mongoose.Types.ObjectId.isValid(String(id))) {
+      return res.json({ success: false });
+    }
+    const viewerKey = req.user?._id ? String(req.user._id) : String(req.ip || 'anon');
+    try {
+      const redisClient = require('../config/redis');
+      const seenKey = `reelview:${id}:${viewerKey}`;
+      if (await redisClient.get(seenKey)) {
+        return res.json({ success: true, deduped: true });
+      }
+      await redisClient.setEx(seenKey, '1', 600);
+    } catch (_) {}
+
     await Reel.findByIdAndUpdate(id, { $inc: { views: 1 } });
     res.json({ success: true });
   } catch (err) {
@@ -181,7 +195,11 @@ exports.viewReel = async (req, res) => {
 exports.tipReel = async (req, res) => {
   try {
     const { id } = req.params;
-    const amount = Math.max(1, Math.floor(Number(req.body.amount || 10)));
+    const rawAmount = Number(req.body.amount || 10);
+    const amount = Math.floor(rawAmount);
+    if (!Number.isFinite(rawAmount) || amount < 1 || amount > 50000) {
+      return res.status(400).json({ success: false, message: 'Tip amount must be between 1 and 50,000 coins' });
+    }
     const userId = req.user._id;
     const bcrypt = require('bcryptjs');
 
@@ -189,9 +207,12 @@ exports.tipReel = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Cannot tip showcase demo reels.' });
     }
 
-    const reel = await Reel.findById(id).populate('user', 'name avatar');
+    const reel = await Reel.findById(id).populate('user', 'name avatar isDeleted role username');
     if (!reel) {
       return res.status(404).json({ success: false, message: 'Reel not found' });
+    }
+    if (reel.user && (reel.user.isDeleted || reel.user.role === 'banned')) {
+      return res.status(404).json({ success: false, message: 'Creator account unavailable' });
     }
 
     const creatorId = reel?.user?._id || reel?.user;
@@ -199,8 +220,17 @@ exports.tipReel = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Cannot tip your own reel' });
     }
 
+    let redisClient = null;
+    try {
+      redisClient = require('../config/redis');
+      const fails = Number(await redisClient.get(`pin_fail:${userId}`)) || 0;
+      if (fails >= 5) {
+        return res.status(429).json({ success: false, message: 'Too many incorrect PIN attempts. Try again in 15 minutes.' });
+      }
+    } catch (_) {}
+
     const pin = req.body.pin;
-    const sender = await User.findById(userId).select('+walletPin wallet name');
+    const sender = await User.findById(userId).select('+walletPin wallet name username');
     if (!sender) {
       return res.status(404).json({ success: false, message: 'Sender not found' });
     }
@@ -212,8 +242,15 @@ exports.tipReel = async (req, res) => {
       }
       const isPinValid = sender.walletPin ? await bcrypt.compare(String(pin), sender.walletPin) : false;
       if (!isPinValid) {
+        try {
+          if (redisClient) {
+            const cur = Number(await redisClient.get(`pin_fail:${userId}`)) || 0;
+            await redisClient.setEx(`pin_fail:${userId}`, String(cur + 1), 900);
+          }
+        } catch (_) {}
         return res.status(401).json({ success: false, message: 'Incorrect Wallet PIN' });
       }
+      try { if (redisClient) await redisClient.del(`pin_fail:${userId}`); } catch (_) {}
     }
 
     if (senderBalance < amount) {
@@ -221,6 +258,16 @@ exports.tipReel = async (req, res) => {
         success: false,
         message: `Insufficient Treasury coins (${senderBalance} coins available). Claim your daily bonus in Wallet!`
       });
+    }
+
+    // Atomic debit sender BEFORE writing Transaction ledger so failed debit never creates orphan records
+    const updatedSender = await User.findOneAndUpdate(
+      { _id: userId, 'wallet.balance': { $gte: amount } },
+      { $inc: { 'wallet.balance': -amount, 'wallet.totalSent': amount } },
+      { new: true }
+    );
+    if (!updatedSender) {
+      return res.status(400).json({ success: false, message: 'Insufficient balance or concurrent transaction' });
     }
 
     const idempotencyKey = req.body.idempotencyKey
@@ -247,18 +294,9 @@ exports.tipReel = async (req, res) => {
       ]);
     } catch (txErr) {
       if (txErr.code === 11000) {
+        await User.findByIdAndUpdate(userId, { $inc: { 'wallet.balance': amount, 'wallet.totalSent': -amount } }).catch(() => {});
         return res.status(409).json({ success: false, message: 'Duplicate tip ignored' });
       }
-    }
-
-    // Atomic debit sender
-    const updatedSender = await User.findOneAndUpdate(
-      { _id: userId, 'wallet.balance': { $gte: amount } },
-      { $inc: { 'wallet.balance': -amount, 'wallet.totalSent': amount } },
-      { new: true }
-    );
-    if (!updatedSender) {
-      return res.status(400).json({ success: false, message: 'Insufficient balance or concurrent transaction' });
     }
 
     if (creatorId) {
@@ -307,7 +345,12 @@ exports.deleteReel = async (req, res) => {
     }
 
     if (reel.videoUrl) {
-        await deleteFile(reel.videoUrl).catch(() => {});
+      if (reel.videoUrl.startsWith('/uploads/')) {
+        const localFile = path.join(__dirname, '..', 'uploads', path.basename(reel.videoUrl));
+        try { if (fs.existsSync(localFile)) fs.unlinkSync(localFile); } catch (_) {}
+      } else {
+        await deleteFile(reel.videoUrl, { resource_type: 'video' }).catch(() => {});
+      }
     }
 
     await Reel.findByIdAndDelete(req.params.id);

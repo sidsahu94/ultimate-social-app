@@ -3,8 +3,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
 import Peer from 'simple-peer';
-import { FaMicrophone, FaMicrophoneSlash, FaTimes, FaHeadphones, FaMusic, FaUserFriends } from 'react-icons/fa';
+import { FaMicrophone, FaMicrophoneSlash, FaTimes, FaHeadphones, FaMusic, FaUserFriends, FaVolumeMute, FaVolumeUp } from 'react-icons/fa';
 import UserAvatar from '../ui/UserAvatar';
+import AudioSpaceModal from '../spaces/AudioSpaceModal';
 import API from '../../services/api';
 import { useSocket } from '../../contexts/SocketContext';
 import { useToast } from '../ui/ToastProvider';
@@ -16,9 +17,11 @@ export default function AudioSpace() {
   const user = useSelector((s) => s.auth?.user);
   const [isOpen, setIsOpen] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
+  const [isDeafened, setIsDeafened] = useState(false);
   const [speakers, setSpeakers] = useState([]);
   const [liveSpaces, setLiveSpaces] = useState([]);
   const [remoteStreams, setRemoteStreams] = useState({});
+  const [activeSpaceModalId, setActiveSpaceModalId] = useState(null);
   const { socket } = useSocket();
   const { add: addToast } = useToast();
   const localStreamRef = useRef(null);
@@ -86,8 +89,24 @@ export default function AudioSpace() {
         .catch(() => {});
 
       const onUpdate = (users) => {
-        setSpeakers(Array.isArray(users) ? users : []);
+        if (!Array.isArray(users)) {
+          setSpeakers([]);
+          return;
+        }
+        const uniqueMap = new Map();
+        for (const u of users) {
+          if (u?._id) uniqueMap.set(String(u._id), u);
+        }
+        setSpeakers(Array.from(uniqueMap.values()));
       };
+      const onForceLeave = () => {
+        setIsOpen(false);
+      };
+      const onBeforeUnload = () => {
+        stopMicStream();
+      };
+      window.addEventListener('lounge:force_leave', onForceLeave);
+      window.addEventListener('beforeunload', onBeforeUnload);
       const onUserJoined = (joined) => {
         if (joined?.socketId && joined.socketId !== socket.id && localStreamRef.current) {
           connectPeer(joined.socketId, true);
@@ -126,6 +145,8 @@ export default function AudioSpace() {
         stopMicStream();
         setIsMuted(true);
         socket.emit('lounge:leave');
+        window.removeEventListener('lounge:force_leave', onForceLeave);
+        window.removeEventListener('beforeunload', onBeforeUnload);
         socket.off('lounge:update', onUpdate);
         socket.off('lounge:user_joined', onUserJoined);
         socket.off('lounge:user_left', onUserLeft);
@@ -143,6 +164,7 @@ export default function AudioSpace() {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         localStreamRef.current = stream;
         setIsMuted(false);
+        setIsDeafened(false);
         socket?.emit('lounge:toggle_mute', { isMuted: false });
         speakers.forEach((s) => {
           if (s.socketId && s.socketId !== socket?.id) {
@@ -167,7 +189,7 @@ export default function AudioSpace() {
 
   return (
     <>
-      {Object.entries(remoteStreams).map(([peerId, stream]) => (
+      {!isDeafened && Object.entries(remoteStreams).map(([peerId, stream]) => (
         <audio
           key={peerId}
           autoPlay
@@ -201,7 +223,7 @@ export default function AudioSpace() {
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed bottom-0 left-0 right-0 bg-[#04070D]/95 text-[#F7F7FC] rounded-t-[2.5rem] shadow-[0_-10px_40px_rgba(0,0,0,0.8)] z-50 p-6 min-h-[50vh] border-t border-white/10 backdrop-blur-2xl flex flex-col"
+            className="fixed bottom-0 left-0 right-0 bg-[#04070D]/95 text-[#F7F7FC] rounded-t-[2.5rem] shadow-[0_-10px_40px_rgba(0,0,0,0.8)] z-50 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] min-h-[50vh] border-t border-white/10 backdrop-blur-2xl flex flex-col"
           >
             <div className="w-12 h-1.5 bg-white/20 rounded-full mx-auto mb-6" />
             
@@ -229,9 +251,11 @@ export default function AudioSpace() {
                     onClick={async () => {
                       try {
                         await API.post(`/spaces/${sp._id}/join`);
-                        socket?.emit('space:join', { spaceId: sp._id, user });
-                        addToast(`Joined ${sp.title}`, { type: 'success' });
-                      } catch (_) {}
+                        setActiveSpaceModalId(sp);
+                        setIsOpen(false);
+                      } catch (_) {
+                        addToast(`Could not join ${sp.title}`, { type: 'error' });
+                      }
                     }}
                     className="rounded-full border border-[#00F2FE]/30 bg-[#00F2FE]/10 px-3 py-1 text-[11px] font-bold text-[#00F2FE] hover:bg-[#00F2FE]/20 transition"
                   >
@@ -278,8 +302,17 @@ export default function AudioSpace() {
 
             {/* Controls */}
             <div className="flex justify-center gap-6 mt-auto pt-6 border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => setIsDeafened((d) => !d)}
+                title={isDeafened ? 'Undeafen audio' : 'Deafen room audio'}
+                className={`w-14 h-14 rounded-full flex items-center justify-center text-lg transition shadow-lg border border-white/20 ${isDeafened ? 'bg-rose-900/60 text-rose-300' : 'bg-[#0A111E] text-[#CBD5E1] hover:bg-white/10'}`}
+              >
+                {isDeafened ? <FaVolumeMute /> : <FaVolumeUp />}
+              </button>
               <button 
                 onClick={toggleMute}
+                title={isMuted ? 'Unmute microphone' : 'Mute microphone'}
                 className={`w-16 h-16 rounded-full flex items-center justify-center text-2xl transition shadow-lg transform hover:scale-105 active:scale-95 border border-white/20 ${isMuted ? 'bg-[#0A111E] text-[#F7F7FC] hover:bg-[#250E1A]' : 'bg-gradient-to-r from-[#14B8A6] to-[#00F2FE] text-black hover:opacity-90'}`}
               >
                 {isMuted ? <FaMicrophoneSlash /> : <FaMicrophone />}
@@ -288,6 +321,15 @@ export default function AudioSpace() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {activeSpaceModalId && (
+        <AudioSpaceModal
+          space={activeSpaceModalId}
+          isOpen={Boolean(activeSpaceModalId)}
+          onClose={() => setActiveSpaceModalId(null)}
+          onSpaceEnded={() => setActiveSpaceModalId(null)}
+        />
+      )}
     </>
   );
 }

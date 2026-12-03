@@ -39,13 +39,15 @@ export default function HeroGreetingCard() {
     (async () => {
       try {
         const geoRes = await fetch(
-          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`
+          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`,
+          { signal: AbortSignal.timeout(5000) }
         );
         const geo = await geoRes.json();
         const hit = geo?.results?.[0];
         if (!hit) return;
         const wRes = await fetch(
-          `https://api.open-meteo.com/v1/forecast?latitude=${hit.latitude}&longitude=${hit.longitude}&current=temperature_2m,relative_humidity_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto`
+          `https://api.open-meteo.com/v1/forecast?latitude=${hit.latitude}&longitude=${hit.longitude}&current=temperature_2m,relative_humidity_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto`,
+          { signal: AbortSignal.timeout(5000) }
         );
         const w = await wRes.json();
         const curTemp = Math.round(w?.current?.temperature_2m ?? 28);

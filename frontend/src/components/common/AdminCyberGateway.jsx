@@ -80,6 +80,15 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
         });
 
         const payload = res.data?.data || res.data;
+        if (payload?.requires2FA) {
+          addLog('> [2FA] SECOND FACTOR REQUIRED — REDIRECTING TO VERIFICATION...');
+          addToast('2FA code sent to your admin email. Complete verification to enter.', { type: 'info' });
+          onClose?.();
+          navigate('/verify-account', {
+            state: { email: payload.email || emailToTry, next: '/admin/dashboard' },
+          });
+          return;
+        }
         const { token, user: rawUser } = payload || {};
 
         if (token) localStorage.setItem('token', token);

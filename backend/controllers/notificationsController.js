@@ -97,8 +97,9 @@ exports.subscribe = async (req, res) => {
       endpoint: sub.endpoint,
       keys: { p256dh: String(sub.keys.p256dh), auth: String(sub.keys.auth) }
     };
-    await User.findByIdAndUpdate(
-      req.user._id,
+    // Clear this device push endpoint from any previously signed-in user before binding to current user
+    await User.updateMany(
+      { 'pushSubscriptions.endpoint': cleanSub.endpoint },
       { $pull: { pushSubscriptions: { endpoint: cleanSub.endpoint } } }
     );
     await User.findByIdAndUpdate(

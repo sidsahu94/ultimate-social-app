@@ -7,6 +7,7 @@ import { useToast } from '../ui/ToastProvider';
 export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted = false, ephemeralDuration = 0 }) {
   const { add: addToast } = useToast();
   const [recording, setRecording] = useState(false);
+  const [elapsedSec, setElapsedSec] = useState(0);
   const [audioBlob, setAudioBlob] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -16,6 +17,13 @@ export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted
   const mediaRecorder = useRef(null);
   const streamRef = useRef(null);
   const chunks = useRef([]);
+
+  useEffect(() => {
+    if (!recording) return undefined;
+    setElapsedSec(0);
+    const id = setInterval(() => setElapsedSec((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, [recording]);
 
   useEffect(() => {
     return () => {
@@ -39,13 +47,23 @@ export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
-      mediaRecorder.current = new MediaRecorder(stream);
+      const preferredMime =
+        typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported?.('audio/webm;codecs=opus')
+          ? 'audio/webm;codecs=opus'
+          : MediaRecorder.isTypeSupported?.('audio/mp4')
+          ? 'audio/mp4'
+          : '';
+      mediaRecorder.current = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
       chunks.current = [];
 
-      mediaRecorder.current.ondataavailable = (e) => chunks.current.push(e.data);
+      mediaRecorder.current.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.current.push(e.data);
+      };
       mediaRecorder.current.onstop = () => {
-        const blob = new Blob(chunks.current, { type: 'audio/webm' });
-        const file = new File([blob], 'voice_note.webm', { type: 'audio/webm' });
+        const mimeType = mediaRecorder.current?.mimeType || preferredMime || 'audio/webm';
+        const ext = mimeType.includes('mp4') ? 'm4a' : 'webm';
+        const blob = new Blob(chunks.current, { type: mimeType });
+        const file = new File([blob], `voice_note.${ext}`, { type: mimeType });
 
         if (onFileReady) {
           onFileReady(file);
@@ -91,7 +109,8 @@ export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted
     if (!audioBlob || !chatId) return;
     setUploading(true);
     const fd = new FormData();
-    fd.append('audio', audioBlob, 'voice.webm');
+    const ext = (audioBlob.type || '').includes('mp4') ? 'm4a' : 'webm';
+    fd.append('audio', audioBlob, `voice.${ext}`);
     if (isEncrypted) fd.append('isEncrypted', 'true');
     if (ephemeralDuration > 0) fd.append('ephemeralDuration', String(ephemeralDuration));
     try {
@@ -106,15 +125,25 @@ export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted
   };
 
   if (onFileReady) {
+    const mins = Math.floor(elapsedSec / 60);
+    const secs = String(elapsedSec % 60).padStart(2, '0');
     return (
       <button
         type="button"
         onClick={recording ? stopRecording : startRecording}
-        className={`rounded-full p-2 transition-all ${
-          recording ? 'bg-[#052E24] text-white shadow-[0_0_12px_rgba(139,0,24,0.6)] animate-pulse' : 'text-[#CBD5E1]/60 hover:text-[#00F2FE]'
+        title={recording ? `Recording ${mins}:${secs} — click to stop` : 'Record Voice Note'}
+        className={`flex items-center gap-1.5 rounded-full p-2 transition-all ${
+          recording ? 'bg-[#052E24] px-3 text-white shadow-[0_0_12px_rgba(139,0,24,0.6)] animate-pulse' : 'text-[#CBD5E1]/60 hover:text-[#00F2FE]'
         }`}
       >
-        {recording ? <FaStop /> : <FaMicrophone size={18} />}
+        {recording ? (
+          <>
+            <FaStop size={12} />
+            <span className="font-mono text-[10px] font-bold">{mins}:{secs}</span>
+          </>
+        ) : (
+          <FaMicrophone size={18} />
+        )}
       </button>
     );
   }

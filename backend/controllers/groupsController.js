@@ -65,15 +65,19 @@ exports.listGroups = async (req, res) => {
 exports.createGroup = async (req, res) => {
   try {
     const { name, handle, description, privacy } = req.body;
-    if (!name || !handle) return res.status(400).json({ message: 'Missing name or handle' });
-    const exists = await Group.findOne({ handle });
+    const cleanName = String(name || '').trim().slice(0, 80);
+    const cleanHandle = String(handle || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+    if (!cleanName || cleanHandle.length < 3) {
+      return res.status(400).json({ message: 'Valid group name and handle (min 3 alphanumeric characters) required' });
+    }
+    const exists = await Group.findOne({ handle: cleanHandle });
     if (exists) return res.status(400).json({ message: 'Handle already taken' });
 
     const g = new Group({
-      name,
-      handle,
-      description,
-      privacy: privacy || 'public',
+      name: cleanName,
+      handle: cleanHandle,
+      description: String(description || '').trim().slice(0, 500),
+      privacy: privacy === 'private' ? 'private' : 'public',
       members: [req.user._id],
       admins: [req.user._id]
     });
@@ -97,8 +101,10 @@ exports.joinGroup = async (req, res) => {
     if (g.privacy === 'private') {
       return res.status(403).json({ message: 'This group is private' });
     }
-    g.members.push(req.user._id);
-    await g.save();
+    if ((g.members || []).length >= 5000) {
+      return res.status(400).json({ message: 'Community group has reached capacity' });
+    }
+    await Group.updateOne({ _id: g._id }, { $addToSet: { members: req.user._id } });
     res.json({ success: true, joined: true });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -130,6 +136,12 @@ exports.getGroup = async (req, res) => {
       .populate('members', 'name avatar username')
       .populate('admins', 'name avatar username');
     if (!g) return res.status(404).json({ message: 'Group not found' });
+    if (g.privacy === 'private' && req.user?.role !== 'admin') {
+      const isMember = (g.members || []).some((m) => String(m?._id || m) === String(req.user?._id));
+      if (!isMember) {
+        return res.status(403).json({ success: false, message: 'This community group is private.' });
+      }
+    }
     res.json({ success: true, data: g });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -140,6 +152,14 @@ exports.getGroupPosts = async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).json({ message: 'Invalid group ID' });
+    }
+    const group = await Group.findById(req.params.id).select('privacy members').lean();
+    if (!group) return res.status(404).json({ message: 'Group not found' });
+    if (group.privacy === 'private' && req.user?.role !== 'admin') {
+      const isMember = (group.members || []).map(String).includes(String(req.user?._id));
+      if (!isMember) {
+        return res.status(403).json({ success: false, message: 'This community group is private.' });
+      }
     }
     const posts = await Post.find({ group: req.params.id })
       .populate('user', 'name avatar username isVerified')

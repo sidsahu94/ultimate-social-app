@@ -131,6 +131,7 @@ function AppContent() {
   const [openCreate, setOpenCreate] = useState(false);
   const [createContent, setCreateContent] = useState(null);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [maintenanceActive, setMaintenanceActive] = useState(false);
   const [showAdminPortal, setShowAdminPortal] = useState(false);
   const [showInstallModal, setShowInstallModal] = useState(false);
 
@@ -155,7 +156,14 @@ function AppContent() {
   }, [location.pathname]);
 
   useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
+    const handleOnline = () => {
+      setIsOnline(true);
+      try {
+        if (socketRef.current && !socketRef.current.connected) {
+          socketRef.current.connect();
+        }
+      } catch (_) {}
+    };
     const handleOffline = () => setIsOnline(false);
 
     const handleLogoutEvent = () => {
@@ -238,9 +246,19 @@ function AppContent() {
       addToast(data.message, { type: 'info', timeout: 4000 });
     };
 
+    const onMaintenance = (payload) => {
+      setMaintenanceActive(Boolean(payload?.active));
+    };
+
     socket.on('notification', onNotification);
-    return () => socket.off('notification', onNotification);
+    socket.on('system:maintenance', onMaintenance);
+    return () => {
+      socket.off('notification', onNotification);
+      socket.off('system:maintenance', onMaintenance);
+    };
   }, [socket, addToast]);
+
+  const hasOpenOverlay = Boolean(openCreate || commentPostId || viewPostId || showAdminPortal || showInstallModal);
 
   // --- CLOUD WARMUP & KEEP-ALIVE (Prevents free tier dyno cold-starts during active use) ---
   useEffect(() => {
@@ -258,6 +276,12 @@ function AppContent() {
   return (
     <div className="app-layout-frame relative flex h-[100dvh] overflow-hidden bg-[#04070D] font-sans text-[#F8FAFC]">
       {!isImmersiveRoute && <CinematicEnvironmentalBackdrop />}
+
+      {maintenanceActive && (
+        <div className="absolute left-0 right-0 top-0 z-[9999] bg-amber-950/95 border-b border-amber-400/50 py-1.5 text-center text-xs font-bold text-amber-200 shadow-md">
+          Platform maintenance freeze is active — read-only mode enabled briefly.
+        </div>
+      )}
 
       {!isOnline && (
         <div className="absolute left-0 right-0 top-0 z-[9999] bg-[#070F1E] border-b border-[#00F2FE]/40 py-1 text-center text-xs font-bold text-[#00F2FE] shadow-md">
@@ -277,7 +301,7 @@ function AppContent() {
 
       <main
         id="main-scroll-container"
-        className={`relative z-10 h-full w-full overflow-y-auto overflow-x-hidden scroll-smooth ${
+        className={`relative z-10 h-full w-full overflow-x-hidden scroll-smooth ${hasOpenOverlay ? 'overflow-hidden' : 'overflow-y-auto'} ${
           isAuthRoute ? 'pt-0 pb-0' : `pt-14 md:pt-0 ${isImmersiveRoute ? 'pb-0' : 'pb-24'} md:pb-0 md:ml-[275px] md:w-[calc(100%-275px)]`
         }`}
       >

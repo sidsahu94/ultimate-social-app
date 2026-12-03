@@ -87,7 +87,7 @@ export default function NotificationsPage() {
             return safePrev.map(i => i._id === id ? { ...i, isRead: true } : i);
         });
         
-        window.dispatchEvent(new Event('notificationsRead')); 
+        window.dispatchEvent(new Event('notificationDecremented'));
 
         try {
             await API.post(`/notifications/${id}/read`);

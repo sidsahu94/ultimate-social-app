@@ -14,7 +14,10 @@ const publishScheduledPosts = async () => {
     for (const item of pending) {
       // Atomic status lock ensures multi-instance deployments never fire duplicate broadcasts
       const locked = await Post.findOneAndUpdate(
-        { _id: item._id, status: 'scheduled' },
+        {
+          _id: item._id,
+          $or: [{ status: 'scheduled' }, { isPublished: false }],
+        },
         {
           $set: {
             status: 'published',
@@ -51,8 +54,8 @@ const publishScheduledPosts = async () => {
           const dropMsg = `🔥 ${authorName}'s scheduled drop is now LIVE!`;
           await Notification.insertMany(
             p.remindedBy.map((uid) => ({
-              recipient: uid,
-              sender: p.user?._id || p.user,
+              user: uid,
+              actor: p.user?._id || p.user,
               type: 'system',
               message: dropMsg,
               data: { postId: p._id, link: `/post/${p._id}` },

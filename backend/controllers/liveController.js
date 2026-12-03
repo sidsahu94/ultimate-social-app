@@ -3,7 +3,7 @@ const Live = require('../models/LiveStream');
 const User = require('../models/User');
 
 exports.start = async (req,res)=>{
-  const { title } = req.body;
+  const title = String(req.body.title || 'Live Broadcast').trim().slice(0, 120) || 'Live Broadcast';
   // Close any stale active streams by this host so ghost streams never persist
   await Live.updateMany({ host: req.user._id, isLive: true }, { isLive: false });
   const roomId = (req.user._id.toString().slice(-6) + Date.now().toString().slice(-4));
@@ -35,8 +35,8 @@ exports.superchat = async (req, res) => {
     const { roomId } = req.params;
     const { amount, message } = req.body;
     const numericAmount = Math.floor(Number(amount));
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-      return res.status(400).json({ message: 'Invalid superchat amount' });
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0 || numericAmount > 50000) {
+      return res.status(400).json({ message: 'Superchat amount must be between 1 and 50,000 coins' });
     }
 
     const live = await Live.findOne({ roomId, isLive: true });
@@ -44,6 +44,14 @@ exports.superchat = async (req, res) => {
 
     if (String(live.host) === String(req.user._id)) {
       return res.status(400).json({ message: 'Cannot send superchat to your own stream' });
+    }
+
+    const hostCheck = await User.findById(live.host).select('blockedUsers isDeleted role').lean();
+    if (!hostCheck || hostCheck.isDeleted || hostCheck.role === 'banned') {
+      return res.status(404).json({ message: 'Stream host unavailable' });
+    }
+    if ((hostCheck.blockedUsers || []).map(String).includes(String(req.user._id))) {
+      return res.status(403).json({ message: 'You are blocked by this host' });
     }
 
     // Atomic conditional balance deduction prevents double-spend races
@@ -81,16 +89,25 @@ exports.superchat = async (req, res) => {
       }] : [])
     ]).catch((txErr) => console.warn('Superchat tx ledger warning:', txErr.message));
 
-    live.superchats = live.superchats || [];
-    live.superchats.push({ from: req.user._id, amount: numericAmount, message: message || '' });
-    await live.save();
+    const cleanMessage = String(message || '').trim().slice(0, 300);
+    await Live.updateOne(
+      { _id: live._id },
+      {
+        $push: {
+          superchats: {
+            $each: [{ from: req.user._id, amount: numericAmount, message: cleanMessage }],
+            $slice: -200,
+          },
+        },
+      }
+    );
 
     const io = req.app.get('io') || global.io;
     if (io) {
       io.to(roomId).emit('live:superchat', {
         from: { _id: me._id, name: me.name, avatar: me.avatar },
         amount: numericAmount,
-        message: message || '',
+        message: cleanMessage,
       });
       if (host) {
         io.to(String(host._id)).emit('wallet:update', { balance: host.wallet.balance });

@@ -88,20 +88,25 @@ exports.getEvents = async (req, res) => {
 exports.createEvent = async (req, res) => {
   try {
     const { title, date, location, description, image } = req.body;
-    const cleanTitle = String(title || '').trim();
+    const cleanTitle = String(title || '').trim().slice(0, 120);
+    const cleanLocation = String(location || '').trim().slice(0, 160);
     const parsedDate = new Date(date);
 
-    if (!cleanTitle || !String(location || '').trim() || Number.isNaN(parsedDate.getTime())) {
+    if (!cleanTitle || !cleanLocation || Number.isNaN(parsedDate.getTime())) {
       return res.status(400).json({ success: false, message: 'Valid title, location, and event date are required' });
     }
+    if (parsedDate.getTime() < Date.now() - 60 * 1000) {
+      return res.status(400).json({ success: false, message: 'Event date must be in the future' });
+    }
+    const cleanImage = image && /^https?:\/\//i.test(String(image).trim()) ? String(image).trim() : '';
 
     const event = await Event.create({
       host: req.user._id,
       title: cleanTitle,
       date: parsedDate,
-      location: String(location).trim(),
-      description: String(description || '').trim(),
-      image,
+      location: cleanLocation,
+      description: String(description || '').trim().slice(0, 1000),
+      image: cleanImage,
     });
 
     res.status(201).json({ success: true, data: event });
@@ -115,6 +120,9 @@ exports.joinEvent = async (req, res) => {
   try {
     if (String(req.params.id).startsWith('event_showcase_')) {
       return res.json({ success: true, message: 'Joined showcase event!' });
+    }
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+      return res.status(400).json({ success: false, message: 'Invalid event ID' });
     }
     const event = await Event.findByIdAndUpdate(
       req.params.id,
@@ -319,11 +327,17 @@ exports.getLeaderboard = async (req, res) => {
   }
 };
 
+const ALLOWED_GAMES = new Set(['snake', 'memory', 'trivia', 'typing', 'cyber-snake', 'neon-memory', 'quantum-trivia']);
+
 exports.submitScore = async (req, res) => {
   let session = null;
 
   try {
     const { gameId, score } = req.body;
+    const cleanGameId = String(gameId || '').trim().toLowerCase();
+    if (!cleanGameId || !ALLOWED_GAMES.has(cleanGameId)) {
+      return res.status(400).json({ success: false, message: 'Unsupported game identifier' });
+    }
     const userId = req.user._id;
     const numericScore = asNumber(score, NaN);
 
@@ -340,7 +354,11 @@ exports.submitScore = async (req, res) => {
 
     const opts = session ? { session } : {};
 
-    await GameScore.create([{ user: userId, gameId, score: numericScore }], opts);
+    await GameScore.findOneAndUpdate(
+      { user: userId, gameId: cleanGameId },
+      { $max: { score: numericScore }, $setOnInsert: { user: userId, gameId: cleanGameId } },
+      { upsert: true, new: true, ...opts }
+    );
 
     const MAX_ALLOWABLE_COINS = 100;
     const DAILY_CAP = 500;
@@ -349,7 +367,7 @@ exports.submitScore = async (req, res) => {
     const reward = Math.min(Math.floor(cappedScore / 100), MAX_ALLOWABLE_COINS);
 
     const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    today.setUTCHours(0, 0, 0, 0);
     const dayKey = today.toISOString().split('T')[0];
 
     let earned = 0;
@@ -382,8 +400,8 @@ exports.submitScore = async (req, res) => {
               user: userId,
               type: 'credit',
               amount: actualReward,
-              description: `Reward for ${gameId} score: ${cappedScore}`,
-              idempotencyKey: `score:${gameId}:${userId}:${dayKey}:${burstBucket}`,
+              description: `Reward for ${cleanGameId} score: ${cappedScore}`,
+              idempotencyKey: `score:${cleanGameId}:${userId}:${dayKey}:${burstBucket}`,
             }],
             opts
           );

@@ -102,7 +102,13 @@ const createTokensAndSetCookie = async (user, req, res, replacedHashedToken = nu
 
   const nowMs = Date.now();
   const prevEntries = (Array.isArray(user.previousRefreshTokens) ? user.previousRefreshTokens : [])
-    .filter((entry) => entry?.expiresAt && new Date(entry.expiresAt).getTime() > nowMs)
+    .filter(
+      (entry) =>
+        entry?.hash &&
+        entry.hash !== replacedHashedToken &&
+        entry?.expiresAt &&
+        new Date(entry.expiresAt).getTime() > nowMs
+    )
     .slice(-5);
   if (replacedHashedToken) {
     prevEntries.push({ hash: replacedHashedToken, expiresAt: new Date(nowMs + 30 * 1000) });
@@ -315,7 +321,12 @@ exports.verifyOtp = asyncHandler(async (req, res) => {
     return res.status(400).json({ success: false, message: 'OTP expired' });
   }
 
-  const isMatch = await bcrypt.compare(String(otp || ''), user.tempOtp);
+  const otpStr = String(otp || '').trim();
+  if (!/^\d{6}$/.test(otpStr)) {
+    return res.status(400).json({ success: false, message: 'Invalid OTP format' });
+  }
+
+  const isMatch = await bcrypt.compare(otpStr, user.tempOtp);
   if (!isMatch) {
     const attempts = (user.otpAttempts || 0) + 1;
     user.otpAttempts = attempts;
@@ -426,7 +437,8 @@ exports.googleLogin = asyncHandler(async (req, res) => {
     } else {
       // Verify OAuth2 access token audience via Google tokeninfo before fetching profile
       const tokenInfoRes = await fetch(
-        `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(token)}`
+        `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(token)}`,
+        { signal: AbortSignal.timeout(5000) }
       );
       if (!tokenInfoRes.ok) {
         return res.status(401).json({ success: false, message: 'Invalid or expired Google token' });
@@ -438,6 +450,7 @@ exports.googleLogin = asyncHandler(async (req, res) => {
 
       const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
         headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(5000),
       });
       if (!response.ok) {
         return res.status(401).json({ success: false, message: 'Invalid or expired Google access token' });
@@ -491,7 +504,14 @@ exports.googleLogin = asyncHandler(async (req, res) => {
       user.isVerified = true;
     }
 
-    if (!user.googleId) {
+    if (user.googleId && googleId && user.googleId !== googleId) {
+      return res.status(409).json({
+        success: false,
+        message: 'Google account mismatch for this email address',
+      });
+    }
+
+    if (!user.googleId && googleId) {
       user.googleId = googleId;
     }
 
@@ -698,7 +718,12 @@ exports.resetPassword = asyncHandler(async (req, res) => {
     });
   }
 
-  const isMatch = await bcrypt.compare(String(otp || ''), user.resetOtp);
+  const resetOtpStr = String(otp || '').trim();
+  if (!/^\d{6}$/.test(resetOtpStr)) {
+    return res.status(400).json({ success: false, message: 'Invalid code format' });
+  }
+
+  const isMatch = await bcrypt.compare(resetOtpStr, user.resetOtp);
   if (!isMatch) {
     const attempts = (user.otpAttempts || 0) + 1;
     user.otpAttempts = attempts;

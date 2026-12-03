@@ -1,9 +1,10 @@
 // frontend/src/components/chat/CreateGroupModal.jsx
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { motion } from 'framer-motion';
 import { FaUsers, FaSearch, FaCheck, FaTimes } from 'react-icons/fa';
 import { useToast } from '../ui/ToastProvider';
+import UserAvatar from '../ui/UserAvatar';
 
 export default function CreateGroupModal({ isOpen, onClose, onCreated }) {
   const { add: addToast } = useToast();
@@ -52,10 +53,22 @@ export default function CreateGroupModal({ isOpen, onClose, onCreated }) {
     }
   };
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
+    <div
+      onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+    >
       <motion.div initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-md rounded-[28px] border border-[rgba(226,232,240,0.16)] bg-[#070B14] p-6 shadow-2xl text-[#F8FAFC]">
         <div className="mb-5 flex items-center justify-between border-b border-[rgba(226,232,240,0.1)] pb-3">
           <h2 className="flex items-center gap-2 text-xl font-black text-[#F8FAFC]">
@@ -108,11 +121,7 @@ export default function CreateGroupModal({ isOpen, onClose, onCreated }) {
                   active ? 'bg-[#1D4ED8]/25 border border-[rgba(226,232,240,0.15)]' : 'hover:bg-white/[0.06]'
                 }`}
               >
-                <img
-                  src={u.avatar || '/default-avatar.png'}
-                  alt={u.name}
-                  className="h-8 w-8 rounded-full object-cover"
-                />
+                <UserAvatar src={u.avatar} name={u.name} className="h-8 w-8" showStatus={false} />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-semibold text-[#F8FAFC]">{u.name}</div>
                   <div className="truncate text-xs text-[#CBD5E1]/60">@{u.username || u.email?.split('@')[0] || 'member'}</div>

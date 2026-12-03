@@ -21,22 +21,40 @@ cron.schedule('0 * * * *', async () => {
       expiresAt: { $lt: now },
       isArchived: { $ne: true },
     });
-    
-    if (expiredStories.length === 0) return;
 
-    // 2. Delete media from Cloudinary
-    for (const story of expiredStories) {
-      if (story.media) {
-         // This uses the deleteFile utility we fixed earlier
-         await deleteFile(story.media);
+    if (expiredStories.length > 0) {
+      // Delete story media from Cloudinary in bounded batches
+      const storyMedia = expiredStories.filter((s) => s.media);
+      for (let i = 0; i < storyMedia.length; i += 10) {
+        await Promise.allSettled(
+          storyMedia.slice(i, i + 10).map((s) =>
+            deleteFile(s.media, s.mediaType === 'video' ? { resource_type: 'video' } : {})
+          )
+        );
       }
+
+      const ids = expiredStories.map((s) => s._id);
+      await Story.deleteMany({ _id: { $in: ids } });
+      console.log(`✅ Cleaned up ${ids.length} expired stories.`);
     }
 
-    // 3. Delete from DB
-    const ids = expiredStories.map(s => s._id);
-    await Story.deleteMany({ _id: { $in: ids } });
-    
-    console.log(`✅ Cleaned up ${ids.length} expired stories.`);
+    // 3. Sweep expiring ephemeral message Cloudinary assets before TTL deletion
+    const Message = require('../models/Message');
+    const expiredMessages = await Message.find({
+      expiresAt: { $lte: now },
+      $or: [{ media: { $ne: null } }, { audio: { $ne: null } }],
+    })
+      .select('_id media audio')
+      .limit(100)
+      .lean();
+
+    if (expiredMessages.length > 0) {
+      const assets = expiredMessages.flatMap((m) => [m.media, m.audio].filter(Boolean));
+      for (let i = 0; i < assets.length; i += 10) {
+        await Promise.allSettled(assets.slice(i, i + 10).map((url) => deleteFile(url)));
+      }
+      await Message.deleteMany({ _id: { $in: expiredMessages.map((m) => m._id) } });
+    }
   } catch (err) {
     console.error('Story cleanup failed:', err);
   }

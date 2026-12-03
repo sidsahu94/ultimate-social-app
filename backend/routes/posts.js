@@ -68,6 +68,10 @@ const viewPost =
   postsController.viewPost ||
   notImplemented('viewPost');
 
+const batchViewPosts =
+  postsController.batchViewPosts ||
+  notImplemented('batchViewPosts');
+
 const likePost =
   postsController.likePost ||
   notImplemented('likePost');
@@ -167,6 +171,12 @@ router.get(
 // ==========================================
 // VIEWS & INTERACTIONS
 // ==========================================
+
+router.post(
+  '/views/batch',
+  protect,
+  batchViewPosts
+);
 
 router.post(
   '/:id/view',
@@ -269,6 +279,7 @@ router.get(
 router.post(
   '/unfurl',
   protect,
+  aiLimiter,
   unfurlLink
 );
 

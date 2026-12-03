@@ -33,6 +33,7 @@ import PostActionSheet from "./PostActionSheet";
 import ShareModal from "./ShareModal";
 import { getImageUrl } from "../../utils/imageUtils";
 import { playCyberClick, playHeartPop, playSuccessChord } from "../../utils/soundEffects";
+import { trackPostView } from "../../utils/viewTracker";
 
 // Global session registry to prevent redundant network view calls on scrolls & re-renders
 const viewedPostsSession = new Set();
@@ -197,7 +198,7 @@ const PostCard = forwardRef(({ post }, ref) => {
           timer = setTimeout(() => {
             if (!viewedPostsSession.has(cleanPostId)) {
               viewedPostsSession.add(cleanPostId);
-              API.post(`/posts/${cleanPostId}/view`).catch(() => {});
+              trackPostView(cleanPostId);
             }
           }, 800);
         } else if (timer) {

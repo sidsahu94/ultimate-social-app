@@ -19,36 +19,49 @@ exports.global = async (req, res) => {
         });
     }
 
-    // 🔥 FIX: Sanitize the input before creating the RegExp
-    const safeQuery = escapeRegex(q);
-    const regex = new RegExp(safeQuery, 'i'); 
+    const cleanTerm = q.startsWith('@') ? q.slice(1) : q;
+    const safeQuery = escapeRegex(cleanTerm);
+    const regex = new RegExp(safeQuery, 'i');
+
+    let blockedIds = [];
+    if (req.user) {
+      const [me, blockers] = await Promise.all([
+        User.findById(req.user._id).select('blockedUsers').lean(),
+        User.find({ blockedUsers: req.user._id }).select('_id').lean(),
+      ]);
+      blockedIds = [...(me?.blockedUsers || []), ...(blockers || []).map((b) => b._id)];
+    }
 
     // Run queries in parallel for performance
     const [users, posts] = await Promise.all([
-        // 1. Search Users (Name or Email/Handle)
+        // 1. Search Users (Name or @username only — never match private email)
         User.find({
             $or: [
                 { name: { $regex: regex } },
-                { email: { $regex: regex } } // Or username if you have it
+                { username: { $regex: regex } }
             ],
             isDeleted: { $ne: true },
-            userStatus: { $ne: 'Banned' } // Exclude banned users if applicable
+            role: { $ne: 'banned' },
+            ...(blockedIds.length ? { _id: { $nin: blockedIds } } : {}),
         })
-        .select('name avatar isVerified bio followers')
+        .select('name username avatar isVerified bio followers privateProfile')
         .limit(10),
 
         // 2. Search Posts (Content or Hashtags)
         Post.find({
             $or: [
                 { content: { $regex: regex } },
-                { hashtags: safeQuery.toLowerCase() } // Exact match for hashtags is often faster/better
+                { hashtags: cleanTerm.replace('#', '').toLowerCase() }
             ],
+            visibility: 'public',
             isArchived: { $ne: true },
             isFlagged: { $ne: true },
-            isDraft: { $ne: true }
+            isDraft: { $ne: true },
+            status: { $ne: 'scheduled' },
+            ...(blockedIds.length ? { user: { $nin: blockedIds } } : {}),
         })
-        .populate('user', 'name avatar isVerified')
-        .sort({ createdAt: -1 }) // Newest first
+        .populate('user', 'name username avatar isVerified')
+        .sort({ createdAt: -1 })
         .limit(10)
     ]);
 

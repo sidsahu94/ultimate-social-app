@@ -11,6 +11,9 @@ export default function MainLayout() {
     location.pathname.startsWith('/chat') ||
     location.pathname.startsWith('/reels') ||
     location.pathname.startsWith('/admin');
+  const hideTopSearchBar =
+    location.pathname.startsWith('/explore') ||
+    location.pathname.startsWith('/search');
 
   return (
     <>
@@ -31,7 +34,7 @@ export default function MainLayout() {
             }`}
           >
             {/* Desktop Top Search Bar & Quick Actions (Matching Images 1 & 2) */}
-            <HeaderTopBar />
+            {!hideTopSearchBar && <HeaderTopBar />}
             
             <Outlet />
           </div>

@@ -9,7 +9,20 @@ import { getImageUrl } from '../../utils/imageUtils';
 
 const isVideo = (url) => url && /\.(mp4|webm|ogg|mov)$/i.test(url);
 
-export default function MessageBubble({ message, isMe, myId, onReply, onDelete, onEdit, onForward, onPin, onReact, onMediaLoad }) {
+export default function MessageBubble({
+  message,
+  isMe,
+  myId,
+  onReply,
+  onDelete,
+  onEdit,
+  onForward,
+  onPin,
+  onReact,
+  onMediaLoad,
+  onJumpToMessage,
+  searchQuery = '',
+}) {
   const [showMenu, setShowMenu] = useState(false);
   const [displayContent, setDisplayContent] = useState(message.content || '');
   const [secondsRemaining, setSecondsRemaining] = useState(() => {
@@ -22,9 +35,13 @@ export default function MessageBubble({ message, isMe, myId, onReply, onDelete, 
   useEffect(() => {
     let active = true;
     if (message.isEncrypted && message.content) {
-      decryptMessage(message.content, message.chat?._id || message.chat).then((dec) => {
-        if (active) setDisplayContent(dec);
-      });
+      decryptMessage(message.content, message.chat?._id || message.chat)
+        .then((dec) => {
+          if (active) setDisplayContent(dec || '🔐 Unable to decrypt message on this device');
+        })
+        .catch(() => {
+          if (active) setDisplayContent('🔐 Unable to decrypt message on this device');
+        });
     } else {
       setDisplayContent(message.content || '');
     }
@@ -64,6 +81,23 @@ export default function MessageBubble({ message, isMe, myId, onReply, onDelete, 
     setShowMenu(false);
   };
 
+  const escapeReg = (s) => String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  const highlightSearch = (str) => {
+    const q = String(searchQuery || '').trim();
+    if (!q || !str) return str;
+    const regex = new RegExp(`(${escapeReg(q)})`, 'gi');
+    return String(str).split(regex).map((chunk, idx) =>
+      regex.test(chunk) ? (
+        <mark key={idx} className="rounded bg-[#00F2FE]/35 px-0.5 text-white">
+          {chunk}
+        </mark>
+      ) : (
+        <React.Fragment key={idx}>{chunk}</React.Fragment>
+      )
+    );
+  };
+
   const renderText = (text) => {
     if (!text) return null;
     if (message?.deletedAt || text === '[deleted]') {
@@ -83,7 +117,7 @@ export default function MessageBubble({ message, isMe, myId, onReply, onDelete, 
           {part}
         </a>
       ) : (
-        <React.Fragment key={i}>{part}</React.Fragment>
+        <React.Fragment key={i}>{highlightSearch(part)}</React.Fragment>
       )
     );
   };
@@ -119,7 +153,14 @@ export default function MessageBubble({ message, isMe, myId, onReply, onDelete, 
           )}
 
           {message.replyTo && (
-            <div className={`mb-1 flex flex-col rounded-xl border-l-4 px-3 py-1.5 text-xs opacity-90 ${isMe ? 'items-end border-white/60 bg-white/10 text-white' : 'items-start border-[#00F2FE] bg-[#070B14] text-[#F8FAFC] border border-[rgba(226,232,240,0.12)]'}`}>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (message.replyTo._id) onJumpToMessage?.(message.replyTo._id);
+              }}
+              className={`mb-1 flex flex-col rounded-xl border-l-4 px-3 py-1.5 text-left text-xs opacity-90 hover:opacity-100 transition cursor-pointer ${isMe ? 'items-end border-white/60 bg-white/10 text-white' : 'items-start border-[#00F2FE] bg-[#070B14] text-[#F8FAFC] border border-[rgba(226,232,240,0.12)]'}`}
+            >
               <span className="text-[10px] font-bold text-[#D4AF37]">{message.replyTo.sender?.name || 'User'}</span>
               <span className="max-w-[220px] truncate text-[#CBD5E1]/80">
                 {message.replyTo.deletedAt || message.replyTo.content === '[deleted]'
@@ -128,7 +169,7 @@ export default function MessageBubble({ message, isMe, myId, onReply, onDelete, 
                   ? '🔒 Encrypted Message'
                   : message.replyTo.content || 'Attachment'}
               </span>
-            </div>
+            </button>
           )}
 
           <div
@@ -144,7 +185,12 @@ export default function MessageBubble({ message, isMe, myId, onReply, onDelete, 
                 <PollBubble message={message} isMe={isMe} />
               </div>
             ) : message.audio ? (
-              <VoiceMessage src={message.audio} isMe={isMe} />
+              <div>
+                <VoiceMessage src={message.audio} isMe={isMe} />
+                {displayContent && displayContent !== '🎤 Voice Message' && (
+                  <div className="px-4 pb-2 text-xs whitespace-pre-wrap opacity-90">{renderText(displayContent)}</div>
+                )}
+              </div>
             ) : (
               <div className="px-4 py-2 text-sm leading-relaxed">
                 {message.media && (

@@ -14,7 +14,12 @@ const formatRedisError = (err) => {
 };
 
 async function connectRedis() {
-  if (!process.env.REDIS_URL) {
+  const url = (process.env.REDIS_URL || '').trim();
+  if (
+    !url ||
+    url.includes('your-cloud-url') ||
+    (url.includes('localhost:6379') && process.env.NODE_ENV === 'production')
+  ) {
     return;
   }
   try {

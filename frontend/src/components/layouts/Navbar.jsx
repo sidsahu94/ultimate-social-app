@@ -1,5 +1,5 @@
 // frontend/src/components/layouts/Navbar.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -123,8 +123,15 @@ export default function Navbar() {
 
   const [msgCount, setMsgCount] = useState(0);
   const [activityCount, setActivityCount] = useState(0);
-  const [showMoreFeatures, setShowMoreFeatures] = useState(false);
+  const [showMoreFeatures, setShowMoreFeatures] = useState(() =>
+    ['/creator-studio', '/support', '/nearby', '/live', '/games', '/wallet', '/analytics', '/discover', '/feature-hub', '/scheduled-posts', '/discovery', '/settings', '/admin'].some((p) =>
+      location.pathname.startsWith(p)
+    )
+  );
   const [showMobileDrawer, setShowMobileDrawer] = useState(false);
+  const pathnameRef = useRef(location.pathname);
+  pathnameRef.current = location.pathname;
+
   // Close mobile drawer on Escape key
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -153,13 +160,42 @@ export default function Navbar() {
         setActivityCount(Number(count) || 0);
       })
       .catch(() => {});
+    API.get('/chat')
+      .then((res) => {
+        const chats = Array.isArray(res.data) ? res.data : res.data?.data || [];
+        const myIdStr = String(user._id);
+        const unreadMsgs = chats.reduce((sum, c) => sum + (Number(c?.unread?.[myIdStr]) || 0), 0);
+        setMsgCount(unreadMsgs);
+      })
+      .catch(() => {});
   }, [user?._id]);
 
   useEffect(() => {
+    const onRead = () => setActivityCount(0);
+    const onDec = () => setActivityCount((c) => Math.max(0, c - 1));
+    const onChatRead = () => setMsgCount(0);
+    window.addEventListener('notificationsRead', onRead);
+    window.addEventListener('notificationDecremented', onDec);
+    window.addEventListener('chat:read', onChatRead);
+    return () => {
+      window.removeEventListener('notificationsRead', onRead);
+      window.removeEventListener('notificationDecremented', onDec);
+      window.removeEventListener('chat:read', onChatRead);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!socket) return undefined;
-    const onNewMessage = () => setMsgCount((c) => c + 1);
+    const onNewMessage = (payload) => {
+      const msg = payload?.message || payload;
+      const senderId = String(msg?.sender?._id || msg?.sender || '');
+      const chatId = String(payload?.chatId || msg?.chat || '');
+      if (senderId && user?._id && senderId === String(user._id)) return;
+      if (pathnameRef.current.startsWith('/chat') && (!chatId || pathnameRef.current.includes(chatId))) return;
+      setMsgCount((c) => c + 1);
+    };
     const onNewNotification = () => {
-      if (!location.pathname.startsWith('/notifications')) {
+      if (!pathnameRef.current.startsWith('/notifications')) {
         setActivityCount((c) => c + 1);
       }
     };
@@ -171,7 +207,7 @@ export default function Navbar() {
       socket.off('receiveMessage', onNewMessage);
       socket.off('notification', onNewNotification);
     };
-  }, [socket, location.pathname]);
+  }, [socket, user?._id]);
 
   const isActive = (path) => {
     if (path === '/' && (location.pathname === '/' || location.pathname === '/welcome')) return true;
@@ -343,6 +379,7 @@ export default function Navbar() {
             <div className="pt-2">
               <button
                 type="button"
+                aria-expanded={showMoreFeatures}
                 onClick={() => setShowMoreFeatures((p) => !p)}
                 className="w-full flex items-center justify-between px-4 py-2 rounded-xl text-xs font-bold text-[#CBD5E1]/80 hover:text-white hover:bg-white/[0.04] transition-all cursor-pointer"
               >
@@ -480,6 +517,7 @@ export default function Navbar() {
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 280 }}
               drag="x"
+              dragDirectionLock
               dragConstraints={{ left: -320, right: 0 }}
               dragElastic={{ left: 0.25, right: 0 }}
               onDragEnd={(e, info) => {

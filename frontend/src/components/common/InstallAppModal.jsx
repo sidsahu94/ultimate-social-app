@@ -69,13 +69,14 @@ export default function InstallAppModal({ isOpen, onClose }) {
       }
 
       const blob = new Blob([content], { type: blobType });
+      const blobUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
+      link.href = blobUrl;
       link.download = filename;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      URL.revokeObjectURL(link.href);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
 
       setDownloadSuccess(true);
       setTimeout(() => setDownloadSuccess(false), 5000);

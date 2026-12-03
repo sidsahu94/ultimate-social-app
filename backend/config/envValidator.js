@@ -81,7 +81,12 @@ exports.validateEnv = () => {
       throw new Error('FATAL SECURITY ERROR: JWT_REFRESH_SECRET must be configured with a unique, secure secret in production environment variables.');
     }
 
-    const missing = productionOnlyKeys.filter((key) => !String(process.env[key] || '').trim());
+    const hasResend = Boolean(String(process.env.RESEND_API_KEY || '').trim());
+    const smtpEmailKeys = new Set(['EMAIL_SERVICE', 'EMAIL_USER', 'EMAIL_PASS', 'EMAIL_FROM']);
+    const missing = productionOnlyKeys.filter((key) => {
+      if (hasResend && smtpEmailKeys.has(key)) return false;
+      return !String(process.env[key] || '').trim();
+    });
     if (missing.length > 0) {
       console.warn(`⚠️ Notice: Cloud features running in local/fallback mode: ${missing.join(', ')}`);
     }

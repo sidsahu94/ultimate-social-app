@@ -15,11 +15,16 @@ export default function ForwardModal({ isOpen, onClose, message }) {
   const { add } = useToast();
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) return undefined;
     API.get('/chat')
       .then((r) => setChats(r.data?.data || r.data || []))
       .catch(() => setChats([]));
-  }, [isOpen]);
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
 
   const getOther = (c) => {
     if (c?.isGroup || c?.isGroupChat) {

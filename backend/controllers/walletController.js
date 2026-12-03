@@ -35,24 +35,64 @@ exports.me = async (req, res) => {
 };
 
 // --- 2. SET WALLET PIN ---
+const WEAK_PINS = new Set(['123456', '654321', '012345', '543210', '112233', '000000']);
+
+const checkPinRateLimit = async (userId) => {
+  try {
+    const redisClient = require('../config/redis');
+    const fails = Number(await redisClient.get(`pin_fail:${userId}`)) || 0;
+    return fails >= 5;
+  } catch (_) {
+    return false;
+  }
+};
+
+const recordPinFailure = async (userId) => {
+  try {
+    const redisClient = require('../config/redis');
+    const cur = Number(await redisClient.get(`pin_fail:${userId}`)) || 0;
+    await redisClient.setEx(`pin_fail:${userId}`, String(cur + 1), 900);
+  } catch (_) {}
+};
+
+const clearPinFailure = async (userId) => {
+  try {
+    const redisClient = require('../config/redis');
+    await redisClient.del(`pin_fail:${userId}`);
+  } catch (_) {}
+};
+
 exports.setPin = async (req, res) => {
   try {
     const { pin, oldPin } = req.body;
-    const user = await User.findById(req.user._id).select('+walletPin');
-
-    if (!/^\d{6}$/.test(String(pin || ''))) {
+    const pinStr = String(pin || '');
+    if (!/^\d{6}$/.test(pinStr)) {
       return fail(res, 'PIN must be exactly 6 numeric digits');
     }
+    if (/^(\d)\1{5}$/.test(pinStr) || WEAK_PINS.has(pinStr)) {
+      return fail(res, 'PIN is too predictable. Please choose a stronger 6-digit PIN.');
+    }
+
+    if (await checkPinRateLimit(req.user._id)) {
+      return fail(res, 'Too many incorrect PIN attempts. Try again in 15 minutes.', 429);
+    }
+
+    const user = await User.findById(req.user._id).select('+walletPin');
+    if (!user) return fail(res, 'User not found', 404);
 
     // Verify old PIN if it exists to prevent unauthorized overwrite
     if (user.walletPin) {
       if (!oldPin) return fail(res, 'Please enter your current PIN to change it.', 403);
       
-      const isMatch = await bcrypt.compare(oldPin, user.walletPin);
-      if (!isMatch) return fail(res, 'Current PIN is incorrect.', 401);
+      const isMatch = await bcrypt.compare(String(oldPin), user.walletPin);
+      if (!isMatch) {
+        await recordPinFailure(req.user._id);
+        return fail(res, 'Current PIN is incorrect.', 401);
+      }
+      await clearPinFailure(req.user._id);
     }
 
-    const hashed = await bcrypt.hash(pin, 10);
+    const hashed = await bcrypt.hash(pinStr, 10);
     user.walletPin = hashed;
     await user.save();
     
@@ -83,6 +123,8 @@ exports.airdrop = async (req, res) => {
     const updatedUser = await User.findOneAndUpdate(
       {
         _id: req.user._id,
+        isDeleted: { $ne: true },
+        role: { $ne: 'banned' },
         $or: [
           { lastAirdrop: null },
           { lastAirdrop: { $exists: false } },
@@ -140,20 +182,30 @@ exports.tip = async (req, res) => {
       return fail(res, 'Tip amount must be a whole integer of at least 1 coin');
     }
 
-    // 1. Fetch Sender & Verify PIN (Read Operation)
+    // 1. Fetch Sender & Verify PIN (Read Operation + Brute-Force Protection)
+    if (await checkPinRateLimit(req.user._id)) {
+      return fail(res, 'Too many incorrect PIN attempts. Try again in 15 minutes.', 429);
+    }
+
     const sender = await User.findById(req.user._id).select('+walletPin wallet');
     if (!sender.walletPin) {
       return fail(res, 'Please configure your 6-digit Wallet PIN via Settings before sending tips', 403);
     }
     const isPinValid = await bcrypt.compare(String(pin || ''), sender.walletPin);
-    if (!isPinValid) return fail(res, 'Incorrect PIN', 401);
+    if (!isPinValid) {
+      await recordPinFailure(req.user._id);
+      return fail(res, 'Incorrect PIN', 401);
+    }
+    await clearPinFailure(req.user._id);
 
     if (sender.wallet.balance < numAmount) return fail(res, 'Insufficient balance');
 
     // 2. Resolve Recipient
     if (!to || !mongoose.Types.ObjectId.isValid(String(to))) return fail(res, 'Valid Recipient ID is required', 400);
-    const recipient = await User.findById(to);
-    if (!recipient) return fail(res, 'User not found', 404);
+    const recipient = await User.findById(to).select('name wallet isDeleted role');
+    if (!recipient || recipient.isDeleted || recipient.role === 'banned') {
+      return fail(res, 'Recipient account unavailable', 404);
+    }
     if (sender._id.equals(recipient._id)) return fail(res, 'Cannot tip yourself');
 
     // 3. START SESSION IF SUPPORTED (Replica set environments)

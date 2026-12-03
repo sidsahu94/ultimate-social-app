@@ -109,6 +109,7 @@ exports.getStories = async (req, res) => {
     const activeStories = await Story.find(query)
       .populate('user', 'name avatar username')
       .sort({ createdAt: -1 })
+      .limit(100)
       .lean();
 
     const enriched = activeStories.map(story => {
@@ -171,11 +172,45 @@ exports.getStories = async (req, res) => {
   }
 };
 
+const canViewStory = async (story, viewerId) => {
+  const authorId = String(story.user?._id || story.user);
+  if (authorId === String(viewerId)) return { ok: true };
+  const [author, me] = await Promise.all([
+    User.findById(authorId).select('blockedUsers closeFriends').lean(),
+    User.findById(viewerId).select('blockedUsers').lean(),
+  ]);
+  if (
+    (author?.blockedUsers || []).map(String).includes(String(viewerId)) ||
+    (me?.blockedUsers || []).map(String).includes(authorId)
+  ) {
+    return { ok: false, status: 403, message: 'Cannot interact with this user' };
+  }
+  if (
+    story.privacy === 'close_friends' &&
+    !(author?.closeFriends || []).map(String).includes(String(viewerId))
+  ) {
+    return { ok: false, status: 403, message: 'This story is restricted to close friends' };
+  }
+  return { ok: true };
+};
+
 // --- MARK AS VIEWED ---
 exports.markViewed = async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user._id;
+    const storyDoc = await Story.findById(id).select('user privacy expiresAt').lean();
+    if (!storyDoc) return res.status(404).json({ message: 'Story not found' });
+    if (storyDoc.expiresAt && new Date(storyDoc.expiresAt) <= new Date()) {
+      return res.json({ success: true, viewersCount: 0 });
+    }
+    const perm = await canViewStory(storyDoc, userId);
+    if (!perm.ok) return res.status(perm.status).json({ message: perm.message });
+
+    if (String(storyDoc.user) === String(userId)) {
+      const full = await Story.findById(id).select('viewers').lean();
+      return res.json({ success: true, viewersCount: full?.viewers?.length || 0 });
+    }
 
     const story = await Story.findByIdAndUpdate(
       id,
@@ -201,6 +236,8 @@ exports.reactToStory = async (req, res) => {
     if (story.expiresAt && new Date(story.expiresAt) <= new Date()) {
       return res.status(410).json({ message: 'Story has expired' });
     }
+    const perm = await canViewStory(story, userId);
+    if (!perm.ok) return res.status(perm.status).json({ message: perm.message });
 
     story.reactions = story.reactions || [];
     const existingIdx = story.reactions.findIndex((r) => String(r.user) === String(userId));
@@ -256,6 +293,8 @@ exports.replyToStory = async (req, res) => {
     if (authorId === String(userId)) {
       return res.status(400).json({ message: 'Cannot reply to your own story' });
     }
+    const perm = await canViewStory(story, userId);
+    if (!perm.ok) return res.status(perm.status).json({ message: perm.message });
 
     const memberIds = [String(userId), authorId];
     let chat = await Chat.findOne({
@@ -274,7 +313,7 @@ exports.replyToStory = async (req, res) => {
       chat: chat._id,
       sender: userId,
       content: `Replied to your story: "${text.trim()}"`,
-      media: story.media,
+      media: story.type !== 'text' ? story.media : null,
       type: 'text',
     });
 
@@ -332,12 +371,14 @@ exports.deleteStory = async (req, res) => {
     const story = await Story.findById(id);
 
     if (!story) return res.status(404).json({ message: 'Story not found' });
-    if (story.user.toString() !== req.user._id.toString()) {
+    if (story.user.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
       return res.status(403).json({ message: 'Unauthorized' });
     }
 
     if (story.media && String(story.media).startsWith('http')) {
-      cloudinaryUtil.deleteFile(story.media).catch(() => {});
+      cloudinaryUtil
+        .deleteFile(story.media, story.type === 'video' ? { resource_type: 'video' } : {})
+        .catch(() => {});
     }
 
     await Story.findByIdAndDelete(id);
@@ -347,7 +388,7 @@ exports.deleteStory = async (req, res) => {
   }
 };
 
-// --- ARCHIVE STORY AS PROFILE HIGHLIGHT ---
+// --- ARCHIVE / UNARCHIVE STORY AS PROFILE HIGHLIGHT ---
 exports.archiveToHighlight = async (req, res) => {
   try {
     const { id } = req.params;
@@ -357,8 +398,13 @@ exports.archiveToHighlight = async (req, res) => {
     if (String(story.user) !== String(req.user._id)) {
       return res.status(403).json({ success: false, message: 'Only the story owner can archive highlights' });
     }
-    story.isArchived = true;
-    story.highlightTitle = title || 'Highlights';
+    const unarchive = req.body.unarchive === true || req.body.isArchived === false;
+    story.isArchived = !unarchive;
+    if (!unarchive) {
+      story.highlightTitle = title || 'Highlights';
+    } else if (story.expiresAt && new Date(story.expiresAt) <= new Date()) {
+      story.expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+    }
     await story.save();
     return res.json({ success: true, data: story });
   } catch (err) {

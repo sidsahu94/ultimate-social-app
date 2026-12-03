@@ -28,16 +28,28 @@ exports.action = async (req,res)=>{
     await Post.findByIdAndUpdate(r.targetId, { isFlagged:true });
   }
   if (action === 'ban' && r.targetType === 'user') {
-    await User.findByIdAndUpdate(r.targetId, {
-      role: 'banned',
-      isBanned: true,
-      refreshToken: null,
-      refreshTokens: []
-    });
-    const io = req.app.get('io') || global.io;
-    if (io && r.targetId) {
-      io.to(r.targetId.toString()).emit('auth:banned', { message: 'Your account has been banned' });
-      io.in(r.targetId.toString()).disconnectSockets(true);
+    const targetUser = await User.findById(r.targetId).select('role isFounder email username');
+    if (
+      targetUser &&
+      targetUser.role !== 'admin' &&
+      !targetUser.isFounder &&
+      targetUser.email !== 'teamuniversal49@gmail.com' &&
+      targetUser.username !== 'sidsahu'
+    ) {
+      const redisClient = require('../config/redis');
+      await User.findByIdAndUpdate(r.targetId, {
+        role: 'banned',
+        isBanned: true,
+        refreshToken: null,
+        refreshTokens: [],
+        previousRefreshTokens: []
+      });
+      await redisClient.setEx(`banned:${r.targetId}`, '1', 900).catch(() => {});
+      const io = req.app.get('io') || global.io;
+      if (io && r.targetId) {
+        io.to(r.targetId.toString()).emit('auth:banned', { message: 'Your account has been banned' });
+        io.in(r.targetId.toString()).disconnectSockets(true);
+      }
     }
   }
   req.app.get('io')?.emit('mod:report-updated', r);

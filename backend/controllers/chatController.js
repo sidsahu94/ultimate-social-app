@@ -86,8 +86,12 @@ exports.createChat = async (req, res) => {
     const otherMembers = memberIds.filter((id) => id !== String(req.user._id));
     const [me, targets] = await Promise.all([
       User.findById(req.user._id).select('blockedUsers'),
-      User.find({ _id: { $in: otherMembers } }).select('blockedUsers'),
+      User.find({ _id: { $in: otherMembers } }).select('blockedUsers isDeleted role'),
     ]);
+
+    if (targets.length !== otherMembers.length || targets.some((t) => t.isDeleted || t.role === 'banned')) {
+      return res.status(404).json({ message: 'Selected user is unavailable' });
+    }
 
     for (const t of targets) {
       if (me?.blockedUsers?.map(String).includes(String(t._id)) || t.blockedUsers?.map(String).includes(String(me._id))) {
@@ -173,7 +177,10 @@ exports.getChatById = async (req, res) => {
       $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
     };
 
-    if (cursor) query.createdAt = { $lt: new Date(cursor) };
+    if (cursor) {
+      const parsedCursor = new Date(cursor);
+      if (!Number.isNaN(parsedCursor.getTime())) query.createdAt = { $lt: parsedCursor };
+    }
 
     const messages = await Message.find(query)
       .sort({ createdAt: -1 })
@@ -183,10 +190,22 @@ exports.getChatById = async (req, res) => {
 
     const nextCursor = messages.length ? messages[messages.length - 1].createdAt : null;
 
+    let slowModeRemainingSeconds = 0;
+    if (chat.isGroup && chat.slowModeSeconds > 0) {
+      try {
+        const redisClient = require('../config/redis');
+        const blockedUntil = await redisClient.get(`slowmode:${chatId}:${req.user._id}`);
+        if (blockedUntil) {
+          slowModeRemainingSeconds = Math.max(0, Math.ceil((Number(blockedUntil) - Date.now()) / 1000));
+        }
+      } catch (_) {}
+    }
+
     res.json({
       ...chat.toObject(),
       messages: messages.slice().reverse(),
       nextCursor,
+      slowModeRemainingSeconds,
     });
   } catch (err) {
     console.error('getChatById error:', err);
@@ -210,7 +229,10 @@ exports.getMessages = async (req, res) => {
       chat: chatId,
       $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
     };
-    if (cursor) query.createdAt = { $lt: new Date(cursor) };
+    if (cursor) {
+      const parsedCursor = new Date(cursor);
+      if (!Number.isNaN(parsedCursor.getTime())) query.createdAt = { $lt: parsedCursor };
+    }
 
     const messages = await Message.find(query)
       .sort({ createdAt: -1 })
@@ -292,16 +314,36 @@ exports.sendMessage = async (req, res) => {
       pollOptions = [],
     } = req.body;
 
-    const duration = ephemeralDuration || chat.ephemeralDuration || 0;
-    const shouldExpire = isEphemeral || duration > 0;
+    const sanitizeMediaUrl = (u) => {
+      if (!u) return null;
+      const s = String(u).trim();
+      return /^(\/uploads\/|https?:\/\/)/i.test(s) ? s : null;
+    };
+    const safeMedia = sanitizeMediaUrl(media);
+    const safeAudio = sanitizeMediaUrl(audio);
+    const safePollOptions = Array.isArray(pollOptions)
+      ? pollOptions
+          .map((opt) => ({
+            text: String(opt?.text ?? opt ?? '').trim().slice(0, 120),
+            votes: [],
+          }))
+          .filter((opt) => opt.text)
+          .slice(0, 8)
+      : [];
+    if (type === 'poll' && safePollOptions.length < 2) {
+      return res.status(400).json({ message: 'Polls require at least 2 valid options' });
+    }
+
+    const duration = Math.min(Math.max(0, Number(ephemeralDuration || chat.ephemeralDuration || 0) || 0), 604800);
+    const shouldExpire = Boolean(isEphemeral) || duration > 0;
     const expiresAt = shouldExpire && duration > 0 ? new Date(Date.now() + duration * 1000) : null;
 
     const message = await Message.create({
       chat: chatId,
       sender: req.user._id,
-      content,
-      media,
-      audio,
+      content: String(content || ''),
+      media: safeMedia,
+      audio: safeAudio,
       replyTo: replyTo || null,
       isForwarded,
       isEncrypted: isEncrypted || !!chat.isSecret,
@@ -309,7 +351,7 @@ exports.sendMessage = async (req, res) => {
       ephemeralDuration: duration,
       expiresAt,
       type,
-      pollOptions,
+      pollOptions: safePollOptions,
     });
 
     const incOps = {};
@@ -366,12 +408,18 @@ exports.updateMessage = async (req, res) => {
     const { chatId, messageId } = req.params;
     const { newContent, content, isEncrypted } = req.body;
     const msg = await Message.findById(messageId);
-    if (!msg || String(msg.chat) !== String(chatId)) return res.status(404).json({ message: 'Message not found' });
+    if (!msg || String(msg.chat) !== String(chatId) || msg.deletedAt) {
+      return res.status(404).json({ message: 'Message not found' });
+    }
     if (String(msg.sender) !== String(req.user._id) && String(req.user.role) !== 'admin') {
       return res.status(403).json({ message: 'Not allowed' });
     }
 
-    msg.content = typeof newContent === 'string' ? newContent : (typeof content === 'string' ? content : msg.content);
+    const nextText = typeof newContent === 'string' ? newContent : (typeof content === 'string' ? content : msg.content);
+    if (!String(nextText || '').trim()) {
+      return res.status(400).json({ message: 'Edited message content cannot be empty' });
+    }
+    msg.content = nextText;
     if (typeof isEncrypted === 'boolean') msg.isEncrypted = isEncrypted;
     msg.editedAt = new Date();
     await msg.save();
@@ -405,16 +453,23 @@ exports.deleteMessage = async (req, res) => {
       return res.status(403).json({ message: 'Not allowed' });
     }
 
-    await Message.findByIdAndUpdate(messageId, {
-      deletedAt: new Date(),
-      content: '[deleted]',
-      media: null,
-      audio: null,
-      isSystem: true,
-    });
+    const updatedMsg = await Message.findByIdAndUpdate(
+      messageId,
+      {
+        deletedAt: new Date(),
+        content: '[deleted]',
+        media: null,
+        audio: null,
+        isSystem: true,
+      },
+      { new: true }
+    );
 
-    const chat = await Chat.findById(chatId).select('participants');
+    const chat = await Chat.findById(chatId).select('participants lastMessage');
     await emitToChat(req, chat, 'message:deleted', { chatId, messageId });
+    if (chat && String(chat.lastMessage) === String(messageId)) {
+      await emitToChat(req, chat, 'chat:updated', { _id: chatId, lastMessage: updatedMsg });
+    }
 
     res.json({ success: true, message: 'Message deleted' });
   } catch (err) {
@@ -426,10 +481,13 @@ exports.deleteMessage = async (req, res) => {
 exports.markAsRead = async (req, res) => {
   try {
     const { chatId } = req.params;
-    const chat = await Chat.findById(chatId).select('participants');
+    const chat = await Chat.findById(chatId).select('participants unread');
     if (!chat) return res.status(404).json({ message: 'Chat not found' });
     if (!ensureParticipant(chat, req.user._id)) return res.status(403).json({ message: 'Not allowed' });
 
+    if (!chat.unread || typeof chat.unread !== 'object') {
+      await Chat.updateOne({ _id: chatId }, { $set: { unread: {} } });
+    }
     await Chat.updateOne(
       { _id: chatId },
       { $set: { [`unread.${String(req.user._id)}`]: 0 } }
@@ -439,6 +497,11 @@ exports.markAsRead = async (req, res) => {
       { chat: chatId, readBy: { $ne: req.user._id } },
       { $addToSet: { readBy: req.user._id } }
     );
+
+    await emitToChat(req, chat, 'messages:read', {
+      chatId,
+      userId: String(req.user._id),
+    });
 
     res.json({ success: true });
   } catch (err) {
@@ -454,9 +517,14 @@ exports.togglePin = async (req, res) => {
     if (!chat) return res.status(404).json({ message: 'Chat not found' });
     if (!ensureParticipant(chat, req.user._id)) return res.status(403).json({ message: 'Not allowed' });
 
-    const exists = chat.pinnedMessages.map(String).includes(String(messageId));
+    const validMsg = await Message.exists({ _id: messageId, chat: chatId, deletedAt: null });
+    if (!validMsg) {
+      return res.status(404).json({ message: 'Pin target message not found in this chat' });
+    }
+
+    const exists = chat.pinnedMessages.map((m) => toIdString(m)).includes(String(messageId));
     if (exists) {
-      chat.pinnedMessages = chat.pinnedMessages.filter((id) => String(id) !== String(messageId));
+      chat.pinnedMessages = chat.pinnedMessages.filter((id) => toIdString(id) !== String(messageId));
       await Message.findByIdAndUpdate(messageId, { isPinned: false });
     } else {
       chat.pinnedMessages.push(messageId);
@@ -548,7 +616,7 @@ exports.reactToMessage = async (req, res) => {
     const chat = await findChatOrFail(chatId, req.user._id, res);
     if (!chat) return;
 
-    const msg = await Message.findOne({ _id: messageId, chat: chatId });
+    const msg = await Message.findOne({ _id: messageId, chat: chatId, deletedAt: null });
     if (!msg) return res.status(404).json({ message: 'Message not found' });
 
     msg.reactions = msg.reactions || [];
@@ -615,6 +683,9 @@ exports.manageMembers = async (req, res) => {
       chat.participants = chat.participants.filter((id) => toIdString(id) !== String(userId));
       chat.admins = chat.admins.filter((id) => toIdString(id) !== String(userId));
     } else if (action === 'promote') {
+      if (!chat.participants.map(toIdString).includes(String(userId))) {
+        return res.status(400).json({ message: 'User must be a group participant before promoting' });
+      }
       if (!chat.admins.map(toIdString).includes(String(userId))) chat.admins.push(userId);
     } else if (action === 'demote') {
       chat.admins = chat.admins.filter((id) => toIdString(id) !== String(userId));
@@ -765,6 +836,22 @@ exports.deleteChat = async (req, res) => {
     }
 
     await emitToChat(req, chat, 'chat:deleted', { chatId });
+
+    try {
+      const { deleteFile } = require('../utils/cloudinary');
+      const mediaMsgs = await Message.find({
+        chat: chatId,
+        $or: [{ media: { $ne: null } }, { audio: { $ne: null } }],
+      })
+        .select('media audio')
+        .limit(200)
+        .lean();
+      const urls = mediaMsgs.flatMap((m) => [m.media, m.audio].filter((u) => u && String(u).includes('cloudinary')));
+      for (let i = 0; i < urls.length; i += 10) {
+        await Promise.allSettled(urls.slice(i, i + 10).map((u) => deleteFile(u)));
+      }
+    } catch (_) {}
+
     await Message.deleteMany({ chat: chatId });
     await Chat.findByIdAndDelete(chatId);
     res.json({ success: true, message: 'Chat deleted' });
@@ -785,8 +872,8 @@ exports.toggleEphemeral = async (req, res) => {
     }
 
     const auditParts = [];
-    if (typeof ephemeralDuration === 'number') {
-      chat.ephemeralDuration = Math.max(0, ephemeralDuration);
+    if (typeof ephemeralDuration === 'number' && Number.isFinite(ephemeralDuration)) {
+      chat.ephemeralDuration = Math.min(Math.max(0, Math.floor(ephemeralDuration)), 604800);
       auditParts.push(
         chat.ephemeralDuration > 0
           ? `Disappearing messages set to ${chat.ephemeralDuration}s`

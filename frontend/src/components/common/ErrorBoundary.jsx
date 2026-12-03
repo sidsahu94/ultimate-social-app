@@ -35,7 +35,13 @@ export default class ErrorBoundary extends React.Component {
               </pre>
             </details>
 
-            <div className="flex gap-4 justify-center">
+            <div className="flex flex-wrap gap-3 justify-center">
+              <button
+                onClick={() => this.setState({ hasError: false, error: null, info: null })}
+                className="px-6 py-2.5 rounded-2xl bg-[#00F2FE]/20 border border-[#00F2FE]/40 text-[#00F2FE] font-bold hover:bg-[#00F2FE]/30 transition"
+              >
+                Try Again
+              </button>
               <button 
                 onClick={() => window.location.reload()} 
                 className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#1D4ED8] to-[#0F766E] text-white font-bold hover:opacity-90 transition shadow-lg shadow-blue-900/30 border border-white/10"

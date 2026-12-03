@@ -64,6 +64,9 @@ const connectDatabase = async () => {
         dbName: 'ultimate_social'
       }
     });
+    process.once('exit', () => {
+      try { memServer?.stop(); } catch (_) {}
+    });
     const memoryUri = memServer.getUri();
     const DBConnectionInstance = await mongoose.connect(memoryUri, configOptions);
     logger.info(`✅ Embedded MongoDB Engine Online at: ${memoryUri}`);
@@ -102,6 +105,7 @@ const ensureProductionIndexes = async (dbConnection) => {
       ensureIndex(dbConnection, 'users', { geo: '2dsphere' }),
       ensureIndex(dbConnection, 'users', { email: 1 }, { unique: true }),
       ensureIndex(dbConnection, 'users', { username: 1 }, { unique: true }),
+      ensureIndex(dbConnection, 'users', { closeFriends: 1 }),
       ensureIndex(dbConnection, 'transactions', { user: 1, createdAt: -1 }),
       ensureIndex(dbConnection, 'transactions', { idempotencyKey: 1 }, { unique: true }),
       ensureIndex(dbConnection, 'messages', { chat: 1, createdAt: -1 }),
@@ -109,6 +113,10 @@ const ensureProductionIndexes = async (dbConnection) => {
       ensureIndex(dbConnection, 'messages', { expiresAt: 1 }, { expireAfterSeconds: 0 }),
       ensureIndex(dbConnection, 'notifications', { createdAt: 1 }, { expireAfterSeconds: 2592000 }),
       ensureIndex(dbConnection, 'saveds', { user: 1 }, { unique: true }),
+      ensureIndex(dbConnection, 'comments', { post: 1, createdAt: -1 }),
+      ensureIndex(dbConnection, 'followrequests', { to: 1, status: 1 }),
+      ensureIndex(dbConnection, 'pollvotes', { postId: 1, userId: 1 }),
+      ensureIndex(dbConnection, 'reels', { createdAt: -1 }),
     ]);
     logger.info(' ==> Performance Optimization Matrix Indexes verified successfully across target entities.');
   } catch (err) {
