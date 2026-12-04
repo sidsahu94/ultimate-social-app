@@ -2,20 +2,21 @@
 const router = require('express').Router();
 const { protect } = require('../middleware/authMiddleware');
 const wallet = require('../controllers/walletController');
-const { financialLimiter } = require('../middleware/rateLimit'); // 🔥 Import stricter limiter
+const { authLimiter, financialLimiter } = require('../middleware/rateLimit'); // 🔥 Import stricter limiter
 const User = require('../models/User'); // Added to support daily bonus logic
 
 router.get('/me', protect, wallet.me);
 router.get('/balance', protect, wallet.me);
 router.get('/', protect, wallet.me);
-router.post('/airdrop', protect, wallet.airdrop);
 
 // 🔥 Apply financial limiter to critical endpoints
 router.post('/tip', protect, financialLimiter, wallet.tip);
 router.post('/pin', protect, financialLimiter, wallet.setPin);
 router.get('/pin/status', protect, wallet.checkPinStatus);
+router.post('/pin/reset-request', protect, authLimiter, wallet.requestPinReset);
+router.post('/pin/reset-confirm', protect, financialLimiter, wallet.confirmPinReset);
 
-// Daily Bonus Route (UTC Midnight + Transactional Ledger)
+// Daily Bonus Route (UTC Midnight + Transactional Ledger; promo-only non-withdrawable reward)
 router.post('/claim-daily-bonus', protect, async (req, res) => {
   try {
     const now = new Date();
@@ -32,7 +33,11 @@ router.post('/claim-daily-bonus', protect, async (req, res) => {
         ]
       },
       {
-        $inc: { 'wallet.balance': BONUS_AMOUNT, 'wallet.totalReceived': BONUS_AMOUNT },
+        $inc: {
+          'wallet.balance': BONUS_AMOUNT,
+          'wallet.promoBalance': BONUS_AMOUNT,
+          'wallet.totalReceived': BONUS_AMOUNT
+        },
         $set: { lastDailyBonus: now }
       },
       { new: true }
@@ -161,6 +166,7 @@ router.post('/purchase', protect, financialLimiter, async (req, res) => {
       {
         $inc: {
           'wallet.balance': coinsToAdd,
+          'wallet.earnedBalance': coinsToAdd,
           'wallet.totalReceived': coinsToAdd
         }
       },

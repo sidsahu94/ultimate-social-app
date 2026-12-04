@@ -40,7 +40,7 @@ export default function LiveList() {
     try {
       const res = await API.get('/live/list');
       const data = res.data?.data || res.data || [];
-      setLives(Array.isArray(data) && data.length > 0 ? data : DEMO_LIVES);
+      setLives(Array.isArray(data) ? data : []);
     } catch (e) {
       console.warn('Failed to load lives:', e);
       setLives([]);

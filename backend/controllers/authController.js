@@ -360,10 +360,12 @@ exports.verifyOtp = asyncHandler(async (req, res) => {
       if (referrer && !sameIpFarm) {
         ensureWallet(referrer);
         referrer.wallet.balance += 50;
+        referrer.wallet.promoBalance += 50;
         referrer.wallet.totalReceived += 50;
         await referrer.save({ validateBeforeSave: false });
 
         user.wallet.balance += 50;
+        user.wallet.promoBalance += 50;
         user.wallet.totalReceived += 50;
 
         await Transaction.create([
@@ -385,6 +387,7 @@ exports.verifyOtp = asyncHandler(async (req, res) => {
       }
     } else {
       user.wallet.balance += 10;
+      user.wallet.promoBalance += 10;
       user.wallet.totalReceived += 10;
       await Transaction.create({
         user: user._id,
@@ -407,6 +410,47 @@ exports.verifyOtp = asyncHandler(async (req, res) => {
       user: sanitizeUser(user),
     },
   });
+});
+
+// 3b) RESEND VERIFICATION OTP
+exports.resendOtp = asyncHandler(async (req, res) => {
+  const normalizedEmail = normalizeEmail(req.body.email);
+  const user = await User.findOne({ email: normalizedEmail, isDeleted: { $ne: true } })
+    .select('+tempOtp +resetOtpExpires +otpAttempts +otpLockedUntil');
+
+  if (!user) {
+    return res.json({ success: true, message: 'If an unverified account exists, a new OTP has been sent.' });
+  }
+  if (user.isVerified) {
+    return res.status(400).json({ success: false, message: 'Account is already verified. Please log in.' });
+  }
+  if (user.otpLockedUntil && Number(user.otpLockedUntil) > Date.now()) {
+    return res.status(429).json({ success: false, message: 'Too many OTP attempts. Please try again later.' });
+  }
+
+  // Enforce 60-second cooldown between OTP resends (resetOtpExpires is issued for +15m)
+  const expiresMs = user.resetOtpExpires ? Number(new Date(user.resetOtpExpires).getTime()) : 0;
+  const issuedAtMs = expiresMs - 15 * 60 * 1000;
+  if (issuedAtMs > 0 && Date.now() - issuedAtMs < 60 * 1000) {
+    const waitSec = Math.ceil((60 * 1000 - (Date.now() - issuedAtMs)) / 1000);
+    return res.status(429).json({ success: false, message: `Please wait ${waitSec}s before requesting another code.` });
+  }
+
+  const otp = generateSecureOTP();
+  user.tempOtp = await bcrypt.hash(otp, 10);
+  user.resetOtpExpires = Date.now() + 15 * 60 * 1000;
+  user.otpAttempts = 0;
+  await user.save({ validateBeforeSave: false });
+
+  const emailSent = await sendOtpEmail(normalizedEmail, otp, 'Verify your account', 'verify');
+  if (!emailSent && config.NODE_ENV === 'production') {
+    return res.status(500).json({ success: false, message: 'Failed to resend verification email' });
+  }
+  if (config.NODE_ENV === 'development') {
+    console.log(`[DEV] Resent OTP for ${normalizedEmail}: ${otp}`);
+  }
+
+  return res.json({ success: true, message: 'A new verification code has been sent to your email.' });
 });
 
 // 4) GOOGLE LOGIN
@@ -488,7 +532,7 @@ exports.googleLogin = asyncHandler(async (req, res) => {
       avatar: picture,
       isVerified: true,
       registrationIp: req.ip || '',
-      wallet: { balance: 20, totalReceived: 20, totalSent: 0 },
+      wallet: { balance: 20, promoBalance: 20, earnedBalance: 0, totalReceived: 20, totalSent: 0 },
       referralBonusGiven: true,
     });
   } else {

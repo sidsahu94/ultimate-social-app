@@ -185,7 +185,6 @@ app.use(hpp());
 app.use(xss());
 
 const { checkMaintenance } = require('./middleware/maintenanceMiddleware');
-app.use(checkMaintenance);
 
 app.use(requestLogger);
 app.use('/uploads', (req, res, next) => {
@@ -227,6 +226,8 @@ app.use(['/api', '/api/v1'], (req, res, next) => {
   }
   return next();
 });
+
+app.use(checkMaintenance);
 
 // --- DATABASE ---
 const connectDatabase = require('./config/db');

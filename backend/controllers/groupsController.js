@@ -161,10 +161,18 @@ exports.getGroupPosts = async (req, res) => {
         return res.status(403).json({ success: false, message: 'This community group is private.' });
       }
     }
-    const posts = await Post.find({ group: req.params.id })
+    const rawPosts = await Post.find({
+      group: req.params.id,
+      isArchived: { $ne: true },
+      isFlagged: { $ne: true },
+      isDraft: { $ne: true },
+    })
       .populate('user', 'name avatar username isVerified')
       .sort({ createdAt: -1 })
       .limit(50);
+    const { redactPaywalledPost } = require('./postsController');
+    const viewerId = req.user ? req.user._id : null;
+    const posts = rawPosts.map((p) => redactPaywalledPost(p, viewerId));
     res.json({ success: true, data: posts || [] });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

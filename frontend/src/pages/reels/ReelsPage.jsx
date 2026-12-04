@@ -249,14 +249,14 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
     reel.thumbnail ||
     (reel.videoUrl ? reel.videoUrl.replace(/\.mp4($|\?)/, ".jpg$1") : undefined);
 
-  const creatorName = reel.user?.name || "Sidhanta Sahu";
-  const isVerified = reel.user?.isVerified !== false;
-  const audioTitle = reel.audioTrack || "Acoustic Vibes • Original Audio";
-  const displayLikes = isLiked
-    ? "24.9K"
-    : reel.likesCount || `${reel.likes?.length || 1}K`;
-  const displayComments = reel.commentsCount || `${reel.comments?.length || 427}`;
-  const displayShares = reel.sharesCount || "1.6K";
+  const creatorName = reel.user?.name || "Creator";
+  const isVerified = reel.user?.isVerified === true;
+  const audioTitle = reel.audioTrack || "Original Audio";
+  const baseLikesCount = Number(reel.likesCount ?? reel.likes?.length ?? 0);
+  const wasInitiallyLiked = Array.isArray(reel?.likes) && reel.likes.includes(myId);
+  const displayLikes = Math.max(0, baseLikesCount + (isLiked === wasInitiallyLiked ? 0 : isLiked ? 1 : -1));
+  const displayComments = Number(reel.commentsCount ?? reel.comments?.length ?? 0);
+  const displayShares = Number(reel.sharesCount ?? 0);
 
 
 
@@ -601,12 +601,13 @@ export default function ReelsPage() {
       const res = await API.get("/reels/feed");
       const payload = res?.data?.data || res?.data;
       const list = Array.isArray(payload) ? payload : [];
-      const baseList = list.length > 0 ? list : DEMO_REELS;
+      const baseList = list.length > 0 ? list : (import.meta.env.DEV ? DEMO_REELS : []);
       initialReelsRef.current = baseList;
       setReels(baseList);
     } catch (e) {
-      initialReelsRef.current = DEMO_REELS;
-      setReels(DEMO_REELS);
+      const fallback = import.meta.env.DEV ? DEMO_REELS : [];
+      initialReelsRef.current = fallback;
+      setReels(fallback);
     }
   };
 
@@ -778,9 +779,22 @@ export default function ReelsPage() {
     try {
       const cleanId = reelId ? String(reelId).split('_loop_')[0] : reelId;
       if (cleanId && !cleanId.startsWith("demo")) {
-        await API.put(`/posts/like/${cleanId}`);
+        await API.put(`/reels/like/${cleanId}`);
       }
     } catch (_) {}
+  };
+
+  const handleDeleteReel = async (reelId) => {
+    const cleanId = reelId ? String(reelId).split('_loop_')[0] : reelId;
+    if (!cleanId || cleanId.startsWith('demo')) return;
+    try {
+      await API.delete(`/reels/${cleanId}`);
+      setReels((prev) => prev.filter((r) => String(r._id).split('_loop_')[0] !== cleanId));
+      initialReelsRef.current = initialReelsRef.current.filter((r) => String(r._id).split('_loop_')[0] !== cleanId);
+      addToast('Reel deleted', { type: 'success' });
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Failed to delete reel', { type: 'error' });
+    }
   };
 
   return (
@@ -851,15 +865,25 @@ export default function ReelsPage() {
         onTouchEnd={handleTouchEnd}
         className="h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar scroll-smooth"
       >
-        {reels.map((reel, i) => (
-          <ReelItem
-            key={reel._id}
-            reel={reel}
-            isActive={i === activeIndex}
-            toggleLike={handleToggleLikeReel}
-            onDelete={() => {}}
-          />
-        ))}
+        {reels.length === 0 ? (
+          <div className="flex h-full w-full flex-col items-center justify-center px-6 text-center text-white/80">
+            <IoCameraOutline size={44} className="mb-3 text-[#00F2FE]" />
+            <h2 className="text-lg font-bold text-white">No Reels Published Yet</h2>
+            <p className="mt-1 max-w-xs text-xs text-white/60">
+              Be the first creator to share a short video on SocialVerse Reels.
+            </p>
+          </div>
+        ) : (
+          reels.map((reel, i) => (
+            <ReelItem
+              key={reel._id}
+              reel={reel}
+              isActive={i === activeIndex}
+              toggleLike={handleToggleLikeReel}
+              onDelete={handleDeleteReel}
+            />
+          ))
+        )}
       </div>
 
       {/* Upload Modal */}

@@ -93,3 +93,11 @@ exports.googleLoginSchema = z.object({
       .min(10, "Invalid Google token"),
   }),
 });
+
+exports.resendOtpSchema = z.object({
+  body: z.object({
+    email: z
+      .string()
+      .email("Invalid email"),
+  }),
+});

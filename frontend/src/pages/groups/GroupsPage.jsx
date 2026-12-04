@@ -80,9 +80,46 @@ export default function GroupsPage() {
   const [newGroupDesc, setNewGroupDesc] = useState('');
   const [newGroupPrivacy, setNewGroupPrivacy] = useState('public');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [activeGroup, setActiveGroup] = useState(null);
+  const [groupPosts, setGroupPosts] = useState([]);
+  const [loadingPosts, setLoadingPosts] = useState(false);
+  const [newPostContent, setNewPostContent] = useState('');
+  const [postingToGroup, setPostingToGroup] = useState(false);
 
   const { add: addToast } = useToast();
   const { currentTheme } = useTheme();
+
+  const openGroupEnclave = async (group) => {
+    setActiveGroup(group);
+    setLoadingPosts(true);
+    setGroupPosts([]);
+    try {
+      const res = await API.get(`/groups/${group._id}/posts`);
+      const list = res.data?.data || res.data || [];
+      setGroupPosts(Array.isArray(list) ? list : []);
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Could not load community feed', { type: 'error' });
+    } finally {
+      setLoadingPosts(false);
+    }
+  };
+
+  const handleGroupPostSubmit = async (e) => {
+    e.preventDefault();
+    if (!activeGroup || !newPostContent.trim()) return;
+    setPostingToGroup(true);
+    try {
+      const res = await API.post(`/groups/${activeGroup._id}/post`, { content: newPostContent.trim() });
+      const created = res.data?.data || res.data;
+      if (created) setGroupPosts((prev) => [created, ...prev]);
+      setNewPostContent('');
+      addToast('Published to community enclave!', { type: 'success' });
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Failed to publish post', { type: 'error' });
+    } finally {
+      setPostingToGroup(false);
+    }
+  };
 
   const fetchGroups = async () => {
     try {
@@ -291,10 +328,14 @@ export default function GroupsPage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="mt-5 pt-3 border-t border-white/5 flex items-center justify-between">
-                <span className="text-[11px] font-medium text-[#00F2FE] flex items-center gap-1">
-                  <IoSparkles size={11} /> Active Discussion Enclave
-                </span>
+              <div className="mt-5 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => openGroupEnclave(group)}
+                  className="text-[11px] font-bold text-[#00F2FE] hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <IoChatbubblesOutline size={13} /> Open Feed
+                </button>
 
                 <button
                   type="button"
@@ -441,6 +482,79 @@ export default function GroupsPage() {
                   </button>
                 </div>
               </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Community Enclave Feed & Post Composer Modal */}
+      <AnimatePresence>
+        {activeGroup && (
+          <div className="fixed inset-0 z-[105] flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl">
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="relative w-full max-w-2xl max-h-[85vh] flex flex-col rounded-[28px] border border-white/15 bg-[#070B14] p-6 text-[#F8FAFC] shadow-2xl"
+            >
+              <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4 mb-4">
+                <div>
+                  <h2 className="font-display text-xl font-bold text-white">{activeGroup.name}</h2>
+                  <p className="text-xs text-[#CBD5E1]/70 font-mono">@{activeGroup.handle}</p>
+                  {activeGroup.description && (
+                    <p className="mt-1 text-xs text-[#CBD5E1]/80">{activeGroup.description}</p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveGroup(null)}
+                  className="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20"
+                >
+                  Close
+                </button>
+              </div>
+
+              <form onSubmit={handleGroupPostSubmit} className="flex gap-2 mb-4">
+                <input
+                  type="text"
+                  value={newPostContent}
+                  onChange={(e) => setNewPostContent(e.target.value)}
+                  placeholder={`Share an update in ${activeGroup.name}...`}
+                  className="flex-1 rounded-xl border border-white/10 bg-[#04070D] px-3.5 py-2.5 text-xs text-white placeholder-[#CBD5E1]/40 focus:border-[#00F2FE] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={postingToGroup || !newPostContent.trim()}
+                  className="rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#00F2FE] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                >
+                  {postingToGroup ? 'Posting...' : 'Post'}
+                </button>
+              </form>
+
+              <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+                {loadingPosts ? (
+                  <p className="text-xs text-[#CBD5E1]/60 py-8 text-center">Loading community feed...</p>
+                ) : groupPosts.length === 0 ? (
+                  <p className="text-xs text-[#CBD5E1]/60 py-8 text-center">
+                    No posts in this enclave yet. Join the guild and start the discussion!
+                  </p>
+                ) : (
+                  groupPosts.map((p) => (
+                    <div key={p._id} className="rounded-2xl border border-white/10 bg-[#04070D]/90 p-4">
+                      <div className="flex items-center gap-2.5 mb-2">
+                        <UserAvatar src={p.user?.avatar} name={p.user?.name} className="w-8 h-8" />
+                        <div>
+                          <div className="text-xs font-bold text-white">{p.user?.name || 'Member'}</div>
+                          <div className="text-[10px] text-[#94A3B8]">
+                            {p.createdAt ? new Date(p.createdAt).toLocaleString() : ''}
+                          </div>
+                        </div>
+                      </div>
+                      <p className="text-xs text-[#E2E8F0] whitespace-pre-wrap">{p.content}</p>
+                    </div>
+                  ))
+                )}
+              </div>
             </motion.div>
           </div>
         )}

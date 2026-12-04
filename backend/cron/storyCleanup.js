@@ -2,6 +2,7 @@
 const cron = require('node-cron');
 const Story = require('../models/Story');
 const { deleteFile } = require('../utils/cloudinary');
+const diagnosticsService = require('../services/diagnosticsService');
 
 // Run every hour
 cron.schedule('0 * * * *', async () => {
@@ -55,7 +56,9 @@ cron.schedule('0 * * * *', async () => {
       }
       await Message.deleteMany({ _id: { $in: expiredMessages.map((m) => m._id) } });
     }
+    diagnosticsService.recordCronRun('storyCleanup', 'ok', `stories=${expiredStories.length}, ephemeral=${expiredMessages.length}`);
   } catch (err) {
+    diagnosticsService.recordCronRun('storyCleanup', 'error', err?.message || 'failed');
     console.error('Story cleanup failed:', err);
   }
 });

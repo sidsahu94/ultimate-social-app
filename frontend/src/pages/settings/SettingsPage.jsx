@@ -34,10 +34,81 @@ export default function SettingsPage() {
   const [is2FAEnabled, setIs2FAEnabled] = useState(user?.is2FAEnabled || false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteInput, setDeleteInput] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
+
+  // Password Change & Wallet PIN OTP Reset State
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [pinResetStep, setPinResetStep] = useState('idle');
+  const [pinOtp, setPinOtp] = useState('');
+  const [resetNewPin, setResetNewPin] = useState('');
+  const [pinResetting, setPinResetting] = useState(false);
 
   const [savingProfile, setSavingProfile] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [revoking, setRevoking] = useState(false);
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    if (!currentPassword || !newPassword) {
+      add('Please enter your current and new passwords', { type: 'error' });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      add('New passwords do not match', { type: 'error' });
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      const res = await API.put('/users/password', { currentPassword, newPassword });
+      add(res.data?.message || 'Password updated successfully!', { type: 'success' });
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (err) {
+      add(err.response?.data?.message || 'Failed to update password', { type: 'error' });
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
+  const handleRequestPinReset = async () => {
+    setPinResetting(true);
+    try {
+      const res = await API.post('/wallet/pin/reset-request');
+      add(res.data?.message || 'Verification code sent to your email', { type: 'success' });
+      setPinResetStep('verify');
+    } catch (err) {
+      add(err.response?.data?.message || 'Could not send PIN reset code', { type: 'error' });
+    } finally {
+      setPinResetting(false);
+    }
+  };
+
+  const handleConfirmPinReset = async (e) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(pinOtp.trim()) || !/^\d{6}$/.test(resetNewPin.trim())) {
+      add('Enter both the 6-digit email code and a strong 6-digit Wallet PIN', { type: 'error' });
+      return;
+    }
+    setPinResetting(true);
+    try {
+      const res = await API.post('/wallet/pin/reset-confirm', {
+        otp: pinOtp.trim(),
+        newPin: resetNewPin.trim(),
+      });
+      add(res.data?.message || 'Wallet PIN reset successfully', { type: 'success' });
+      setPinResetStep('idle');
+      setPinOtp('');
+      setResetNewPin('');
+    } catch (err) {
+      add(err.response?.data?.message || 'PIN reset failed', { type: 'error' });
+    } finally {
+      setPinResetting(false);
+    }
+  };
 
   const handleRevokeAllSessions = async () => {
     setRevoking(true);
@@ -110,7 +181,12 @@ export default function SettingsPage() {
     
     setDeleting(true);
     try {
-      await API.delete('/users/me', { data: { confirmText: deleteInput } }); 
+      await API.delete('/users/me', {
+        data: {
+          confirmText: deleteInput,
+          ...(deletePassword ? { password: deletePassword } : {}),
+        },
+      }); 
       dispatch(logout());
       navigate('/login');
       add("Account deleted successfully", { type: 'info' });
@@ -359,6 +435,92 @@ export default function SettingsPage() {
               </div>
             </div>
 
+            {/* Account Password Change */}
+            <form onSubmit={handleChangePassword} className="p-4 bg-[#171A26]/80 border border-white/10 rounded-2xl space-y-3">
+              <h4 className="font-bold text-[#F7F7FC] flex items-center gap-2 text-sm">
+                <FaKey className="text-[#00F2FE]" /> Change Account Password
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input
+                  type="password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="Current password"
+                  className="p-2.5 rounded-xl border border-white/10 bg-[#0A111E] text-xs text-[#F7F7FC] outline-none focus:border-[#00F2FE]"
+                />
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="New password (min 8 chars)"
+                  className="p-2.5 rounded-xl border border-white/10 bg-[#0A111E] text-xs text-[#F7F7FC] outline-none focus:border-[#00F2FE]"
+                />
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Confirm new password"
+                  className="p-2.5 rounded-xl border border-white/10 bg-[#0A111E] text-xs text-[#F7F7FC] outline-none focus:border-[#00F2FE]"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={changingPassword}
+                className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-[#F7F7FC] transition disabled:opacity-50"
+              >
+                {changingPassword ? 'Updating...' : 'Update Password'}
+              </button>
+            </form>
+
+            {/* Wallet PIN Recovery via Email OTP */}
+            <div className="p-4 bg-[#171A26]/80 border border-white/10 rounded-2xl space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 className="font-bold text-[#F7F7FC] flex items-center gap-2 text-sm">
+                    <FaLock className="text-[#D4AF37]" /> Reset Wallet PIN via Email OTP
+                  </h4>
+                  <p className="text-xs text-[#CBD5E1] mt-0.5">
+                    Forgot your 6-digit Wallet PIN? Send a one-time code to your registered email.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={pinResetting}
+                  onClick={handleRequestPinReset}
+                  className="px-3.5 py-2 rounded-xl bg-[#D4AF37]/20 text-[#F4D49A] border border-[#D4AF37]/30 text-xs font-bold hover:bg-[#D4AF37]/30 transition disabled:opacity-50"
+                >
+                  {pinResetting ? 'Sending...' : pinResetStep === 'verify' ? 'Resend Code' : 'Send Reset Code'}
+                </button>
+              </div>
+              {pinResetStep === 'verify' && (
+                <form onSubmit={handleConfirmPinReset} className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
+                  <input
+                    type="text"
+                    maxLength={6}
+                    value={pinOtp}
+                    onChange={(e) => setPinOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="6-digit Email OTP"
+                    className="p-2.5 rounded-xl border border-white/10 bg-[#0A111E] text-xs font-mono text-[#F7F7FC] outline-none focus:border-[#00F2FE]"
+                  />
+                  <input
+                    type="password"
+                    maxLength={6}
+                    value={resetNewPin}
+                    onChange={(e) => setResetNewPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="New 6-digit Wallet PIN"
+                    className="p-2.5 rounded-xl border border-white/10 bg-[#0A111E] text-xs font-mono text-[#F7F7FC] outline-none focus:border-[#00F2FE]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={pinResetting}
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#00F2FE] text-xs font-bold text-white hover:opacity-95 transition disabled:opacity-50"
+                  >
+                    {pinResetting ? 'Saving PIN...' : 'Confirm PIN Reset'}
+                  </button>
+                </form>
+              )}
+            </div>
+
             <div className="pt-8 border-t border-white/10">
               <h4 className="text-[#F87171] font-bold flex items-center gap-2 mb-2 text-sm">
                 <FaExclamationTriangle /> Danger Zone
@@ -377,8 +539,15 @@ export default function SettingsPage() {
               ) : (
                 <div className="p-4 border border-[#052E24]/40 rounded-2xl bg-[#052E24]/10 space-y-3">
                   <p className="text-xs text-[#F87171] font-medium">
-                    Type <strong>DELETE</strong> below to confirm.
+                    Enter your current password (if set) and type <strong>DELETE</strong> below to confirm.
                   </p>
+                  <input
+                    type="password"
+                    value={deletePassword}
+                    onChange={(e) => setDeletePassword(e.target.value)}
+                    placeholder="Current account password"
+                    className="w-full p-2.5 rounded-xl border border-[#052E24]/30 outline-none bg-[#070B14] text-[#F7F7FC] text-xs"
+                  />
                   <div className="flex gap-2">
                     <input 
                       type="text" 

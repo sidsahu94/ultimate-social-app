@@ -64,16 +64,8 @@ exports.vote = async (req, res) => {
     return res.status(400).json({ message: 'Invalid option index' });
   }
 
-  let session = null;
-  try {
-    session = await mongoose.startSession();
-    session.startTransaction();
-  } catch (_) {
-    if (session) {
-      try { session.endSession(); } catch (__) {}
-    }
-    session = null;
-  }
+  const { startOptionalTransaction } = require('../utils/walletHelper');
+  let session = await startOptionalTransaction();
   const sessionOpts = session ? { session } : {};
 
   try {

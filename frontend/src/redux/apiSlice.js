@@ -2,9 +2,9 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 // 🔥 FIX: Use relative path '/api' in production
-const baseUrl = import.meta.env.PROD 
-  ? '/api' 
-  : (import.meta.env.VITE_API_URL || 'http://localhost:5000/api');
+const baseUrl = import.meta.env.VITE_API_URL
+  ? `${String(import.meta.env.VITE_API_URL).replace(/\/$/, '')}/api`
+  : '/api';
 
 export const apiSlice = createApi({
   reducerPath: 'api',

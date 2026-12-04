@@ -22,21 +22,28 @@ const connectDatabase = async () => {
   const targetUri = (rawUri.startsWith('MONGO_URI=') ? rawUri.slice('MONGO_URI='.length).trim() : rawUri)
     .replace(/^["']+|["']+$/g, '');
 
-  if (targetUri && (targetUri.startsWith('mongodb+srv://') || targetUri.includes('mongodb.net'))) {
-    try {
-      logger.info('Connecting to MongoDB Atlas Cluster...');
-      const DBConnectionInstance = await mongoose.connect(targetUri, configOptions);
-      logger.info(`✅ MongoDB Atlas Core Persistence Layer Online: ${DBConnectionInstance.connection.host}`);
-      await ensureProductionIndexes(DBConnectionInstance.connection);
-      await autoSeedIfEmpty(DBConnectionInstance.connection);
-      return DBConnectionInstance;
-    } catch (err) {
-      let debugInfo = '';
+  const isAtlas = targetUri && (targetUri.startsWith('mongodb+srv://') || targetUri.includes('mongodb.net'));
+  if (isAtlas) {
+    const maxAttempts = process.env.NODE_ENV === 'production' ? 3 : 2;
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
       try {
-        const parsed = new URL(targetUri.replace(/^mongodb\+srv:\/\//i, 'https://').replace(/^mongodb:\/\//i, 'http://'));
-        debugInfo = ` (user="${decodeURIComponent(parsed.username || '')}", host="${parsed.hostname}", db="${parsed.pathname.replace(/^\//, '')}")`;
-      } catch (_) {}
-      logger.error(`Remote MongoDB connection failed${debugInfo}: ${err.message}`);
+        logger.info(`Connecting to MongoDB Atlas Cluster (attempt ${attempt}/${maxAttempts})...`);
+        const DBConnectionInstance = await mongoose.connect(targetUri, configOptions);
+        logger.info(`✅ MongoDB Atlas Core Persistence Layer Online: ${DBConnectionInstance.connection.host}`);
+        await ensureProductionIndexes(DBConnectionInstance.connection);
+        await autoSeedIfEmpty(DBConnectionInstance.connection);
+        return DBConnectionInstance;
+      } catch (err) {
+        let debugInfo = '';
+        try {
+          const parsed = new URL(targetUri.replace(/^mongodb\+srv:\/\//i, 'https://').replace(/^mongodb:\/\//i, 'http://'));
+          debugInfo = ` (user="${decodeURIComponent(parsed.username || '')}", host="${parsed.hostname}", db="${parsed.pathname.replace(/^\//, '')}")`;
+        } catch (_) {}
+        logger.error(`Remote MongoDB connection attempt ${attempt} failed${debugInfo}: ${err.message}`);
+        if (attempt < maxAttempts) {
+          await new Promise((r) => setTimeout(r, 2500 * attempt));
+        }
+      }
     }
   } else if (targetUri && (targetUri.includes('127.0.0.1') || targetUri.includes('localhost'))) {
     try {
@@ -102,12 +109,18 @@ const ensureProductionIndexes = async (dbConnection) => {
     }
     await Promise.all([
       ensureIndex(dbConnection, 'posts', { hashtags: 1, createdAt: -1 }),
+      ensureIndex(dbConnection, 'posts', { user: 1, createdAt: -1 }),
       ensureIndex(dbConnection, 'users', { geo: '2dsphere' }),
       ensureIndex(dbConnection, 'users', { email: 1 }, { unique: true }),
       ensureIndex(dbConnection, 'users', { username: 1 }, { unique: true }),
+      ensureIndex(dbConnection, 'users', { googleId: 1 }, { unique: true, sparse: true }),
+      ensureIndex(dbConnection, 'users', { referralCode: 1 }, { unique: true, sparse: true }),
       ensureIndex(dbConnection, 'users', { closeFriends: 1 }),
+      ensureIndex(dbConnection, 'users', { blockedUsers: 1 }),
+      ensureIndex(dbConnection, 'groups', { handle: 1 }, { unique: true }),
       ensureIndex(dbConnection, 'transactions', { user: 1, createdAt: -1 }),
       ensureIndex(dbConnection, 'transactions', { idempotencyKey: 1 }, { unique: true }),
+      ensureIndex(dbConnection, 'payouts', { creator: 1, createdAt: -1 }),
       ensureIndex(dbConnection, 'messages', { chat: 1, createdAt: -1 }),
       ensureIndex(dbConnection, 'stories', { expiresAt: 1 }, { expireAfterSeconds: 0 }),
       ensureIndex(dbConnection, 'messages', { expiresAt: 1 }, { expireAfterSeconds: 0 }),
@@ -115,7 +128,8 @@ const ensureProductionIndexes = async (dbConnection) => {
       ensureIndex(dbConnection, 'saveds', { user: 1 }, { unique: true }),
       ensureIndex(dbConnection, 'comments', { post: 1, createdAt: -1 }),
       ensureIndex(dbConnection, 'followrequests', { to: 1, status: 1 }),
-      ensureIndex(dbConnection, 'pollvotes', { postId: 1, userId: 1 }),
+      ensureIndex(dbConnection, 'followrequests', { from: 1, to: 1 }),
+      ensureIndex(dbConnection, 'pollvotes', { postId: 1, userId: 1 }, { unique: true }),
       ensureIndex(dbConnection, 'reels', { createdAt: -1 }),
     ]);
     logger.info(' ==> Performance Optimization Matrix Indexes verified successfully across target entities.');
@@ -188,4 +202,5 @@ const autoSeedIfEmpty = async (dbConnection) => {
   }
 };
 
+connectDatabase.ensureProductionIndexes = ensureProductionIndexes;
 module.exports = connectDatabase;

@@ -111,6 +111,8 @@ const userSchema = new mongoose.Schema(
     // --- Wallet & Economy System ---
     wallet: {
       balance: { type: Number, default: 0 },
+      promoBalance: { type: Number, default: 0 },
+      earnedBalance: { type: Number, default: 0 },
       totalSent: { type: Number, default: 0 },
       totalReceived: { type: Number, default: 0 }
     },

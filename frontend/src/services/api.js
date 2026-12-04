@@ -1,8 +1,24 @@
 // frontend/src/services/api.js
 import axios from 'axios';
+import { updateSocketAuth } from './socket';
 
 // Use environment variable or fallback to /api/v1
 const API_URL = import.meta.env.VITE_API_URL || '/api/v1';
+
+const getOrCreateDeviceId = () => {
+  try {
+    let id = localStorage.getItem('sv_device_id');
+    if (!id) {
+      id = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+        ? crypto.randomUUID()
+        : `sv_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem('sv_device_id', id);
+    }
+    return id;
+  } catch (_) {
+    return '';
+  }
+};
 
 const API = axios.create({
   baseURL: API_URL,
@@ -13,12 +29,16 @@ const API = axios.create({
 });
 
 // --- REQUEST INTERCEPTOR ---
-// Attaches the short-lived Access Token to every request and sanitizes loop keys
+// Attaches the short-lived Access Token & persistent Device ID and sanitizes loop keys
 API.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    const deviceId = getOrCreateDeviceId();
+    if (deviceId) {
+      config.headers['X-Device-Id'] = deviceId;
     }
 
     // Automatically strip continuous loop suffixes (_loop_\d+_\d+) so backend always gets pure ObjectIds
@@ -99,7 +119,7 @@ API.interceptors.response.use(
         window._lastApiErrorTime = now;
         window.dispatchEvent(
           new CustomEvent('api:error', {
-            detail: 'Server is warming up or temporarily unavailable. Please try again shortly.',
+            detail: 'Something went wrong on our server. Please try again.',
           })
         );
       }
@@ -150,9 +170,10 @@ API.interceptors.response.use(
         localStorage.setItem('token', newToken);
         localStorage.removeItem('refreshToken');
 
-        // Update default headers for future requests
+        // Update default headers & live Socket.IO auth for future requests
         API.defaults.headers.common['Authorization'] = 'Bearer ' + newToken;
         originalRequest.headers['Authorization'] = 'Bearer ' + newToken;
+        updateSocketAuth(newToken);
 
         // Process the queue of failed requests
         processQueue(null, newToken);

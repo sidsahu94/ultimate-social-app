@@ -210,7 +210,10 @@ exports.getSavedByUser = async (req, res) => {
         populate: { path: 'user', select: 'name avatar' }
       });
 
-    const allValid = (record?.posts || []).filter((post) => post !== null);
+    const { redactPaywalledPost } = require('./postsController');
+    const allValid = (record?.posts || [])
+      .filter((post) => post !== null && !post.isArchived && !post.isFlagged)
+      .map((post) => redactPaywalledPost(post, req.user._id));
     const start = req.query.cursor ? 0 : page * limit;
     const paginated = allValid.slice(start, start + limit);
 

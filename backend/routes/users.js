@@ -34,7 +34,7 @@ router.get('/blocked', protect, userController.getBlockedUsers);
 // 2. Search & Discovery
 // ==========================================
 
-router.get('/search', userController.searchUsers);
+router.get('/search', optionalAuth, userController.searchUsers);
 router.get('/top-creators', optionalAuth, userController.getTopCreators);
 router.get('/suggested', optionalAuth, (req, res, next) => {
   const followSuggestController = require('../controllers/followSuggestController');

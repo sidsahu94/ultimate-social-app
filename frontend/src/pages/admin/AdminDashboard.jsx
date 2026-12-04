@@ -1,5 +1,6 @@
 // src/pages/admin/AdminDashboard.jsx
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import API from '../../services/api';
 import { FaUsers, FaFlag, FaChartBar, FaBan, FaTrash, FaCheck, FaSearch, FaShieldAlt, FaBroadcastTower, FaMicrochip, FaServer, FaPaperPlane } from 'react-icons/fa';
 import { useToast } from '../../components/ui/ToastProvider';
@@ -173,6 +174,12 @@ export default function AdminDashboard() {
           </h1>
         </div>
         <div className="flex items-center gap-3">
+          <Link
+            to="/admin/diagnostics"
+            className="flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-bold bg-[#00F2FE]/15 text-[#00F2FE] hover:bg-[#00F2FE]/25 border border-[#00F2FE]/35 transition shadow-lg"
+          >
+            <FaServer /> System Diagnostics
+          </Link>
           <button
             onClick={handleToggleMaintenance}
             className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-bold transition shadow-lg ${

@@ -58,13 +58,8 @@ exports.create = async (req, res) => {
 
 // ADDED: ACID Transaction with standalone MongoDB fallback
 exports.buyItem = async (req, res) => {
-  let session = null;
-  try {
-    session = await mongoose.startSession();
-    session.startTransaction();
-  } catch (_) {
-    session = null;
-  }
+  const { startOptionalTransaction } = require('../utils/walletHelper');
+  let session = await startOptionalTransaction();
   const sessionOpts = session ? { session } : {};
   
   try {
@@ -92,11 +87,14 @@ exports.buyItem = async (req, res) => {
       throw new Error('Item out of stock');
     }
 
+    const { debitSpendCoins, refundSpendDebit, creditEarnedCoins } = require('../utils/walletHelper');
+
     // Atomic conditional buyer balance check & debit
-    const updatedUser = await User.findOneAndUpdate(
-      { _id: userId, 'wallet.balance': { $gte: itemPrice } },
-      { $inc: { 'wallet.balance': -itemPrice, 'wallet.totalSent': itemPrice } },
-      { ...sessionOpts, new: true }
+    const { updated: updatedUser, deductPromo, deductEarned } = await debitSpendCoins(
+      userId,
+      itemPrice,
+      {},
+      sessionOpts
     );
     if (!updatedUser) {
       if (!session && item.stock !== undefined) {
@@ -106,11 +104,9 @@ exports.buyItem = async (req, res) => {
     }
 
     try {
-      // Credit seller
-      if (item.owner) {
-        await User.findByIdAndUpdate(item.owner, {
-          $inc: { 'wallet.balance': itemPrice, 'wallet.totalReceived': itemPrice }
-        }, sessionOpts);
+      // Credit seller (withdrawable earnedBalance)
+      if (item.owner && String(item.owner) !== String(userId)) {
+        await creditEarnedCoins(item.owner, itemPrice, sessionOpts);
 
         await Transaction.create([{
           user: item.owner,
@@ -130,7 +126,7 @@ exports.buyItem = async (req, res) => {
       }], sessionOpts);
     } catch (innerErr) {
       if (!session) {
-        await User.findByIdAndUpdate(userId, { $inc: { 'wallet.balance': itemPrice, 'wallet.totalSent': -itemPrice } }).catch(() => {});
+        await refundSpendDebit(userId, itemPrice, deductPromo, deductEarned);
         if (item.stock !== undefined) {
           await Product.findByIdAndUpdate(itemId, { $inc: { stock: 1 } }).catch(() => {});
         }

@@ -7,6 +7,7 @@ const { financialLimiter } = require('../middleware/rateLimit'); // 🔥 Import 
 
 // --- User Routes ---
 // 🔥 Apply financial limiter here
+router.get('/mine', protect, payoutController.mine);
 router.post('/create', protect, financialLimiter, payoutController.create);
 
 // --- Admin Routes ---

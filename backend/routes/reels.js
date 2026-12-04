@@ -4,6 +4,7 @@ const router = express.Router();
 const { protect, optionalAuth } = require('../middleware/authMiddleware');
 const upload = require('../utils/multer');
 const reels = require('../controllers/reelsController');
+const comments = require('../controllers/commentsController');
 
 // Upload reel
 router.post('/upload', protect, upload.any(), reels.uploadReel);
@@ -13,6 +14,11 @@ router.get('/feed', optionalAuth, reels.feed);
 
 // Like / unlike reel
 router.put('/like/:id', protect, reels.likeReel);
+
+// Reel comments
+router.get('/:postId/comments', optionalAuth, comments.listAll);
+router.post('/:postId/comments', protect, comments.create);
+router.delete('/comments/:commentId', protect, comments.remove);
 
 // Tip creator on reel
 router.post('/:id/tip', protect, reels.tipReel);

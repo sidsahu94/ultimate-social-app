@@ -40,4 +40,7 @@ router.get('/posts', adminController.listPosts);
 router.get('/reports', adminController.getReports);
 router.put('/reports/:id', adminController.handleReport);
 
+// --- System Health & Diagnostics Center ---
+router.use('/diagnostics', require('./diagnostics'));
+
 module.exports = router;

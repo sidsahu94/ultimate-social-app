@@ -1,13 +1,12 @@
 // backend/middleware/errorHandler.js
 const mongoose = require('mongoose');
 const logger = require('../utils/logger');
+const diagnosticsService = require('../services/diagnosticsService');
 
 module.exports = (err, req, res, next) => {
   if (res.headersSent) {
     return next(err);
   }
-
-  logger.error(err?.stack || err);
 
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal Server Error';
@@ -46,6 +45,23 @@ module.exports = (err, req, res, next) => {
       field: e.path.join('.'),
       message: e.message,
     }));
+  }
+
+  const cleanPath = String(req.originalUrl || req.url || '').split('?')[0];
+  diagnosticsService.recordError({
+    method: req.method,
+    path: cleanPath,
+    statusCode,
+    message,
+  });
+
+  if (statusCode >= 500) {
+    logger.error(`${req.method} ${cleanPath} ${statusCode}: ${err?.message || 'Server error'}`, process.env.NODE_ENV === 'production' ? undefined : err?.stack);
+    if (process.env.NODE_ENV === 'production') {
+      message = 'Internal Server Error';
+    }
+  } else {
+    logger.warn(`${req.method} ${cleanPath} ${statusCode}: ${message}`);
   }
 
   const response = {

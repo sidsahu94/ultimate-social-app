@@ -345,12 +345,8 @@ exports.submitScore = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid score' });
     }
 
-    try {
-      session = await mongoose.startSession();
-      session.startTransaction();
-    } catch (err) {
-      session = null;
-    }
+    const { startOptionalTransaction } = require('../utils/walletHelper');
+    session = await startOptionalTransaction();
 
     const opts = session ? { session } : {};
 
@@ -406,11 +402,8 @@ exports.submitScore = async (req, res) => {
             opts
           );
 
-          await User.findByIdAndUpdate(
-            userId,
-            { $inc: { 'wallet.balance': actualReward, 'wallet.totalReceived': actualReward } },
-            opts
-          );
+          const { creditPromoCoins } = require('../utils/walletHelper');
+          await creditPromoCoins(userId, actualReward, {}, opts);
 
           earned = actualReward;
         }

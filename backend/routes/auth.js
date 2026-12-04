@@ -13,6 +13,7 @@ const {
   registerSchema,
   loginSchema,
   verifyOtpSchema,
+  resendOtpSchema,
   requestResetSchema,
   resetPasswordSchema,
   googleLoginSchema,
@@ -42,6 +43,14 @@ router.post(
   otpLimiter,
   validate(verifyOtpSchema),
   authController.verifyOtp
+);
+
+// Resend Verification OTP
+router.post(
+  '/resend-otp',
+  otpLimiter,
+  validate(resendOtpSchema),
+  authController.resendOtp
 );
 
 // Login

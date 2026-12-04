@@ -28,7 +28,10 @@ export default function WalletPage() {
   const currentUser = useSelector((s) => s.auth.user);
   const [data, setData] = useState({
     balance: 0,
+    promoBalance: 0,
+    earnedBalance: 0,
     transactions: [],
+    payouts: [],
     lastAirdrop: null,
     referralCode: 'LOADING...',
   });
@@ -60,21 +63,26 @@ export default function WalletPage() {
 
   const load = async () => {
     try {
-      const [walletRes, appsRes, pinRes] = await Promise.allSettled([
+      const [walletRes, appsRes, pinRes, payoutsRes] = await Promise.allSettled([
         API.get('/wallet/me'),
         API.get('/apps/wallet'),
         API.get('/wallet/pin/status'),
+        API.get('/payouts/mine'),
       ]);
 
       const walletData = walletRes.status === 'fulfilled' ? walletRes.value.data : null;
       const appsData = appsRes.status === 'fulfilled' ? appsRes.value.data : null;
       const pinData = pinRes.status === 'fulfilled' ? pinRes.value.data : null;
+      const payoutsData = payoutsRes.status === 'fulfilled' ? (payoutsRes.value.data?.data || payoutsRes.value.data) : null;
 
       const balance =
         walletData?.balance ??
         appsData?.data?.balance ??
         appsData?.balance ??
         0;
+
+      const earnedBalance = Number(walletData?.earnedBalance ?? 0);
+      const promoBalance = Number(walletData?.promoBalance ?? Math.max(0, balance - earnedBalance));
 
       const transactions =
         walletData?.transactions ??
@@ -85,7 +93,10 @@ export default function WalletPage() {
       setData((prev) => ({
         ...prev,
         balance,
+        promoBalance,
+        earnedBalance,
         transactions,
+        payouts: Array.isArray(payoutsData) ? payoutsData : [],
         referralCode: walletData?.referralCode || appsData?.referralCode || prev.referralCode,
       }));
 
@@ -321,7 +332,10 @@ export default function WalletPage() {
               </span>
               <span className="text-xs font-bold text-[#CBD5E1]/60">COINS</span>
             </div>
-            <span className="mt-1 block text-[10px] text-[#00F2FE]">Instant P2P Liquidity</span>
+            <div className="mt-2 flex items-center justify-between text-[10px] font-mono">
+              <span className="text-emerald-300">Withdrawable: {data.earnedBalance}</span>
+              <span className="text-[#00F2FE]">Promo: {data.promoBalance}</span>
+            </div>
           </div>
 
           {/* Card 2: Security Pin */}
@@ -353,7 +367,7 @@ export default function WalletPage() {
               disabled={claiming}
               className="mt-3 w-full rounded-xl bg-gradient-to-r from-[#1D4ED8] via-[#052E24] to-[#D4AF37] py-2.5 text-xs font-bold text-white shadow-lg shadow-[#1D4ED8]/30 transition hover:scale-[1.02] active:scale-98 disabled:opacity-50"
             >
-              {claiming ? 'Claiming Reward...' : 'Claim 100 Free Coins'}
+              {claiming ? 'Claiming Reward...' : 'Claim 50 Daily Bonus'}
             </button>
           </div>
         </div>
@@ -593,6 +607,41 @@ export default function WalletPage() {
                   </div>
                 );
               })
+            )}
+          </div>
+
+          {/* Recent Creator Payout Requests */}
+          <div className="mt-6 pt-5 border-t border-white/10">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#00F2FE] mb-3">
+              My Withdrawal Requests
+            </h3>
+            {(data.payouts || []).length === 0 ? (
+              <p className="text-[11px] text-[#CBD5E1]/50">No payout requests submitted yet.</p>
+            ) : (
+              <div className="space-y-2 max-h-40 overflow-y-auto custom-scrollbar">
+                {(data.payouts || []).map((p) => (
+                  <div
+                    key={p._id}
+                    className="flex items-center justify-between rounded-xl bg-[#04070D] border border-white/10 px-3 py-2 text-xs"
+                  >
+                    <div>
+                      <span className="font-mono font-bold text-[#F4D49A]">{p.amount} Coins</span>
+                      <span className="ml-2 text-[10px] uppercase text-[#94A3B8]">({p.method})</span>
+                    </div>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        p.status === 'paid'
+                          ? 'bg-emerald-500/20 text-emerald-300'
+                          : p.status === 'rejected'
+                            ? 'bg-rose-500/20 text-rose-300'
+                            : 'bg-amber-500/20 text-amber-300'
+                      }`}
+                    >
+                      {p.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
 

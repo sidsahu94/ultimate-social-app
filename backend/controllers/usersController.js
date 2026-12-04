@@ -119,6 +119,9 @@ exports.getUserById = async (req, res) => {
       delete user.refreshTokens;
       delete user.otpAttempts;
       delete user.otpLockedUntil;
+      delete user.googleId;
+      delete user.followers;
+      delete user.following;
     }
 
     res.json({ success: true, data: user });
@@ -152,7 +155,10 @@ exports.searchUsers = async (req, res) => {
       isDeleted: { $ne: true },
       role: { $ne: 'banned' },
       ...(blockedIds.length ? { _id: { $nin: blockedIds } } : {}),
-    }).select('_id name username avatar isVerified privateProfile');
+    })
+      .select('_id name username avatar isVerified privateProfile')
+      .limit(30)
+      .lean();
 
     res.json({ success: true, data: { users } });
   } catch (e) {
@@ -473,6 +479,12 @@ exports.followToggle = async (req, res) => {
 
       await User.findByIdAndUpdate(myId, { $addToSet: { following: targetId } });
       await User.findByIdAndUpdate(targetId, { $addToSet: { followers: myId } });
+      await createNotification(req, {
+        toUser: targetId,
+        type: 'follow',
+        message: `${me.name} started following you.`,
+        data: { link: `/profile/${myId}`, fromUserId: myId }
+      }).catch(() => {});
       return res.json({ message: "Followed successfully", isFollowing: true });
     }
   } catch (error) {
@@ -683,27 +695,33 @@ exports.deleteAccount = async (req, res) => {
     if (!existing) return res.status(404).json({ success: false, message: 'User not found' });
 
     if (existing.password) {
-      if (password) {
-        const ok = await bcrypt.compare(String(password), existing.password);
-        if (!ok) return res.status(401).json({ success: false, message: 'Incorrect password confirmation' });
-      } else if (confirmText !== 'DELETE') {
-        return res.status(400).json({ success: false, message: 'Password or DELETE confirmation required' });
+      if (!password) {
+        return res.status(400).json({ success: false, message: 'Password confirmation is required to delete your account' });
       }
+      const ok = await bcrypt.compare(String(password), existing.password);
+      if (!ok) return res.status(401).json({ success: false, message: 'Incorrect password confirmation' });
     } else if (confirmText !== 'DELETE') {
       return res.status(400).json({ success: false, message: 'Type DELETE confirmation required' });
     }
 
+    const scrubSuffix = `${userId}_${Date.now()}`;
     await User.findByIdAndUpdate(userId, {
       isDeleted: true,
       deletedAt: new Date(),
       name: 'Deleted User',
+      username: `deleted_${scrubSuffix}`,
       bio: '',
       location: '',
       website: '',
       avatar: '',
       coverPhoto: '',
+      googleId: null,
+      registrationIp: '',
       dailyNote: { text: '', emoji: '', expiresAt: null },
-      email: `deleted_${userId}_${Date.now()}@deleted.com`,
+      email: `deleted_${scrubSuffix}@deleted.com`,
+      wallet: { balance: 0, promoBalance: 0, earnedBalance: 0, totalSent: 0, totalReceived: 0 },
+      walletPin: undefined,
+      passkeyCredentials: [],
       refreshToken: null,
       refreshTokens: [],
       previousRefreshTokens: [],
@@ -798,10 +816,25 @@ exports.getDailyQuests = async (req, res) => {
     const Story = require('../models/Story');
     const Transaction = require('../models/Transaction');
     const Message = require('../models/Message');
+    const Chat = require('../models/Chat');
+
+    // Require direct message to a distinct peer (prevents self-DM / solo chat quest farming)
+    const peerChats = await Chat.find({
+      participants: { $elemMatch: { $eq: user._id } },
+      'participants.1': { $exists: true },
+    })
+      .select('_id participants')
+      .lean();
+    const validPeerChatIds = peerChats
+      .filter((c) => (c.participants || []).some((p) => String(p) !== String(user._id)))
+      .map((c) => c._id);
+
     const [hasStory, hasTip, hasMessage] = await Promise.all([
       Story.exists({ user: user._id, createdAt: { $gte: todayStart } }),
       Transaction.exists({ user: user._id, type: 'debit', description: { $regex: /^(Tip to |Tipped |Superchat to |Unlocked exclusive media)/i }, createdAt: { $gte: todayStart } }),
-      Message.exists({ sender: user._id, createdAt: { $gte: todayStart } }),
+      validPeerChatIds.length > 0
+        ? Message.exists({ sender: user._id, chat: { $in: validPeerChatIds }, createdAt: { $gte: todayStart } })
+        : Promise.resolve(false),
     ]);
 
     const completionMap = {
@@ -851,7 +884,7 @@ exports.claimDailyQuest = async (req, res) => {
     const reward = quest.reward || fallbackReward;
     const todayKey = new Date().toISOString().split('T')[0];
 
-    // Atomic conditional update prevents concurrent double-claim races
+    // Atomic conditional update prevents concurrent double-claim races (promo-only non-withdrawable reward)
     const updatedUser = await User.findOneAndUpdate(
       {
         _id: req.user._id,
@@ -859,7 +892,11 @@ exports.claimDailyQuest = async (req, res) => {
       },
       {
         $set: { 'dailyQuests.$.claimed': true },
-        $inc: { 'wallet.balance': reward, 'wallet.totalReceived': reward }
+        $inc: {
+          'wallet.balance': reward,
+          'wallet.promoBalance': reward,
+          'wallet.totalReceived': reward
+        }
       },
       { new: true }
     );

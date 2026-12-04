@@ -189,6 +189,33 @@ export default function NotificationsPage() {
                                           {n.message?.replace(n.actor?.name, '') || 'interacted with you.'}
                                         </span>
                                       </p>
+                                      {n.data?.action === 'collab_invite' && n.data?.postId && (
+                                        <button
+                                          type="button"
+                                          onClick={async (e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            try {
+                                              await API.post(`/posts/${n.data.postId}/accept-collaboration`);
+                                              addToast('Collaboration invite accepted!', { type: 'success' });
+                                              markSingleRead(n._id);
+                                              setItems((prev) =>
+                                                prev.map((item) =>
+                                                  item._id === n._id
+                                                    ? { ...item, isRead: true, data: { ...item.data, accepted: true } }
+                                                    : item
+                                                )
+                                              );
+                                            } catch (err) {
+                                              addToast(err.response?.data?.message || 'Could not accept collaboration', { type: 'error' });
+                                            }
+                                          }}
+                                          disabled={Boolean(n.data?.accepted)}
+                                          className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#00F2FE] px-3 py-1.5 text-[11px] font-bold text-white shadow hover:opacity-95 disabled:opacity-50"
+                                        >
+                                          {n.data?.accepted ? 'Collaboration Accepted' : 'Accept Collaboration'}
+                                        </button>
+                                      )}
                                       <span className="text-xs text-[#00F2FE] mt-1.5 block font-medium tracking-wide">
                                         {new Date(n.createdAt || n.ts || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' })}
                                       </span>

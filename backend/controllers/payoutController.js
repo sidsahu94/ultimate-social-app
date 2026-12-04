@@ -3,33 +3,45 @@
 const mongoose = require("mongoose");
 const Payout = require("../models/Payout");
 const User = require("../models/User");
+const { startOptionalTransaction } = require("../utils/walletHelper");
+
+const ALLOWED_PAYOUT_METHODS = new Set(["upi", "bank", "manual", "scheduled", "auto"]);
 
 exports.create = async (req, res) => {
   let session = null;
   try {
-    session = await mongoose.startSession();
-    session.startTransaction();
-  } catch (_) {
-    session = null;
-  }
-  const sessionOpts = session ? { session } : {};
-
-  try {
     const amount = Math.floor(Number(req.body.amount));
-    const { method = "manual", details } = req.body;
+    const method = String(req.body.method || "upi").trim().toLowerCase();
+    const rawDetails = req.body.details ?? req.body.payoutDetails ?? "";
+    const details = typeof rawDetails === "string" ? rawDetails.trim() : JSON.stringify(rawDetails);
 
+    if (!ALLOWED_PAYOUT_METHODS.has(method)) {
+      return res.status(400).json({ message: "Unsupported payout method. Use upi, bank, manual, scheduled, or auto." });
+    }
+    if ((method === "upi" || method === "bank") && (!details || details.length < 3)) {
+      return res.status(400).json({ message: "Valid payout account details (UPI ID or Bank details) are required" });
+    }
     if (!Number.isFinite(amount) || amount < 10) {
-      if (session) {
-        await session.abortTransaction();
-        session.endSession();
-      }
       return res.status(400).json({ message: "Minimum withdrawal is 10 coins" });
     }
 
-    // Atomic balance deduction with balance guard
+    session = await startOptionalTransaction();
+    const sessionOpts = session ? { session } : {};
+
+    // Atomic deduction strictly from withdrawable creator earnings (promo coins cannot be withdrawn)
     const updatedUser = await User.findOneAndUpdate(
-      { _id: req.user._id, "wallet.balance": { $gte: amount } },
-      { $inc: { "wallet.balance": -amount, "wallet.totalSent": amount } },
+      {
+        _id: req.user._id,
+        "wallet.balance": { $gte: amount },
+        "wallet.earnedBalance": { $gte: amount },
+      },
+      {
+        $inc: {
+          "wallet.balance": -amount,
+          "wallet.earnedBalance": -amount,
+          "wallet.totalSent": amount,
+        },
+      },
       { ...sessionOpts, new: true }
     );
 
@@ -38,7 +50,9 @@ exports.create = async (req, res) => {
         await session.abortTransaction();
         session.endSession();
       }
-      return res.status(400).json({ message: "Insufficient wallet balance" });
+      return res.status(400).json({
+        message: "Insufficient withdrawable creator earnings balance (promotional bonus coins cannot be withdrawn)",
+      });
     }
 
     const payoutList = await Payout.create(
@@ -47,9 +61,10 @@ exports.create = async (req, res) => {
           creator: req.user._id,
           amount,
           method,
+          payoutDetails: details || "Creator Withdrawal Request",
           note: details || "Withdrawal Request",
-          status: "pending"
-        }
+          status: "pending",
+        },
       ],
       sessionOpts
     );
@@ -65,8 +80,8 @@ exports.create = async (req, res) => {
           type: "debit",
           amount,
           description: `Creator Payout Withdrawal (${method})`,
-          idempotencyKey: payoutKey
-        }
+          idempotencyKey: payoutKey,
+        },
       ],
       sessionOpts
     );
@@ -74,6 +89,11 @@ exports.create = async (req, res) => {
     if (session) {
       await session.commitTransaction();
       session.endSession();
+    }
+
+    const io = req.app.get("io") || global.io;
+    if (io) {
+      io.to(String(req.user._id)).emit("wallet:update", { balance: updatedUser.wallet.balance });
     }
 
     return res.status(201).json(payoutList[0]);
@@ -87,106 +107,72 @@ exports.create = async (req, res) => {
   }
 };
 
+exports.mine = async (req, res) => {
+  try {
+    const items = await Payout.find({ creator: req.user._id })
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .lean();
+    res.json({ success: true, data: items });
+  } catch {
+    res.status(500).json({ message: "Server error fetching payouts" });
+  }
+};
+
 exports.list = async (req, res) => {
   try {
-
-    const items =
-      await Payout.find()
-        .populate(
-          "creator",
-          "name email avatar wallet"
-        )
-        .sort({
-          createdAt: -1
-        });
-
+    const items = await Payout.find()
+      .populate("creator", "name email avatar wallet")
+      .sort({ createdAt: -1 });
     res.json(items);
-
   } catch {
-
-    res.status(500).json({
-      message:
-        "Server error"
-    });
+    res.status(500).json({ message: "Server error" });
   }
 };
 
 exports.markPaid = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+      return res.status(400).json({ message: "Invalid payout ID" });
+    }
 
-    const payout =
-      await Payout.findById(
-        req.params.id
-      );
+    // Atomic state transition prevents paying an already paid, rejected, or failed payout
+    const payout = await Payout.findOneAndUpdate(
+      { _id: req.params.id, status: "pending" },
+      { $set: { status: "paid", paidAt: new Date() } },
+      { new: true }
+    );
 
     if (!payout) {
-      return res
-        .status(404)
-        .json({
-          message:
-            "Payout not found"
-        });
+      const existing = await Payout.findById(req.params.id).select("status").lean();
+      if (!existing) {
+        return res.status(404).json({ message: "Payout not found" });
+      }
+      return res.status(409).json({
+        message: `Cannot mark payout as paid (current status: ${existing.status})`,
+      });
     }
-
-    if (
-      payout.status ===
-      "paid"
-    ) {
-      return res
-        .status(400)
-        .json({
-          message:
-            "Already paid"
-        });
-    }
-
-    payout.status = "paid";
-    payout.paidAt =
-      new Date();
-
-    await payout.save();
 
     req.app
       .get("io")
-      ?.to(
-        String(
-          payout.creator
-        )
-      )
-      .emit(
-        "notification",
-        {
-          type:
-            "system",
-
-          message:
-            `Your withdrawal of ${payout.amount} coins has been processed!`
-        }
-      );
+      ?.to(String(payout.creator))
+      .emit("notification", {
+        type: "system",
+        message: `Your withdrawal of ${payout.amount} coins has been processed!`,
+      });
 
     res.json(payout);
-
   } catch {
-
-    res.status(500).json({
-      message:
-        "Server error"
-    });
+    res.status(500).json({ message: "Server error" });
   }
 };
-
 
 exports.reject = async (req, res) => {
   let session = null;
   try {
-    session = await mongoose.startSession();
-    session.startTransaction();
-  } catch (_) {
-    session = null;
-  }
-  const sessionOpts = session ? { session } : {};
+    session = await startOptionalTransaction();
+    const sessionOpts = session ? { session } : {};
 
-  try {
     const { id } = req.params;
     if (!mongoose.Types.ObjectId.isValid(String(id))) {
       if (session) {
@@ -213,7 +199,13 @@ exports.reject = async (req, res) => {
     const refundAmount = Math.max(1, Math.floor(Number(payout.amount || 0)));
     await User.findByIdAndUpdate(
       payout.creator,
-      { $inc: { "wallet.balance": refundAmount, "wallet.totalSent": -refundAmount } },
+      {
+        $inc: {
+          "wallet.balance": refundAmount,
+          "wallet.earnedBalance": refundAmount,
+          "wallet.totalSent": -refundAmount,
+        },
+      },
       sessionOpts
     );
 
@@ -225,8 +217,8 @@ exports.reject = async (req, res) => {
           type: "credit",
           amount: refundAmount,
           description: `Payout Rejected & Refunded (${payout.method || "manual"})`,
-          idempotencyKey: `payout:reject:${payout._id}`
-        }
+          idempotencyKey: `payout:reject:${payout._id}`,
+        },
       ],
       sessionOpts
     );
@@ -241,7 +233,7 @@ exports.reject = async (req, res) => {
       ?.to(String(payout.creator))
       .emit("notification", {
         type: "system",
-        message: `Your withdrawal of ${refundAmount} coins was rejected and refunded to your wallet.`
+        message: `Your withdrawal of ${refundAmount} coins was rejected and refunded to your wallet.`,
       });
 
     return res.json({ success: true, payout });

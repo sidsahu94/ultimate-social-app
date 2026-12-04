@@ -2,6 +2,21 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import API from "../../services/api";
 
+const AUTH_STORAGE_KEYS = [
+  'token',
+  'refreshToken',
+  'meId',
+  'socialverse_draft_post',
+  'sv_device_token',
+];
+
+const clearAuthStorage = () => {
+  AUTH_STORAGE_KEYS.forEach((key) => {
+    try { localStorage.removeItem(key); } catch (_) {}
+    try { sessionStorage.removeItem(key); } catch (_) {}
+  });
+};
+
 // --- THUNKS ---
 
 export const loginUser = createAsyncThunk(
@@ -43,8 +58,7 @@ export const fetchMe = createAsyncThunk("auth/fetchMe", async (_, thunkAPI) => {
   } catch (err) {
     // Only clear local session if the token is explicitly rejected by the server
     if (err?.response?.status === 401) {
-      localStorage.clear();
-      sessionStorage.clear();
+      clearAuthStorage(); // Preserves user theme and UI preferences
     }
     return thunkAPI.rejectWithValue(err?.response?.status || 'Network Error'); 
   }
@@ -80,8 +94,7 @@ const authSlice = createSlice({
       state.checkingAuth = false;
       
       // Full Cleanup: Clear all local and session cache scopes
-      localStorage.clear();
-      sessionStorage.clear();
+      clearAuthStorage(); // Preserves user theme and UI preferences
     },
     clearError: (state) => { 
       state.error = null; 
@@ -138,8 +151,7 @@ const authSlice = createSlice({
         state.loading = false;
         
         if (action.payload === 401) {
-          localStorage.clear();
-          sessionStorage.clear();
+          clearAuthStorage();
         }
       })
 

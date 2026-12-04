@@ -74,6 +74,7 @@ const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const CreatorPayouts = lazy(() => import('./pages/admin/CreatorPayouts'));
 const ModerationDashboard = lazy(() => import('./pages/admin/ModerationDashboard'));
 const ReportsPanel = lazy(() => import('./pages/admin/ReportsPanel'));
+const SystemDiagnostics = lazy(() => import('./pages/admin/SystemDiagnostics'));
 const Nearby = lazy(() => import('./pages/nearby/Nearby'));
 const FollowersList = lazy(() => import('./pages/profile/FollowersList'));
 const RequestsPage = lazy(() => import('./pages/settings/RequestsPage'));
@@ -368,6 +369,7 @@ function AppContent() {
 
                   <Route element={<AdminRoute />}>
                     <Route path="/admin/dashboard" element={<PageTransition><AdminDashboard /></PageTransition>} />
+                    <Route path="/admin/diagnostics" element={<PageTransition><SystemDiagnostics /></PageTransition>} />
                     <Route path="/admin/payouts" element={<PageTransition><CreatorPayouts /></PageTransition>} />
                     <Route path="/admin/moderation" element={<PageTransition><ModerationDashboard /></PageTransition>} />
                     <Route path="/admin/reports" element={<PageTransition><ReportsPanel /></PageTransition>} />

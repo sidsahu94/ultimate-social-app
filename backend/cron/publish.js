@@ -80,7 +80,13 @@ const publishScheduledPosts = async () => {
         } catch (_) {}
       }
     }
+    try {
+      require('../services/diagnosticsService').recordCronRun('publishScheduledPosts', 'ok', `published=${pending.length}`);
+    } catch (_) {}
   } catch (err) {
+    try {
+      require('../services/diagnosticsService').recordCronRun('publishScheduledPosts', 'error', err?.message || 'failed');
+    } catch (_) {}
     console.error('Error publishing scheduled posts:', err);
   }
 };

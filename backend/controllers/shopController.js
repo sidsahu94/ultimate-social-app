@@ -153,13 +153,8 @@ exports.create = async (req, res) => {
 };
 
 exports.buy = async (req, res) => {
-  let session = null;
-  try {
-    session = await mongoose.startSession();
-    session.startTransaction();
-  } catch (_) {
-    session = null;
-  }
+  const { startOptionalTransaction } = require('../utils/walletHelper');
+  let session = await startOptionalTransaction();
   const sessionOpts = session ? { session } : {};
 
   try {
@@ -210,11 +205,13 @@ exports.buy = async (req, res) => {
       throw new Error('Sold out');
     }
 
+    const { debitSpendCoins, refundSpendDebit, creditEarnedCoins } = require('../utils/walletHelper');
+
     // Atomic conditional buyer balance check & debit prevents negative balance race + records order ownership
-    const updatedUser = await User.findOneAndUpdate(
-      { _id: userId, 'wallet.balance': { $gte: itemPrice } },
+    const { updated: updatedUser, deductPromo, deductEarned } = await debitSpendCoins(
+      userId,
+      itemPrice,
       {
-        $inc: { 'wallet.balance': -itemPrice, 'wallet.totalSent': itemPrice },
         $push: {
           purchasedItems: {
             item: id,
@@ -225,7 +222,7 @@ exports.buy = async (req, res) => {
           }
         }
       },
-      { ...sessionOpts, new: true }
+      sessionOpts
     );
     if (!updatedUser) {
       if (!session) {
@@ -249,13 +246,9 @@ exports.buy = async (req, res) => {
         sessionOpts
       );
 
-      // Credit seller if creator is distinct from buyer
+      // Credit seller if creator is distinct from buyer (withdrawable earnedBalance)
       if (item.createdBy && String(item.createdBy) !== String(userId)) {
-        await User.findByIdAndUpdate(
-          item.createdBy,
-          { $inc: { 'wallet.balance': itemPrice, 'wallet.totalReceived': itemPrice } },
-          sessionOpts
-        );
+        await creditEarnedCoins(item.createdBy, itemPrice, sessionOpts);
 
         await Transaction.create(
           [
@@ -273,9 +266,7 @@ exports.buy = async (req, res) => {
       }
     } catch (innerErr) {
       if (!session) {
-        await User.findByIdAndUpdate(userId, {
-          $inc: { 'wallet.balance': itemPrice, 'wallet.totalSent': -itemPrice },
-        }).catch(() => {});
+        await refundSpendDebit(userId, itemPrice, deductPromo, deductEarned);
         await StockModel.findByIdAndUpdate(id, { $inc: { stock: 1 } }).catch(() => {});
       }
       throw innerErr;

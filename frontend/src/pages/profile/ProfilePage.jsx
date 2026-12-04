@@ -228,7 +228,7 @@ export default function ProfilePage() {
   const bioHeadline = user?.headline || "Developer | Creator | Trader";
   const bioText = user?.bio || "Building tech, trading & creative projects 🚀";
   const locationText = user?.location || "Mumbai, India";
-  const websiteUrl = user?.website || "https://linktr.ee/sidhanta";
+  const websiteUrl = user?.website || "";
 
   // Use loaded posts (with pinnedPost moved to top) or curated showcase posts if empty
   const sortedPosts = React.useMemo(() => {

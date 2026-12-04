@@ -1,6 +1,7 @@
 // backend/controllers/searchController.js
 const User = require('../models/User');
 const Post = require('../models/Post');
+const { redactPaywalledPost } = require('./postsController');
 
 // --- Helper: Sanitize Regex Input to prevent ReDoS Attacks ---
 function escapeRegex(text) {
@@ -60,14 +61,30 @@ exports.global = async (req, res) => {
             status: { $ne: 'scheduled' },
             ...(blockedIds.length ? { user: { $nin: blockedIds } } : {}),
         })
-        .populate('user', 'name username avatar isVerified')
+        .populate('user', 'name username avatar isVerified privateProfile followers')
         .sort({ createdAt: -1 })
-        .limit(10)
+        .limit(20)
     ]);
 
-    // 3. Extract Hashtags (Simple aggregation from posts or separate collection)
-    // This is a simplified extraction from the found posts
-    const hashtags = [...new Set(posts.flatMap(p => p.hashtags || []))]
+    const viewerId = req.user ? String(req.user._id) : null;
+    const filteredPosts = posts
+      .filter((p) => {
+        if (!p.user?.privateProfile) return true;
+        if (!viewerId) return false;
+        if (String(p.user._id) === viewerId) return true;
+        return (p.user.followers || []).some((f) => String(f) === viewerId);
+      })
+      .slice(0, 10)
+      .map((p) => {
+        const redacted = redactPaywalledPost(p, req.user?._id || null);
+        if (redacted?.user) {
+          delete redacted.user.followers;
+        }
+        return redacted;
+      });
+
+    // 3. Extract Hashtags (Simple aggregation from visible posts)
+    const hashtags = [...new Set(filteredPosts.flatMap(p => p.hashtags || []))]
         .filter(tag => tag.includes(safeQuery.toLowerCase()))
         .slice(0, 5);
 
@@ -75,7 +92,7 @@ exports.global = async (req, res) => {
         success: true,
         data: {
             users,
-            posts,
+            posts: filteredPosts,
             hashtags
         }
     });

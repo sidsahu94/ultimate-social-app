@@ -260,12 +260,10 @@ exports.tipReel = async (req, res) => {
       });
     }
 
+    const { debitSpendCoins, refundSpendDebit, creditEarnedCoins } = require('../utils/walletHelper');
+
     // Atomic debit sender BEFORE writing Transaction ledger so failed debit never creates orphan records
-    const updatedSender = await User.findOneAndUpdate(
-      { _id: userId, 'wallet.balance': { $gte: amount } },
-      { $inc: { 'wallet.balance': -amount, 'wallet.totalSent': amount } },
-      { new: true }
-    );
+    const { updated: updatedSender, deductPromo, deductEarned } = await debitSpendCoins(userId, amount);
     if (!updatedSender) {
       return res.status(400).json({ success: false, message: 'Insufficient balance or concurrent transaction' });
     }
@@ -294,17 +292,13 @@ exports.tipReel = async (req, res) => {
       ]);
     } catch (txErr) {
       if (txErr.code === 11000) {
-        await User.findByIdAndUpdate(userId, { $inc: { 'wallet.balance': amount, 'wallet.totalSent': -amount } }).catch(() => {});
+        await refundSpendDebit(userId, amount, deductPromo, deductEarned);
         return res.status(409).json({ success: false, message: 'Duplicate tip ignored' });
       }
     }
 
     if (creatorId) {
-      const updatedCreator = await User.findByIdAndUpdate(
-        creatorId,
-        { $inc: { 'wallet.balance': amount, 'wallet.totalReceived': amount } },
-        { new: true }
-      );
+      const updatedCreator = await creditEarnedCoins(creatorId, amount);
 
       const io = req.app.get('io') || global.io;
       if (io && updatedCreator) {

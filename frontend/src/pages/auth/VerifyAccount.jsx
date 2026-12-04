@@ -22,6 +22,28 @@ export default function VerifyAccount() {
 
   const [otp, setOtp] = useState(urlCode || '');
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return undefined;
+    const t = setTimeout(() => setCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
+
+  const handleResendOtp = async () => {
+    if (!email || resending || cooldown > 0) return;
+    setResending(true);
+    try {
+      const res = await API.post('/auth/resend-otp', { email });
+      add(res.data?.message || 'Verification code sent!', { type: 'success' });
+      setCooldown(60);
+    } catch (err) {
+      add(err.response?.data?.message || 'Could not resend code right now', { type: 'error' });
+    } finally {
+      setResending(false);
+    }
+  };
 
   // Auto-submit if opened via Magic Link
   useEffect(() => {
@@ -133,7 +155,19 @@ export default function VerifyAccount() {
           </button>
         </form>
 
-        <div className="mt-6 text-center">
+        <div className="mt-6 flex flex-col items-center gap-3 text-center">
+            <button
+              type="button"
+              onClick={handleResendOtp}
+              disabled={resending || cooldown > 0}
+              className="text-xs font-bold text-[#55E6FF] hover:text-white disabled:text-[#A5A9BB]/50 transition cursor-pointer"
+            >
+              {resending
+                ? 'Sending new code...'
+                : cooldown > 0
+                  ? `Resend Code in ${cooldown}s`
+                  : "Didn't receive the code? Resend OTP"}
+            </button>
             <Link to="/login" className="text-xs font-semibold text-[#A5A9BB] hover:text-[#55E6FF] transition">
                 Back to Login
             </Link>

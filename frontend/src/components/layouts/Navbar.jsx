@@ -265,7 +265,10 @@ export default function Navbar() {
     { to: '/discovery/follow-suggestions', label: 'Discover People', icon: <IoPeopleOutline /> },
     { to: '/settings', label: 'Settings', icon: <IoSettingsOutline /> },
     ...(user?.role === 'admin' || user?.isFounder
-      ? [{ to: '/admin/dashboard', label: 'Admin Enclave', icon: <IoShieldCheckmarkOutline /> }]
+      ? [
+          { to: '/admin/dashboard', label: 'Admin Enclave', icon: <IoShieldCheckmarkOutline /> },
+          { to: '/admin/diagnostics', label: 'Diagnostics', icon: <IoStatsChartOutline /> },
+        ]
       : []),
   ];
 

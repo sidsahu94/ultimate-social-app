@@ -54,21 +54,15 @@ exports.superchat = async (req, res) => {
       return res.status(403).json({ message: 'You are blocked by this host' });
     }
 
+    const { debitSpendCoins, creditEarnedCoins } = require('../utils/walletHelper');
+
     // Atomic conditional balance deduction prevents double-spend races
-    const me = await User.findOneAndUpdate(
-      { _id: req.user._id, 'wallet.balance': { $gte: numericAmount } },
-      { $inc: { 'wallet.balance': -numericAmount, 'wallet.totalSent': numericAmount } },
-      { new: true }
-    );
+    const { updated: me } = await debitSpendCoins(req.user._id, numericAmount);
     if (!me) {
       return res.status(400).json({ message: 'Insufficient balance' });
     }
 
-    const host = await User.findByIdAndUpdate(
-      live.host,
-      { $inc: { 'wallet.balance': numericAmount, 'wallet.totalReceived': numericAmount } },
-      { new: true }
-    );
+    const host = await creditEarnedCoins(live.host, numericAmount);
 
     const Transaction = require('../models/Transaction');
     const txKey = `superchat:${roomId}:${me._id}:${Date.now()}:${Math.random().toString(36).slice(2, 6)}`;

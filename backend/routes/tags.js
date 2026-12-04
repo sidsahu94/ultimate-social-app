@@ -9,16 +9,28 @@ const Post = require('../models/Post');
 // Get popular hashtags matching query
 router.get('/search', async (req, res) => {
     try {
-        const { q } = req.query;
-        if(!q) return res.json([]);
+        const rawQ = String(req.query.q || '').trim().replace(/^#/, '');
+        if (!rawQ) return res.json([]);
+        const safeQ = rawQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').slice(0, 64);
+        const tagRegex = new RegExp(`^${safeQ}`, 'i');
 
-        // Aggregation to find tags starting with 'q', count usage, sort by popularity
+        // Filter candidate posts before unwinding hashtags for index usage & safety
         const tags = await Post.aggregate([
-            { $unwind: "$hashtags" }, // Split array into documents
-            { $match: { hashtags: { $regex: `^${q}`, $options: 'i' } } }, // Filter match
-            { $group: { _id: "$hashtags", count: { $sum: 1 } } }, // Count occurrences
-            { $sort: { count: -1 } }, // Sort popular first
-            { $limit: 5 } // Top 5
+            {
+                $match: {
+                    hashtags: tagRegex,
+                    visibility: 'public',
+                    isArchived: { $ne: true },
+                    isFlagged: { $ne: true },
+                    isDraft: { $ne: true },
+                    status: { $ne: 'scheduled' }
+                }
+            },
+            { $unwind: "$hashtags" },
+            { $match: { hashtags: tagRegex } },
+            { $group: { _id: "$hashtags", count: { $sum: 1 } } },
+            { $sort: { count: -1 } },
+            { $limit: 5 }
         ]);
 
         res.json(tags.map(t => t._id));

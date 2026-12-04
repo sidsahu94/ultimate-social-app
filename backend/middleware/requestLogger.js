@@ -1,9 +1,9 @@
 // backend/middleware/requestLogger.js
 
 const logger = require('../utils/logger');
+const diagnosticsService = require('../services/diagnosticsService');
 
 module.exports = (req, res, next) => {
-
   // Skip static assets
   const ignored = [
     '.js',
@@ -17,9 +17,8 @@ module.exports = (req, res, next) => {
     '.map'
   ];
 
-  const shouldIgnore = ignored.some(ext =>
-    req.originalUrl.endsWith(ext)
-  );
+  const cleanPath = String(req.originalUrl || req.url || '').split('?')[0];
+  const shouldIgnore = ignored.some(ext => cleanPath.endsWith(ext));
 
   if (shouldIgnore) {
     return next();
@@ -28,13 +27,14 @@ module.exports = (req, res, next) => {
   const start = Date.now();
 
   res.on('finish', () => {
-
     const duration = Date.now() - start;
-
-    logger.info(
-      `${req.method} ${req.originalUrl} ${res.statusCode} ${duration}ms`
-    );
-
+    diagnosticsService.recordHttpRequest({
+      method: req.method,
+      path: cleanPath,
+      statusCode: res.statusCode,
+      durationMs: duration,
+    });
+    logger.info(`${req.method} ${cleanPath} ${res.statusCode} ${duration}ms`);
   });
 
   next();

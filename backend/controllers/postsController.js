@@ -112,6 +112,7 @@ const redactPaywalledPost = (postDoc, currentUserId) => {
   delete p.unlockedBy;
   return p;
 };
+exports.redactPaywalledPost = redactPaywalledPost;
 const createNotification = require('../utils/notify');
 
 const fs = require('fs');
@@ -190,20 +191,38 @@ exports.createPost = async (req, res) => {
             mood = '',
             collaborators = [],
         } = req.body;
+        const trimmedContent = String(content || '').trim();
+        const hasFiles = Array.isArray(req.files) && req.files.length > 0;
+        if (!trimmedContent && !hasFiles && !req.body.poll && !req.body.mediaUrl) {
+            return res.status(400).json({
+                success: false,
+                message: 'Post cannot be empty. Add text, media, or a poll.'
+            });
+        }
+
         const images = [];
         const videos = [];
 
-        if (req.files && req.files.length) {
-            for (const f of req.files) {
-                const result = await safeUploadToCloudinary(f.path);
-                const isVideo = f.mimetype?.startsWith('video') || /\.(mp4|mov|webm|avi|mkv)$/i.test(f.originalname || f.path);
-                if (isVideo) {
-                    videos.push(result.url);
-                } else {
-                    images.push(result.url);
-                }
+        if (hasFiles) {
+            const uploadedResults = await Promise.all(
+                req.files.map(async (f) => {
+                    const result = await safeUploadToCloudinary(f.path);
+                    const isVideo = f.mimetype?.startsWith('video') || /\.(mp4|mov|webm|avi|mkv)$/i.test(f.originalname || f.path);
+                    return { url: result.url, isVideo };
+                })
+            );
+            for (const item of uploadedResults) {
+                if (item.isVideo) videos.push(item.url);
+                else images.push(item.url);
             }
         }
+
+        const authorData = await User.findById(req.user._id).select('privateProfile followers').lean();
+        const requestedVis = ['public', 'followers', 'private'].includes(visibility) ? visibility : null;
+        const resolvedVisibility = requestedVis || (authorData?.privateProfile ? 'followers' : 'public');
+        const effectiveVisibility = (authorData?.privateProfile && resolvedVisibility === 'public')
+          ? 'followers'
+          : resolvedVisibility;
 
         const { hashtags, mentions } = await parseHashtagsAndMentions(content);
         const rawCollabs = Array.isArray(collaborators)
@@ -229,7 +248,7 @@ exports.createPost = async (req, res) => {
       videos,
       hashtags,
       mentions,
-      visibility: ['public', 'followers', 'private'].includes(visibility) ? visibility : 'public',
+      visibility: effectiveVisibility,
       isDraft: isDraft === 'true' || isDraft === true,
       isPaywalled: isPaywalled === 'true' || isPaywalled === true,
       unlockPrice: safePrice,
@@ -260,12 +279,11 @@ exports.createPost = async (req, res) => {
             addXP(req.user._id, 50, io);
 
             if (io) {
-                // Emit unredacted post to author, redacted paywall payload to followers
+                // Emit unredacted post to author; only notify followers when post visibility is not private
                 io.to(req.user._id.toString()).emit('post:created', post);
 
-                const safeFollowerPost = redactPaywalledPost(post, null);
-                const authorData = await User.findById(req.user._id).select('followers');
-                if (authorData && authorData.followers) {
+                if (post.visibility !== 'private' && authorData?.followers?.length) {
+                    const safeFollowerPost = redactPaywalledPost(post, null);
                     authorData.followers.forEach(followerId => {
                         io.to(followerId.toString()).emit('post:created', safeFollowerPost);
                     });
@@ -381,25 +399,24 @@ exports.getFeed = async (req, res) => {
             }
         }
 
-        const enrichedPosts = posts.map((p) => ({
-            ...p,
-            isLiked: userId
-                ? (p.likes || []).some(
-                      (id) => String(id) === String(userId)
-                  )
-                : false,
-            isSaved: savedPostIds.has(String(p._id)),
-            likesCount: p.likesCount || (p.likes || []).length,
-            commentsCount: p.commentsCount || 0
-        }));
+        const enrichedPosts = posts.map((p) => {
+            const { likes: postLikes = [], ...rest } = p;
+            return {
+                ...rest,
+                isLiked: userId ? postLikes.some((id) => String(id) === String(userId)) : false,
+                isSaved: savedPostIds.has(String(p._id)),
+                likesCount: p.likesCount || postLikes.length,
+                commentsCount: p.commentsCount || 0
+            };
+        });
 
         let finalPosts = [...enrichedPosts];
         const lastPost = posts.length > 0 ? posts[posts.length - 1] : null;
         let nextCursorDate = lastPost ? lastPost.createdAt.toISOString() : null;
         let nextCursorId = lastPost ? lastPost._id.toString() : null;
 
-        // --- REAL CONTINUOUS INFINITE DISCOVERY ---
-        if (finalPosts.length < limit && req.query.following !== 'true') {
+        // --- DISCOVERY FILL (Page 1 only so infinite cursor pagination stays monotonic without duplicates) ---
+        if (!cursorDate && !cursorId && finalPosts.length < limit && req.query.following !== 'true') {
             const needed = limit - finalPosts.length;
             const existingIds = finalPosts.map(p => p._id);
 
@@ -427,13 +444,16 @@ exports.getFeed = async (req, res) => {
                     { path: 'collaborators', select: 'name username avatar isVerified' }
                 ]);
 
-                const enrichedDiscovery = discoveryPosts.map((p) => redactPaywalledPost({
-                    ...p,
-                    isLiked: userId ? (p.likes || []).some((id) => String(id) === String(userId)) : false,
-                    isSaved: savedPostIds.has(String(p._id)),
-                    likesCount: p.likesCount || (p.likes || []).length,
-                    commentsCount: p.commentsCount || 0
-                }, userId));
+                const enrichedDiscovery = discoveryPosts.map((p) => {
+                    const { likes: dLikes = [], ...rest } = p;
+                    return redactPaywalledPost({
+                        ...rest,
+                        isLiked: userId ? dLikes.some((id) => String(id) === String(userId)) : false,
+                        isSaved: savedPostIds.has(String(p._id)),
+                        likesCount: p.likesCount || dLikes.length,
+                        commentsCount: p.commentsCount || 0
+                    }, userId);
+                });
 
                 finalPosts = [...finalPosts, ...enrichedDiscovery];
                 const lastDiscovery = discoveryPosts[discoveryPosts.length - 1];
@@ -723,6 +743,14 @@ exports.likePost = async (req, res) => {
       { new: true }
     );
     if (likedPost) {
+      if (String(likedPost.user) !== String(userId)) {
+        createNotification(req, {
+          toUser: likedPost.user,
+          type: 'like',
+          data: { postId: likedPost._id, link: `/post/${likedPost._id}` },
+          message: `${req.user?.name || 'Someone'} liked your post`
+        }).catch(() => {});
+      }
       return res.json({ success: true, message: "Post liked", likesCount: likedPost.likesCount, isLiked: true });
     }
 
@@ -955,32 +983,51 @@ exports.getBookmarks = async (req, res) => {
 
 exports.trending = async (req, res) => {
   try {
-    const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-    let posts = await Post.find({ 
-      createdAt: { $gte: since }, 
-      isFlagged: { $ne: true }, 
-      isDraft: { $ne: true },
-      isArchived: { $ne: true }
-    })
-    .sort({ score: -1, createdAt: -1 })
-    .limit(50)
-    .populate('user', 'name username avatar isVerified')
-    .lean();
-    
-    if (!posts || posts.length === 0) {
-      posts = await Post.find({ 
-        isFlagged: { $ne: true }, 
-        isDraft: { $ne: true },
-        isArchived: { $ne: true }
-      })
-      .sort({ createdAt: -1 })
-      .limit(50)
-      .populate('user', 'name username avatar isVerified')
-      .lean();
+    const requesterId = req.user ? String(req.user._id) : null;
+    let blockedIds = [];
+    if (requesterId) {
+      const [me, blockers] = await Promise.all([
+        User.findById(requesterId).select('blockedUsers').lean(),
+        User.find({ blockedUsers: requesterId }).select('_id').lean(),
+      ]);
+      blockedIds = [
+        ...(me?.blockedUsers || []).map((id) => new mongoose.Types.ObjectId(id)),
+        ...(blockers || []).map((b) => new mongoose.Types.ObjectId(b._id)),
+      ];
     }
 
-    
+    const baseFilter = {
+      visibility: 'public',
+      isFlagged: { $ne: true },
+      isDraft: { $ne: true },
+      isArchived: { $ne: true },
+      status: { $ne: 'scheduled' },
+      ...(blockedIds.length ? { user: { $nin: blockedIds } } : {}),
+    };
+
+    const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    let posts = await Post.find({
+      ...baseFilter,
+      createdAt: { $gte: since },
+    })
+      .sort({ score: -1, createdAt: -1 })
+      .limit(50)
+      .populate('user', 'name username avatar isVerified privateProfile')
+      .lean();
+
     if (!posts || posts.length === 0) {
+      posts = await Post.find(baseFilter)
+        .sort({ createdAt: -1 })
+        .limit(50)
+        .populate('user', 'name username avatar isVerified privateProfile')
+        .lean();
+    }
+
+    posts = (posts || []).filter(
+      (p) => !p.user?.privateProfile || (requesterId && String(p.user?._id) === requesterId)
+    );
+
+    if (posts.length === 0 && process.env.NODE_ENV !== 'production' && req.query.demo === 'true') {
       posts = [
         {
           _id: 'post_showcase_1',
@@ -1012,7 +1059,6 @@ exports.trending = async (req, res) => {
       ];
     }
 
-    const requesterId = req.user ? String(req.user._id) : null;
     return res.json({ success: true, data: posts.map(p => redactPaywalledPost(p, requesterId)) });
   } catch (err) {
     return res.status(500).json({ success: false, message: 'Error fetching trending' });
@@ -1347,12 +1393,9 @@ exports.unlockPost = async (req, res) => {
         }
 
         const price = Math.max(1, Number(post.unlockPrice) || 10);
+        const { debitSpendCoins, refundSpendDebit, creditEarnedCoins } = require('../utils/walletHelper');
         // Atomic conditional deduction prevents double-spend races
-        const buyer = await User.findOneAndUpdate(
-            { _id: userId, 'wallet.balance': { $gte: price } },
-            { $inc: { 'wallet.balance': -price, 'wallet.totalSent': price } },
-            { new: true }
-        );
+        const { updated: buyer, deductPromo, deductEarned } = await debitSpendCoins(userId, price);
         if (!buyer) {
             return res.status(400).json({ success: false, message: 'Insufficient coin balance. Requires ' + price + ' coins.' });
         }
@@ -1364,13 +1407,11 @@ exports.unlockPost = async (req, res) => {
         );
         if (!updatedPost) {
             // Concurrent request already unlocked it; refund buyer immediately
-            await User.findByIdAndUpdate(userId, { $inc: { 'wallet.balance': price, 'wallet.totalSent': -price } });
+            await refundSpendDebit(userId, price, deductPromo, deductEarned);
             return res.json({ success: true, message: 'Post already unlocked', data: post });
         }
 
-        await User.findByIdAndUpdate(post.user, {
-            $inc: { 'wallet.balance': price, 'wallet.totalReceived': price }
-        });
+        await creditEarnedCoins(post.user, price);
 
         const Transaction = require('../models/Transaction');
         const txKey = 'postunlock:' + userId + ':' + post._id;
