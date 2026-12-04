@@ -15,6 +15,7 @@
 - Reordered `checkMaintenance` after DB readiness gate in `backend/server.js`, stripped query strings in `requestLogger`, hid internal 500 error messages in production, and truncated local `backend/logs/*.log`.
 
 ### Frontend Fixes
+- **Main Feed Mount Deadlock & Image Loading ([`Feed.jsx`](frontend/src/pages/home/Feed.jsx), [`PostCard.jsx`](frontend/src/components/posts/PostCard.jsx), [`vite.config.js`](frontend/vite.config.js))**: Fixed an initialization bug where `initialLoading = true` forced `isLoadingRef.current = true` before initial `load(true)` ran, causing `Feed.jsx` to abort its initial `/posts/feed` request and stay stuck on loading skeletons; added request-sequence cancellation, error retry/empty states, `post.image` fallback in `PostCard.jsx`, and restricted Workbox runtime image caching to `statuses: [200]` instead of caching transient `0` responses for 30 days.
 - Fixed Reels like endpoint (`PUT /reels/like/:id`), replaced fake `"K"` counters with real counts, gated demo reels to dev mode, removed production `DEMO_LIVES` fallback in `LiveList.jsx`, and removed hardcoded `linktr.ee` fallback in `ProfilePage.jsx`.
 - Preserved theme/UI storage on logout/401 in `authSlice.js`, added `X-Device-Id` and `updateSocketAuth` in `api.js`, aligned `apiSlice.js` baseUrl, and wired Resend OTP (`VerifyAccount.jsx`), Password Change & PIN OTP Reset (`SettingsPage.jsx`), Collab Invite Accept (`NotificationsPage.jsx`), Group Enclave Feed (`GroupsPage.jsx`), and Payout History & Balances (`WalletPage.jsx`).
 

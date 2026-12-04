@@ -187,6 +187,7 @@ export default function Feed() {
   const [cursorId, setCursorId] = useState(null);     
   const [initialLoading, setInitialLoading] = useState(true);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
+  const [feedError, setFeedError] = useState('');
   const [openCreate, setOpenCreate] = useState(false);
   const [createInitialTab, setCreateInitialTab] = useState('post');
   const [hasMore, setHasMore] = useState(true);
@@ -196,19 +197,18 @@ export default function Feed() {
   const [newUpdatesCount, setNewUpdatesCount] = useState(0);
   const loopCountRef = useRef(0);
   const startYRef = useRef(0);
+  const requestSeqRef = useRef(0);
 
   const { add: addToast } = useToast();
   const isLoadingRef = useRef(false);
 
-  useEffect(() => {
-    isLoadingRef.current = initialLoading || isFetchingMore;
-  }, [initialLoading, isFetchingMore]);
-
-    // --- DATA LOADING WITH TRUE INFINITE SCROLL ---
+  // --- DATA LOADING WITH TRUE INFINITE SCROLL ---
   const load = useCallback(async (reset = false, customFeedType = null) => {
-    if (isLoadingRef.current) return;
+    if (!reset && isLoadingRef.current) return;
     isLoadingRef.current = true;
+    const seq = ++requestSeqRef.current;
     if (reset) {
+      setFeedError('');
       setInitialLoading(true);
     } else {
       setIsFetchingMore(true);
@@ -224,6 +224,7 @@ export default function Feed() {
       const activeType = customFeedType !== null ? customFeedType : feedType;
       const followingParam = activeType === 'following' ? '&following=true' : '';
       const res = await API.get(`/posts/feed?limit=10${followingParam}${queryCursor}`);
+      if (seq !== requestSeqRef.current) return;
       
       const raw = res.data;
       const backendPosts = Array.isArray(raw?.data) ? raw.data : (Array.isArray(raw) ? raw : (raw?.posts || []));
@@ -233,75 +234,68 @@ export default function Feed() {
       if (reset) {
         const seen = new Set();
         const combined = [];
-        const pool = backendPosts.length > 0 ? backendPosts : SHOWCASE_POSTS;
-        for (const p of pool) {
-          if (!seen.has(p._id)) {
-            seen.add(p._id);
+        for (const p of backendPosts) {
+          const id = p._id || p.id;
+          if (id && !seen.has(id)) {
+            seen.add(id);
             combined.push(p);
           }
         }
         setPosts(combined);
-        setHasMore(true);
+        setHasMore(combined.length > 0);
         if (nextDate && nextId) {
           setCursorDate(nextDate);
           setCursorId(nextId);
-        } else if (backendPosts.length > 0) {
-          const last = backendPosts[backendPosts.length - 1];
-          setCursorDate(last?.createdAt);
-          setCursorId(last?._id);
+        } else if (combined.length > 0) {
+          const last = combined[combined.length - 1];
+          setCursorDate(last?.createdAt || null);
+          setCursorId(last?._id || null);
+        } else {
+          setCursorDate(null);
+          setCursorId(null);
         }
       } else {
         if (backendPosts.length > 0) {
           setPosts((prev) => {
-            const loopIdx = (loopCountRef.current = (loopCountRef.current || 0) + 1);
-            // Append real posts; if all posts have been viewed, cycle them in a continuous loop with unique keys
             const existingBaseIds = new Set(prev.map(p => String(p._id).split('_loop_')[0]));
-            const fresh = backendPosts.map((p, idx) => {
-              const cleanId = String(p._id).split('_loop_')[0];
-              if (existingBaseIds.has(cleanId)) {
-                return { ...p, _id: `${cleanId}_loop_${loopIdx}_${idx}` };
-              }
-              return p;
-            });
-            return [...prev, ...fresh];
+            const uniqueNew = backendPosts.filter((p) => !existingBaseIds.has(String(p._id).split('_loop_')[0]));
+            if (uniqueNew.length > 0) {
+              return [...prev, ...uniqueNew];
+            }
+            const loopIdx = (loopCountRef.current = (loopCountRef.current || 0) + 1);
+            return [
+              ...prev,
+              ...backendPosts.map((p, idx) => ({
+                ...p,
+                _id: `${String(p._id).split('_loop_')[0]}_loop_${loopIdx}_${idx}`,
+              })),
+            ];
           });
           if (nextDate && nextId) {
             setCursorDate(nextDate);
             setCursorId(nextId);
           } else {
-            // Reached end of current cursor: reset cursor to cycle back from top
             setCursorDate(null);
             setCursorId(null);
           }
           setHasMore(true);
         } else {
-          // If caught up to the end of available posts, loop existing posts smoothly
-          setPosts((prev) => {
-            const loopIdx = (loopCountRef.current = (loopCountRef.current || 0) + 1);
-            const pool = prev.length > 0 ? prev.slice(0, 10) : SHOWCASE_POSTS;
-            const looped = pool.map((p, idx) => {
-              const cleanId = String(p._id).split('_loop_')[0];
-              return {
-                ...p,
-                _id: `${cleanId}_loop_${loopIdx}_${idx}`,
-              };
-            });
-            return [...prev, ...looped];
-          });
-          setCursorDate(null);
-          setCursorId(null);
-          setHasMore(true);
+          setHasMore(false);
         }
       }
-    } catch (_) {
+    } catch (err) {
+      if (seq !== requestSeqRef.current) return;
+      const msg = err?.response?.data?.message || 'Unable to load feed posts. Please check server connectivity.';
       if (reset) {
-        setPosts(SHOWCASE_POSTS);
+        setFeedError(msg);
       }
-      setHasMore(true);
+      setHasMore(false);
     } finally {
-      setInitialLoading(false);
-      setIsFetchingMore(false);
-      isLoadingRef.current = false;
+      if (seq === requestSeqRef.current) {
+        setInitialLoading(false);
+        setIsFetchingMore(false);
+        isLoadingRef.current = false;
+      }
     }
   }, [cursorDate, cursorId, feedType]);
 
@@ -529,6 +523,43 @@ export default function Feed() {
         </AnimatePresence>
 
         {/* 4. Feed Stream */}
+        {feedError && posts.length === 0 && (
+          <div className="mb-6 rounded-3xl border border-rose-500/30 bg-[#070B14]/90 p-6 text-center shadow-xl">
+            <p className="text-sm font-semibold text-rose-300">{feedError}</p>
+            <button
+              type="button"
+              onClick={() => load(true)}
+              className="mt-3 rounded-xl bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white/20 transition cursor-pointer"
+            >
+              Retry Loading Feed
+            </button>
+          </div>
+        )}
+
+        {!initialLoading && !feedError && posts.length === 0 && (
+          <div className="mb-6 rounded-3xl border border-white/10 bg-[#070B14]/90 p-8 text-center shadow-xl">
+            <p className="text-sm font-semibold text-[#F7F7FC]">
+              {feedType === 'following'
+                ? 'No posts from people you follow yet.'
+                : 'No posts available right now.'}
+            </p>
+            <p className="mt-1 text-xs text-[#A5A9BB]">
+              {feedType === 'following'
+                ? 'Switch to For You or follow creators to see their latest posts.'
+                : 'Create the first post above or refresh the feed.'}
+            </p>
+            {import.meta.env.DEV && (
+              <button
+                type="button"
+                onClick={() => setPosts(SHOWCASE_POSTS)}
+                className="mt-3 rounded-xl bg-[#00F2FE]/15 border border-[#00F2FE]/30 px-4 py-2 text-xs font-bold text-[#00F2FE] hover:bg-[#00F2FE]/25 transition cursor-pointer"
+              >
+                Load Dev Showcase Posts
+              </button>
+            )}
+          </div>
+        )}
+
         <div className="space-y-6">
           {posts.map((p) => (
             <div key={p._id || p.id}>

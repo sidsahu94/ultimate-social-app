@@ -533,8 +533,10 @@ const PostCard = forwardRef(({ post }, ref) => {
             </AnimatePresence>
 
             {/* --- IMAGE RENDER (CAROUSEL) --- */}
-            {((localPost.images && localPost.images.some(Boolean)) || localPost.mediaUrl) && (() => {
-              const imgList = (localPost.images && localPost.images.length > 0) ? localPost.images.filter(Boolean) : (localPost.mediaUrl ? [localPost.mediaUrl] : []);
+            {((localPost.images && localPost.images.some(Boolean)) || localPost.image || localPost.mediaUrl) && (() => {
+              const imgList = (localPost.images && localPost.images.some(Boolean))
+                ? localPost.images.filter(Boolean)
+                : [localPost.mediaUrl || localPost.image].filter(Boolean);
               const currentImg = imgList[activeImgIdx] || imgList[0];
               return (
                 <div className="relative w-full h-full">
