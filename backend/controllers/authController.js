@@ -589,6 +589,7 @@ exports.refresh = asyncHandler(async (req, res) => {
     const allowed = [
       'https://ultimate-social-app.vercel.app',
       'https://ultimate-social-app.onrender.com',
+      'https://social-app-backend-9m6k.onrender.com',
       ...(Array.isArray(config.ALLOWED_ORIGINS) ? config.ALLOWED_ORIGINS : []),
     ];
     const isVercelProject = /^https:\/\/ultimate-social-app(-[a-z0-9-]+)?\.vercel\.app$/i.test(origin);

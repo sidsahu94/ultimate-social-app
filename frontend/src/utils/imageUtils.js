@@ -37,8 +37,12 @@ export const getImageUrl = (url, variant = 'feed') => {
     normalized = '/' + normalized;
   }
 
+  const backendOrigin = import.meta.env.VITE_API_URL && String(import.meta.env.VITE_API_URL).startsWith('http')
+    ? String(import.meta.env.VITE_API_URL).replace(/\/api(\/v1)?\/?$/i, '')
+    : 'https://social-app-backend-9m6k.onrender.com';
+
   const backendUrl = import.meta.env.PROD 
-    ? (normalized.startsWith('/uploads') ? 'https://ultimate-social-app.onrender.com' : '')
+    ? (normalized.startsWith('/uploads') ? backendOrigin : '')
     : 'http://localhost:5000';
 
   return `${backendUrl}${normalized}`;

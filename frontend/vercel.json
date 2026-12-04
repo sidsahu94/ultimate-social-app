@@ -3,15 +3,15 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://ultimate-social-app.onrender.com/api/:path*"
+      "destination": "https://social-app-backend-9m6k.onrender.com/api/:path*"
     },
     {
       "source": "/socket.io/:path*",
-      "destination": "https://ultimate-social-app.onrender.com/socket.io/:path*"
+      "destination": "https://social-app-backend-9m6k.onrender.com/socket.io/:path*"
     },
     {
       "source": "/uploads/:path*",
-      "destination": "https://ultimate-social-app.onrender.com/uploads/:path*"
+      "destination": "https://social-app-backend-9m6k.onrender.com/uploads/:path*"
     },
     {
       "source": "/(.*)",

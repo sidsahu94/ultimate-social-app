@@ -94,7 +94,8 @@ server.keepAliveTimeout = 61000;
 // --- SECURITY & PERFORMANCE ---
 const defaultOrigins = [
   'https://ultimate-social-app.vercel.app',
-  'https://ultimate-social-app.onrender.com'
+  'https://ultimate-social-app.onrender.com',
+  'https://social-app-backend-9m6k.onrender.com'
 ];
 const envOrigins = Array.isArray(config.ALLOWED_ORIGINS)
   ? config.ALLOWED_ORIGINS
@@ -155,6 +156,8 @@ app.use(helmet({
         "'self'",
         "https://ultimate-social-app.onrender.com",
         "wss://ultimate-social-app.onrender.com",
+        "https://social-app-backend-9m6k.onrender.com",
+        "wss://social-app-backend-9m6k.onrender.com",
         "https://ultimate-social-app.vercel.app",
         "https://newsdata.io",
         "https://www.googleapis.com",

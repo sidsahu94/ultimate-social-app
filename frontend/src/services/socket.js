@@ -12,7 +12,7 @@ const getBackendWs = () => {
   }
   // Direct WebSocket origin on Vercel production (rewrites do not carry WebSocket upgrades reliably)
   if (window.location.hostname.endsWith('.vercel.app')) {
-    return 'https://ultimate-social-app.onrender.com';
+    return 'https://social-app-backend-9m6k.onrender.com';
   }
   return window.location.origin;
 };
