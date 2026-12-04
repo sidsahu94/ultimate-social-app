@@ -487,14 +487,14 @@ const PostCard = forwardRef(({ post }, ref) => {
           </div>
         )}
         
-        {!(localPost.images?.some(Boolean) || localPost.videos?.some(Boolean) || localPost.mediaUrl) && (
+        {!(localPost.images?.some(Boolean) || localPost.videos?.some(Boolean) || localPost.mediaUrl || localPost.image) && (
           <div className="pb-4 relative z-10">
             <LinkPreviewCard text={post.content} />
           </div>
         )}
 
         {/* === PREMIUM MEDIA SECTION === */}
-        {((localPost.images && localPost.images.some(Boolean)) || localPost.mediaUrl || (localPost.videos && localPost.videos.some(Boolean)) || isDropLocked) && (
+        {((localPost.images && localPost.images.some(Boolean)) || localPost.mediaUrl || localPost.image || (localPost.videos && localPost.videos.some(Boolean)) || isDropLocked) && (
           <div
             className={`relative overflow-hidden rounded-[20px] border border-[rgba(226,232,240,0.15)] my-4 bg-black/40 z-10 cursor-pointer group/media select-none ${
               localPost.metadata?.aspectRatio === '4:5'
@@ -923,8 +923,8 @@ const PostCard = forwardRef(({ post }, ref) => {
       {/* Lightbox for Fullscreen Images */}
       <Lightbox 
         open={!!lightboxImg} 
-        images={post.images || (post.mediaUrl ? [post.mediaUrl] : [])} 
-        index={0} 
+        images={(localPost.images && localPost.images.some(Boolean)) ? localPost.images.filter(Boolean) : [localPost.mediaUrl || localPost.image].filter(Boolean)} 
+        index={activeImgIdx} 
         onClose={() => setLightboxImg(null)} 
       />
       

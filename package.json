@@ -9,7 +9,7 @@
     "start": "cd backend && node server.js"
   },
   "engines": {
-    "node": ">=20.0.0 <23.0.0"
+    "node": "22.x"
   },
   "dependencies": {
     "dotenv": "^17.2.3"
