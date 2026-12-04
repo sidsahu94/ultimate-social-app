@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { AlertTriangle, X } from "lucide-react";
+import { IoWarningOutline, IoClose } from "react-icons/io5";
 
 /**
  * Accessible confirmation modal replacing blocking native window.confirm() dialogs.
@@ -43,7 +43,7 @@ export default function ConfirmModal({
                 danger ? "bg-rose-500/20 text-rose-400" : "bg-primary/20 text-primary"
               }`}
             >
-              <AlertTriangle className="h-5 w-5" />
+              <IoWarningOutline className="h-5 w-5" />
             </div>
             <h3 id="confirm-modal-title" className="text-base font-bold leading-snug">
               {title}
@@ -55,7 +55,7 @@ export default function ConfirmModal({
             className="rounded-lg p-1 text-white/60 hover:bg-white/10 hover:text-white transition"
             aria-label="Close dialog"
           >
-            <X className="h-4 w-4" />
+            <IoClose className="h-4 w-4" />
           </button>
         </div>
 
