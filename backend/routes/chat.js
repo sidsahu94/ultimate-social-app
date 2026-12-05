@@ -19,6 +19,9 @@ router.post('/:chatId/message/:messageId/react', protect, chatController.reactTo
 router.post('/message/:messageId/vote', protect, chatController.votePoll);
 
 router.post('/:chatId/read', protect, chatController.markAsRead);
+router.post('/:chatId/delivered', protect, chatController.markDelivered);
+router.get('/:chatId/media', protect, chatController.getSharedMedia);
+router.put('/:chatId/archive', protect, chatController.toggleArchive);
 router.put('/:chatId/details', protect, chatController.updateGroupDetails);
 router.put('/:chatId/settings', protect, chatController.updateGroupSettings);
 router.put('/:chatId/members', protect, chatController.manageMembers);

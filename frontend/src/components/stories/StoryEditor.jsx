@@ -14,6 +14,11 @@ export default function StoryEditor({ file, onClose, onPosted }) {
   const [color, setColor] = useState('#ffffff');
   const [fontIndex, setFontIndex] = useState(0);
   const [isCloseFriends, setIsCloseFriends] = useState(false);
+  const [stickers, setStickers] = useState([]);
+  const [stickerMode, setStickerMode] = useState(null); // null | 'poll' | 'question' | 'location'
+  const [stickerLabel, setStickerLabel] = useState('');
+  const [pollOptA, setPollOptA] = useState('Yes');
+  const [pollOptB, setPollOptB] = useState('No');
   const [loading, setLoading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
   const captionRef = useRef(null);
@@ -66,6 +71,9 @@ export default function StoryEditor({ file, onClose, onPosted }) {
       if (isCloseFriends) {
         fd.append('privacy', 'close_friends');
       }
+      if (stickers.length > 0) {
+        fd.append('stickers', JSON.stringify(stickers));
+      }
 
       await API.post('/stories', fd, {
         headers: { 'Content-Type': 'multipart/form-data' }
@@ -95,6 +103,14 @@ export default function StoryEditor({ file, onClose, onPosted }) {
         </button>
 
         <div className="flex gap-2.5 sm:gap-4 items-center">
+          <button
+            type="button"
+            onClick={() => setStickerMode((m) => (m === 'poll' ? null : 'poll'))}
+            className="px-2.5 py-1.5 rounded-full bg-black/60 text-white text-[11px] font-bold backdrop-blur-md border border-white/15 hover:bg-black/80 cursor-pointer"
+          >
+            + Sticker ({stickers.length})
+          </button>
+
           <button 
             type="button"
             onClick={cycleFontStyle} 
@@ -145,6 +161,60 @@ export default function StoryEditor({ file, onClose, onPosted }) {
           <div className="w-10 h-10 border-2 border-[#00F2FE] border-t-transparent rounded-full animate-spin" />
         )}
         
+        {/* Interactive Sticker Builder */}
+        {stickerMode && (
+          <div className="absolute top-20 left-4 right-4 max-w-sm mx-auto z-30 rounded-2xl bg-[#070B14]/95 border border-white/15 p-3.5 text-white shadow-2xl space-y-2.5">
+            <div className="flex gap-1.5">
+              {['poll', 'question', 'location'].map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setStickerMode(t)}
+                  className={`flex-1 py-1 rounded-xl text-[11px] font-bold capitalize ${stickerMode === t ? 'bg-[#00F2FE] text-black' : 'bg-white/10 text-white/70'}`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              value={stickerLabel}
+              onChange={(e) => setStickerLabel(e.target.value)}
+              placeholder={stickerMode === 'poll' ? 'Poll question...' : stickerMode === 'question' ? 'Ask me anything...' : 'Location name...'}
+              className="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-1.5 text-xs text-white"
+            />
+            {stickerMode === 'poll' && (
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" value={pollOptA} onChange={(e) => setPollOptA(e.target.value)} className="rounded-xl bg-black/60 border border-white/15 px-2.5 py-1 text-xs text-white" placeholder="Option A" />
+                <input type="text" value={pollOptB} onChange={(e) => setPollOptB(e.target.value)} className="rounded-xl bg-black/60 border border-white/15 px-2.5 py-1 text-xs text-white" placeholder="Option B" />
+              </div>
+            )}
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setStickerMode(null)} className="px-3 py-1 text-xs text-white/60">Cancel</button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!stickerLabel.trim()) return;
+                  setStickers((prev) => [
+                    ...prev,
+                    {
+                      type: stickerMode,
+                      label: stickerLabel.trim(),
+                      payload: stickerMode === 'poll' ? { options: [pollOptA.trim() || 'Yes', pollOptB.trim() || 'No'] } : {},
+                    },
+                  ]);
+                  setStickerLabel('');
+                  setStickerMode(null);
+                  add('Interactive sticker attached!', { type: 'info' });
+                }}
+                className="px-3 py-1 rounded-xl bg-[#00F2FE] text-black text-xs font-bold"
+              >
+                Attach
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Caption Input & Direct Action Overlay */}
         <div className="absolute bottom-24 sm:bottom-28 w-full px-4 text-center z-20 flex items-center justify-center gap-2 max-w-lg mx-auto left-0 right-0">
           <input 

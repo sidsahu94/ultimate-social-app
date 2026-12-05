@@ -40,6 +40,24 @@ const PostSchema = new Schema(
       },
     ],
 
+    mediaAlt: [
+      {
+        type: String,
+        trim: true,
+        maxlength: 300,
+      },
+    ],
+
+    allowDownload: {
+      type: Boolean,
+      default: true,
+    },
+
+    communityNoteCount: {
+      type: Number,
+      default: 0,
+    },
+
     videos: [
       {
         type: String,

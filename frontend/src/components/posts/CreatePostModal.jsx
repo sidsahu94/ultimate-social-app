@@ -67,6 +67,9 @@ export default function CreatePostModal({
   const [collabQuery, setCollabQuery] = useState('');
   const [collabResults, setCollabResults] = useState([]);
   const [collaborators, setCollaborators] = useState([]);
+  const [locationTag, setLocationTag] = useState('');
+  const [altText, setAltText] = useState('');
+  const [allowDownload, setAllowDownload] = useState(true);
 
   const { add } = useToast();
   const currentUser = useSelector((s) => s.auth?.user);
@@ -345,6 +348,9 @@ export default function CreatePostModal({
          if (filter) fd.append('filter', filter);
          if (aspectRatio) fd.append('aspectRatio', aspectRatio);
          if (mood) fd.append('mood', mood);
+         if (locationTag.trim()) fd.append('location', locationTag.trim());
+         if (altText.trim()) fd.append('mediaAlt', JSON.stringify([altText.trim()]));
+         fd.append('allowDownload', String(allowDownload));
          if (collaborators.length > 0) {
            fd.append('collaborators', JSON.stringify(collaborators.map((c) => c._id)));
          }
@@ -383,6 +389,9 @@ export default function CreatePostModal({
       setCollaborators([]);
       setCollabQuery('');
       setCollabResults([]);
+      setLocationTag('');
+      setAltText('');
+      setAllowDownload(true);
       setPollQ('');
       setPollOpts(['', '']);
       onClose();
@@ -747,6 +756,39 @@ export default function CreatePostModal({
                       ))}
                     </div>
                   )}
+
+                  {!files[0].type.includes('video') && (
+                    <input
+                      type="text"
+                      value={altText}
+                      onChange={(e) => setAltText(e.target.value)}
+                      maxLength={300}
+                      placeholder="Accessibility Alt Text (describe this image for screen readers)"
+                      className="w-full rounded-xl border border-white/10 bg-[#04070D] px-3 py-2 text-xs text-white placeholder-[#CBD5E1]/40 outline-none focus:border-[#00F2FE]"
+                    />
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'post' && (
+                <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={locationTag}
+                    onChange={(e) => setLocationTag(e.target.value)}
+                    maxLength={120}
+                    placeholder="Add location tag (e.g. Mumbai, India)"
+                    className="rounded-xl border border-white/10 bg-[#04070D] px-3 py-2 text-xs text-white placeholder-[#CBD5E1]/40 outline-none focus:border-[#00F2FE]"
+                  />
+                  <label className="flex items-center justify-between rounded-xl border border-white/10 bg-[#04070D] px-3 py-2 text-xs text-[#CBD5E1] cursor-pointer">
+                    <span>Allow Media Download</span>
+                    <input
+                      type="checkbox"
+                      checked={allowDownload}
+                      onChange={(e) => setAllowDownload(e.target.checked)}
+                      className="h-4 w-4 accent-[#00F2FE]"
+                    />
+                  </label>
                 </div>
               )}
 

@@ -29,6 +29,7 @@ router.post('/maintenance', adminController.toggleMaintenance);
 // --- User Management & Creator Treasury ---
 router.get('/users', adminController.listUsers);
 router.put('/users/:id/verify', adminController.toggleVerifyUser);
+router.put('/users/:id/role', adminController.updateUserRole);
 router.post('/users/:id/coins', adminController.grantCoins);
 router.put('/users/:id/ban', adminController.banUser);
 router.delete('/users/:id', adminController.deleteUser);
@@ -36,9 +37,17 @@ router.delete('/users/:id', adminController.deleteUser);
 // --- Content Moderation ---
 router.get('/posts', adminController.listPosts);
 
-// --- Report Management ---
+// --- Report & Appeal Governance ---
 router.get('/reports', adminController.getReports);
 router.put('/reports/:id', adminController.handleReport);
+router.get('/appeals', adminController.listAppeals);
+router.put('/appeals/:id', adminController.reviewAppeal);
+
+// --- Audit Logs, Feature Flags & Telemetry ---
+router.get('/audit-logs', adminController.getAuditLogs);
+router.get('/feature-flags', adminController.listFeatureFlags);
+router.put('/feature-flags/:key', adminController.upsertFeatureFlag);
+router.get('/analytics', adminController.getPlatformAnalytics);
 
 // --- System Health & Diagnostics Center ---
 router.use('/diagnostics', require('./diagnostics'));

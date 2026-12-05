@@ -222,8 +222,13 @@ export default function Feed() {
       }
 
       const activeType = customFeedType !== null ? customFeedType : feedType;
-      const followingParam = activeType === 'following' ? '&following=true' : '';
-      const res = await API.get(`/posts/feed?limit=10${followingParam}${queryCursor}`);
+      const scopeParam =
+        activeType === 'following'
+          ? '&following=true'
+          : activeType === 'favorites'
+          ? '&favorites=true'
+          : '';
+      const res = await API.get(`/posts/feed?limit=10${scopeParam}${queryCursor}`);
       if (seq !== requestSeqRef.current) return;
       
       const raw = res.data;
@@ -496,6 +501,17 @@ export default function Feed() {
             >
               <span>👥 Following</span>
             </button>
+            <button
+              type="button"
+              onClick={() => handleFeedTypeChange('favorites')}
+              className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 ${
+                feedType === 'favorites'
+                  ? 'bg-gradient-to-r from-[#D4AF37] to-[#F59E0B] text-[#04070D] shadow-md'
+                  : 'text-[#CBD5E1]/70 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              <span>⭐ Favorites</span>
+            </button>
           </div>
         </div>
 
@@ -541,11 +557,15 @@ export default function Feed() {
             <p className="text-sm font-semibold text-[#F7F7FC]">
               {feedType === 'following'
                 ? 'No posts from people you follow yet.'
+                : feedType === 'favorites'
+                ? 'No posts from your Favorites yet.'
                 : 'No posts available right now.'}
             </p>
             <p className="mt-1 text-xs text-[#A5A9BB]">
               {feedType === 'following'
                 ? 'Switch to For You or follow creators to see their latest posts.'
+                : feedType === 'favorites'
+                ? 'Star creators as Favorites on their profile to curate this feed.'
                 : 'Create the first post above or refresh the feed.'}
             </p>
             {import.meta.env.DEV && (

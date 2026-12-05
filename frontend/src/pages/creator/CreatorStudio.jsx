@@ -26,13 +26,23 @@ export default function CreatorStudio() {
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'content' | 'monetization'
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [tiers, setTiers] = useState([]);
+  const [subscribersCount, setSubscribersCount] = useState(0);
+  const [tierName, setTierName] = useState('');
+  const [tierPrice, setTierPrice] = useState('49');
+  const [tierPerks, setTierPerks] = useState('');
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const res = await API.get('/apps/analytics');
+        const [res, subRes] = await Promise.all([
+          API.get('/apps/analytics'),
+          API.get('/subscriptions/mine').catch(() => ({ data: {} })),
+        ]);
         const data = res.data?.data || res.data;
         setStats(data?.overview || { followers: 148, posts: 18, likes: 520, engagement: '28.8 avg' });
+        setTiers(Array.isArray(subRes.data?.myTiers) ? subRes.data.myTiers : []);
+        setSubscribersCount(Number(subRes.data?.activeSubscribersCount || 0));
       } catch (err) {
         setStats({ followers: 148, posts: 18, likes: 520, engagement: '28.8 avg' });
       } finally {
@@ -41,6 +51,28 @@ export default function CreatorStudio() {
     };
     fetchStats();
   }, []);
+
+  const handleCreateTier = async (e) => {
+    e.preventDefault();
+    if (!tierName.trim()) return;
+    try {
+      const res = await API.post('/subscriptions/tiers', {
+        name: tierName.trim(),
+        priceCoins: Number(tierPrice) || 49,
+        perks: tierPerks,
+      });
+      if (res.data?.tier) setTiers((prev) => [...prev, res.data.tier]);
+      setTierName('');
+      setTierPerks('');
+    } catch (_) {}
+  };
+
+  const handleDeleteTier = async (tierId) => {
+    try {
+      await API.delete(`/subscriptions/tiers/${tierId}`);
+      setTiers((prev) => prev.filter((t) => t._id !== tierId));
+    } catch (_) {}
+  };
 
   if (loading) {
     return (
@@ -214,8 +246,48 @@ export default function CreatorStudio() {
                 Followers can support your daily broadcasts via one-click microtips or recurring patron subscriptions.
               </p>
               <div className="text-xs font-mono text-emerald-400 bg-emerald-500/10 p-3 rounded-2xl border border-emerald-500/20">
-                Tip Link: {window.location.origin}/profile/{user?._id}?tip=true
+                Tip Link: {window.location.origin}/profile/{user?._id}?tip=true &bull; Active Patrons: {subscribersCount}
               </div>
+
+              <form onSubmit={handleCreateTier} className="mt-4 space-y-2 border-t border-white/10 pt-3">
+                <p className="text-xs font-bold text-white">Create Membership Tier</p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={tierName}
+                    onChange={(e) => setTierName(e.target.value)}
+                    placeholder="Tier name (e.g. Gold VIP)"
+                    className="flex-1 rounded-xl bg-[#04070D] border border-white/15 px-3 py-1.5 text-xs text-white"
+                  />
+                  <input
+                    type="number"
+                    min="1"
+                    value={tierPrice}
+                    onChange={(e) => setTierPrice(e.target.value)}
+                    className="w-24 rounded-xl bg-[#04070D] border border-white/15 px-3 py-1.5 text-xs text-white"
+                    placeholder="Coins"
+                  />
+                </div>
+                <input
+                  type="text"
+                  value={tierPerks}
+                  onChange={(e) => setTierPerks(e.target.value)}
+                  placeholder="Perks comma-separated (e.g. Exclusive Drops, Priority DM)"
+                  className="w-full rounded-xl bg-[#04070D] border border-white/15 px-3 py-1.5 text-xs text-white"
+                />
+                <button type="submit" className="px-4 py-1.5 rounded-xl bg-[#00F2FE] text-black text-xs font-bold">Add Tier</button>
+              </form>
+
+              {tiers.length > 0 && (
+                <div className="mt-3 space-y-1.5">
+                  {tiers.map((t) => (
+                    <div key={t._id} className="flex items-center justify-between rounded-xl bg-white/5 px-3 py-2 text-xs">
+                      <span><strong className="text-white">{t.name}</strong> &bull; {t.priceCoins} Coins/mo</span>
+                      <button type="button" onClick={() => handleDeleteTier(t._id)} className="text-rose-400 hover:underline">Remove</button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="p-6 rounded-3xl bg-[#070B14]/90 border border-white/10 backdrop-blur-xl">

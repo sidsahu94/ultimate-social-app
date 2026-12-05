@@ -12,8 +12,7 @@ const createNotification = async (req, { toUser, type, data, message }) => {
     if (actorId === recipientId) return;
 
     // 2. Fetch Recipient Settings
-    // We fetch pushSubscription as an array (updated schema)
-    const recipient = await User.findById(recipientId).select('pushSubscription notificationSettings');
+    const recipient = await User.findById(recipientId).select('pushSubscriptions notificationSettings');
     
     if (!recipient) return;
 
@@ -24,13 +23,26 @@ const createNotification = async (req, { toUser, type, data, message }) => {
     switch (type) {
         case 'like': isEnabled = settings.likes !== false; break;
         case 'comment': isEnabled = settings.comments !== false; break;
-        case 'follow': isEnabled = settings.follows !== false; break;
+        case 'follow':
+        case 'follow_request': isEnabled = settings.follows !== false; break;
         case 'message': isEnabled = settings.messages !== false; break;
+        case 'mention': isEnabled = settings.mentions !== false; break;
+        case 'group': isEnabled = settings.groups !== false; break;
         default: isEnabled = true; // System/Security notifications bypass preferences
     }
 
     if (!isEnabled) {
         return; // User disabled this type of notification
+    }
+
+    const qh = settings.quietHours || {};
+    let inQuietHours = false;
+    if (qh.enabled && Number.isInteger(qh.startHour) && Number.isInteger(qh.endHour)) {
+        const offsetMin = Number.isFinite(Number(qh.tzOffset)) ? Number(qh.tzOffset) : -330;
+        const localHour = new Date(Date.now() - offsetMin * 60000).getUTCHours();
+        inQuietHours = qh.startHour <= qh.endHour
+          ? (localHour >= qh.startHour && localHour < qh.endHour)
+          : (localHour >= qh.startHour || localHour < qh.endHour);
     }
 
     // 4. Spam Prevention (Debounce for Likes)
@@ -66,10 +78,11 @@ const createNotification = async (req, { toUser, type, data, message }) => {
     const io = req.app.get('io') || global.io;
     if (io) io.to(recipientId).emit('notification', notif);
 
-    // 8. Send Web Push to ALL subscribed devices
-    if (recipient.pushSubscription && recipient.pushSubscription.length > 0) {
+    // 8. Send Web Push to ALL subscribed devices (suppressed during quiet hours)
+    const subs = Array.isArray(recipient.pushSubscriptions) ? recipient.pushSubscriptions : [];
+    if (!inQuietHours && subs.length > 0) {
         const payload = JSON.stringify({
-            title: 'SocialApp',
+            title: 'SocialVerse ∞',
             body: msg,
             icon: '/pwa-192x192.png',
             data: {
@@ -78,7 +91,7 @@ const createNotification = async (req, { toUser, type, data, message }) => {
         });
 
         // Loop through all subscriptions (Multi-device support)
-        const sendPromises = recipient.pushSubscription.map(async (sub) => {
+        const sendPromises = subs.map(async (sub) => {
             try {
                 await webpush.sendNotification(sub, payload);
             } catch (pushErr) {
@@ -97,7 +110,7 @@ const createNotification = async (req, { toUser, type, data, message }) => {
         // 9. Cleanup Dead Subscriptions
         if (deadSubs.length > 0) {
              await User.findByIdAndUpdate(recipientId, {
-                 $pull: { pushSubscription: { endpoint: { $in: deadSubs.map(s => s.endpoint) } } }
+                 $pull: { pushSubscriptions: { endpoint: { $in: deadSubs.map(s => s.endpoint) } } }
              });
              console.log(`🧹 Cleaned up ${deadSubs.length} dead push subscriptions for user ${recipientId}`);
         }

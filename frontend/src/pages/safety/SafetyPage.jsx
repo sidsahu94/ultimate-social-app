@@ -9,14 +9,42 @@ import UserAvatar from '../../components/ui/UserAvatar';
 export default function SafetyPage() {
   const [activeTab, setActiveTab] = useState('reports');
   const [blockedList, setBlockedList] = useState([]);
-  const [myReports, setMyReports] = useState([]); 
+  const [myReports, setMyReports] = useState([]);
+  const [myAppeals, setMyAppeals] = useState([]);
+  const [appealType, setAppealType] = useState('content_removal');
+  const [appealReason, setAppealReason] = useState('');
   const [loading, setLoading] = useState(false);
   const { add } = useToast();
 
   useEffect(() => {
     if (activeTab === 'blocked') loadBlocked();
-    if (activeTab === 'reports') loadReports(); 
+    if (activeTab === 'reports') loadReports();
+    if (activeTab === 'appeals') loadAppeals();
   }, [activeTab]);
+
+  const loadAppeals = async () => {
+    setLoading(true);
+    try {
+      const res = await API.get('/appeals/mine');
+      setMyAppeals(Array.isArray(res.data?.data) ? res.data.data : []);
+    } catch (_) {}
+    finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAppealSubmit = async (e) => {
+    e.preventDefault();
+    if (!appealReason.trim()) return;
+    try {
+      const res = await API.post('/appeals', { type: appealType, reason: appealReason.trim() });
+      if (res.data?.data) setMyAppeals((prev) => [res.data.data, ...prev]);
+      setAppealReason('');
+      add('Appeal submitted to moderation review queue', { type: 'success' });
+    } catch (err) {
+      add(err?.response?.data?.message || 'Failed to submit appeal', { type: 'error' });
+    }
+  };
 
   const loadBlocked = async () => {
     setLoading(true);
@@ -75,6 +103,14 @@ export default function SafetyPage() {
           }`}
         >
           Blocked Users
+        </button>
+        <button 
+          onClick={() => setActiveTab('appeals')} 
+          className={`pb-2 px-4 font-bold text-xs uppercase tracking-wider transition ${
+            activeTab==='appeals' ? 'border-b-2 border-[#00F2FE] text-[#00F2FE]' : 'text-[#A5A9BB] hover:text-[#F7F7FC]'
+          }`}
+        >
+          Appeals
         </button>
       </div>
 
@@ -145,6 +181,43 @@ export default function SafetyPage() {
                 ))
               )}
             </div>
+        )}
+
+        {/* --- APPEALS TAB --- */}
+        {activeTab === 'appeals' && (
+          <div className="space-y-4">
+            <form onSubmit={handleAppealSubmit} className="rounded-2xl bg-[#070B14]/90 border border-white/10 p-5 space-y-3">
+              <h3 className="text-sm font-bold text-white">Submit Enforcement / Verification Appeal</h3>
+              <select
+                value={appealType}
+                onChange={(e) => setAppealType(e.target.value)}
+                className="w-full rounded-xl bg-[#04070D] border border-white/15 px-3 py-2 text-xs text-white"
+              >
+                <option value="content_removal">Content Removal Appeal</option>
+                <option value="strike">Account Strike Review</option>
+                <option value="verification">Verification Appeal</option>
+                <option value="other">Other Safety Matter</option>
+              </select>
+              <textarea
+                rows={3}
+                value={appealReason}
+                onChange={(e) => setAppealReason(e.target.value)}
+                placeholder="Explain why the action should be reconsidered..."
+                className="w-full rounded-xl bg-[#04070D] border border-white/15 p-3 text-xs text-white"
+              />
+              <button type="submit" className="px-4 py-2 rounded-xl bg-[#00F2FE] text-black text-xs font-bold">Submit Appeal</button>
+            </form>
+
+            {myAppeals.map((ap) => (
+              <div key={ap._id} className="p-4 rounded-2xl bg-[#070B14]/90 border border-white/10 flex justify-between items-start text-xs">
+                <div>
+                  <span className="font-bold text-white uppercase">{ap.type}</span>
+                  <p className="text-[#CBD5E1] mt-1">{ap.reason}</p>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-[#00F2FE] font-bold uppercase text-[10px]">{ap.status}</span>
+              </div>
+            ))}
+          </div>
         )}
         </>
       )}

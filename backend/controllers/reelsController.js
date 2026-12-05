@@ -43,7 +43,13 @@ exports.uploadReel = async (req, res) => {
       user: req.user._id,
       videoUrl: url,
       caption: req.body.caption || '',
-      tags: [],
+      audioName: String(req.body.audioName || 'Original Audio').trim().slice(0, 120),
+      originalReel: req.body.originalReel || null,
+      posterUrl: String(req.body.posterUrl || '').trim(),
+      duration: Number(req.body.duration) || 0,
+      tags: Array.isArray(req.body.tags)
+        ? req.body.tags.slice(0, 15).map((t) => String(t).toLowerCase().trim())
+        : String(req.body.caption || '').match(/#[a-zA-Z0-9_]+/g)?.map((t) => t.slice(1).toLowerCase()).slice(0, 15) || [],
     });
 
     await reel.save();
@@ -352,5 +358,21 @@ exports.deleteReel = async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Server error' });
+  }
+};
+
+exports.getByAudio = async (req, res) => {
+  try {
+    const track = decodeURIComponent(String(req.params.track || '')).trim();
+    if (!track) return res.json({ success: true, data: [] });
+    const escaped = track.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const reels = await Reel.find({ audioName: new RegExp(`^${escaped}$`, 'i') })
+      .populate('user', 'name username avatar')
+      .sort({ createdAt: -1 })
+      .limit(30)
+      .lean();
+    return res.json({ success: true, track, count: reels.length, data: reels });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to load reels for track' });
   }
 };

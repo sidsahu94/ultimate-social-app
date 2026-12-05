@@ -8,7 +8,10 @@ const createNotification = require('../utils/notify');
 const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const mongoose = require('mongoose');
+const Session = require('../models/Session');
+const LoginHistory = require('../models/LoginHistory');
 
 const calculateCompletion = (user) => {
     let score = 20;
@@ -55,12 +58,12 @@ exports.getUserById = async (req, res) => {
     if (!user) {
       user = await User.findOne({ username: String(targetId).toLowerCase() }).select("-password").lean();
     }
-    if (!user || user.isDeleted || user.role === 'banned') {
+    if (!user || user.isDeleted || user.role === 'banned' || user.isBanned) {
       return res.status(404).json({ success: false, message: "User not found" });
     }
 
     if (req.user) {
-        const me = await User.findById(req.user._id).select('blockedUsers following role');
+        const me = await User.findById(req.user._id).select('blockedUsers mutedUsers restrictedUsers favorites closeFriends following role');
         const targetUserDoc = await User.findById(user._id).select('blockedUsers');
         
         if (targetUserDoc?.blockedUsers?.map(String).includes(String(req.user._id))) {
@@ -70,6 +73,10 @@ exports.getUserById = async (req, res) => {
         if (me?.blockedUsers?.map(String).includes(String(user._id))) {
             user.isBlockedByMe = true;
         }
+        user.isMutedByMe = me?.mutedUsers?.map(String).includes(String(user._id)) || false;
+        user.isRestrictedByMe = me?.restrictedUsers?.map(String).includes(String(user._id)) || false;
+        user.isFavoriteByMe = me?.favorites?.map(String).includes(String(user._id)) || false;
+        user.isCloseFriend = me?.closeFriends?.map(String).includes(String(user._id)) || false;
 
         user.isFollowing = me?.following?.map(String).includes(String(user._id)) || false;
         user.isMe = String(req.user._id) === String(user._id);
@@ -79,6 +86,10 @@ exports.getUserById = async (req, res) => {
         }
         user.isFollowing = false;
         user.isMe = false;
+    }
+
+    if (user.isDeactivated && !user.isMe && req.user?.role !== 'admin') {
+      return res.status(404).json({ success: false, message: "User not found" });
     }
 
     if (user.privateProfile && !user.isFollowing && !user.isMe && req.user?.role !== 'admin') {
@@ -111,17 +122,27 @@ exports.getUserById = async (req, res) => {
       delete user.geo;
       delete user.pushSubscriptions;
       delete user.blockedUsers;
+      delete user.mutedUsers;
+      delete user.restrictedUsers;
+      delete user.favorites;
+      delete user.mutedKeywords;
+      delete user.recentSearches;
       delete user.closeFriends;
       delete user.notificationSettings;
       delete user.passkeyCredentials;
       delete user.twoFactorAuth;
       delete user.refreshToken;
       delete user.refreshTokens;
+      delete user.previousRefreshTokens;
       delete user.otpAttempts;
       delete user.otpLockedUntil;
       delete user.googleId;
+      delete user.dateOfBirth;
       delete user.followers;
       delete user.following;
+      if (user.privacySettings?.showActivityStatus === false) {
+        delete user.userStatus;
+      }
     }
 
     res.json({ success: true, data: user });
@@ -304,13 +325,33 @@ exports.updateSettings = async (req, res) => {
         const settings = req.body;
         const user = await User.findById(req.user._id);
         
-        if (settings.likes !== undefined || settings.comments !== undefined || settings.follows !== undefined) {
+        if (
+          settings.likes !== undefined ||
+          settings.comments !== undefined ||
+          settings.follows !== undefined ||
+          settings.messages !== undefined ||
+          settings.mentions !== undefined ||
+          settings.groups !== undefined ||
+          settings.quietHours !== undefined
+        ) {
              const existingNotif = user.notificationSettings?.toObject?.() || user.notificationSettings || {};
+             const nextQh = settings.quietHours && typeof settings.quietHours === 'object'
+               ? {
+                   enabled: Boolean(settings.quietHours.enabled),
+                   startHour: Math.min(23, Math.max(0, Number(settings.quietHours.startHour ?? existingNotif.quietHours?.startHour ?? 22))),
+                   endHour: Math.min(23, Math.max(0, Number(settings.quietHours.endHour ?? existingNotif.quietHours?.endHour ?? 7))),
+                   tzOffset: Math.min(840, Math.max(-840, Number(settings.quietHours.tzOffset ?? existingNotif.quietHours?.tzOffset ?? -330))),
+                 }
+               : existingNotif.quietHours;
              user.notificationSettings = {
                ...existingNotif,
                ...(settings.likes !== undefined ? { likes: Boolean(settings.likes) } : {}),
                ...(settings.comments !== undefined ? { comments: Boolean(settings.comments) } : {}),
                ...(settings.follows !== undefined ? { follows: Boolean(settings.follows) } : {}),
+               ...(settings.messages !== undefined ? { messages: Boolean(settings.messages) } : {}),
+               ...(settings.mentions !== undefined ? { mentions: Boolean(settings.mentions) } : {}),
+               ...(settings.groups !== undefined ? { groups: Boolean(settings.groups) } : {}),
+               ...(nextQh ? { quietHours: nextQh } : {}),
              };
         }
 
@@ -1099,5 +1140,273 @@ exports.getFeedNotes = async (req, res) => {
     return res.json({ success: true, data: usersWithNotes });
   } catch (err) {
     return res.status(500).json({ success: false, message: 'Failed to fetch notes' });
+  }
+};
+
+// ==========================================
+// MUTE / RESTRICT / FAVORITES / PRIVACY / SESSIONS / DEACTIVATE / EXPORT
+// ==========================================
+
+const toggleUserRelationList = async (req, res, fieldName, responseKey) => {
+  try {
+    const targetId = req.params.id;
+    const myId = req.user._id;
+    if (!mongoose.Types.ObjectId.isValid(String(targetId))) {
+      return res.status(400).json({ success: false, message: 'Invalid user ID' });
+    }
+    if (String(targetId) === String(myId)) {
+      return res.status(400).json({ success: false, message: 'Cannot apply this action to yourself' });
+    }
+    const [me, targetExists] = await Promise.all([
+      User.findById(myId).select(fieldName),
+      User.exists({ _id: targetId, isDeleted: { $ne: true } }),
+    ]);
+    if (!me || !targetExists) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    const currentList = (me[fieldName] || []).map(String);
+    const active = currentList.includes(String(targetId));
+    await User.findByIdAndUpdate(myId, active
+      ? { $pull: { [fieldName]: targetId } }
+      : { $addToSet: { [fieldName]: targetId } }
+    );
+    return res.json({ success: true, data: { [responseKey]: !active } });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to update preference' });
+  }
+};
+
+exports.muteToggle = (req, res) => toggleUserRelationList(req, res, 'mutedUsers', 'muted');
+exports.restrictToggle = (req, res) => toggleUserRelationList(req, res, 'restrictedUsers', 'restricted');
+exports.favoriteToggle = (req, res) => toggleUserRelationList(req, res, 'favorites', 'favorite');
+
+exports.getSocialLists = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id)
+      .select('mutedUsers restrictedUsers favorites closeFriends mutedKeywords privacySettings privateProfile profession accountCategory interests')
+      .populate('mutedUsers', 'name username avatar')
+      .populate('restrictedUsers', 'name username avatar')
+      .populate('favorites', 'name username avatar')
+      .populate('closeFriends', 'name username avatar')
+      .lean();
+    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+    return res.json({ success: true, data: user });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to fetch safety and privacy lists' });
+  }
+};
+
+exports.updatePrivacySettings = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+
+    const body = req.body || {};
+    if (body.privateProfile !== undefined) {
+      user.privateProfile = Boolean(body.privateProfile);
+    }
+    if (body.privacySettings && typeof body.privacySettings === 'object') {
+      const existing = user.privacySettings?.toObject?.() || user.privacySettings || {};
+      const ps = body.privacySettings;
+      const validAudience = (v, prev) => (['everyone', 'followers', 'none'].includes(v) ? v : prev);
+      user.privacySettings = {
+        showActivityStatus: ps.showActivityStatus !== undefined ? Boolean(ps.showActivityStatus) : existing.showActivityStatus !== false,
+        showReadReceipts: ps.showReadReceipts !== undefined ? Boolean(ps.showReadReceipts) : existing.showReadReceipts !== false,
+        allowMessagesFrom: validAudience(ps.allowMessagesFrom, existing.allowMessagesFrom || 'everyone'),
+        allowMentionsFrom: validAudience(ps.allowMentionsFrom, existing.allowMentionsFrom || 'everyone'),
+        allowTagging: ps.allowTagging !== undefined ? Boolean(ps.allowTagging) : existing.allowTagging !== false,
+        searchEngineIndexing: ps.searchEngineIndexing !== undefined ? Boolean(ps.searchEngineIndexing) : existing.searchEngineIndexing !== false,
+      };
+    }
+    if (Array.isArray(body.mutedKeywords)) {
+      user.mutedKeywords = [...new Set(body.mutedKeywords.map((k) => String(k).trim().toLowerCase().slice(0, 40)).filter(Boolean))].slice(0, 50);
+    }
+    if (body.profession !== undefined) {
+      user.profession = String(body.profession || '').trim().slice(0, 80);
+    }
+    if (['personal', 'creator', 'business'].includes(body.accountCategory)) {
+      user.accountCategory = body.accountCategory;
+    }
+    if (Array.isArray(body.interests)) {
+      user.interests = [...new Set(body.interests.map((t) => String(t).trim().slice(0, 32)).filter(Boolean))].slice(0, 20);
+    }
+
+    await user.save();
+    return res.json({
+      success: true,
+      data: {
+        privateProfile: user.privateProfile,
+        privacySettings: user.privacySettings,
+        mutedKeywords: user.mutedKeywords,
+        profession: user.profession,
+        accountCategory: user.accountCategory,
+        interests: user.interests,
+      },
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to update privacy settings' });
+  }
+};
+
+exports.getSessions = async (req, res) => {
+  try {
+    const rawCookie = req.cookies?.jwt || req.headers['x-refresh-token'];
+    const currentHash = rawCookie
+      ? crypto.createHash('sha256').update(String(rawCookie)).digest('hex')
+      : null;
+
+    const sessions = await Session.find({
+      user: req.user._id,
+      revokedAt: null,
+      expiresAt: { $gt: new Date() },
+    })
+      .select('-tokenHash')
+      .sort({ lastActiveAt: -1 })
+      .limit(20)
+      .lean();
+
+    const currentDeviceId = String(req.headers['x-device-id'] || '').trim();
+    const enriched = sessions.map((s) => ({
+      ...s,
+      isCurrent: Boolean(currentDeviceId && s.deviceId && s.deviceId === currentDeviceId),
+    }));
+
+    // Check matching token hash without exposing hashes
+    if (currentHash) {
+      const currentDoc = await Session.findOne({ user: req.user._id, tokenHash: currentHash, revokedAt: null }).select('_id').lean();
+      if (currentDoc) {
+        enriched.forEach((s) => {
+          if (String(s._id) === String(currentDoc._id)) s.isCurrent = true;
+        });
+      }
+    }
+
+    return res.json({ success: true, data: enriched });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to load active sessions' });
+  }
+};
+
+exports.revokeSession = async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(String(sessionId))) {
+      return res.status(400).json({ success: false, message: 'Invalid session ID' });
+    }
+    const session = await Session.findOne({ _id: sessionId, user: req.user._id, revokedAt: null });
+    if (!session) return res.status(404).json({ success: false, message: 'Session not found' });
+
+    session.revokedAt = new Date();
+    await session.save();
+
+    await Promise.all([
+      User.updateOne({ _id: req.user._id }, { $pull: { refreshTokens: session.tokenHash } }),
+      User.updateOne({ _id: req.user._id, refreshToken: session.tokenHash }, { $set: { refreshToken: null } }),
+    ]);
+
+    return res.json({ success: true, message: 'Session revoked' });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to revoke session' });
+  }
+};
+
+exports.getLoginHistory = async (req, res) => {
+  try {
+    const history = await LoginHistory.find({ user: req.user._id })
+      .sort({ createdAt: -1 })
+      .limit(30)
+      .lean();
+    return res.json({ success: true, data: history });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to load login history' });
+  }
+};
+
+exports.deactivateAccount = async (req, res) => {
+  try {
+    const { password, confirmText } = req.body || {};
+    const existing = await User.findById(req.user._id).select('+password');
+    if (!existing) return res.status(404).json({ success: false, message: 'User not found' });
+
+    if (existing.password) {
+      if (!password) {
+        return res.status(400).json({ success: false, message: 'Password confirmation is required to deactivate' });
+      }
+      const ok = await bcrypt.compare(String(password), existing.password);
+      if (!ok) return res.status(401).json({ success: false, message: 'Incorrect password' });
+    } else if (confirmText !== 'DEACTIVATE') {
+      return res.status(400).json({ success: false, message: 'Type DEACTIVATE to confirm' });
+    }
+
+    await Promise.all([
+      User.findByIdAndUpdate(req.user._id, {
+        isDeactivated: true,
+        deactivatedAt: new Date(),
+        refreshToken: null,
+        refreshTokens: [],
+        previousRefreshTokens: [],
+      }),
+      Session.updateMany({ user: req.user._id, revokedAt: null }, { $set: { revokedAt: new Date() } }),
+    ]);
+
+    const io = req.app.get('io');
+    if (io) io.to(String(req.user._id)).emit('auth:force_logout');
+    res.clearCookie('jwt', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? (process.env.COOKIE_SAMESITE || 'lax') : 'lax',
+      path: '/',
+    });
+
+    return res.json({ success: true, message: 'Account temporarily deactivated. Log back in anytime to reactivate.' });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to deactivate account' });
+  }
+};
+
+exports.exportMyData = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const Comment = require('../models/Comment');
+    const Saved = require('../models/Saved');
+    const Story = require('../models/Story');
+    const Transaction = require('../models/Transaction');
+    const Payout = require('../models/Payout');
+
+    const [profile, posts, comments, saved, stories, transactions, payouts, notifications, loginHistory] =
+      await Promise.all([
+        User.findById(userId)
+          .select('-password -refreshToken -refreshTokens -previousRefreshTokens -tempOtp -resetOtp -resetOtpExpires -otpAttempts -otpLockedUntil -walletPin -twoFactorAuth.secret -twoFactorAuth.pendingSecret -twoFactorAuth.backupCodes -registrationIp')
+          .lean(),
+        Post.find({ user: userId }).sort({ createdAt: -1 }).limit(500).lean(),
+        Comment.find({ user: userId }).sort({ createdAt: -1 }).limit(500).lean(),
+        Saved.findOne({ user: userId }).lean(),
+        Story.find({ user: userId }).sort({ createdAt: -1 }).limit(200).lean(),
+        Transaction.find({ user: userId }).sort({ createdAt: -1 }).limit(500).lean(),
+        Payout.find({ creator: userId }).sort({ createdAt: -1 }).limit(200).lean(),
+        Notification.find({ user: userId }).sort({ createdAt: -1 }).limit(200).lean(),
+        LoginHistory.find({ user: userId }).sort({ createdAt: -1 }).limit(100).lean(),
+      ]);
+
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      platform: 'SocialVerse ∞',
+      profile,
+      posts,
+      comments,
+      savedBookmarks: saved?.posts || [],
+      stories,
+      transactions,
+      payouts,
+      notifications,
+      loginHistory,
+    };
+
+    res.setHeader('Content-Disposition', `attachment; filename="socialverse-data-export-${userId}.json"`);
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    return res.json({ success: true, data: payload });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to export user data' });
   }
 };

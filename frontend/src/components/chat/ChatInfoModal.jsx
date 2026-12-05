@@ -16,10 +16,16 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
   const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false);
   const [addQuery, setAddQuery] = useState('');
   const [addResults, setAddResults] = useState([]);
+  const [sharedMedia, setSharedMedia] = useState([]);
 
   useEffect(() => {
     setEditName(chat?.name || chat?.chatName || '');
-  }, [chat]);
+    if (isOpen && chat?._id) {
+      API.get(`/chat/${chat._id}/media`)
+        .then((res) => setSharedMedia(Array.isArray(res.data?.data) ? res.data.data : []))
+        .catch(() => setSharedMedia([]));
+    }
+  }, [chat, isOpen]);
 
   useEffect(() => {
     const q = addQuery.trim();
@@ -236,6 +242,25 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
                 className="h-4 w-4 accent-[#00F2FE]"
               />
             </label>
+          </div>
+        )}
+
+        {sharedMedia.length > 0 && (
+          <div className="mb-5 space-y-2 rounded-2xl border border-white/10 bg-[#0A111E]/70 p-3">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#D4AF37]">
+              Shared Media ({sharedMedia.length})
+            </div>
+            <div className="grid grid-cols-4 gap-1.5 max-h-28 overflow-y-auto">
+              {sharedMedia.slice(0, 12).map((m) => (
+                <div key={m._id} className="aspect-square rounded-lg overflow-hidden bg-[#04070D] border border-white/10 flex items-center justify-center">
+                  {m.media ? (
+                    <img src={m.media} alt="Shared media" className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-[10px] font-bold text-[#00F2FE]">Audio</span>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         )}
 

@@ -43,6 +43,24 @@ exports.createStory = async (req, res) => {
     const rawColor = String(req.body.color || '#6558F5').trim();
     const safeColor = /^#[0-9A-Fa-f]{3,8}$/.test(rawColor) ? rawColor : '#6558F5';
 
+    let parsedStickers = [];
+    if (req.body.stickers) {
+      try {
+        const rawList = typeof req.body.stickers === 'string' ? JSON.parse(req.body.stickers) : req.body.stickers;
+        if (Array.isArray(rawList)) {
+          parsedStickers = rawList
+            .filter((s) => s && ['poll', 'question', 'mention', 'location', 'countdown', 'link'].includes(s.type))
+            .slice(0, 5)
+            .map((s) => ({
+              type: s.type,
+              label: String(s.label || '').trim().slice(0, 140),
+              payload: s.payload && typeof s.payload === 'object' ? s.payload : {},
+              responses: [],
+            }));
+        }
+      } catch (_) {}
+    }
+
     const story = new Story({
       user: req.user._id,
       media: mediaUrl,
@@ -50,6 +68,7 @@ exports.createStory = async (req, res) => {
       caption: req.body.caption || '', 
       color: safeColor,
       privacy: req.body.privacy || 'public',
+      stickers: parsedStickers,
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24h TTL
     });
 
@@ -426,5 +445,45 @@ exports.getHighlights = async (req, res) => {
     return res.json({ success: true, data: stories });
   } catch (err) {
     return res.status(500).json({ success: false, message: 'Failed to fetch highlights' });
+  }
+};
+
+// --- GET OWN STORY ARCHIVE ---
+exports.getMyArchive = async (req, res) => {
+  try {
+    const stories = await Story.find({ user: req.user._id })
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
+    return res.json({ success: true, data: stories });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to load story archive' });
+  }
+};
+
+// --- RESPOND TO STORY STICKER (POLL / QUESTION) ---
+exports.respondToSticker = async (req, res) => {
+  try {
+    const { id, stickerIndex } = req.params;
+    const value = String(req.body?.value || '').trim().slice(0, 240);
+    if (!value) return res.status(400).json({ success: false, message: 'Response value required' });
+
+    const story = await Story.findById(id);
+    if (!story) return res.status(404).json({ success: false, message: 'Story not found' });
+    const perm = await canViewStory(story, req.user._id);
+    if (!perm.ok) return res.status(perm.status).json({ success: false, message: perm.message });
+
+    const idx = Number(stickerIndex);
+    const sticker = story.stickers?.[idx];
+    if (!sticker) return res.status(404).json({ success: false, message: 'Sticker not found' });
+
+    sticker.responses = (sticker.responses || []).filter((r) => String(r.user) !== String(req.user._id));
+    sticker.responses.push({ user: req.user._id, value, createdAt: new Date() });
+    story.markModified('stickers');
+    await story.save();
+
+    return res.json({ success: true, data: sticker });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to record sticker response' });
   }
 };

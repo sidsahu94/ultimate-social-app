@@ -8,6 +8,10 @@ const User = require("../models/User");
 // --- NEW GLOBAL SEARCH ---
 // This will handle: GET /api/search/global?q=...
 router.get("/global", optionalAuth, searchController.global);
+router.get("/autocomplete", optionalAuth, searchController.autocomplete);
+router.get("/history", protect, searchController.getHistory);
+router.post("/history", protect, searchController.saveHistory);
+router.delete("/history", protect, searchController.clearHistory);
 
 // --- ORIGINAL BASIC SEARCH (fallback) ---
 // This will handle: GET /api/search?q=...

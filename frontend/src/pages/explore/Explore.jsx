@@ -14,6 +14,7 @@ import {
   IoFlame,
   IoPeopleOutline,
   IoSparkles,
+  IoTimeOutline,
 } from "react-icons/io5";
 
 import API from "../../services/api";
@@ -126,6 +127,9 @@ export default function Explore() {
   const [activeCategory, setActiveCategory] = useState("For You"); // 'For You' | 'Trending' | 'People' | 'Places'
   const [results, setResults] = useState({ users: [], posts: [], hashtags: [] });
   const [suggestions, setSuggestions] = useState({ users: [], trendingHashtags: [] });
+  const [autocomplete, setAutocomplete] = useState({ users: [], hashtags: [] });
+  const [searchHistory, setSearchHistory] = useState([]);
+  const [searchFocused, setSearchFocused] = useState(false);
   const [loading, setLoading] = useState(false);
   const [categoryPosts, setCategoryPosts] = useState([]);
   const [loadingPosts, setLoadingPosts] = useState(false);
@@ -143,6 +147,11 @@ export default function Explore() {
       } catch (e) {
         // Fallback demo users
       }
+    };
+    fetchSuggestions();
+    API.get("/search/history")
+      .then((r) => setSearchHistory(Array.isArray(r.data?.history) ? r.data.history : []))
+      .catch(() => {});
     };
     fetchSuggestions();
   }, []);
@@ -172,17 +181,26 @@ export default function Explore() {
     fetchPosts();
   }, [activeCategory]);
 
-  // Handle Search
+  // Handle Search & Autocomplete
   useEffect(() => {
     if (!query.trim()) {
       setResults({ users: [], posts: [], hashtags: [] });
+      setAutocomplete({ users: [], hashtags: [] });
       return;
     }
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const r = await API.get(`/search/global?q=${encodeURIComponent(query)}`);
+        const [r, ac] = await Promise.all([
+          API.get(`/search/global?q=${encodeURIComponent(query)}&save=true`),
+          API.get(`/search/autocomplete?q=${encodeURIComponent(query)}`).catch(() => ({ data: {} })),
+        ]);
         setResults(r.data.data || r.data || { users: [], posts: [], hashtags: [] });
+        setAutocomplete({
+          users: Array.isArray(ac.data?.users) ? ac.data.users : [],
+          hashtags: Array.isArray(ac.data?.hashtags) ? ac.data.hashtags : [],
+        });
+        setSearchHistory((prev) => [query.trim(), ...prev.filter((h) => h !== query.trim())].slice(0, 12));
       } catch (e) {
       } finally {
         setLoading(false);
@@ -190,6 +208,13 @@ export default function Explore() {
     }, 300);
     return () => clearTimeout(timer);
   }, [query]);
+
+  const handleClearSearchHistory = async () => {
+    try {
+      await API.delete("/search/history");
+      setSearchHistory([]);
+    } catch (_) {}
+  };
 
   // Combined grid posts (database posts or curated showcase pieces)
   const mosaicPieces =
@@ -234,9 +259,72 @@ export default function Explore() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
             placeholder="Search posts, people, tags..."
             className="w-full pl-10 pr-11 py-2.5 rounded-2xl bg-[#04070D]/85 border border-white/15 outline-none focus:border-white/40 transition-all text-white placeholder-white/40 text-sm shadow-inner"
           />
+          {searchFocused && ((!query.trim() && searchHistory.length > 0) || (query.trim() && (autocomplete.users.length > 0 || autocomplete.hashtags.length > 0))) && (
+            <div className="absolute left-0 right-0 top-full mt-2 z-40 rounded-2xl bg-[#070B14]/95 border border-white/15 backdrop-blur-xl shadow-2xl p-3 space-y-2">
+              {!query.trim() && searchHistory.length > 0 && (
+                <div>
+                  <div className="flex items-center justify-between mb-1.5 px-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-white/50">Recent Searches</span>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={handleClearSearchHistory}
+                      className="text-[10px] font-semibold text-rose-400 hover:underline"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {searchHistory.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => setQuery(item)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-xs text-white/80 hover:bg-white/10"
+                      >
+                        <IoTimeOutline className="text-[#00F2FE]" />
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {query.trim() && (autocomplete.users.length > 0 || autocomplete.hashtags.length > 0) && (
+                <div className="space-y-1.5">
+                  {autocomplete.hashtags.slice(0, 4).map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => navigate(`/tags/${encodeURIComponent(String(tag).replace(/^#/, ""))}`)}
+                      className="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-[#00F2FE] font-semibold flex items-center gap-2"
+                    >
+                      <IoSparkles size={12} /> #{String(tag).replace(/^#/, "")}
+                    </button>
+                  ))}
+                  {autocomplete.users.slice(0, 4).map((u) => (
+                    <button
+                      key={u._id}
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => navigate(`/profile/${u._id}`)}
+                      className="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-white flex items-center gap-2"
+                    >
+                      <UserAvatar user={u} size="w-6 h-6" />
+                      <span className="font-semibold">{u.name}</span>
+                      <span className="text-white/40">@{u.username}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           {query ? (
             <button
               type="button"

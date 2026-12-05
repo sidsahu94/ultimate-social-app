@@ -95,11 +95,15 @@ exports.joinGroup = async (req, res) => {
     }
     const g = await Group.findById(req.params.id);
     if (!g) return res.status(404).json({ message: 'Group not found' });
+    if ((g.bannedUsers || []).map(String).includes(String(req.user._id))) {
+      return res.status(403).json({ success: false, message: 'You are banned from this community group' });
+    }
     if (g.members.map(String).includes(String(req.user._id))) {
       return res.json({ success: true, joined: true });
     }
     if (g.privacy === 'private') {
-      return res.status(403).json({ message: 'This group is private' });
+      await Group.updateOne({ _id: g._id }, { $addToSet: { joinRequests: req.user._id } });
+      return res.json({ success: true, requested: true, message: 'Join request sent to group admins' });
     }
     if ((g.members || []).length >= 5000) {
       return res.status(400).json({ message: 'Community group has reached capacity' });
@@ -190,11 +194,22 @@ exports.postToGroup = async (req, res) => {
 
     const group = await Group.findById(groupId);
     if (!group) return res.status(404).json({ message: "Group not found" });
+    if ((group.bannedUsers || []).map(String).includes(String(req.user._id))) {
+      return res.status(403).json({ success: false, message: 'You are banned from posting in this group' });
+    }
 
     // Require group membership before posting
     const isMember = (group.members || []).map(String).includes(String(req.user._id));
     if (!isMember && req.user.role !== 'admin') {
       return res.status(403).json({ success: false, message: 'Join this community hub before posting.' });
+    }
+
+    if (Array.isArray(group.bannedWords) && group.bannedWords.length > 0 && postContent) {
+      const lower = String(postContent).toLowerCase();
+      const matched = group.bannedWords.find((w) => w && lower.includes(String(w).toLowerCase()));
+      if (matched) {
+        return res.status(400).json({ success: false, message: 'Post contains a word restricted by this community.' });
+      }
     }
 
     const newPost = await Post.create({
@@ -210,5 +225,94 @@ exports.postToGroup = async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ success: false, message: error.message || "Server Error" });
+  }
+};
+
+const isGroupStaff = (group, user) => {
+  const uid = String(user?._id || '');
+  return (
+    user?.role === 'admin' ||
+    (group.admins || []).map(String).includes(uid) ||
+    (group.moderators || []).map(String).includes(uid)
+  );
+};
+
+exports.updateGroup = async (req, res) => {
+  try {
+    const group = await Group.findById(req.params.id);
+    if (!group) return res.status(404).json({ success: false, message: 'Group not found' });
+    const isAdmin = req.user.role === 'admin' || (group.admins || []).map(String).includes(String(req.user._id));
+    if (!isAdmin) return res.status(403).json({ success: false, message: 'Only group admins can update settings' });
+
+    const { description, privacy, bannedWords, rules } = req.body || {};
+    if (description !== undefined) group.description = String(description).trim().slice(0, 500);
+    if (privacy === 'public' || privacy === 'private') group.privacy = privacy;
+    if (Array.isArray(bannedWords)) {
+      group.bannedWords = [...new Set(bannedWords.map((w) => String(w).trim().toLowerCase().slice(0, 40)).filter(Boolean))].slice(0, 100);
+    }
+    if (Array.isArray(rules)) {
+      group.rules = rules.map((r) => String(r).trim().slice(0, 200)).filter(Boolean).slice(0, 15);
+    }
+    await group.save();
+    return res.json({ success: true, data: group });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to update group' });
+  }
+};
+
+exports.reviewJoinRequest = async (req, res) => {
+  try {
+    const { id, userId } = req.params;
+    const action = req.body?.action === 'reject' ? 'reject' : 'approve';
+    const group = await Group.findById(id);
+    if (!group) return res.status(404).json({ success: false, message: 'Group not found' });
+    if (!isGroupStaff(group, req.user)) {
+      return res.status(403).json({ success: false, message: 'Group moderator/admin access required' });
+    }
+    const update = action === 'approve'
+      ? { $pull: { joinRequests: userId }, $addToSet: { members: userId } }
+      : { $pull: { joinRequests: userId } };
+    const updated = await Group.findByIdAndUpdate(id, update, { new: true })
+      .populate('members', 'name username avatar')
+      .populate('joinRequests', 'name username avatar');
+    return res.json({ success: true, data: updated });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to review join request' });
+  }
+};
+
+exports.manageGroupMember = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { userId, action } = req.body || {};
+    if (!mongoose.Types.ObjectId.isValid(String(userId))) {
+      return res.status(400).json({ success: false, message: 'Invalid member ID' });
+    }
+    const group = await Group.findById(id);
+    if (!group) return res.status(404).json({ success: false, message: 'Group not found' });
+    const isAdmin = req.user.role === 'admin' || (group.admins || []).map(String).includes(String(req.user._id));
+    if (!isGroupStaff(group, req.user)) {
+      return res.status(403).json({ success: false, message: 'Group moderator/admin access required' });
+    }
+    if (['promote_admin', 'promote_mod', 'demote_mod'].includes(action) && !isAdmin) {
+      return res.status(403).json({ success: false, message: 'Only group admins can manage roles' });
+    }
+
+    let update = {};
+    if (action === 'promote_mod') update = { $addToSet: { moderators: userId, members: userId } };
+    else if (action === 'demote_mod') update = { $pull: { moderators: userId } };
+    else if (action === 'promote_admin') update = { $addToSet: { admins: userId, members: userId } };
+    else if (action === 'ban') update = { $addToSet: { bannedUsers: userId }, $pull: { members: userId, moderators: userId, joinRequests: userId } };
+    else if (action === 'unban') update = { $pull: { bannedUsers: userId } };
+    else if (action === 'remove') update = { $pull: { members: userId, moderators: userId } };
+    else return res.status(400).json({ success: false, message: 'Invalid member action' });
+
+    const updated = await Group.findByIdAndUpdate(id, update, { new: true })
+      .populate('admins', 'name username avatar')
+      .populate('moderators', 'name username avatar')
+      .populate('members', 'name username avatar');
+    return res.json({ success: true, data: updated });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to manage group member' });
   }
 };

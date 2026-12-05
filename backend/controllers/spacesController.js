@@ -167,3 +167,31 @@ exports.promoteSpeaker = async (req, res) => {
     res.status(500).json({ success: false, message: 'Server error' });
   }
 };
+
+exports.demoteSpeaker = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const existing = await Space.findById(req.params.id);
+    if (!existing) return res.status(404).json({ success: false, message: 'Space not found' });
+    if (String(existing.host) !== String(req.user._id) && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Only the Space host can move speakers to listeners' });
+    }
+    if (String(existing.host) === String(userId)) {
+      return res.status(400).json({ success: false, message: 'Cannot demote the Space host' });
+    }
+    const space = await Space.findByIdAndUpdate(
+      req.params.id,
+      { $pull: { speakers: userId }, $addToSet: { listeners: userId } },
+      { new: true }
+    ).populate(spacePopulate);
+
+    const io = req.app.get('io') || global.io;
+    if (io) {
+      io.to(`space_${space._id}`).emit('space:speaker-demoted', { spaceId: space._id, targetUserId: userId });
+      io.to(`space_${space._id}`).emit('space:updated', space);
+    }
+    res.json({ success: true, data: space });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+};

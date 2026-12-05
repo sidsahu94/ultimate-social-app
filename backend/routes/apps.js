@@ -17,6 +17,7 @@ const optionalAuth = (req, res, next) => {
 router.get('/events', optionalAuth, appsController.getEvents);
 router.post('/events', protect, appsController.createEvent);
 router.post('/events/:id/join', protect, appsController.joinEvent);
+router.post('/events/:id/leave', protect, appsController.leaveEvent);
 router.delete('/events/:id', protect, appsController.deleteEvent);
 
 // Wallet

@@ -55,6 +55,9 @@ const schedulePost =
 const unlockPost = postsController.unlockPost || notImplemented("unlockPost");
 const remindDrop = postsController.remindDrop || notImplemented("remindDrop");
 const acceptCollaboration = postsController.acceptCollaboration || notImplemented("acceptCollaboration");
+const getCommunityNotes = postsController.getCommunityNotes || notImplemented("getCommunityNotes");
+const addCommunityNote = postsController.addCommunityNote || notImplemented("addCommunityNote");
+const voteCommunityNote = postsController.voteCommunityNote || notImplemented("voteCommunityNote");
 
 const createPost =
   postsController.createPost ||
@@ -213,6 +216,10 @@ router.post(
   protect,
   acceptCollaboration
 );
+
+router.get('/:id/community-notes', optionalAuth, getCommunityNotes);
+router.post('/:id/community-notes', protect, addCommunityNote);
+router.post('/community-notes/:noteId/vote', protect, voteCommunityNote);
 
 router.post(
   '/ai/compose',

@@ -36,9 +36,12 @@ exports.create = async (req, res) => {
     if (!isReel && (post.isDraft || post.isArchived || post.isFlagged) && String(post.user) !== String(req.user._id)) {
       return res.status(404).json({ message: "Post not found" });
     }
+    if (!isReel && post.allowComments === false && String(post.user) !== String(req.user._id)) {
+      return res.status(403).json({ message: "Comments are disabled on this post" });
+    }
     if (String(post.user) !== String(req.user._id) && req.user.role !== 'admin') {
       const [author, me] = await Promise.all([
-        User.findById(post.user).select('blockedUsers privateProfile followers').lean(),
+        User.findById(post.user).select('blockedUsers restrictedUsers privateProfile followers').lean(),
         User.findById(req.user._id).select('blockedUsers').lean(),
       ]);
       if (
@@ -46,6 +49,9 @@ exports.create = async (req, res) => {
         (me?.blockedUsers || []).map(String).includes(String(post.user))
       ) {
         return res.status(403).json({ message: "Cannot comment on this user's post" });
+      }
+      if ((author?.restrictedUsers || []).map(String).includes(String(req.user._id))) {
+        return res.status(403).json({ message: "You are restricted from commenting on this user's posts" });
       }
       if (!isReel && (post.visibility === 'private' || ((post.visibility === 'followers' || author?.privateProfile) && !(author?.followers || []).map(String).includes(String(req.user._id))))) {
         return res.status(403).json({ message: "This post is restricted" });

@@ -84,6 +84,57 @@ const PostCard = forwardRef(({ post }, ref) => {
   const [showShareModal, setShowShareModal] = useState(false);
   const [isReminded, setIsReminded] = useState(() => Boolean(post.isReminded || hasUserId(post.remindedBy, user?._id)));
   const [touchStartX, setTouchStartX] = useState(null);
+  const [showCommunityNotes, setShowCommunityNotes] = useState(false);
+  const [communityNotes, setCommunityNotes] = useState([]);
+  const [loadingNotes, setLoadingNotes] = useState(false);
+  const [newNoteText, setNewNoteText] = useState("");
+  const [noteCount, setNoteCount] = useState(Number(post.communityNoteCount || 0));
+
+  const toggleCommunityNotes = async () => {
+    const next = !showCommunityNotes;
+    setShowCommunityNotes(next);
+    if (next && communityNotes.length === 0 && cleanPostId && !String(cleanPostId).startsWith("showcase_")) {
+      setLoadingNotes(true);
+      try {
+        const res = await API.get(`/posts/${cleanPostId}/community-notes`);
+        const list = Array.isArray(res.data?.notes) ? res.data.notes : [];
+        setCommunityNotes(list);
+        setNoteCount(list.length);
+      } catch (_) {}
+      finally {
+        setLoadingNotes(false);
+      }
+    }
+  };
+
+  const handleAddCommunityNote = async (e) => {
+    e.preventDefault();
+    if (!newNoteText.trim() || String(cleanPostId).startsWith("showcase_")) return;
+    try {
+      const res = await API.post(`/posts/${cleanPostId}/community-notes`, { text: newNoteText.trim() });
+      const created = res.data?.note;
+      if (created) {
+        setCommunityNotes((prev) => [created, ...prev]);
+        setNoteCount((c) => c + 1);
+      }
+      setNewNoteText("");
+      toast("Community context note added", { type: "success" });
+    } catch (err) {
+      toast(err?.response?.data?.message || "Could not add community note", { type: "error" });
+    }
+  };
+
+  const handleVoteNote = async (noteId, vote) => {
+    try {
+      const res = await API.post(`/posts/community-notes/${noteId}/vote`, { vote });
+      const updated = res.data?.note;
+      if (updated) {
+        setCommunityNotes((prev) => prev.map((n) => (n._id === noteId ? updated : n)));
+      }
+    } catch (err) {
+      toast(err?.response?.data?.message || "Vote failed", { type: "error" });
+    }
+  };
 
   const cleanPostId = post?._id ? String(post._id).split('_loop_')[0] : post?._id;
   const isMine = Boolean(post.user?._id && user?._id && String(post.user._id) === String(user._id));
@@ -487,6 +538,12 @@ const PostCard = forwardRef(({ post }, ref) => {
           </div>
         )}
         
+        {localPost.location && (
+          <div className="pb-2 relative z-10 text-[11px] font-medium text-[#00F2FE]/80">
+            📍 {localPost.location}
+          </div>
+        )}
+
         {!(localPost.images?.some(Boolean) || localPost.videos?.some(Boolean) || localPost.mediaUrl || localPost.image) && (
           <div className="pb-4 relative z-10">
             <LinkPreviewCard text={post.content} />
@@ -542,8 +599,11 @@ const PostCard = forwardRef(({ post }, ref) => {
                 <div className="relative w-full h-full">
                   <img
                     src={getImageUrl(currentImg, "feed")}
-                    alt="Post media content"
+                    alt={localPost.mediaAlt?.[activeImgIdx] || localPost.mediaAlt?.[0] || "Post media content"}
                     style={{ filter: localPost.metadata?.filter || undefined }}
+                    onContextMenu={(e) => {
+                      if (localPost.allowDownload === false) e.preventDefault();
+                    }}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover/media:scale-[1.01]"
                     loading="lazy"
                     decoding="async"
@@ -782,8 +842,59 @@ const PostCard = forwardRef(({ post }, ref) => {
             <span>{commentsCount} Comments</span>
             <span>•</span>
             <span>{post.sharesCount || 0} Shares</span>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={toggleCommunityNotes}
+              className="text-[#00F2FE]/80 hover:text-[#00F2FE] hover:underline cursor-pointer"
+            >
+              {noteCount} Community Notes
+            </button>
           </div>
         </div>
+
+        {showCommunityNotes && (
+          <div className="mb-3 rounded-2xl border border-[#00F2FE]/20 bg-[#04070D]/90 p-3 space-y-2.5 text-xs relative z-10">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-[#00F2FE]">Readers added context (Community Notes)</span>
+              <button type="button" onClick={() => setShowCommunityNotes(false)} className="text-white/50 hover:text-white">Hide</button>
+            </div>
+            {loadingNotes ? (
+              <p className="text-white/50">Loading community notes...</p>
+            ) : communityNotes.length === 0 ? (
+              <p className="text-white/50">No notes yet. Add verified context if helpful.</p>
+            ) : (
+              <div className="space-y-2">
+                {communityNotes.map((n) => (
+                  <div key={n._id} className="rounded-xl bg-white/5 border border-white/10 p-2.5 space-y-1.5">
+                    <p className="text-white/90 leading-relaxed">{n.text}</p>
+                    <div className="flex items-center justify-between text-[11px] text-white/50">
+                      <span>By {n.author?.name || 'Member'} • {n.status}</span>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => handleVoteNote(n._id, 'helpful')} className="hover:text-emerald-300">
+                          Helpful ({n.helpfulVotes?.length || 0})
+                        </button>
+                        <button type="button" onClick={() => handleVoteNote(n._id, 'not_helpful')} className="hover:text-rose-300">
+                          Not Helpful ({n.notHelpfulVotes?.length || 0})
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            <form onSubmit={handleAddCommunityNote} className="flex gap-2 pt-1">
+              <input
+                type="text"
+                value={newNoteText}
+                onChange={(e) => setNewNoteText(e.target.value)}
+                placeholder="Write a helpful context note..."
+                className="flex-1 rounded-xl bg-black/60 border border-white/15 px-3 py-1.5 text-xs text-white"
+              />
+              <button type="submit" className="px-3 py-1.5 rounded-xl bg-[#00F2FE] text-black font-bold">Submit</button>
+            </form>
+          </div>
+        )}
 
         {/* === ACTION FOOTER === */}
         <div className="pt-3.5 pb-1 flex items-center justify-between border-t border-[rgba(226,232,240,0.12)] text-[#CBD5E1] relative z-10">

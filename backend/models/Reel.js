@@ -35,7 +35,30 @@ const reelSchema = new mongoose.Schema({
 
   tags: [{
     type: String
-  }]
+  }],
+
+  audioName: {
+    type: String,
+    trim: true,
+    maxlength: 120,
+    default: 'Original Audio'
+  },
+
+  originalReel: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Reel',
+    default: null
+  },
+
+  posterUrl: {
+    type: String,
+    default: ''
+  },
+
+  duration: {
+    type: Number,
+    default: 0
+  }
 
 }, {
   timestamps: true

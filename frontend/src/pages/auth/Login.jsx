@@ -24,6 +24,9 @@ export default function Login() {
   const [showPass, setShowPass] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showAdminPortal, setShowAdminPortal] = useState(false);
+  const [totpChallenge, setTotpChallenge] = useState(false);
+  const [totpCode, setTotpCode] = useState('');
+  const [useBackupCode, setUseBackupCode] = useState(false);
 
   const from = location.state?.from?.pathname || '/';
 
@@ -57,11 +60,24 @@ export default function Login() {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const res = await API.post('/auth/login', form);
+      const res = totpChallenge
+        ? await API.post('/auth/2fa/totp/challenge', {
+            email: form.email,
+            password: form.password,
+            code: totpCode.trim(),
+            isBackupCode: useBackupCode,
+          })
+        : await API.post('/auth/login', form);
       const requires2FA = res.data?.requires2FA || res.data?.data?.requires2FA;
+      const twoFactorMethod = res.data?.twoFactorMethod || res.data?.data?.twoFactorMethod;
       const targetEmail = res.data?.email || res.data?.data?.email || form.email;
 
       if (requires2FA) {
+        if (twoFactorMethod === 'totp') {
+          setTotpChallenge(true);
+          addToast('Enter your 6-digit Authenticator App code', { type: 'info' });
+          return;
+        }
         navigate('/verify-account', {
           state: { email: targetEmail, isLogin: true }
         });
@@ -69,13 +85,19 @@ export default function Login() {
       }
 
       const payload = res.data?.data || res.data;
-      const { token, user: authUser } = payload || {};
+      const { token, user: authUser, reactivated, newDeviceDetected } = payload || {};
       if (token) localStorage.setItem('token', token);
       localStorage.removeItem('refreshToken');
       if (authUser?._id) localStorage.setItem('meId', authUser._id);
 
       if (authUser) dispatch(setUser(authUser));
-      addToast('Signed in successfully! Welcome back.', { type: 'success' });
+      if (reactivated) {
+        addToast('Account reactivated! Welcome back.', { type: 'success' });
+      } else if (newDeviceDetected) {
+        addToast('Signed in from a new device or network.', { type: 'info' });
+      } else {
+        addToast('Signed in successfully! Welcome back.', { type: 'success' });
+      }
       navigate(from, { replace: true });
     } catch (err) {
       const errData = err.response?.data?.data || err.response?.data;
@@ -194,6 +216,32 @@ export default function Login() {
               </Link>
             </div>
 
+            {totpChallenge && (
+              <div className="rounded-2xl border border-[#00F2FE]/30 bg-[#04070D]/90 p-4 space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-[#00F2FE]">
+                    {useBackupCode ? 'Recovery Backup Code' : 'Authenticator App 2FA Code'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => { setUseBackupCode((v) => !v); setTotpCode(''); }}
+                    className="text-[11px] font-semibold text-[#CBD5E1] hover:text-[#00F2FE] underline cursor-pointer"
+                  >
+                    {useBackupCode ? 'Use 6-digit code' : 'Use backup code'}
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  value={totpCode}
+                  onChange={(e) => setTotpCode(e.target.value)}
+                  placeholder={useBackupCode ? 'XXXX-XXXX' : '6-digit code'}
+                  required
+                  autoFocus
+                  className="w-full bg-[#070B14] border border-white/15 rounded-xl px-4 py-2.5 text-center font-mono text-sm tracking-widest text-[#F7F7FC] focus:outline-none focus:border-[#00F2FE]"
+                />
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={loading || isSubmitting}
@@ -202,6 +250,8 @@ export default function Login() {
               <span>
                 {loading || isSubmitting ? (
                   <Spinner className="border-current" />
+                ) : totpChallenge ? (
+                  'Verify 2FA & Sign In'
                 ) : (
                   'Sign In to SocialVerse'
                 )}

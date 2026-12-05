@@ -189,6 +189,9 @@ exports.createPost = async (req, res) => {
             aspectRatio = '1:1',
             visibility = 'public',
             mood = '',
+            location = '',
+            mediaAlt = [],
+            allowDownload = true,
             collaborators = [],
         } = req.body;
         const trimmedContent = String(content || '').trim();
@@ -241,14 +244,26 @@ exports.createPost = async (req, res) => {
       }
     }
 
+    const rawAltList = Array.isArray(mediaAlt)
+      ? mediaAlt
+      : typeof mediaAlt === 'string' && mediaAlt.trim()
+      ? (mediaAlt.startsWith('[') ? JSON.parse(mediaAlt) : [mediaAlt])
+      : [];
+    const parsedMediaAlt = Array.isArray(rawAltList)
+      ? rawAltList.slice(0, 10).map((a) => String(a || '').trim().slice(0, 300))
+      : [];
+
     const post = new Post({
       user: req.user._id,
       content,
       images,
+      mediaAlt: parsedMediaAlt,
       videos,
       hashtags,
       mentions,
       visibility: effectiveVisibility,
+      allowDownload: allowDownload !== 'false' && allowDownload !== false,
+      location: String(location || '').trim().slice(0, 120),
       isDraft: isDraft === 'true' || isDraft === true,
       isPaywalled: isPaywalled === 'true' || isPaywalled === true,
       unlockPrice: safePrice,
@@ -264,6 +279,8 @@ exports.createPost = async (req, res) => {
 
         await post.save();
         await post.populate('user', 'name avatar username isVerified');
+        const { trackAnalyticsEvent } = require('../utils/auditLog');
+        trackAnalyticsEvent({ userId: req.user._id, eventType: 'post_create', entityId: String(post._id) });
 
         if (!post.isDraft) {
             await processMentions(content, req, post._id);
@@ -329,23 +346,39 @@ exports.getFeed = async (req, res) => {
 
         let blockedIds = [];
         let followingIds = [];
+        let mutedIds = [];
+        let mutedKeywords = [];
+        let favoriteIds = [];
         if (userId) {
             const [activeUserContext, blockers] = await Promise.all([
-                User.findById(userId).select('blockedUsers following').lean(),
+                User.findById(userId).select('blockedUsers mutedUsers favorites mutedKeywords following').lean(),
                 User.find({ blockedUsers: userId }).select('_id').lean(),
             ]);
             followingIds = (activeUserContext?.following || []).map(id => new mongoose.Types.ObjectId(id));
+            mutedIds = (activeUserContext?.mutedUsers || []).map(id => new mongoose.Types.ObjectId(id));
+            favoriteIds = (activeUserContext?.favorites || []).map(id => new mongoose.Types.ObjectId(id));
+            mutedKeywords = (activeUserContext?.mutedKeywords || []).filter(Boolean);
             blockedIds = [
                 ...(activeUserContext?.blockedUsers || []).map(id => new mongoose.Types.ObjectId(id)),
                 ...(blockers || []).map(b => new mongoose.Types.ObjectId(b._id)),
             ];
+            const excludedFeedAuthors = [...blockedIds, ...mutedIds];
 
-            if (req.query.following === 'true') {
-                match.user = { $in: [...followingIds, new mongoose.Types.ObjectId(userId)] };
+            if (req.query.favorites === 'true') {
+                const allowedFavs = favoriteIds.filter((id) => !blockedIds.some((b) => String(b) === String(id)));
+                match.user = { $in: allowedFavs };
+                match.$and.push({
+                    $or: [
+                        { visibility: 'public' },
+                        ...(followingIds.length ? [{ visibility: 'followers', user: { $in: followingIds } }] : [])
+                    ]
+                });
+            } else if (req.query.following === 'true') {
+                match.user = { $in: [...followingIds, new mongoose.Types.ObjectId(userId)].filter((id) => !mutedIds.some((m) => String(m) === String(id))) };
                 match.visibility = { $in: ['public', 'followers'] };
             } else {
-                if (blockedIds.length) {
-                    match.user = { $nin: blockedIds };
+                if (excludedFeedAuthors.length) {
+                    match.user = { $nin: excludedFeedAuthors };
                 }
                 match.$and.push({
                     $or: [
@@ -354,6 +387,10 @@ exports.getFeed = async (req, res) => {
                         ...(followingIds.length ? [{ visibility: 'followers', user: { $in: followingIds } }] : [])
                     ]
                 });
+            }
+            if (mutedKeywords.length > 0) {
+                const kwRegex = new RegExp(mutedKeywords.slice(0, 25).map(escapeRegex).join('|'), 'i');
+                match.$and.push({ content: { $not: kwRegex } });
             }
         } else {
             match.visibility = 'public';
@@ -378,7 +415,7 @@ exports.getFeed = async (req, res) => {
         const posts = await Post.find(match)
             .sort({ createdAt: -1, _id: -1 })
             .select(
-                'content images videos mediaUrl poll isPaywalled unlockedBy unlockPrice user collaborators createdAt likesCount commentsCount likes hashtags mentions group views metadata isDrop scheduledAt teaserText remindedBy'
+                'content images mediaAlt allowDownload allowComments location communityNoteCount videos mediaUrl poll isPaywalled unlockedBy unlockPrice user collaborators createdAt likesCount commentsCount likes hashtags mentions group views metadata isDrop scheduledAt teaserText remindedBy'
             )
             .limit(limit)
             .populate(
@@ -416,15 +453,16 @@ exports.getFeed = async (req, res) => {
         let nextCursorId = lastPost ? lastPost._id.toString() : null;
 
         // --- DISCOVERY FILL (Page 1 only so infinite cursor pagination stays monotonic without duplicates) ---
-        if (!cursorDate && !cursorId && finalPosts.length < limit && req.query.following !== 'true') {
+        if (!cursorDate && !cursorId && finalPosts.length < limit && req.query.following !== 'true' && req.query.favorites !== 'true') {
             const needed = limit - finalPosts.length;
             const existingIds = finalPosts.map(p => p._id);
+            const excludedDiscovery = [...blockedIds, ...mutedIds];
 
             const discoveryPosts = await Post.aggregate([
                 {
                     $match: {
                         _id: { $nin: existingIds },
-                        ...(blockedIds.length ? { user: { $nin: blockedIds } } : {}),
+                        ...(excludedDiscovery.length ? { user: { $nin: excludedDiscovery } } : {}),
                         visibility: 'public',
                         isArchived: { $ne: true },
                         isFlagged: { $ne: true },
@@ -1496,5 +1534,86 @@ exports.acceptCollaboration = async (req, res) => {
         return res.json({ success: true, data: post });
     } catch (err) {
         return res.status(500).json({ success: false, message: 'Failed to accept collaboration' });
+    }
+};
+
+exports.getCommunityNotes = async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ success: false, message: 'Invalid post ID' });
+        }
+        const CommunityNote = require('../models/CommunityNote');
+        const notes = await CommunityNote.find({ post: id, status: { $ne: 'dismissed' } })
+            .populate('author', 'name username avatar isVerified')
+            .sort({ createdAt: -1 })
+            .limit(20)
+            .lean();
+        return res.json({ success: true, data: notes });
+    } catch (err) {
+        return res.status(500).json({ success: false, message: 'Failed to load community notes' });
+    }
+};
+
+exports.addCommunityNote = async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ success: false, message: 'Invalid post ID' });
+        }
+        const summary = String(req.body?.summary || '').trim().slice(0, 1000);
+        const sourceUrl = String(req.body?.sourceUrl || '').trim().slice(0, 300);
+        if (summary.length < 10) {
+            return res.status(400).json({ success: false, message: 'Community note must be at least 10 characters' });
+        }
+        if (sourceUrl && !/^https?:\/\//i.test(sourceUrl)) {
+            return res.status(400).json({ success: false, message: 'Source URL must begin with http:// or https://' });
+        }
+        const post = await Post.findById(id).select('_id');
+        if (!post) return res.status(404).json({ success: false, message: 'Post not found' });
+
+        const CommunityNote = require('../models/CommunityNote');
+        const note = await CommunityNote.create({
+            post: id,
+            author: req.user._id,
+            summary,
+            sourceUrl,
+        });
+        await Post.updateOne({ _id: id }, { $inc: { communityNoteCount: 1 } });
+        await note.populate('author', 'name username avatar isVerified');
+        return res.status(201).json({ success: true, data: note });
+    } catch (err) {
+        return res.status(500).json({ success: false, message: 'Failed to submit community note' });
+    }
+};
+
+exports.voteCommunityNote = async (req, res) => {
+    try {
+        const { noteId } = req.params;
+        const helpful = Boolean(req.body?.helpful);
+        if (!mongoose.Types.ObjectId.isValid(noteId)) {
+            return res.status(400).json({ success: false, message: 'Invalid note ID' });
+        }
+        const CommunityNote = require('../models/CommunityNote');
+        const note = await CommunityNote.findById(noteId);
+        if (!note) return res.status(404).json({ success: false, message: 'Community note not found' });
+
+        const uid = String(req.user._id);
+        note.helpfulVotes = (note.helpfulVotes || []).filter((id) => String(id) !== uid);
+        note.notHelpfulVotes = (note.notHelpfulVotes || []).filter((id) => String(id) !== uid);
+        if (helpful) note.helpfulVotes.push(req.user._id);
+        else note.notHelpfulVotes.push(req.user._id);
+
+        if (note.helpfulVotes.length >= 3 && note.helpfulVotes.length > note.notHelpfulVotes.length) {
+            note.status = 'helpful';
+        } else if (note.notHelpfulVotes.length >= 3 && note.notHelpfulVotes.length > note.helpfulVotes.length) {
+            note.status = 'dismissed';
+        } else {
+            note.status = 'pending';
+        }
+        await note.save();
+        return res.json({ success: true, data: note });
+    } catch (err) {
+        return res.status(500).json({ success: false, message: 'Failed to vote on community note' });
     }
 };

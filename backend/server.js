@@ -334,8 +334,31 @@ const spacesRoutes = require('./routes/spaces');
 const eventsRoutes = require('./routes/events');
 const gamesRoutes = require('./routes/games');
 const groupsRoutes = require('./routes/groups');
+const collectionsRoutes = require('./routes/collections');
+const appealsRoutes = require('./routes/appeals');
+const featuresRoutes = require('./routes/features');
+const subscriptionsRoutes = require('./routes/subscriptions');
+const idempotencyMiddleware = require('./middleware/idempotency');
+const openApiSpec = require('./docs/openapi.json');
 
 // Mount Sub-routers on top of the API root router topology
+apiRouter.use(idempotencyMiddleware);
+apiRouter.use('/collections', collectionsRoutes);
+apiRouter.use('/appeals', appealsRoutes);
+apiRouter.use('/features', featuresRoutes);
+apiRouter.use('/subscriptions', subscriptionsRoutes);
+apiRouter.get('/docs.json', (req, res) => res.json(openApiSpec));
+apiRouter.get('/docs', (req, res) => {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  const endpoints = Object.entries(openApiSpec.paths || {})
+    .map(([p, methods]) =>
+      Object.entries(methods)
+        .map(([m, meta]) => `<li><code>${m.toUpperCase()}</code> <strong>${p}</strong> — ${meta.summary || ''}</li>`)
+        .join('')
+    )
+    .join('');
+  res.send(`<!doctype html><html><head><meta charset="utf-8"><title>${openApiSpec.info.title} Docs</title><style>body{font-family:system-ui,sans-serif;background:#04070d;color:#f8fafc;max-width:920px;margin:2rem auto;padding:0 1rem}code{background:#1e293b;padding:2px 6px;border-radius:4px;color:#38bdf8}li{margin:8px 0}a{color:#00f2fe}</style></head><body><h1>${openApiSpec.info.title} v${openApiSpec.info.version}</h1><p>${openApiSpec.info.description} (<a href="./docs.json">Download OpenAPI JSON</a>)</p><ul>${endpoints}</ul></body></html>`);
+});
 apiRouter.use('/spaces', spacesRoutes);
 apiRouter.use('/events', eventsRoutes);
 apiRouter.use('/games', gamesRoutes);

@@ -85,12 +85,19 @@ export default function GroupsPage() {
   const [loadingPosts, setLoadingPosts] = useState(false);
   const [newPostContent, setNewPostContent] = useState('');
   const [postingToGroup, setPostingToGroup] = useState(false);
+  const [showGroupAdmin, setShowGroupAdmin] = useState(false);
+  const [editRules, setEditRules] = useState('');
+  const [editDesc, setEditDesc] = useState('');
 
   const { add: addToast } = useToast();
   const { currentTheme } = useTheme();
+  const myId = localStorage.getItem('meId') || '';
 
   const openGroupEnclave = async (group) => {
     setActiveGroup(group);
+    setShowGroupAdmin(false);
+    setEditRules(Array.isArray(group.rules) ? group.rules.join('\n') : '');
+    setEditDesc(group.description || '');
     setLoadingPosts(true);
     setGroupPosts([]);
     try {
@@ -159,12 +166,62 @@ export default function GroupsPage() {
         await API.post(`/groups/${group._id}/leave`);
         addToast(`Left ${group.name}`, { type: 'info' });
       } else {
-        await API.post(`/groups/${group._id}/join`);
-        addToast(`Joined ${group.name}! Welcome to the collective.`, { type: 'success' });
+        const res = await API.post(`/groups/${group._id}/join`);
+        if (res.data?.requested) {
+          addToast(`Join request sent to ${group.name} moderators.`, { type: 'info' });
+          fetchGroups();
+        } else {
+          addToast(`Joined ${group.name}! Welcome to the collective.`, { type: 'success' });
+        }
       }
     } catch (err) {
       addToast(err?.response?.data?.message || 'Operation failed', { type: 'error' });
       fetchGroups();
+    }
+  };
+
+  const handleSaveGroupSettings = async () => {
+    if (!activeGroup) return;
+    try {
+      const rulesArr = editRules.split('\n').map((s) => s.trim()).filter(Boolean);
+      const res = await API.put(`/groups/${activeGroup._id}`, {
+        description: editDesc,
+        rules: rulesArr,
+      });
+      const updated = res.data?.group || { ...activeGroup, description: editDesc, rules: rulesArr };
+      setActiveGroup(updated);
+      setGroups((prev) => prev.map((g) => (g._id === activeGroup._id ? updated : g)));
+      addToast('Community settings updated', { type: 'success' });
+    } catch (err) {
+      addToast(err?.response?.data?.message || 'Could not update group', { type: 'error' });
+    }
+  };
+
+  const handleReviewJoinRequest = async (userId, action) => {
+    if (!activeGroup) return;
+    try {
+      const res = await API.post(`/groups/${activeGroup._id}/requests/${userId}`, { action });
+      if (res.data?.group) {
+        setActiveGroup(res.data.group);
+        setGroups((prev) => prev.map((g) => (g._id === activeGroup._id ? res.data.group : g)));
+      }
+      addToast(`Request ${action}d`, { type: 'success' });
+    } catch (err) {
+      addToast(err?.response?.data?.message || 'Action failed', { type: 'error' });
+    }
+  };
+
+  const handleManageMember = async (userId, action) => {
+    if (!activeGroup) return;
+    try {
+      const res = await API.put(`/groups/${activeGroup._id}/members`, { userId, action });
+      if (res.data?.group) {
+        setActiveGroup(res.data.group);
+        setGroups((prev) => prev.map((g) => (g._id === activeGroup._id ? res.data.group : g)));
+      }
+      addToast(`Member updated (${action})`, { type: 'success' });
+    } catch (err) {
+      addToast(err?.response?.data?.message || 'Failed to update member', { type: 'error' });
     }
   };
 
@@ -505,14 +562,99 @@ export default function GroupsPage() {
                     <p className="mt-1 text-xs text-[#CBD5E1]/80">{activeGroup.description}</p>
                   )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveGroup(null)}
-                  className="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20"
-                >
-                  Close
-                </button>
+                <div className="flex items-center gap-2">
+                  {(String(activeGroup.owner?._id || activeGroup.owner || '') === String(myId) ||
+                    (activeGroup.moderators || []).some((m) => String(m._id || m) === String(myId))) && (
+                    <button
+                      type="button"
+                      onClick={() => setShowGroupAdmin((v) => !v)}
+                      className="rounded-xl bg-[#00F2FE]/15 border border-[#00F2FE]/40 px-3 py-1.5 text-xs font-bold text-[#00F2FE] hover:bg-[#00F2FE]/25"
+                    >
+                      {showGroupAdmin ? 'Feed' : 'Manage'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setActiveGroup(null)}
+                    className="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20"
+                  >
+                    Close
+                  </button>
+                </div>
               </div>
+
+              {showGroupAdmin && (
+                <div className="mb-4 space-y-3 rounded-2xl border border-white/10 bg-[#04070D] p-4 max-h-60 overflow-y-auto">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-[#CBD5E1]/60 mb-1">Description</label>
+                    <input
+                      type="text"
+                      value={editDesc}
+                      onChange={(e) => setEditDesc(e.target.value)}
+                      className="w-full rounded-xl border border-white/10 bg-black/50 px-3 py-1.5 text-xs text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-[#CBD5E1]/60 mb-1">Community Rules (one per line)</label>
+                    <textarea
+                      rows={2}
+                      value={editRules}
+                      onChange={(e) => setEditRules(e.target.value)}
+                      className="w-full rounded-xl border border-white/10 bg-black/50 px-3 py-1.5 text-xs text-white resize-none"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSaveGroupSettings}
+                    className="rounded-xl bg-[#00F2FE] px-3 py-1.5 text-xs font-bold text-black"
+                  >
+                    Save Rules & Details
+                  </button>
+
+                  {Array.isArray(activeGroup.joinRequests) && activeGroup.joinRequests.length > 0 && (
+                    <div className="pt-2 border-t border-white/10">
+                      <p className="text-[10px] font-bold uppercase text-amber-400 mb-1.5">Pending Join Requests ({activeGroup.joinRequests.length})</p>
+                      <div className="space-y-1.5">
+                        {activeGroup.joinRequests.map((reqUser) => {
+                          const uid = String(reqUser._id || reqUser);
+                          return (
+                            <div key={uid} className="flex items-center justify-between text-xs bg-white/5 rounded-xl px-2.5 py-1.5">
+                              <span>{reqUser.name || reqUser.username || uid}</span>
+                              <div className="flex gap-1.5">
+                                <button type="button" onClick={() => handleReviewJoinRequest(uid, 'approve')} className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">Approve</button>
+                                <button type="button" onClick={() => handleReviewJoinRequest(uid, 'reject')} className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[11px] font-bold">Reject</button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {Array.isArray(activeGroup.members) && activeGroup.members.length > 0 && (
+                    <div className="pt-2 border-t border-white/10">
+                      <p className="text-[10px] font-bold uppercase text-[#CBD5E1]/60 mb-1.5">Members ({activeGroup.members.length})</p>
+                      <div className="space-y-1.5">
+                        {activeGroup.members.slice(0, 12).map((mem) => {
+                          const uid = String(mem._id || mem);
+                          if (uid === String(activeGroup.owner?._id || activeGroup.owner)) return null;
+                          const isMod = (activeGroup.moderators || []).some((m) => String(m._id || m) === uid);
+                          return (
+                            <div key={uid} className="flex items-center justify-between text-xs bg-white/5 rounded-xl px-2.5 py-1.5">
+                              <span>{mem.name || mem.username || uid} {isMod ? '(Mod)' : ''}</span>
+                              <div className="flex gap-1.5">
+                                <button type="button" onClick={() => handleManageMember(uid, isMod ? 'demote_mod' : 'promote_mod')} className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[11px] font-bold">{isMod ? 'Demote' : 'Make Mod'}</button>
+                                <button type="button" onClick={() => handleManageMember(uid, 'kick')} className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[11px] font-bold">Kick</button>
+                                <button type="button" onClick={() => handleManageMember(uid, 'ban')} className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[11px] font-bold">Ban</button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <form onSubmit={handleGroupPostSubmit} className="flex gap-2 mb-4">
                 <input

@@ -9,14 +9,21 @@ const upload = require('../utils/multer');
 // 1. Current User Operations (No ID required)
 // ==========================================
 
-// Get own profile
+// Get own profile & GDPR export
 router.get('/me', protect, userController.getMe);
+router.get('/me/export', protect, userController.exportMyData);
 router.get('/quests', protect, userController.getDailyQuests);
 router.post('/quests/:id/claim', protect, userController.claimDailyQuest);
 router.get('/passkey/register-options', protect, userController.passkeyRegisterOptions);
 router.post('/passkey/register-verify', protect, userController.passkeyRegisterVerify);
 
-// Delete own account
+// Sessions & Login History
+router.get('/sessions', protect, userController.getSessions);
+router.delete('/sessions/:sessionId', protect, userController.revokeSession);
+router.get('/login-history', protect, userController.getLoginHistory);
+
+// Deactivate / Delete own account
+router.post('/deactivate', protect, userController.deactivateAccount);
 router.delete('/me', protect, userController.deleteAccount);
 
 // Security
@@ -26,8 +33,10 @@ router.put('/password', protect, userController.changePassword);
 router.put('/status', protect, userController.updateStatus); 
 router.put('/note', protect, userController.updateDailyNote);
 router.get('/notes', protect, userController.getFeedNotes);
-router.put('/settings/notifications', protect, userController.updateSettings); 
+router.put('/settings/notifications', protect, userController.updateSettings);
+router.put('/settings/privacy', protect, userController.updatePrivacySettings);
 router.put('/close-friends', protect, userController.updateCloseFriends);
+router.get('/social-lists', protect, userController.getSocialLists);
 router.get('/blocked', protect, userController.getBlockedUsers);
 
 // ==========================================
@@ -53,8 +62,11 @@ router.get('/follow-requests', protect, userController.getFollowRequests);
 // Follow / Unfollow
 router.post('/:id/follow', protect, userController.followToggle);
 
-// Block User
+// Block / Mute / Restrict / Favorite User
 router.post('/:id/block', protect, userController.blockUser);
+router.post('/:id/mute', protect, userController.muteToggle);
+router.post('/:id/restrict', protect, userController.restrictToggle);
+router.post('/:id/favorite', protect, userController.favoriteToggle);
 
 // Manage Requests
 router.post('/requests/:id/approve', protect, userController.acceptFollowRequest);

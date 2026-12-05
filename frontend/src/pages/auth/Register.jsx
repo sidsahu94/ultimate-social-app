@@ -10,7 +10,7 @@ import AppIcon from '../../components/ui/AppIcon';
 import { FaUser, FaAt, FaEnvelope, FaLock, FaEye, FaEyeSlash, FaCheckCircle, FaTimesCircle } from 'react-icons/fa';
 
 export default function Register() {
-  const [form, setForm] = useState({ name: '', username: '', email: '', password: '' });
+  const [form, setForm] = useState({ name: '', username: '', email: '', password: '', dateOfBirth: '' });
   const [loading, setLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(true);
@@ -194,6 +194,21 @@ export default function Register() {
               />
             </div>
 
+            {/* Date of Birth (Age Verification 13+) */}
+            <div className="relative group">
+              <label htmlFor="reg-dob" className="block text-[10px] font-bold uppercase tracking-wider text-[#A5A9BB] mb-1 px-1">
+                Date of Birth (13+ Required)
+              </label>
+              <input
+                id="reg-dob"
+                type="date"
+                max={new Date(new Date().setFullYear(new Date().getFullYear() - 13)).toISOString().split('T')[0]}
+                value={form.dateOfBirth}
+                onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
+                className="w-full bg-[#101321] border border-[#292D40] rounded-[14px] px-4 py-2.5 focus:outline-none focus:border-[#00F2FE] text-[#F7F7FC] transition text-sm"
+              />
+            </div>
+
             {/* Password */}
             <div className="relative group">
               <FaLock className="absolute left-4 top-3.5 text-[#A5A9BB] group-focus-within:text-[#00F2FE] transition-colors" />
@@ -244,11 +259,15 @@ export default function Register() {
               />
               <span className="text-[11px] text-[#A5A9BB] leading-tight">
                 I agree to the SocialVerse{' '}
-                <Link to="/support" className="text-[#00F2FE] hover:underline">
+                <Link to="/terms" className="text-[#00F2FE] hover:underline">
                   Terms of Service
-                </Link>{' '}
-                and{' '}
-                <Link to="/support" className="text-[#00F2FE] hover:underline">
+                </Link>
+                ,{' '}
+                <Link to="/guidelines" className="text-[#00F2FE] hover:underline">
+                  Community Guidelines
+                </Link>
+                , and{' '}
+                <Link to="/privacy" className="text-[#00F2FE] hover:underline">
                   Privacy Policy
                 </Link>
                 .

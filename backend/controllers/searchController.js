@@ -88,6 +88,27 @@ exports.global = async (req, res) => {
         .filter(tag => tag.includes(safeQuery.toLowerCase()))
         .slice(0, 5);
 
+    if (req.user && req.query.save === 'true' && q.length >= 2) {
+      await User.updateOne(
+        { _id: req.user._id },
+        {
+          $pull: { recentSearches: { query: q.slice(0, 100) } },
+        }
+      ).catch(() => {});
+      await User.updateOne(
+        { _id: req.user._id },
+        {
+          $push: {
+            recentSearches: {
+              $each: [{ query: q.slice(0, 100), type: 'all', createdAt: new Date() }],
+              $position: 0,
+              $slice: 15,
+            },
+          },
+        }
+      ).catch(() => {});
+    }
+
     res.json({
         success: true,
         data: {
@@ -100,5 +121,104 @@ exports.global = async (req, res) => {
   } catch (err) {
     console.error("Global Search Error:", err);
     res.status(500).json({ success: false, message: 'Search failed' });
+  }
+};
+
+exports.autocomplete = async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim();
+    if (!q) {
+      return res.json({ success: true, data: { users: [], hashtags: [], groups: [] } });
+    }
+    const clean = q.startsWith('@') || q.startsWith('#') ? q.slice(1) : q;
+    const prefixRegex = new RegExp(`^${escapeRegex(clean)}`, 'i');
+    const containsRegex = new RegExp(escapeRegex(clean), 'i');
+
+    const Group = require('../models/Group');
+    const [users, tagAgg, groups] = await Promise.all([
+      User.find({
+        $or: [{ username: prefixRegex }, { name: containsRegex }],
+        isDeleted: { $ne: true },
+        isDeactivated: { $ne: true },
+        role: { $ne: 'banned' },
+      })
+        .select('_id name username avatar isVerified')
+        .limit(6)
+        .lean(),
+      Post.aggregate([
+        { $match: { hashtags: prefixRegex, visibility: 'public', isArchived: { $ne: true }, isDraft: { $ne: true } } },
+        { $unwind: '$hashtags' },
+        { $match: { hashtags: prefixRegex } },
+        { $group: { _id: '$hashtags', count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+        { $limit: 6 },
+      ]),
+      Group.find({ name: containsRegex, privacy: 'public' })
+        .select('_id name handle avatar')
+        .limit(4)
+        .lean(),
+    ]);
+
+    return res.json({
+      success: true,
+      data: {
+        users,
+        hashtags: tagAgg.map((t) => ({ tag: t._id, count: t.count })),
+        groups,
+      },
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Autocomplete failed' });
+  }
+};
+
+exports.getHistory = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select('recentSearches').lean();
+    const list = Array.isArray(user?.recentSearches) ? user.recentSearches : [];
+    return res.json({ success: true, data: list });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to load search history' });
+  }
+};
+
+exports.saveHistory = async (req, res) => {
+  try {
+    const cleanQuery = String(req.body?.query || '').trim().slice(0, 100);
+    const type = String(req.body?.type || 'all').slice(0, 20);
+    if (!cleanQuery) return res.status(400).json({ success: false, message: 'Search query required' });
+
+    await User.updateOne({ _id: req.user._id }, { $pull: { recentSearches: { query: cleanQuery } } });
+    const updated = await User.findByIdAndUpdate(
+      req.user._id,
+      {
+        $push: {
+          recentSearches: {
+            $each: [{ query: cleanQuery, type, createdAt: new Date() }],
+            $position: 0,
+            $slice: 15,
+          },
+        },
+      },
+      { new: true }
+    ).select('recentSearches').lean();
+
+    return res.json({ success: true, data: updated?.recentSearches || [] });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to save search history' });
+  }
+};
+
+exports.clearHistory = async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim();
+    if (q) {
+      await User.updateOne({ _id: req.user._id }, { $pull: { recentSearches: { query: q } } });
+    } else {
+      await User.updateOne({ _id: req.user._id }, { $set: { recentSearches: [] } });
+    }
+    return res.json({ success: true, message: 'Search history cleared' });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to clear search history' });
   }
 };

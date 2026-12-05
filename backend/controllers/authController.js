@@ -1,4 +1,6 @@
 const User = require('../models/User');
+const Session = require('../models/Session');
+const LoginHistory = require('../models/LoginHistory');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
@@ -6,6 +8,13 @@ const { sendOtpEmail } = require('../utils/email');
 const asyncHandler = require('../utils/asyncHandler');
 const { OAuth2Client } = require('google-auth-library');
 const config = require('../config/env');
+const {
+  generateBase32Secret,
+  verifyTotpToken,
+  buildOtpAuthUri,
+  generateBackupCodes,
+  hashBackupCode,
+} = require('../utils/totp');
 
 const googleOAuthClient = process.env.GOOGLE_CLIENT_ID
   ? new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
@@ -17,6 +26,51 @@ const normalizeEmail = (email) => String(email || '').trim().toLowerCase();
 
 const hashText = (value) =>
   crypto.createHash('sha256').update(String(value)).digest('hex');
+
+const parseClientInfo = (req) => {
+  const deviceId = String(req.headers['x-device-id'] || '').trim().slice(0, 128);
+  const ua = String(req.headers['user-agent'] || '').slice(0, 300);
+  const deviceType = /iPad|Tablet/i.test(ua)
+    ? 'tablet'
+    : /Mobile|Android|iPhone/i.test(ua)
+    ? 'mobile'
+    : 'desktop';
+  let browser = 'Browser';
+  if (/Edg\//i.test(ua)) browser = 'Edge';
+  else if (/Chrome\//i.test(ua)) browser = 'Chrome';
+  else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+  else if (/Safari\//i.test(ua)) browser = 'Safari';
+  else if (/node|axios|fetch/i.test(ua)) browser = 'API Client';
+
+  let os = 'Unknown OS';
+  if (/Windows/i.test(ua)) os = 'Windows';
+  else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+  else if (/Android/i.test(ua)) os = 'Android';
+  else if (/iPhone|iPad|iOS/i.test(ua)) os = 'iOS';
+  else if (/Linux/i.test(ua)) os = 'Linux';
+
+  const ip = String(req.ip || req.headers['x-forwarded-for'] || '').split(',')[0].trim().slice(0, 64);
+  const deviceLabel = `${browser} on ${os}`;
+  return { deviceId, deviceType, browser, os, deviceLabel, ip, userAgent: ua };
+};
+
+const recordLoginEvent = async ({ userId, email, method, status, req, reason = '', isSuspicious = false }) => {
+  try {
+    const info = parseClientInfo(req);
+    await LoginHistory.create({
+      user: userId || undefined,
+      email: email || '',
+      method: method || 'password',
+      status: status || 'success',
+      ip: info.ip,
+      deviceId: info.deviceId,
+      deviceLabel: info.deviceLabel,
+      userAgent: info.userAgent,
+      reason,
+      isSuspicious,
+    });
+  } catch (_) {}
+};
 
 const getFingerprint = (req) => {
   const deviceId = String(req.headers['x-device-id'] || '').trim();
@@ -53,6 +107,13 @@ const sanitizeUser = (user) => {
   delete obj.otpAttempts;
   delete obj.otpLockedUntil;
   delete obj.registrationIp;
+  if (obj.twoFactorAuth) {
+    obj.twoFactorAuth = {
+      enabled: Boolean(obj.twoFactorAuth.enabled),
+      method: obj.twoFactorAuth.method || 'email',
+      hasBackupCodes: Array.isArray(obj.twoFactorAuth.backupCodes) && obj.twoFactorAuth.backupCodes.length > 0,
+    };
+  }
   delete obj.__v;
 
   return obj;
@@ -116,6 +177,41 @@ const createTokensAndSetCookie = async (user, req, res, replacedHashedToken = nu
   user.previousRefreshTokens = prevEntries;
   await user.save({ validateBeforeSave: false });
 
+  try {
+    const clientInfo = parseClientInfo(req);
+    const expiresAt = new Date(nowMs + 7 * 24 * 60 * 60 * 1000);
+    if (replacedHashedToken) {
+      const updated = await Session.findOneAndUpdate(
+        { user: user._id, tokenHash: replacedHashedToken, revokedAt: null },
+        {
+          $set: {
+            tokenHash: hashedNew,
+            lastActiveAt: new Date(nowMs),
+            expiresAt,
+            ip: clientInfo.ip,
+          },
+        }
+      );
+      if (!updated) {
+        await Session.create({
+          user: user._id,
+          tokenHash: hashedNew,
+          ...clientInfo,
+          lastActiveAt: new Date(nowMs),
+          expiresAt,
+        });
+      }
+    } else {
+      await Session.create({
+        user: user._id,
+        tokenHash: hashedNew,
+        ...clientInfo,
+        lastActiveAt: new Date(nowMs),
+        expiresAt,
+      });
+    }
+  } catch (_) {}
+
   res.cookie('jwt', refreshToken, {
     httpOnly: true,
     secure: config.NODE_ENV === 'production',
@@ -129,7 +225,7 @@ const createTokensAndSetCookie = async (user, req, res, replacedHashedToken = nu
 
 // 1) REGISTER
 exports.register = asyncHandler(async (req, res) => {
-  const { name, email, password, referralCode } = req.body;
+  const { name, email, password, referralCode, dateOfBirth, acceptTerms } = req.body;
 
   const normalizedEmail = normalizeEmail(email);
   const safeName = String(name || '').trim();
@@ -138,6 +234,33 @@ exports.register = asyncHandler(async (req, res) => {
     return res.status(400).json({
       success: false,
       message: 'Name, email, and password are required',
+    });
+  }
+
+  let parsedDob;
+  if (dateOfBirth) {
+    parsedDob = new Date(dateOfBirth);
+    if (Number.isNaN(parsedDob.getTime())) {
+      return res.status(400).json({ success: false, message: 'Invalid date of birth' });
+    }
+    const nowDate = new Date();
+    let age = nowDate.getUTCFullYear() - parsedDob.getUTCFullYear();
+    const m = nowDate.getUTCMonth() - parsedDob.getUTCMonth();
+    if (m < 0 || (m === 0 && nowDate.getUTCDate() < parsedDob.getUTCDate())) {
+      age -= 1;
+    }
+    if (age < 13) {
+      return res.status(400).json({
+        success: false,
+        message: 'You must be at least 13 years old to register on SocialVerse.',
+      });
+    }
+  }
+
+  if (acceptTerms === false) {
+    return res.status(400).json({
+      success: false,
+      message: 'You must accept the Terms of Service and Privacy Policy to register.',
     });
   }
 
@@ -196,6 +319,11 @@ exports.register = asyncHandler(async (req, res) => {
     email: normalizedEmail,
     username: chosenUsername,
     password,
+    dateOfBirth: parsedDob,
+    consent: {
+      termsAcceptedAt: new Date(),
+      privacyAcceptedAt: new Date(),
+    },
     isVerified: false,
     referredBy: referrer ? referrer._id : null,
     registrationIp: req.ip || '',
@@ -228,24 +356,27 @@ exports.register = asyncHandler(async (req, res) => {
 
 // 2) LOGIN
 exports.login = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password, totpCode, backupCode } = req.body;
   const normalizedEmail = normalizeEmail(email);
 
   const user = await User.findOne({
     email: normalizedEmail,
     isDeleted: { $ne: true },
-  }).select('+password +is2FAEnabled +tempOtp +resetOtpExpires +refreshToken +refreshTokens +wallet +referralBonusGiven +referredBy');
+  }).select('+password +is2FAEnabled +twoFactorAuth.secret +twoFactorAuth.backupCodes +tempOtp +resetOtpExpires +otpAttempts +otpLockedUntil +refreshToken +refreshTokens +wallet +referralBonusGiven +referredBy');
 
   if (!user || !user.password) {
+    await recordLoginEvent({ email: normalizedEmail, method: 'password', status: 'failed', req, reason: 'invalid_credentials' });
     return res.status(401).json({ success: false, message: 'Invalid credentials' });
   }
 
   const passwordOk = await bcrypt.compare(String(password || ''), user.password);
   if (!passwordOk) {
+    await recordLoginEvent({ userId: user._id, email: normalizedEmail, method: 'password', status: 'failed', req, reason: 'invalid_password' });
     return res.status(401).json({ success: false, message: 'Invalid credentials' });
   }
 
   if (user.role === 'banned' || user.isBanned) {
+    await recordLoginEvent({ userId: user._id, email: normalizedEmail, method: 'password', status: 'failed', req, reason: 'banned' });
     return res.status(403).json({ success: false, message: 'Account has been banned' });
   }
 
@@ -257,7 +388,48 @@ exports.login = asyncHandler(async (req, res) => {
     });
   }
 
-  if (user.is2FAEnabled) {
+  const twoFactorOn = Boolean(user.is2FAEnabled || user.twoFactorAuth?.enabled);
+  const usingTotp = twoFactorOn && user.twoFactorAuth?.method === 'totp' && Boolean(user.twoFactorAuth?.secret);
+  let authMethodUsed = 'password';
+
+  if (usingTotp) {
+    if (!totpCode && !backupCode) {
+      await recordLoginEvent({ userId: user._id, email: user.email, method: 'totp', status: '2fa_challenge', req });
+      return res.json({
+        success: true,
+        message: 'Authenticator 2FA code required',
+        data: { requires2FA: true, twoFactorMethod: 'totp', email: user.email },
+      });
+    }
+    if (user.otpLockedUntil && Number(user.otpLockedUntil) > Date.now()) {
+      return res.status(429).json({ success: false, message: 'Too many failed 2FA attempts. Try again in 15 minutes.' });
+    }
+    let verified2FA = false;
+    if (totpCode && verifyTotpToken(user.twoFactorAuth.secret, totpCode)) {
+      verified2FA = true;
+      authMethodUsed = 'totp';
+    } else if (backupCode && Array.isArray(user.twoFactorAuth.backupCodes)) {
+      const hashed = hashBackupCode(backupCode);
+      const idx = user.twoFactorAuth.backupCodes.indexOf(hashed);
+      if (idx !== -1) {
+        user.twoFactorAuth.backupCodes.splice(idx, 1);
+        verified2FA = true;
+        authMethodUsed = 'backup_code';
+      }
+    }
+    if (!verified2FA) {
+      user.otpAttempts = (user.otpAttempts || 0) + 1;
+      if (user.otpAttempts >= 5) {
+        user.otpLockedUntil = new Date(Date.now() + 15 * 60 * 1000);
+        user.otpAttempts = 0;
+      }
+      await user.save({ validateBeforeSave: false });
+      await recordLoginEvent({ userId: user._id, email: user.email, method: 'totp', status: 'failed', req, reason: 'invalid_totp' });
+      return res.status(401).json({ success: false, message: 'Invalid authenticator or backup code' });
+    }
+    user.otpAttempts = 0;
+    user.otpLockedUntil = undefined;
+  } else if (twoFactorOn) {
     const otp = generateSecureOTP();
     user.tempOtp = await bcrypt.hash(otp, 10);
     user.resetOtpExpires = Date.now() + 10 * 60 * 1000;
@@ -273,22 +445,133 @@ exports.login = asyncHandler(async (req, res) => {
       console.log(`[DEV] 2FA OTP for ${normalizedEmail}: ${otp}`);
     }
 
+    await recordLoginEvent({ userId: user._id, email: user.email, method: 'otp', status: '2fa_challenge', req });
     return res.json({
       success: true,
       message: 'OTP sent to email',
-      data: { requires2FA: true, email: user.email },
+      data: { requires2FA: true, twoFactorMethod: 'email', email: user.email },
     });
   }
 
+  let reactivated = false;
+  if (user.isDeactivated) {
+    user.isDeactivated = false;
+    user.deactivatedAt = null;
+    reactivated = true;
+  }
+
+  const clientInfo = parseClientInfo(req);
+  const prevKnown = await LoginHistory.exists({ user: user._id, status: 'success', ip: clientInfo.ip, deviceLabel: clientInfo.deviceLabel });
+  const hasPrevSuccess = prevKnown ? true : await LoginHistory.exists({ user: user._id, status: 'success' });
+  const isNewContext = Boolean(hasPrevSuccess && !prevKnown);
+
   const { accessToken } = await createTokensAndSetCookie(user, req, res);
+  const { trackAnalyticsEvent } = require('../utils/auditLog');
+  trackAnalyticsEvent({ userId: user._id, eventType: 'auth_login', entityId: String(user._id) });
+  await recordLoginEvent({
+    userId: user._id,
+    email: user.email,
+    method: authMethodUsed,
+    status: 'success',
+    req,
+    isSuspicious: isNewContext,
+  });
 
   return res.json({
     success: true,
     data: {
       token: accessToken,
+      reactivated,
+      newDeviceDetected: isNewContext,
       user: sanitizeUser(user),
     },
   });
+});
+
+// 2b) VERIFY TOTP / BACKUP CODE CHALLENGE ON LOGIN
+exports.verifyTotpLogin = asyncHandler(async (req, res) => {
+  const { code, isBackupCode } = req.body;
+  req.body.totpCode = !isBackupCode ? code : undefined;
+  req.body.backupCode = isBackupCode ? code : undefined;
+  return exports.login(req, res);
+});
+
+// 2c) SETUP TOTP AUTHENTICATOR APP
+exports.setupTotp = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id).select('+twoFactorAuth.pendingSecret +twoFactorAuth.secret');
+  if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+
+  const secret = generateBase32Secret(20);
+  const otpauthUri = buildOtpAuthUri(secret, user.email, 'SocialVerse');
+  user.twoFactorAuth = {
+    ...(user.twoFactorAuth?.toObject?.() || user.twoFactorAuth || {}),
+    pendingSecret: secret,
+  };
+  await user.save({ validateBeforeSave: false });
+
+  return res.json({
+    success: true,
+    data: { secret, otpauthUri },
+  });
+});
+
+// 2d) VERIFY & ENABLE TOTP AUTHENTICATOR APP
+exports.verifyTotpSetup = asyncHandler(async (req, res) => {
+  const { code } = req.body || {};
+  const user = await User.findById(req.user._id).select('+twoFactorAuth.pendingSecret +twoFactorAuth.secret +twoFactorAuth.backupCodes');
+  if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+
+  const pending = user.twoFactorAuth?.pendingSecret;
+  if (!pending) {
+    return res.status(400).json({ success: false, message: 'No pending authenticator setup found. Start setup first.' });
+  }
+  if (!verifyTotpToken(pending, code)) {
+    return res.status(400).json({ success: false, message: 'Invalid 6-digit authenticator code' });
+  }
+
+  const { plainCodes, hashedCodes } = generateBackupCodes(8);
+  user.is2FAEnabled = true;
+  user.twoFactorAuth = {
+    enabled: true,
+    method: 'totp',
+    secret: pending,
+    pendingSecret: undefined,
+    backupCodes: hashedCodes,
+  };
+  await user.save({ validateBeforeSave: false });
+
+  return res.json({
+    success: true,
+    message: 'Authenticator App 2FA enabled. Save your backup codes securely.',
+    data: { backupCodes: plainCodes, twoFactorMethod: 'totp' },
+  });
+});
+
+// 2e) DISABLE TOTP AUTHENTICATOR APP
+exports.disableTotp = asyncHandler(async (req, res) => {
+  const { password } = req.body || {};
+  const user = await User.findById(req.user._id).select('+password +twoFactorAuth.secret +twoFactorAuth.backupCodes');
+  if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+
+  if (user.password) {
+    if (!password) {
+      return res.status(403).json({ success: false, message: 'Current password required to disable 2FA' });
+    }
+    const ok = await bcrypt.compare(String(password), user.password);
+    if (!ok) return res.status(401).json({ success: false, message: 'Incorrect password' });
+  }
+
+  user.is2FAEnabled = false;
+  user.twoFactorAuth = {
+    enabled: false,
+    method: 'email',
+    secret: undefined,
+    pendingSecret: undefined,
+    backupCodes: [],
+  };
+  await user.save({ validateBeforeSave: false });
+
+  return res.json({ success: true, message: 'Authenticator 2FA disabled' });
 });
 
 // 3) VERIFY OTP
@@ -402,6 +685,9 @@ exports.verifyOtp = asyncHandler(async (req, res) => {
   await user.save({ validateBeforeSave: false });
 
   const { accessToken } = await createTokensAndSetCookie(user, req, res);
+  const { trackAnalyticsEvent } = require('../utils/auditLog');
+  trackAnalyticsEvent({ userId: user._id, eventType: 'auth_login', entityId: String(user._id) });
+  await recordLoginEvent({ userId: user._id, email: user.email, method: 'otp', status: 'success', req });
 
   return res.json({
     success: true,
@@ -571,7 +857,16 @@ exports.googleLogin = asyncHandler(async (req, res) => {
     return res.status(403).json({ success: false, message: 'Account has been banned' });
   }
 
+  if (user.isDeactivated) {
+    user.isDeactivated = false;
+    user.deactivatedAt = null;
+    await user.save({ validateBeforeSave: false });
+  }
+
   const { accessToken } = await createTokensAndSetCookie(user, req, res);
+  const { trackAnalyticsEvent } = require('../utils/auditLog');
+  trackAnalyticsEvent({ userId: user._id, eventType: 'auth_login', entityId: String(user._id) });
+  await recordLoginEvent({ userId: user._id, email: user.email, method: 'google', status: 'success', req });
 
   return res.json({
     success: true,
@@ -626,6 +921,12 @@ exports.refresh = asyncHandler(async (req, res) => {
   }
 
   const hashedToken = hashText(refreshToken);
+  const existingSession = await Session.findOne({ user: user._id, tokenHash: hashedToken }).select('revokedAt').lean();
+  if (existingSession?.revokedAt) {
+    clearAuthCookie(res);
+    return res.status(403).json({ success: false, message: 'Session has been revoked' });
+  }
+
   const storedTokens = Array.isArray(user.refreshTokens) ? user.refreshTokens : [];
   const isTokenValid = (user.refreshToken === hashedToken) || storedTokens.includes(hashedToken);
 
@@ -681,25 +982,37 @@ exports.logout = asyncHandler(async (req, res) => {
   const hashed = rawToken ? hashText(rawToken) : null;
   if (req.user?._id) {
     if (hashed) {
-      await User.findByIdAndUpdate(req.user._id, {
-        $pull: { refreshTokens: hashed },
-      });
-      await User.updateOne(
-        { _id: req.user._id, refreshToken: hashed },
-        { $set: { refreshToken: null } }
-      );
+      await Promise.all([
+        User.findByIdAndUpdate(req.user._id, {
+          $pull: { refreshTokens: hashed },
+        }),
+        User.updateOne(
+          { _id: req.user._id, refreshToken: hashed },
+          { $set: { refreshToken: null } }
+        ),
+        Session.updateMany(
+          { user: req.user._id, tokenHash: hashed, revokedAt: null },
+          { $set: { revokedAt: new Date() } }
+        ),
+      ]);
     } else {
-      await User.findByIdAndUpdate(req.user._id, { refreshToken: null, refreshTokens: [], previousRefreshTokens: [] });
+      await Promise.all([
+        User.findByIdAndUpdate(req.user._id, { refreshToken: null, refreshTokens: [], previousRefreshTokens: [] }),
+        Session.updateMany({ user: req.user._id, revokedAt: null }, { $set: { revokedAt: new Date() } }),
+      ]);
     }
   } else if (hashed) {
-    await User.updateMany(
-      { refreshTokens: hashed },
-      { $pull: { refreshTokens: hashed } }
-    );
-    await User.updateOne(
-      { refreshToken: hashed },
-      { $set: { refreshToken: null } }
-    );
+    await Promise.all([
+      User.updateMany(
+        { refreshTokens: hashed },
+        { $pull: { refreshTokens: hashed } }
+      ),
+      User.updateOne(
+        { refreshToken: hashed },
+        { $set: { refreshToken: null } }
+      ),
+      Session.updateMany({ tokenHash: hashed, revokedAt: null }, { $set: { revokedAt: new Date() } }),
+    ]);
   }
 
   return res.json({ success: true, message: 'Logged out' });
@@ -800,8 +1113,13 @@ exports.logoutAll = asyncHandler(async (req, res) => {
   if (user) {
     user.refreshToken = null;
     user.refreshTokens = [];
+    user.previousRefreshTokens = [];
     await user.save({ validateBeforeSave: false });
   }
+  await Session.updateMany(
+    { user: req.user._id, revokedAt: null },
+    { $set: { revokedAt: new Date() } }
+  ).catch(() => {});
   clearAuthCookie(res);
   return res.json({ success: true, message: 'All other sessions have been successfully revoked.' });
 });

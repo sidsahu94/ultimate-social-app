@@ -915,6 +915,82 @@ exports.toggleEphemeral = async (req, res) => {
   }
 };
 
+exports.toggleArchive = async (req, res) => {
+  try {
+    const { chatId } = req.params;
+    const chat = await Chat.findById(chatId);
+    if (!chat) return res.status(404).json({ message: 'Chat not found' });
+    if (!ensureParticipant(chat, req.user._id)) {
+      return res.status(403).json({ message: 'Not allowed' });
+    }
+    const uid = String(req.user._id);
+    const alreadyArchived = (chat.archivedBy || []).some((id) => String(id) === uid);
+    await Chat.updateOne(
+      { _id: chatId },
+      alreadyArchived ? { $pull: { archivedBy: req.user._id } } : { $addToSet: { archivedBy: req.user._id } }
+    );
+    return res.json({ success: true, archived: !alreadyArchived, chatId });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to toggle archive' });
+  }
+};
+
+exports.markDelivered = async (req, res) => {
+  try {
+    const { chatId } = req.params;
+    const chat = await Chat.findById(chatId).select('participants').lean();
+    if (!chat) return res.status(404).json({ message: 'Chat not found' });
+    if (!ensureParticipant(chat, req.user._id)) {
+      return res.status(403).json({ message: 'Not allowed' });
+    }
+    const result = await Message.updateMany(
+      {
+        chat: chatId,
+        sender: { $ne: req.user._id },
+        deliveredTo: { $ne: req.user._id },
+        deletedAt: null,
+      },
+      { $addToSet: { deliveredTo: req.user._id } }
+    );
+    return res.json({ success: true, updatedCount: result.modifiedCount || 0 });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to mark delivered' });
+  }
+};
+
+exports.getSharedMedia = async (req, res) => {
+  try {
+    const { chatId } = req.params;
+    const chat = await Chat.findById(chatId).select('participants').lean();
+    if (!chat) return res.status(404).json({ message: 'Chat not found' });
+    if (!ensureParticipant(chat, req.user._id)) {
+      return res.status(403).json({ message: 'Not allowed' });
+    }
+    const now = new Date();
+    const mediaMessages = await Message.find({
+      chat: chatId,
+      deletedAt: null,
+      $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
+      $and: [
+        {
+          $or: [
+            { media: { $exists: true, $ne: null, $ne: '' } },
+            { audio: { $exists: true, $ne: null, $ne: '' } },
+          ],
+        },
+      ],
+    })
+      .select('sender type media audio content createdAt')
+      .populate('sender', 'name username avatar')
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
+    return res.json({ success: true, data: mediaMessages });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to load shared media' });
+  }
+};
+
 // aliases
 exports.accessChat = exports.createChat;
 exports.fetchChats = exports.getChats;

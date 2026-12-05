@@ -92,6 +92,16 @@ export default function EventsPage() {
     }
   };
 
+  const handleLeave = async (id) => {
+    try {
+      await API.post(`/events/${id}/leave`);
+      addToast("You left the event.", { type: 'info' });
+      loadEvents();
+    } catch (e) {
+      addToast("Failed to leave event", { type: 'error' });
+    }
+  };
+
   const handleDelete = async (id) => {
       if(!confirm("Are you sure you want to cancel this event?")) return;
       try {
@@ -213,12 +223,21 @@ export default function EventsPage() {
                       </div>
                     </div>
                     
-                    <button 
-                      onClick={() => handleJoin(evt._id)}
-                      className="w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#1D4ED8] to-[#0F766E] text-white text-xs font-bold hover:opacity-95 transition shadow-md"
-                    >
-                      Join Event
-                    </button>
+                    {Array.isArray(evt.attendees) && evt.attendees.some((a) => String(a._id || a) === String(myId)) ? (
+                      <button
+                        onClick={() => handleLeave(evt._id)}
+                        className="w-full py-2.5 rounded-2xl bg-white/10 border border-white/15 text-rose-300 text-xs font-bold hover:bg-rose-500/20 transition shadow-md"
+                      >
+                        Leave Event
+                      </button>
+                    ) : (
+                      <button 
+                        onClick={() => handleJoin(evt._id)}
+                        className="w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#1D4ED8] to-[#0F766E] text-white text-xs font-bold hover:opacity-95 transition shadow-md"
+                      >
+                        Join Event
+                      </button>
+                    )}
                 </div>
                 </motion.div>
             );

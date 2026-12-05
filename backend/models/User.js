@@ -94,6 +94,11 @@ const userSchema = new mongoose.Schema(
       default: 'user'
     },
 
+    isBanned: {
+      type: Boolean,
+      default: false
+    },
+
     isFounder: {
       type: Boolean,
       default: false
@@ -163,6 +168,10 @@ const userSchema = new mongoose.Schema(
     badges: [{ type: String }],
     nftPfpUrl: { type: String },
     profileCompletion: { type: Number, default: 20 },
+    profession: { type: String, maxlength: 80, default: '' },
+    interests: [{ type: String }],
+    accountCategory: { type: String, enum: ['personal', 'creator', 'business'], default: 'personal' },
+    dateOfBirth: { type: Date },
     socialLinks: {
       twitter: { type: String, default: '' },
       instagram: { type: String, default: '' },
@@ -180,6 +189,25 @@ const userSchema = new mongoose.Schema(
     },
     pinnedPost: { type: mongoose.Schema.Types.ObjectId, ref: 'Post' },
     closeFriends: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    mutedUsers: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    restrictedUsers: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    favorites: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    mutedKeywords: [{ type: String }],
+    recentSearches: [
+      {
+        query: { type: String, maxlength: 100 },
+        type: { type: String, default: 'all' },
+        createdAt: { type: Date, default: Date.now }
+      }
+    ],
+    privacySettings: {
+      showActivityStatus: { type: Boolean, default: true },
+      showReadReceipts: { type: Boolean, default: true },
+      allowMessagesFrom: { type: String, enum: ['everyone', 'followers', 'none'], default: 'everyone' },
+      allowMentionsFrom: { type: String, enum: ['everyone', 'followers', 'none'], default: 'everyone' },
+      allowTagging: { type: Boolean, default: true },
+      searchEngineIndexing: { type: Boolean, default: true }
+    },
 
     // --- Location & Geo-queries ---
     geo: {
@@ -191,7 +219,10 @@ const userSchema = new mongoose.Schema(
     is2FAEnabled: { type: Boolean, default: false },
     twoFactorAuth: {
       enabled: { type: Boolean, default: false },
-      secret: { type: String }
+      method: { type: String, enum: ['email', 'totp'], default: 'email' },
+      secret: { type: String, select: false },
+      pendingSecret: { type: String, select: false },
+      backupCodes: { type: [String], default: [], select: false }
     },
     refreshToken: { type: String, select: false },
     refreshTokens: { type: [String], default: [], select: false },
@@ -210,7 +241,22 @@ const userSchema = new mongoose.Schema(
     notificationSettings: {
       likes: { type: Boolean, default: true },
       comments: { type: Boolean, default: true },
-      follows: { type: Boolean, default: true }
+      follows: { type: Boolean, default: true },
+      messages: { type: Boolean, default: true },
+      mentions: { type: Boolean, default: true },
+      groups: { type: Boolean, default: true },
+      quietHours: {
+        enabled: { type: Boolean, default: false },
+        startHour: { type: Number, default: 22, min: 0, max: 23 },
+        endHour: { type: Number, default: 7, min: 0, max: 23 },
+        tzOffset: { type: Number, default: -330 }
+      }
+    },
+    consent: {
+      termsAcceptedAt: { type: Date },
+      privacyAcceptedAt: { type: Date },
+      cookiesAcceptedAt: { type: Date },
+      marketingOptIn: { type: Boolean, default: false }
     },
     pushSubscriptions: [{
       endpoint: String,
@@ -220,7 +266,9 @@ const userSchema = new mongoose.Schema(
       }
     }],
 
-    // --- Account Deletion State ---
+    // --- Account Deletion & Deactivation State ---
+    isDeactivated: { type: Boolean, default: false },
+    deactivatedAt: { type: Date },
     isDeleted: { type: Boolean, default: false },
     deletedAt: { type: Date }
   },

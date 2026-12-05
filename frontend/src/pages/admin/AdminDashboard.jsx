@@ -23,11 +23,21 @@ export default function AdminDashboard() {
   const [coinModalUser, setCoinModalUser] = useState(null);
   const [coinAmount, setCoinAmount] = useState('100');
   const [minting, setMinting] = useState(false);
+  const [auditLogs, setAuditLogs] = useState([]);
+  const [featureFlags, setFeatureFlags] = useState([]);
+  const [newFlagKey, setNewFlagKey] = useState('');
+  const [newFlagPct, setNewFlagPct] = useState(100);
+  const [appeals, setAppeals] = useState([]);
+  const [platformAnalytics, setPlatformAnalytics] = useState(null);
   const { add } = useToast();
 
   useEffect(() => {
     loadStats();
     if (activeTab === 'users') loadUsers();
+    if (activeTab === 'audit') API.get('/admin/audit-logs').then((r) => setAuditLogs(r.data?.data || [])).catch(() => {});
+    if (activeTab === 'flags') API.get('/admin/feature-flags').then((r) => setFeatureFlags(r.data?.data || [])).catch(() => {});
+    if (activeTab === 'appeals') API.get('/admin/appeals').then((r) => setAppeals(r.data?.data || [])).catch(() => {});
+    if (activeTab === 'analytics') API.get('/admin/analytics').then((r) => setPlatformAnalytics(r.data?.data || null)).catch(() => {});
   }, [activeTab]);
 
   useEffect(() => {
@@ -157,6 +167,41 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleRoleChange = async (userId, role) => {
+    try {
+      await API.put(`/admin/users/${userId}/role`, { role });
+      setUsers((prev) => prev.map((u) => (u._id === userId ? { ...u, role } : u)));
+      add(`Role updated to ${role}`, { type: 'success' });
+    } catch (err) {
+      add(err?.response?.data?.message || 'Role update failed', { type: 'error' });
+    }
+  };
+
+  const handleSaveFlag = async (key, enabled, rolloutPercentage = 100) => {
+    if (!key) return;
+    try {
+      const res = await API.put(`/admin/feature-flags/${encodeURIComponent(key)}`, { enabled, rolloutPercentage });
+      const saved = res.data?.data;
+      if (saved) {
+        setFeatureFlags((prev) => [saved, ...prev.filter((f) => f.key !== saved.key)]);
+      }
+      setNewFlagKey('');
+      add(`Feature flag "${key}" updated`, { type: 'success' });
+    } catch (err) {
+      add('Failed to update feature flag', { type: 'error' });
+    }
+  };
+
+  const handleReviewAppeal = async (appealId, status) => {
+    try {
+      await API.put(`/admin/appeals/${appealId}`, { status });
+      setAppeals((prev) => prev.map((a) => (a._id === appealId ? { ...a, status } : a)));
+      add(`Appeal ${status}`, { type: 'success' });
+    } catch (err) {
+      add('Appeal update failed', { type: 'error' });
+    }
+  };
+
   const filteredUsers = users.filter(u => 
     u.name?.toLowerCase().includes(search.toLowerCase()) || 
     u.email?.toLowerCase().includes(search.toLowerCase())
@@ -197,8 +242,12 @@ export default function AdminDashboard() {
       <div className="flex gap-4 mb-8 border-b border-white/10 pb-1 overflow-x-auto">
         {[
             { id: 'overview', icon: <FaChartBar />, label: 'Overview' },
-            { id: 'users', icon: <FaUsers />, label: 'Users' },
-            { id: 'reports', icon: <FaFlag />, label: 'Reports' }
+            { id: 'users', icon: <FaUsers />, label: 'Users & Roles' },
+            { id: 'reports', icon: <FaFlag />, label: 'Reports' },
+            { id: 'appeals', icon: <FaShieldAlt />, label: 'Appeals' },
+            { id: 'flags', icon: <FaMicrochip />, label: 'Feature Flags' },
+            { id: 'audit', icon: <FaServer />, label: 'Audit Logs' },
+            { id: 'analytics', icon: <FaChartBar />, label: 'DAU/MAU' },
         ].map(tab => (
             <button
                 key={tab.id}
@@ -349,7 +398,20 @@ export default function AdminDashboard() {
                                             <div className="text-[11px] text-[#A5A9BB]">{u.email}</div>
                                         </div>
                                     </td>
-                                    <td className="p-4 uppercase text-[#D4AF37] font-semibold">{u.role}</td>
+                                    <td className="p-4 uppercase text-[#D4AF37] font-semibold">
+                                      {u.role === 'admin' ? (
+                                        u.role
+                                      ) : (
+                                        <select
+                                          value={u.role || 'user'}
+                                          onChange={(e) => handleRoleChange(u._id, e.target.value)}
+                                          className="rounded-lg bg-[#0A111E] border border-white/10 px-2 py-1 text-[11px] uppercase text-[#D4AF37]"
+                                        >
+                                          <option value="user">user</option>
+                                          <option value="moderator">moderator</option>
+                                        </select>
+                                      )}
+                                    </td>
                                     <td className="p-4">
                                         {u.role === 'banned' 
                                             ? <span className="text-[#F87171] font-bold flex items-center gap-1.5"><FaBan size={10} /> Banned</span> 
@@ -492,6 +554,113 @@ export default function AdminDashboard() {
             ))}
         </div>
       )}
+
+      {/* APPEALS TAB */}
+      {activeTab === 'appeals' && (
+        <div className="space-y-3">
+          {appeals.length === 0 ? (
+            <div className="p-12 text-center text-xs text-[#CBD5E1]/60 bg-[#070B14]/40 rounded-3xl border border-white/10">No moderation appeals submitted yet.</div>
+          ) : appeals.map((a) => (
+            <div key={a._id} className="p-4 rounded-2xl bg-[#070B14]/90 border border-white/10 flex flex-col md:flex-row justify-between gap-4">
+              <div>
+                <div className="text-xs font-bold text-white">{a.user?.name || 'User'} &bull; <span className="text-[#00F2FE] uppercase">{a.type}</span> &bull; <span className="uppercase text-amber-400">{a.status}</span></div>
+                <p className="text-xs text-[#CBD5E1] mt-1">{a.reason}</p>
+              </div>
+              {['pending', 'under_review'].includes(a.status) && (
+                <div className="flex gap-2 shrink-0 items-center">
+                  <button type="button" onClick={() => handleReviewAppeal(a._id, 'approved')} className="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold">Approve</button>
+                  <button type="button" onClick={() => handleReviewAppeal(a._id, 'rejected')} className="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-bold">Reject</button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* FEATURE FLAGS TAB */}
+      {activeTab === 'flags' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2 rounded-2xl bg-[#070B14]/90 border border-white/10 p-4">
+            <input
+              type="text"
+              value={newFlagKey}
+              onChange={(e) => setNewFlagKey(e.target.value)}
+              placeholder="Flag key (e.g. creator_subscriptions)"
+              className="flex-1 rounded-xl bg-[#04070D] border border-white/10 px-3 py-2 text-xs text-white"
+            />
+            <input
+              type="number"
+              min="0"
+              max="100"
+              value={newFlagPct}
+              onChange={(e) => setNewFlagPct(Number(e.target.value))}
+              className="w-24 rounded-xl bg-[#04070D] border border-white/10 px-3 py-2 text-xs text-white"
+              placeholder="%"
+            />
+            <button
+              type="button"
+              onClick={() => handleSaveFlag(newFlagKey.trim(), true, newFlagPct)}
+              className="px-4 py-2 rounded-xl bg-[#00F2FE] text-black text-xs font-bold"
+            >
+              Create / Enable
+            </button>
+          </div>
+          <div className="space-y-2">
+            {featureFlags.map((f) => (
+              <div key={f.key} className="p-4 rounded-2xl bg-[#070B14]/90 border border-white/10 flex items-center justify-between">
+                <div>
+                  <div className="text-xs font-bold text-white font-mono">{f.key}</div>
+                  <div className="text-[11px] text-[#CBD5E1]/60">Rollout: {f.rolloutPercentage}%</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleSaveFlag(f.key, !f.enabled, f.rolloutPercentage)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold ${f.enabled ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-white/60'}`}
+                >
+                  {f.enabled ? 'Enabled' : 'Disabled'}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* AUDIT LOGS TAB */}
+      {activeTab === 'audit' && (
+        <div className="space-y-2">
+          {auditLogs.map((log) => (
+            <div key={log._id} className="p-3.5 rounded-2xl bg-[#070B14]/90 border border-white/10 flex items-center justify-between text-xs">
+              <div>
+                <span className="font-mono text-[#00F2FE] font-bold">{log.action}</span>{' '}
+                <span className="text-white/70">by {log.actor?.name || 'Admin'} on {log.targetType} ({log.targetId})</span>
+              </div>
+              <span className="text-[11px] text-white/40">{new Date(log.createdAt).toLocaleString()}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* DAU/MAU ANALYTICS TAB */}
+      {activeTab === 'analytics' && platformAnalytics && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[
+            { label: 'DAU (24h)', val: platformAnalytics.dau },
+            { label: 'WAU (7d)', val: platformAnalytics.wau },
+            { label: 'MAU (30d)', val: platformAnalytics.mau },
+            { label: 'Active Subscriptions', val: platformAnalytics.activeSubscriptions },
+            { label: 'Posts (7d)', val: platformAnalytics.postsLast7Days },
+            { label: 'Pending Appeals', val: platformAnalytics.pendingAppeals },
+            { label: 'Audit Entries', val: platformAnalytics.auditLogsCount },
+            { label: 'Total Accounts', val: platformAnalytics.totalUsers },
+          ].map((m) => (
+            <div key={m.label} className="p-5 rounded-2xl bg-[#070B14]/90 border border-white/10">
+              <div className="text-[10px] font-bold uppercase text-[#CBD5E1]/60">{m.label}</div>
+              <div className="text-2xl font-black text-white mt-1 font-mono">{m.val ?? 0}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Coin Minting Modal */}
       {coinModalUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">

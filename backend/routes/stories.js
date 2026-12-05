@@ -8,12 +8,14 @@ const upload = require('../utils/multer');
 // --- 1. Create Story ---
 router.post('/', protect, upload.single('media'), storiesController.createStory);
 
-// --- 2. Get Stories Feed & Highlights ---
+// --- 2. Get Stories Feed, Archive & Highlights ---
 router.get('/', optionalAuth, storiesController.getStories);
+router.get('/archive/me', protect, storiesController.getMyArchive);
 router.get('/highlights/:userId', optionalAuth, storiesController.getHighlights);
 
-// --- 3. Archive Highlight ---
+// --- 3. Archive Highlight & Stickers ---
 router.post('/:id/highlight', protect, storiesController.archiveToHighlight);
+router.post('/:id/stickers/:stickerIndex/respond', protect, storiesController.respondToSticker);
 
 // --- 4. Mark as Viewed ---
 router.post('/:id/view', protect, storiesController.markViewed);

@@ -137,6 +137,9 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
   const [showTipModal, setShowTipModal] = useState(false);
   const [progress, setProgress] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
+  const [showAudioDrawer, setShowAudioDrawer] = useState(false);
+  const [audioReels, setAudioReels] = useState([]);
+  const [loadingAudio, setLoadingAudio] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -251,7 +254,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
 
   const creatorName = reel.user?.name || "Creator";
   const isVerified = reel.user?.isVerified === true;
-  const audioTitle = reel.audioTrack || "Original Audio";
+  const audioTitle = reel.audioName || reel.audioTrack || "Original Audio";
   const baseLikesCount = Number(reel.likesCount ?? reel.likes?.length ?? 0);
   const wasInitiallyLiked = Array.isArray(reel?.likes) && reel.likes.includes(myId);
   const displayLikes = Math.max(0, baseLikesCount + (isLiked === wasInitiallyLiked ? 0 : isLiked ? 1 : -1));
@@ -509,9 +512,18 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
           {/* Animated Glowing Audio Pill (Screen 3: 🎵 Acoustic Vibes • Original Audio) */}
           <div
             className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/60 border border-white/20 backdrop-blur-xl shadow-lg cursor-pointer hover:bg-black/75 transition-all"
-            onClick={(e) => {
+            onClick={async (e) => {
               e.stopPropagation();
-              addToast(`Playing track: ${audioTitle}`, { type: "info" });
+              setShowAudioDrawer(true);
+              setLoadingAudio(true);
+              try {
+                const res = await API.get(`/reels/audio/${encodeURIComponent(audioTitle)}`);
+                setAudioReels(Array.isArray(res.data?.reels) ? res.data.reels : []);
+              } catch (_) {
+                setAudioReels([]);
+              } finally {
+                setLoadingAudio(false);
+              }
             }}
           >
             <IoMusicalNotes className="text-[#00F2FE] text-xs shrink-0" />
@@ -571,6 +583,55 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
         recipientId={reel.user?._id}
         recipientName={creatorName}
       />
+
+      {showAudioDrawer && (
+        <div
+          className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          onClick={() => setShowAudioDrawer(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl border border-white/15 bg-[#070B14] p-5 text-white shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2.5 rounded-2xl bg-[#00F2FE]/15 text-[#00F2FE]">
+                  <IoMusicalNotes size={18} />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold">{audioTitle}</h4>
+                  <p className="text-[11px] text-white/50">{audioReels.length} reels using this audio</p>
+                </div>
+              </div>
+              <button type="button" onClick={() => setShowAudioDrawer(false)} className="text-xs text-white/60 hover:text-white">Close</button>
+            </div>
+
+            {loadingAudio ? (
+              <p className="text-xs text-white/50 py-4 text-center">Loading reels with this sound...</p>
+            ) : audioReels.length > 0 && (
+              <div className="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto">
+                {audioReels.slice(0, 6).map((ar) => (
+                  <div key={ar._id} className="aspect-[9/16] rounded-xl overflow-hidden bg-black/60 border border-white/10 relative">
+                    <img src={ar.posterUrl || getImageUrl(ar.user?.avatar, "avatar")} alt={ar.caption || audioTitle} className="w-full h-full object-cover" />
+                    <span className="absolute bottom-1 left-1 right-1 truncate text-[10px] font-semibold bg-black/60 px-1 rounded">{ar.user?.name || "Creator"}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowAudioDrawer(false);
+                window.dispatchEvent(new CustomEvent("reels:useAudio", { detail: { audioName: audioTitle } }));
+              }}
+              className="w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#1D4ED8] to-[#00F2FE] text-xs font-bold text-white"
+            >
+              Use This Audio
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -583,6 +644,7 @@ export default function ReelsPage() {
 
   // Upload State
   const [selectedFile, setSelectedFile] = useState(null);
+  const [prefillAudio, setPrefillAudio] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
 
@@ -594,6 +656,14 @@ export default function ReelsPage() {
 
   useEffect(() => {
     loadReels();
+    const onUseAudio = (e) => {
+      if (e?.detail?.audioName) {
+        setPrefillAudio(e.detail.audioName);
+        addToast(`Audio "${e.detail.audioName}" selected! Tap the camera icon to record your Reel.`, { type: "info" });
+      }
+    };
+    window.addEventListener("reels:useAudio", onUseAudio);
+    return () => window.removeEventListener("reels:useAudio", onUseAudio);
   }, []);
 
   const loadReels = async () => {
@@ -623,7 +693,7 @@ export default function ReelsPage() {
     setSelectedFile(file);
   };
 
-  const performUpload = async (caption) => {
+  const performUpload = async (caption, audioName = "") => {
     if (!selectedFile) return;
     setUploading(true);
     setUploadProgress(0);
@@ -631,6 +701,7 @@ export default function ReelsPage() {
     const fd = new FormData();
     fd.append("video", selectedFile);
     fd.append("caption", caption);
+    if (audioName || prefillAudio) fd.append("audioName", audioName || prefillAudio);
 
     try {
       await API.post("/reels/upload", fd, {
@@ -889,6 +960,7 @@ export default function ReelsPage() {
       {/* Upload Modal */}
       <ReelUploadModal
         file={selectedFile}
+        initialAudio={prefillAudio}
         onClose={() => setSelectedFile(null)}
         onConfirm={performUpload}
         uploading={uploading}

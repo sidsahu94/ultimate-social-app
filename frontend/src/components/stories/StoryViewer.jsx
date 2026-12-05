@@ -21,6 +21,27 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
   const [showViewers, setShowViewers] = useState(false);
   const [viewersList, setViewersList] = useState([]);
   const [loadingViewers, setLoadingViewers] = useState(false);
+  const [stickerAnswer, setStickerAnswer] = useState('');
+  const [storyStickers, setStoryStickers] = useState([]);
+
+  useEffect(() => {
+    setStoryStickers(Array.isArray(stories[current]?.stickers) ? stories[current].stickers : []);
+  }, [current, stories]);
+
+  const handleRespondSticker = async (idx, value) => {
+    if (!activeStory?._id || !String(value || '').trim()) return;
+    try {
+      const res = await API.post(`/stories/${activeStory._id}/stickers/${idx}/respond`, { value });
+      const updated = res.data?.data;
+      if (updated) {
+        setStoryStickers((prev) => prev.map((s, i) => (i === idx ? updated : s)));
+      }
+      setStickerAnswer('');
+      add('Response recorded!', { type: 'success' });
+    } catch (err) {
+      add(err?.response?.data?.message || 'Could not submit response', { type: 'error' });
+    }
+  };
 
   const viewedStoriesRef = useRef(new Set());
   const videoRef = useRef(null);
@@ -390,6 +411,69 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
               >
                 {activeStory.caption}
               </span>
+            </div>
+          )}
+
+          {/* Interactive Story Stickers */}
+          {storyStickers.length > 0 && (
+            <div
+              className="absolute bottom-40 left-4 right-4 z-30 flex flex-col items-center gap-2"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {storyStickers.map((stk, sIdx) => {
+                const responses = Array.isArray(stk.responses) ? stk.responses : [];
+                return (
+                  <div key={sIdx} className="w-full max-w-xs rounded-2xl bg-[#070B14]/90 border border-white/20 p-3 backdrop-blur-xl shadow-2xl text-white">
+                    {stk.type === 'location' && (
+                      <div className="text-xs font-bold text-[#00F2FE] text-center">📍 {stk.label}</div>
+                    )}
+                    {stk.type === 'poll' && (
+                      <div className="space-y-2">
+                        <p className="text-xs font-bold text-center">{stk.label}</p>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {(stk.payload?.options || ['Yes', 'No']).map((opt) => {
+                            const votes = responses.filter((r) => r.value === opt).length;
+                            return (
+                              <button
+                                key={opt}
+                                type="button"
+                                onClick={() => handleRespondSticker(sIdx, opt)}
+                                className="rounded-xl bg-white/10 hover:bg-[#00F2FE]/25 border border-white/15 py-1.5 px-2 text-xs font-bold flex items-center justify-between"
+                              >
+                                <span className="truncate">{opt}</span>
+                                <span className="text-[10px] text-[#00F2FE]">{votes}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                    {stk.type === 'question' && (
+                      <div className="space-y-1.5">
+                        <p className="text-xs font-bold text-center">{stk.label}</p>
+                        <div className="flex gap-1.5">
+                          <input
+                            type="text"
+                            value={stickerAnswer}
+                            onFocus={() => setPaused(true)}
+                            onBlur={() => !stickerAnswer && setPaused(false)}
+                            onChange={(e) => setStickerAnswer(e.target.value)}
+                            placeholder="Send answer..."
+                            className="flex-1 rounded-xl bg-black/60 border border-white/15 px-2.5 py-1 text-xs text-white"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRespondSticker(sIdx, stickerAnswer)}
+                            className="px-2.5 py-1 rounded-xl bg-[#00F2FE] text-black text-xs font-bold"
+                          >
+                            Send
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

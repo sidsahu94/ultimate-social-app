@@ -270,6 +270,14 @@ export default function SupportCenter() {
           </form>
         )}
       </div>
+
+      <div className="mt-6 flex flex-wrap gap-3 text-xs text-[#CBD5E1]/70 justify-center">
+        <a href="/privacy" className="hover:text-[#00F2FE] underline">Privacy Policy</a>
+        <a href="/terms" className="hover:text-[#00F2FE] underline">Terms of Service</a>
+        <a href="/guidelines" className="hover:text-[#00F2FE] underline">Community Guidelines</a>
+        <a href="/cookies" className="hover:text-[#00F2FE] underline">Cookie Policy</a>
+        <a href="/grievance" className="hover:text-[#00F2FE] underline">DPDPA / Grievance Officer</a>
+      </div>
     </div>
   );
 }

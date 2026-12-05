@@ -3,8 +3,9 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FaTimes, FaPaperPlane } from 'react-icons/fa';
 
-export default function ReelUploadModal({ file, onClose, onConfirm, uploading, progress }) {
+export default function ReelUploadModal({ file, initialAudio = '', onClose, onConfirm, uploading, progress }) {
   const [caption, setCaption] = useState('');
+  const [audioName, setAudioName] = useState(initialAudio || '');
 
   if (!file) return null;
 
@@ -44,6 +45,12 @@ export default function ReelUploadModal({ file, onClose, onConfirm, uploading, p
             className="w-full p-3.5 rounded-2xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-xs focus:border-[#00F2FE]/50 transition"
             autoFocus
           />
+          <input
+            value={audioName}
+            onChange={e => setAudioName(e.target.value)}
+            placeholder="Audio track name (e.g. Midnight Synth • Original Audio)"
+            className="w-full p-3 rounded-2xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-xs focus:border-[#00F2FE]/50 transition"
+          />
           
           {uploading ? (
             <div className="space-y-2">
@@ -60,7 +67,7 @@ export default function ReelUploadModal({ file, onClose, onConfirm, uploading, p
             </div>
           ) : (
             <button 
-                onClick={() => onConfirm(caption)} 
+                onClick={() => onConfirm(caption, audioName)} 
                 className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#1D4ED8] via-[#052E24] to-[#D4AF37] text-white text-xs font-bold flex items-center justify-center gap-2 hover:opacity-95 shadow-[0_4px_20px_rgba(29,78,216,0.35)] transition-all active:scale-95"
             >
                 <FaPaperPlane /> Share Reel

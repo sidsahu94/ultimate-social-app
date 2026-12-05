@@ -190,6 +190,18 @@ export default function AudioSpaceModal({ space, isOpen, onClose, onSpaceEnded }
     addToast(`Promoted ${user.name} to speaker`, { type: 'success' });
   };
 
+  const handleDemote = async (spk) => {
+    if (!isHost) return;
+    const targetId = String(spk._id || spk);
+    if (targetId === String(space.host?._id || space.host)) return;
+    setSpeakers((prev) => prev.filter((s) => String(s._id || s) !== targetId));
+    setListeners((prev) => [...prev, spk]);
+    try {
+      await API.post(`/spaces/${space._id}/demote/${targetId}`);
+    } catch (_) {}
+    addToast(`Moved ${spk.name || 'speaker'} back to audience`, { type: 'info' });
+  };
+
   const handleEndSpace = async () => {
     if (!window.confirm('Are you sure you want to end this space?')) return;
     try {
@@ -282,6 +294,16 @@ export default function AudioSpaceModal({ space, isOpen, onClose, onSpaceEnded }
                         <div className="absolute bottom-0 right-0 bg-[#052E24] text-white p-1 rounded-full text-[10px] shadow-[0_0_8px_rgba(139,0,24,0.6)]">
                           <FaMicrophoneSlash />
                         </div>
+                      )}
+                      {isHost && String(space.host?._id || space.host) !== spkId && (
+                        <button
+                          type="button"
+                          onClick={() => handleDemote(spk)}
+                          title="Move back to audience"
+                          className="absolute -bottom-1 -right-1 rounded-full bg-rose-500/80 px-1.5 py-0.5 text-[9px] font-bold text-white opacity-0 group-hover:opacity-100 transition"
+                        >
+                          -Mic
+                        </button>
                       )}
                     </div>
                     <span className="text-xs font-semibold text-[#F8FAFC] max-w-[80px] truncate">

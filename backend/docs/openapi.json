@@ -1,0 +1,57 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SocialVerse API",
+    "version": "2.0.0",
+    "description": "REST and WebSocket platform API for SocialVerse social media ecosystem."
+  },
+  "servers": [
+    { "url": "/api/v1", "description": "Version 1 API (canonical)" },
+    { "url": "/api", "description": "Default API alias" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/auth/register": { "post": { "summary": "Register account with 13+ age check & consent ledger", "tags": ["Auth"] } },
+    "/auth/login": { "post": { "summary": "Authenticate user (supports TOTP 2FA / backup code challenge & Session tracking)", "tags": ["Auth"] } },
+    "/auth/refresh": { "post": { "summary": "Rotate JWT access and refresh token pair", "tags": ["Auth"] } },
+    "/auth/2fa/totp/setup": { "post": { "summary": "Generate TOTP secret & otpauth:// URI", "tags": ["Auth"], "security": [{ "bearerAuth": [] }] } },
+    "/auth/2fa/totp/verify": { "post": { "summary": "Enable TOTP 2FA and issue SHA-256 hashed backup codes", "tags": ["Auth"], "security": [{ "bearerAuth": [] }] } },
+    "/auth/2fa/totp/disable": { "post": { "summary": "Disable TOTP 2FA", "tags": ["Auth"], "security": [{ "bearerAuth": [] }] } },
+    "/users/sessions": { "get": { "summary": "List active user sessions", "tags": ["Users"], "security": [{ "bearerAuth": [] }] } },
+    "/users/sessions/{sessionId}": { "delete": { "summary": "Revoke an active session", "tags": ["Users"], "security": [{ "bearerAuth": [] }] } },
+    "/users/login-history": { "get": { "summary": "Get 90-day login audit history", "tags": ["Users"], "security": [{ "bearerAuth": [] }] } },
+    "/users/me/export": { "get": { "summary": "Export personal GDPR/DPDPA archive JSON", "tags": ["Users"], "security": [{ "bearerAuth": [] }] } },
+    "/users/deactivate": { "post": { "summary": "Temporarily deactivate account (reversible on next login)", "tags": ["Users"], "security": [{ "bearerAuth": [] }] } },
+    "/users/{id}/mute": { "post": { "summary": "Toggle user mute", "tags": ["Users"], "security": [{ "bearerAuth": [] }] } },
+    "/users/{id}/restrict": { "post": { "summary": "Toggle user comment/interaction restriction", "tags": ["Users"], "security": [{ "bearerAuth": [] }] } },
+    "/users/{id}/favorite": { "post": { "summary": "Toggle Favorite creator priority feed list", "tags": ["Users"], "security": [{ "bearerAuth": [] }] } },
+    "/posts/feed": { "get": { "summary": "Fetch paginated feed (supports ?favorites=true, respects mutes & mutedKeywords)", "tags": ["Posts"] } },
+    "/posts/{id}/community-notes": { "get": { "summary": "List Community Notes on post", "tags": ["Posts"] }, "post": { "summary": "Submit Community Note", "tags": ["Posts"], "security": [{ "bearerAuth": [] }] } },
+    "/collections": { "get": { "summary": "List user bookmark collections", "tags": ["Collections"], "security": [{ "bearerAuth": [] }] }, "post": { "summary": "Create bookmark collection", "tags": ["Collections"], "security": [{ "bearerAuth": [] }] } },
+    "/stories/archive/me": { "get": { "summary": "List caller's full Story Archive", "tags": ["Stories"], "security": [{ "bearerAuth": [] }] } },
+    "/stories/{id}/stickers/{stickerIndex}/respond": { "post": { "summary": "Respond to poll/question sticker", "tags": ["Stories"], "security": [{ "bearerAuth": [] }] } },
+    "/reels/audio/{track}": { "get": { "summary": "Discover Reels sharing an audio track", "tags": ["Reels"] } },
+    "/search/autocomplete": { "get": { "summary": "Instant user & hashtag autocomplete", "tags": ["Search"] } },
+    "/search/history": { "get": { "summary": "List saved search history", "tags": ["Search"], "security": [{ "bearerAuth": [] }] }, "delete": { "summary": "Clear search history", "tags": ["Search"], "security": [{ "bearerAuth": [] }] } },
+    "/chat/{chatId}/archive": { "put": { "summary": "Toggle chat archive status", "tags": ["Chat"], "security": [{ "bearerAuth": [] }] } },
+    "/chat/{chatId}/media": { "get": { "summary": "List shared images/videos in conversation", "tags": ["Chat"], "security": [{ "bearerAuth": [] }] } },
+    "/groups/{id}/members": { "put": { "summary": "Manage group member roles, kick, or ban", "tags": ["Groups"], "security": [{ "bearerAuth": [] }] } },
+    "/groups/{id}/requests/{userId}": { "post": { "summary": "Approve or reject private group join request", "tags": ["Groups"], "security": [{ "bearerAuth": [] }] } },
+    "/appeals": { "post": { "summary": "Submit moderation or enforcement appeal", "tags": ["Governance"], "security": [{ "bearerAuth": [] }] } },
+    "/appeals/queue": { "get": { "summary": "Moderator/Admin appeal queue", "tags": ["Governance"], "security": [{ "bearerAuth": [] }] } },
+    "/features": { "get": { "summary": "Evaluate percentage-rollout & role feature flags", "tags": ["Governance"] } },
+    "/subscriptions/creator/{creatorId}": { "get": { "summary": "Fetch creator subscription tiers", "tags": ["Monetization"] } },
+    "/subscriptions/subscribe/{tierId}": { "post": { "summary": "Subscribe to creator tier using SocialVerse Coins", "tags": ["Monetization"], "security": [{ "bearerAuth": [] }] } },
+    "/admin/audit-logs": { "get": { "summary": "Inspect immutable admin/moderator audit trail", "tags": ["Admin"], "security": [{ "bearerAuth": [] }] } },
+    "/admin/analytics": { "get": { "summary": "Platform DAU/WAU/MAU & creator economy telemetry", "tags": ["Admin"], "security": [{ "bearerAuth": [] }] } },
+    "/docs.json": { "get": { "summary": "Download OpenAPI 3.0 specification JSON", "tags": ["Docs"] } }
+  }
+}

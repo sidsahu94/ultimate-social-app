@@ -9,6 +9,16 @@ const StorySchema = new mongoose.Schema({
     highlightTitle: { type: String, trim: true, default: '' },
     caption: { type: String, default: '' },
     color: { type: String, default: '#ffffff' },
+    stickers: [{
+        type: { type: String, enum: ['poll', 'question', 'mention', 'location', 'countdown', 'link'], required: true },
+        label: { type: String, trim: true, maxlength: 140 },
+        payload: { type: mongoose.Schema.Types.Mixed, default: {} },
+        responses: [{
+            user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+            value: { type: String, trim: true, maxlength: 240 },
+            createdAt: { type: Date, default: Date.now }
+        }]
+    }],
     viewers: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     reactions: [{
         user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

@@ -14,6 +14,7 @@ const optionalAuth = (req, res, next) => {
 router.get('/', optionalAuth, appsController.getEvents);
 router.post('/', protect, appsController.createEvent);
 router.post('/:id/join', protect, appsController.joinEvent);
+router.post('/:id/leave', protect, appsController.leaveEvent);
 router.delete('/:id', protect, appsController.deleteEvent);
 
 module.exports = router;

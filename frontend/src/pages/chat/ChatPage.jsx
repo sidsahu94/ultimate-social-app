@@ -4,7 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import API from '../../services/api';
 import socket from '../../services/socket';
 import { useSelector } from 'react-redux';
-import { FaUsers, FaUserPlus, FaSearch, FaTrashAlt, FaComments } from 'react-icons/fa';
+import { FaUsers, FaUserPlus, FaSearch, FaTrashAlt, FaComments, FaArchive } from 'react-icons/fa';
 import { useToast } from '../../components/ui/ToastProvider';
 import UserAvatar from '../../components/ui/UserAvatar';
 import CreateGroupModal from '../../components/chat/CreateGroupModal';
@@ -114,6 +114,7 @@ export default function ChatPage() {
   const myId = useSelector((s) => s.auth?.user?._id || localStorage.getItem('meId'));
   const [conversations, setConversations] = useState([]);
   const [chatSearch, setChatSearch] = useState('');
+  const [chatFolder, setChatFolder] = useState('all'); // 'all' | 'unread' | 'groups' | 'archived'
   const [selectedChatId, setSelectedChatId] = useState(paramChatId || null);
   const [typingMap, setTypingMap] = useState({});
   const [showNewChat, setShowNewChat] = useState(false);
@@ -213,8 +214,17 @@ export default function ChatPage() {
 
   const filtered = useMemo(() => {
     const q = chatSearch.trim().toLowerCase();
-    if (!q) return conversations;
     return conversations.filter((c) => {
+      const isArchived = Array.isArray(c.archivedBy) && c.archivedBy.some((id) => String(id) === String(myId));
+      if (chatFolder === 'archived') {
+        if (!isArchived) return false;
+      } else if (isArchived) {
+        return false;
+      }
+      if (chatFolder === 'unread' && !(c.unread && myId && Number(c.unread?.[myId] || 0) > 0)) return false;
+      if (chatFolder === 'groups' && !(c.isGroup || c.isGroupChat)) return false;
+
+      if (!q) return true;
       const other = getOther(c);
       const haystack = [
         other?.name,
@@ -228,7 +238,29 @@ export default function ChatPage() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [chatSearch, conversations, myId]);
+  }, [chatSearch, chatFolder, conversations, myId]);
+
+  const handleArchiveChat = async (chatId, e) => {
+    e?.stopPropagation?.();
+    if (String(chatId).startsWith('demo_')) return;
+    try {
+      const res = await API.put(`/chat/${chatId}/archive`);
+      const archived = Boolean(res.data?.archived);
+      setConversations((prev) =>
+        prev.map((c) => {
+          if (c._id !== chatId) return c;
+          const current = Array.isArray(c.archivedBy) ? c.archivedBy.map(String) : [];
+          const nextArchivedBy = archived
+            ? Array.from(new Set([...current, String(myId)]))
+            : current.filter((id) => id !== String(myId));
+          return { ...c, archivedBy: nextArchivedBy };
+        })
+      );
+      addToast(archived ? 'Chat moved to Archive' : 'Chat unarchived', { type: 'info' });
+    } catch (err) {
+      addToast(err?.response?.data?.message || 'Could not update archive status', { type: 'error' });
+    }
+  };
 
   const startNewChat = async (targetUserId) => {
     try {
@@ -296,6 +328,28 @@ export default function ChatPage() {
               className="w-full rounded-2xl border border-[rgba(226,232,240,0.12)] bg-[#04070D] py-2.5 pl-10 pr-3 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#00F2FE] transition-all"
             />
           </div>
+
+          <div className="mt-3 flex gap-1.5 overflow-x-auto no-scrollbar">
+            {[
+              { id: 'all', label: 'All' },
+              { id: 'unread', label: 'Unread' },
+              { id: 'groups', label: 'Groups' },
+              { id: 'archived', label: 'Archived' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setChatFolder(tab.id)}
+                className={`rounded-xl px-2.5 py-1 text-[11px] font-bold transition ${
+                  chatFolder === tab.id
+                    ? 'bg-[#00F2FE]/20 text-[#00F2FE] border border-[#00F2FE]/40'
+                    : 'bg-white/[0.04] text-[#CBD5E1]/60 hover:text-white'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* 24-hour Daily Notes Tray (Instagram-style status thoughts) */}
@@ -350,6 +404,14 @@ export default function ChatPage() {
                     </div>
                   </div>
 
+                  <button
+                    type="button"
+                    onClick={(e) => handleArchiveChat(c._id, e)}
+                    className="rounded-full p-2 text-[#CBD5E1]/40 hover:text-[#00F2FE] hover:bg-white/5 transition-colors"
+                    title={chatFolder === 'archived' ? 'Unarchive conversation' : 'Archive conversation'}
+                  >
+                    <FaArchive />
+                  </button>
                   <button
                     onClick={(e) => handleDeleteChat(c._id, e)}
                     className="rounded-full p-2 text-[#CBD5E1]/40 hover:text-[#10B981] hover:bg-[#052E24]/15 transition-colors"

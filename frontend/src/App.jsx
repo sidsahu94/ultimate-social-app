@@ -13,6 +13,7 @@ import Navbar from './components/layouts/Navbar';
 import MainLayout from './components/layouts/MainLayout';
 import UpdateNotificationBanner from './components/common/UpdateNotificationBanner';
 import CinematicEnvironmentalBackdrop from './components/common/CinematicEnvironmentalBackdrop';
+import CookieConsentBanner from './components/common/CookieConsentBanner';
 
 // Lazy-load heavyweight overlay modals to optimize initial bundle size & boot time
 const PostModal = lazy(() => import('./components/posts/PostModal'));
@@ -81,6 +82,7 @@ const RequestsPage = lazy(() => import('./pages/settings/RequestsPage'));
 const AiAvatar = lazy(() => import('./pages/profile/AiAvatar'));
 const CreatorStudio = lazy(() => import('./pages/creator/CreatorStudio'));
 const SupportCenter = lazy(() => import('./pages/support/SupportCenter'));
+const LegalPages = lazy(() => import('./pages/legal/LegalPages'));
 
 const NewsPage = lazy(() => import('./pages/apps/NewsPage'));
 const GroupsPage = lazy(() => import('./pages/groups/GroupsPage'));
@@ -276,6 +278,12 @@ function AppContent() {
 
   return (
     <div className="app-layout-frame relative flex h-[100dvh] overflow-hidden bg-[#04070D] font-sans text-[#F8FAFC]">
+      <a
+        href="#main-scroll-container"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[10000] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#00F2FE] focus:text-black focus:font-bold"
+      >
+        Skip to main content
+      </a>
       {!isImmersiveRoute && <CinematicEnvironmentalBackdrop />}
 
       {maintenanceActive && (
@@ -366,6 +374,11 @@ function AppContent() {
                   <Route path="/studio" element={<Navigate to="/creator-studio" replace />} />
                   <Route path="/support" element={<PageTransition><SupportCenter /></PageTransition>} />
                   <Route path="/help" element={<Navigate to="/support" replace />} />
+                  <Route path="/privacy" element={<PageTransition><LegalPages /></PageTransition>} />
+                  <Route path="/terms" element={<PageTransition><LegalPages /></PageTransition>} />
+                  <Route path="/guidelines" element={<PageTransition><LegalPages /></PageTransition>} />
+                  <Route path="/cookies" element={<PageTransition><LegalPages /></PageTransition>} />
+                  <Route path="/grievance" element={<PageTransition><LegalPages /></PageTransition>} />
 
                   <Route element={<AdminRoute />}>
                     <Route path="/admin/dashboard" element={<PageTransition><AdminDashboard /></PageTransition>} />
@@ -417,6 +430,7 @@ function AppContent() {
           <IncomingCallModal />
         </Suspense>
         <UpdateNotificationBanner />
+        <CookieConsentBanner />
         <Suspense fallback={null}>
           <CommandPalette onOpenAdminPortal={() => setShowAdminPortal(true)} />
         </Suspense>

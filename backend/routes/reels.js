@@ -9,8 +9,9 @@ const comments = require('../controllers/commentsController');
 // Upload reel
 router.post('/upload', protect, upload.any(), reels.uploadReel);
 
-// Reels feed
+// Reels feed & audio track discovery
 router.get('/feed', optionalAuth, reels.feed);
+router.get('/audio/:track', optionalAuth, reels.getByAudio);
 
 // Like / unlike reel
 router.put('/like/:id', protect, reels.likeReel);

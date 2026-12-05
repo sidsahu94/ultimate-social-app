@@ -5,6 +5,8 @@ const User = require('../models/User');
 const Transaction = require('../models/Transaction');
 const GameScore = require('../models/GameScore');
 const Post = require('../models/Post');
+const Subscription = require('../models/Subscription');
+const AnalyticsEvent = require('../models/AnalyticsEvent');
 
 const asNumber = (value, fallback = 0) => {
   const n = Number(value);
@@ -142,6 +144,26 @@ exports.joinEvent = async (req, res) => {
   }
 };
 
+exports.leaveEvent = async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+      return res.status(400).json({ success: false, message: 'Invalid event ID' });
+    }
+    const event = await Event.findByIdAndUpdate(
+      req.params.id,
+      { $pull: { attendees: req.user._id } },
+      { new: true }
+    )
+      .select('title date location description image host attendees createdAt')
+      .populate('host', 'name avatar')
+      .lean();
+    if (!event) return res.status(404).json({ success: false, message: 'Event not found' });
+    res.json({ success: true, data: event });
+  } catch (e) {
+    res.status(500).json({ success: false, message: 'Error leaving event' });
+  }
+};
+
 exports.deleteEvent = async (req, res) => {
   try {
     const event = await Event.findById(req.params.id).select('host image').lean();
@@ -199,7 +221,7 @@ exports.getWallet = async (req, res) => {
 
 exports.getAnalytics = async (req, res) => {
   try {
-    const [user, postCount, likesAgg] = await Promise.all([
+    const [user, postCount, likesAgg, viewsAgg, activeSubscribers, recentEvents] = await Promise.all([
       User.findById(req.user._id).select('followers').lean(),
       Post.countDocuments({ user: req.user._id }),
       Post.aggregate([
@@ -207,9 +229,16 @@ exports.getAnalytics = async (req, res) => {
         { $project: { count: { $size: { $ifNull: ['$likes', []] } } } },
         { $group: { _id: null, total: { $sum: '$count' } } },
       ]),
+      Post.aggregate([
+        { $match: { user: new mongoose.Types.ObjectId(req.user._id) } },
+        { $group: { _id: null, totalViews: { $sum: { $ifNull: ['$views', 0] } } } },
+      ]),
+      Subscription.countDocuments({ creator: req.user._id, status: 'active', renewsAt: { $gt: new Date() } }),
+      AnalyticsEvent.countDocuments({ user: req.user._id, createdAt: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } }),
     ]);
 
     const totalLikes = likesAgg[0]?.total || 0;
+    const totalViews = viewsAgg[0]?.totalViews || 0;
     const followerCount = user?.followers?.length || 0;
 
     const sevenDaysAgo = new Date();
@@ -250,6 +279,9 @@ exports.getAnalytics = async (req, res) => {
           followers: followerCount,
           posts: postCount,
           likes: totalLikes,
+          views: totalViews,
+          subscribers: activeSubscribers,
+          recentEvents7d: recentEvents,
           engagement: postCount > 0 ? `${(totalLikes / postCount).toFixed(1)} avg` : '0',
         },
         chartData,

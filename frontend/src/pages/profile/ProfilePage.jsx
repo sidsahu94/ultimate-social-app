@@ -139,6 +139,39 @@ export default function ProfilePage() {
   const [viewAvatar, setViewAvatar] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [qrScannerOpen, setQrScannerOpen] = useState(false);
+  const [subModalOpen, setSubModalOpen] = useState(false);
+  const [creatorTiers, setCreatorTiers] = useState([]);
+  const [activeSub, setActiveSub] = useState(null);
+
+  const openSubscriptionsModal = async () => {
+    const targetId = user?._id || id;
+    if (!targetId) return;
+    setSubModalOpen(true);
+    try {
+      const res = await API.get(`/subscriptions/creator/${targetId}`);
+      setCreatorTiers(Array.isArray(res.data?.tiers) ? res.data.tiers : []);
+      setActiveSub(res.data?.activeSubscription || null);
+    } catch (_) {}
+  };
+
+  const handleSubscribeTier = async (tierId) => {
+    try {
+      const res = await API.post(`/subscriptions/subscribe/${tierId}`);
+      setActiveSub(res.data?.subscription || { tier: tierId, status: 'active' });
+      toast('Subscribed! Welcome to creator membership.', { type: 'success' });
+    } catch (err) {
+      toast(err?.response?.data?.message || 'Subscription failed', { type: 'error' });
+    }
+  };
+
+  const handleCancelSub = async () => {
+    if (!activeSub?._id) return;
+    try {
+      await API.post(`/subscriptions/${activeSub._id}/cancel`);
+      setActiveSub(null);
+      toast('Subscription cancelled', { type: 'info' });
+    } catch (_) {}
+  };
 
   // Load profile data
   useEffect(() => {
@@ -217,6 +250,26 @@ export default function ProfilePage() {
   }, [page, postsLoading, hasMorePosts, isPrivateError, id]);
 
   const loaderRef = useInfiniteScroll(loadMore);
+
+  const handleRelationAction = async (actionKey, stateField) => {
+    const targetId = user?._id || id;
+    if (!targetId || isMe) return;
+    try {
+      const res = await API.post(`/users/${targetId}/${actionKey}`);
+      const d = res.data?.data || {};
+      const nextVal = Boolean(d[actionKey] ?? d.blocked ?? !user?.[stateField]);
+      setUser((prev) => (prev ? { ...prev, [stateField]: nextVal } : prev));
+      const labels = {
+        mute: nextVal ? 'Account muted from your feed' : 'Account unmuted',
+        restrict: nextVal ? 'Account restricted from commenting' : 'Restriction removed',
+        favorite: nextVal ? 'Added to Favorites' : 'Removed from Favorites',
+        block: nextVal ? 'User blocked' : 'User unblocked',
+      };
+      toast(labels[actionKey] || 'Updated', { type: 'success' });
+    } catch (err) {
+      toast(err.response?.data?.message || 'Action failed', { type: 'error' });
+    }
+  };
 
   const copyProfileLink = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -419,8 +472,8 @@ export default function ProfilePage() {
                 </div>
               )}
 
-              {/* ACTION BUTTONS (Edit Profile / Share / QR) */}
-              <div className="flex items-center gap-2 pt-1">
+              {/* ACTION BUTTONS (Edit Profile / Share / QR / Safety) */}
+              <div className="flex flex-wrap items-center gap-2 pt-1">
                 {isMe ? (
                   <button
                     type="button"
@@ -433,7 +486,7 @@ export default function ProfilePage() {
                     Edit Profile
                   </button>
                 ) : (
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-[140px]">
                     <FollowButton userId={id} />
                   </div>
                 )}
@@ -442,6 +495,7 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={copyProfileLink}
+                  aria-label="Share Profile"
                   className="p-2.5 rounded-xl border border-white/15 bg-white/[0.04] text-white/90 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer shadow-sm"
                   title="Share Profile"
                 >
@@ -452,11 +506,78 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => setQrOpen(true)}
+                  aria-label="My QR Code"
                   className="p-2.5 rounded-xl border border-white/15 bg-white/[0.04] text-white/90 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer shadow-sm"
                   title="My QR Code"
                 >
                   <IoQrCodeOutline size={18} />
                 </button>
+
+                {isMe && (
+                  <button
+                    type="button"
+                    onClick={() => setQrScannerOpen(true)}
+                    className="px-3 py-2 rounded-xl border border-white/15 bg-white/[0.04] text-[11px] font-bold text-white/90 hover:text-[#00F2FE] hover:bg-white/[0.08] transition-all cursor-pointer"
+                  >
+                    Scan QR
+                  </button>
+                )}
+
+                {!isMe && loggedInUser && (
+                  <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto mt-1 md:mt-0">
+                    <button
+                      type="button"
+                      onClick={openSubscriptionsModal}
+                      className="px-2.5 py-2 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/15 text-[#F4D49A] text-[11px] font-bold hover:bg-[#D4AF37]/25 transition cursor-pointer"
+                    >
+                      👑 Subscribe
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRelationAction('favorite', 'isFavoriteByMe')}
+                      className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold transition cursor-pointer ${
+                        user?.isFavoriteByMe
+                          ? 'border-[#D4AF37]/60 bg-[#D4AF37]/20 text-[#F4D49A]'
+                          : 'border-white/15 bg-white/[0.04] text-[#CBD5E1] hover:text-white'
+                      }`}
+                    >
+                      {user?.isFavoriteByMe ? '★ Favorited' : '☆ Favorite'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRelationAction('mute', 'isMutedByMe')}
+                      className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold transition cursor-pointer ${
+                        user?.isMutedByMe
+                          ? 'border-amber-500/50 bg-amber-500/20 text-amber-300'
+                          : 'border-white/15 bg-white/[0.04] text-[#CBD5E1] hover:text-white'
+                      }`}
+                    >
+                      {user?.isMutedByMe ? 'Unmute' : 'Mute'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRelationAction('restrict', 'isRestrictedByMe')}
+                      className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold transition cursor-pointer ${
+                        user?.isRestrictedByMe
+                          ? 'border-orange-500/50 bg-orange-500/20 text-orange-300'
+                          : 'border-white/15 bg-white/[0.04] text-[#CBD5E1] hover:text-white'
+                      }`}
+                    >
+                      {user?.isRestrictedByMe ? 'Unrestrict' : 'Restrict'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRelationAction('block', 'isBlockedByMe')}
+                      className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold transition cursor-pointer ${
+                        user?.isBlockedByMe
+                          ? 'border-rose-500/50 bg-rose-500/20 text-rose-300'
+                          : 'border-white/15 bg-white/[0.04] text-rose-300/80 hover:text-rose-200'
+                      }`}
+                    >
+                      {user?.isBlockedByMe ? 'Unblock' : 'Block'}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -621,6 +742,53 @@ export default function ProfilePage() {
         {qrOpen && <MyQR user={user || loggedInUser} onClose={() => setQrOpen(false)} />}
         {qrScannerOpen && <ScanQR onClose={() => setQrScannerOpen(false)} />}
       </React.Suspense>
+
+      {subModalOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+          onClick={() => setSubModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl border border-white/15 bg-[#070B14] p-6 text-white space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-[#F4D49A]">👑 Creator Subscriptions — {displayName}</h3>
+              <button type="button" onClick={() => setSubModalOpen(false)} className="text-xs text-white/60 hover:text-white">Close</button>
+            </div>
+            {activeSub && (
+              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3 flex items-center justify-between text-xs">
+                <span className="text-emerald-300 font-bold">Active Patron Member</span>
+                <button type="button" onClick={handleCancelSub} className="text-rose-300 hover:underline font-semibold">Cancel</button>
+              </div>
+            )}
+            {creatorTiers.length === 0 ? (
+              <p className="text-xs text-[#CBD5E1]/60 py-4 text-center">This creator has not configured membership tiers yet.</p>
+            ) : (
+              <div className="space-y-2.5">
+                {creatorTiers.map((t) => (
+                  <div key={t._id} className="rounded-2xl border border-white/10 bg-[#04070D] p-3.5 flex items-center justify-between gap-3">
+                    <div>
+                      <div className="text-sm font-bold text-white">{t.name}</div>
+                      {Array.isArray(t.perks) && t.perks.length > 0 && (
+                        <div className="text-[11px] text-[#CBD5E1]/70 mt-0.5">{t.perks.join(' • ')}</div>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={Boolean(activeSub)}
+                      onClick={() => handleSubscribeTier(t._id)}
+                      className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F59E0B] text-black text-xs font-black disabled:opacity-40"
+                    >
+                      {t.priceCoins} Coins/mo
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

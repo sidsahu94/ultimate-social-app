@@ -131,7 +131,7 @@ async function getSystemSummary(app) {
 
   let mediasoupMetrics = { enabled: false, workers: 0, activeRooms: 0, activeProducers: 0 };
   try {
-    const ms = require('./mediasoupService');
+    const ms = require('./mediasoup');
     if (ms && typeof ms.getStats === 'function') {
       mediasoupMetrics = ms.getStats();
     } else if (ms) {

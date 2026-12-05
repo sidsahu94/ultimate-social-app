@@ -92,6 +92,13 @@ router.post(
   authController.resetPassword
 );
 
+// TOTP Authenticator 2FA Challenge (during login)
+router.post(
+  '/2fa/totp/challenge',
+  otpLimiter,
+  authController.verifyTotpLogin
+);
+
 // ==========================================
 // PROTECTED ROUTES
 // ==========================================
@@ -109,5 +116,10 @@ router.post(
   protect,
   authController.logoutAll
 );
+
+// TOTP Authenticator 2FA Management
+router.post('/2fa/totp/setup', protect, authController.setupTotp);
+router.post('/2fa/totp/verify', protect, authController.verifyTotpSetup);
+router.post('/2fa/totp/disable', protect, authController.disableTotp);
 
 module.exports = router;

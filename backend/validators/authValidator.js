@@ -31,6 +31,14 @@ exports.registerSchema = z.object({
     referralCode: z
       .string()
       .optional(),
+
+    dateOfBirth: z
+      .string()
+      .optional(),
+
+    acceptTerms: z
+      .boolean()
+      .optional(),
   }),
 });
 
@@ -50,6 +58,14 @@ exports.loginSchema = z.object({
     password: z
       .string()
       .min(1, "Password required"),
+
+    totpCode: z
+      .string()
+      .optional(),
+
+    backupCode: z
+      .string()
+      .optional(),
   }),
 });
 
