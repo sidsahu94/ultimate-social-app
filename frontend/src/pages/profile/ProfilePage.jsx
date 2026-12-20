@@ -45,7 +45,7 @@ const SHOWCASE_PROFILE_POSTS = [
     isCarousel: true,
     likesCount: "2.4K",
     commentsCount: "198",
-    caption: "City lights, calm mind, and endless possibilities ✨ #Mumbai #Cityscape",
+    caption: "City lights, calm mind, and endless possibilities #Mumbai #Cityscape",
   },
   {
     _id: "showcase-prof-2",
@@ -53,7 +53,7 @@ const SHOWCASE_PROFILE_POSTS = [
     isCarousel: true,
     likesCount: "4.8K",
     commentsCount: "312",
-    caption: "Above the clouds, where silence speaks louder than words 🏔️",
+    caption: "Above the clouds, where silence speaks louder than words ",
   },
   {
     _id: "showcase-prof-3",
@@ -61,7 +61,7 @@ const SHOWCASE_PROFILE_POSTS = [
     isCarousel: false,
     likesCount: "3.1K",
     commentsCount: "245",
-    caption: "Golden hour serenity at the heritage temple 🏛️✨",
+    caption: "Golden hour serenity at the heritage temple ",
   },
   {
     _id: "showcase-prof-4",
@@ -69,7 +69,7 @@ const SHOWCASE_PROFILE_POSTS = [
     isCarousel: true,
     likesCount: "5.6K",
     commentsCount: "419",
-    caption: "Turquoise tides and salt in the air 🌊",
+    caption: "Turquoise tides and salt in the air ",
   },
   {
     _id: "showcase-prof-5",
@@ -77,7 +77,7 @@ const SHOWCASE_PROFILE_POSTS = [
     isCarousel: false,
     likesCount: "6.2K",
     commentsCount: "520",
-    caption: "Chasing horizons and timeless peaks 🌄",
+    caption: "Chasing horizons and timeless peaks ",
   },
   {
     _id: "showcase-prof-6",
@@ -85,7 +85,7 @@ const SHOWCASE_PROFILE_POSTS = [
     isCarousel: true,
     likesCount: "3.9K",
     commentsCount: "287",
-    caption: "Neon reflections and midnight architecture 🌃⚡",
+    caption: "Neon reflections and midnight architecture ",
   },
 ];
 
@@ -279,7 +279,7 @@ export default function ProfilePage() {
   const displayName = user?.name || (isMe ? loggedInUser?.name : "SocialVerse Creator");
   const displayUsername = user?.username || (isMe ? loggedInUser?.username : "creator");
   const bioHeadline = user?.headline || "Developer | Creator | Trader";
-  const bioText = user?.bio || "Building tech, trading & creative projects 🚀";
+  const bioText = user?.bio || "Building tech, trading & creative projects ";
   const locationText = user?.location || "Mumbai, India";
   const websiteUrl = user?.website || "";
 
@@ -300,7 +300,7 @@ export default function ProfilePage() {
       {/* =====================================================================
           TOP NAVIGATION BAR (Mobile Screen 4)
           ===================================================================== */}
-      <div className="sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-[#070B14]/85 backdrop-blur-xl border-b border-white/10 md:hidden">
+      <div className="sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-[#070B14]/85 border-b border-white/10 md:hidden">
         <button
           type="button"
           onClick={() => navigate(-1)}
@@ -311,7 +311,7 @@ export default function ProfilePage() {
 
         <div className="flex items-center gap-1.5 font-display font-bold text-base text-white">
           <span>@{displayUsername}</span>
-          <IoCheckmarkCircle className="text-[#38BDF8] text-base shrink-0" />
+          <IoCheckmarkCircle className="text-[#3B82F6] text-base shrink-0" />
         </div>
 
         <button
@@ -327,7 +327,7 @@ export default function ProfilePage() {
         {/* =====================================================================
             PROFILE HEADER CARD (Screen 4 Layout)
             ===================================================================== */}
-        <div className="relative rounded-[28px] border border-[rgba(255,255,255,0.14)] bg-[#070B14]/90 backdrop-blur-2xl p-5 md:p-8 shadow-silverGlass overflow-hidden transition-all duration-300">
+        <div className="relative rounded-xl border border-[rgba(255,255,255,0.14)] bg-[#070B14]/90 p-5 md:p-8 overflow-hidden transition-all duration-300">
           {/* Subtle Ambient Radial Glow */}
           <div
             className="absolute -top-24 -right-24 w-80 h-80 rounded-full blur-[100px] pointer-events-none opacity-25"
@@ -344,23 +344,23 @@ export default function ProfilePage() {
               {user?.dailyNote?.text && (
                 <div 
                   onClick={(e) => { e.stopPropagation(); navigate('/chat'); }}
-                  className="absolute -top-7 left-1/2 -translate-x-1/2 z-30 max-w-[160px] bg-[#070B14]/95 border border-[#00F2FE]/40 text-xs text-white px-3 py-1 rounded-full shadow-[0_0_20px_rgba(0,242,254,0.3)] backdrop-blur-xl flex items-center gap-1.5 animate-bounce cursor-pointer hover:border-[#00F2FE]"
+                  className="absolute -top-7 left-1/2 -translate-x-1/2 z-30 max-w-[160px] bg-[#070B14]/95 border border-[#2563EB]/40 text-xs text-white px-3 py-1 rounded-full flex items-center gap-1.5 cursor-pointer hover:border-[#2563EB]"
                   title="View / Reply to 24h Thought"
                 >
-                  <span>{user.dailyNote.emoji || '💭'}</span>
+                  <span>{user.dailyNote.emoji || ''}</span>
                   <span className="truncate font-medium text-[11px]">{user.dailyNote.text}</span>
                 </div>
               )}
 
               {/* Animated iridescent spectrum ring matching Screen 4 */}
-              <div className="relative w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full p-[3px] shadow-[0_0_24px_rgba(255,107,138,0.35)] transition-transform duration-500 group-hover:scale-105 overflow-hidden">
+              <div className="relative w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full p-[3px] transition-transform duration-500 group- overflow-hidden">
                 <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ repeat: Infinity, duration: 16, ease: 'linear' }}
                   className="absolute -inset-1 rounded-full"
                   style={{
                     background:
-                      "conic-gradient(from 0deg, #FF6B8A 0deg, #9B6DFF 72deg, #00F2FE 144deg, #10B981 216deg, #F59E0B 288deg, #FF6B8A 360deg)",
+                      "#B8914B",
                   }}
                 />
                 <div className="relative w-full h-full rounded-full bg-[#070B14] p-[2.5px] overflow-hidden z-10">
@@ -383,7 +383,7 @@ export default function ProfilePage() {
                   <h1 className="text-2xl md:text-3xl font-black font-display text-white">
                     {displayName}
                   </h1>
-                  <IoCheckmarkCircle className="text-[#38BDF8] text-xl shrink-0" />
+                  <IoCheckmarkCircle className="text-[#3B82F6] text-xl shrink-0" />
                 </div>
                 <div className="text-sm font-mono text-[#CBD5E1]/60">@{displayUsername}</div>
               </div>
@@ -391,7 +391,7 @@ export default function ProfilePage() {
               {/* Mobile Name Display */}
               <div className="md:hidden flex items-center justify-center gap-1.5 mb-3">
                 <h1 className="text-xl font-bold font-display text-white">{displayName}</h1>
-                <IoCheckmarkCircle className="text-[#38BDF8] text-base shrink-0" />
+                <IoCheckmarkCircle className="text-[#3B82F6] text-base shrink-0" />
               </div>
 
               {/* STATS ROW (Matching Screen 4: 248 Posts | 12.6K Followers | 842 Following) */}
@@ -433,17 +433,17 @@ export default function ProfilePage() {
                 <div className="font-semibold text-white">{bioHeadline}</div>
                 <div>{bioText}</div>
                 <div className="flex items-center justify-center md:justify-start gap-1 text-[#CBD5E1]/80 text-[11px] md:text-xs">
-                  <IoLocationOutline className="text-[#00F2FE]" />
+                  <IoLocationOutline className="text-[#2563EB]" />
                   <span>{locationText}</span>
                 </div>
                 {websiteUrl && (
                   <div className="flex items-center justify-center md:justify-start gap-1 text-[11px] md:text-xs pt-0.5">
-                    <IoLinkOutline className="text-[#38BDF8]" />
+                    <IoLinkOutline className="text-[#3B82F6]" />
                     <a
                       href={websiteUrl.startsWith("http") ? websiteUrl : `https://${websiteUrl}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[#38BDF8] hover:underline font-medium truncate max-w-[240px]"
+                      className="text-[#3B82F6] hover:underline font-medium truncate max-w-[240px]"
                     >
                       {websiteUrl.replace(/^https?:\/\//, "")}
                     </a>
@@ -478,7 +478,7 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     onClick={() => setEditOpen(true)}
-                    className="flex-1 py-2.5 px-4 rounded-xl font-bold text-xs md:text-sm text-white border border-white/20 bg-white/[0.06] hover:bg-white/[0.12] transition-all shadow-sm active:scale-95 cursor-pointer backdrop-blur-md"
+                    className="flex-1 py-2.5 px-4 rounded-xl font-bold text-xs md:text-sm text-white border border-white/20 bg-white/[0.06] hover:bg-white/[0.12] transition-all shadow-sm active:scale-95 cursor-pointer"
                     style={{
                       borderColor: currentTheme.border || "rgba(255,255,255,0.2)",
                     }}
@@ -517,7 +517,7 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     onClick={() => setQrScannerOpen(true)}
-                    className="px-3 py-2 rounded-xl border border-white/15 bg-white/[0.04] text-[11px] font-bold text-white/90 hover:text-[#00F2FE] hover:bg-white/[0.08] transition-all cursor-pointer"
+                    className="px-3 py-2 rounded-xl border border-white/15 bg-white/[0.04] text-[11px] font-bold text-white/90 hover:text-[#2563EB] hover:bg-white/[0.08] transition-all cursor-pointer"
                   >
                     Scan QR
                   </button>
@@ -530,7 +530,7 @@ export default function ProfilePage() {
                       onClick={openSubscriptionsModal}
                       className="px-2.5 py-2 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/15 text-[#F4D49A] text-[11px] font-bold hover:bg-[#D4AF37]/25 transition cursor-pointer"
                     >
-                      👑 Subscribe
+                      Subscribe
                     </button>
                     <button
                       type="button"
@@ -541,7 +541,7 @@ export default function ProfilePage() {
                           : 'border-white/15 bg-white/[0.04] text-[#CBD5E1] hover:text-white'
                       }`}
                     >
-                      {user?.isFavoriteByMe ? '★ Favorited' : '☆ Favorite'}
+                      {user?.isFavoriteByMe ? '★ Favorited' : 'Favorite'}
                     </button>
                     <button
                       type="button"
@@ -570,8 +570,8 @@ export default function ProfilePage() {
                       onClick={() => handleRelationAction('block', 'isBlockedByMe')}
                       className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold transition cursor-pointer ${
                         user?.isBlockedByMe
-                          ? 'border-rose-500/50 bg-rose-500/20 text-rose-300'
-                          : 'border-white/15 bg-white/[0.04] text-rose-300/80 hover:text-rose-200'
+                          ? 'border-rose-500/50 bg-rose-500/20 text-[#B91C1C]'
+                          : 'border-white/15 bg-white/[0.04] text-[#B91C1C]/80 hover:text-rose-200'
                       }`}
                     >
                       {user?.isBlockedByMe ? 'Unblock' : 'Block'}
@@ -630,7 +630,7 @@ export default function ProfilePage() {
             ===================================================================== */}
         <div className="mt-4">
           {isPrivateError ? (
-            <div className="flex flex-col items-center justify-center py-20 border border-white/10 rounded-[24px] bg-[#070B14]/70 backdrop-blur-md">
+            <div className="flex flex-col items-center justify-center py-20 border border-white/10 rounded-xl bg-[#070B14]/70">
               <IoLockClosed className="text-4xl text-[#CBD5E1]/60 mb-3" />
               <p className="text-lg font-bold font-display text-white">This Account Is Private</p>
               <p className="text-xs text-[#CBD5E1]/60 mt-1">Follow this user to view posts.</p>
@@ -657,7 +657,7 @@ export default function ProfilePage() {
                       <img
                         src={getImageUrl(img, "feed")}
                         alt="Profile post"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-cover transition-transform duration-500 group-"
                         loading="lazy"
                         onError={(e) => {
                           e.currentTarget.onerror = null;
@@ -665,8 +665,8 @@ export default function ProfilePage() {
                         }}
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-[#0B1528] via-[#04070D] to-[#122238] p-3 flex flex-col items-center justify-center border border-white/5">
-                        <span className="text-xl mb-1">✨</span>
+                      <div className="w-full h-full bg-[#2563EB] p-3 flex flex-col items-center justify-center border border-white/5">
+                        <span className="text-xl mb-1"></span>
                         <p className="text-white text-xs font-medium line-clamp-3 text-center">
                           {post.content || "SocialVerse Thought"}
                         </p>
@@ -675,17 +675,17 @@ export default function ProfilePage() {
 
                     {/* Stacked Carousel Icon (Top Right, matching Screen 4) */}
                     {isCarousel && (
-                      <div className="absolute top-2 right-2 p-1 rounded-md bg-black/60 backdrop-blur-md text-white/90 shadow-md">
+                      <div className="absolute top-2 right-2 p-1 rounded-md bg-black/60 text-white/90 shadow-md">
                         <IoCopyOutline size={13} />
                       </div>
                     )}
 
                     {/* Hover Reaction Overlay */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-4 text-white text-xs sm:text-sm font-bold">
-                      <span className="flex items-center gap-1 text-[#FF6B8A] drop-shadow">
+                      <span className="flex items-center gap-1 text-[#B8914B]">
                         <FaHeart size={12} /> {post.likesCount || post.likes?.length || 0}
                       </span>
-                      <span className="flex items-center gap-1 text-[#00F2FE] drop-shadow">
+                      <span className="flex items-center gap-1 text-[#2563EB]">
                         <FaComment size={12} /> {post.commentsCount || post.comments?.length || 0}
                       </span>
                     </div>
@@ -698,7 +698,7 @@ export default function ProfilePage() {
           {hasMorePosts && !postsLoading && <div ref={loaderRef} className="h-10" />}
           {postsLoading && (
             <div className="text-center pt-6">
-              <div className="w-7 h-7 border-2 border-[#00F2FE] border-t-transparent rounded-full animate-spin mx-auto" />
+              <div className="w-7 h-7 border-2 border-[#2563EB] border-t-transparent rounded-full animate-spin mx-auto" />
             </div>
           )}
         </div>
@@ -745,21 +745,21 @@ export default function ProfilePage() {
 
       {subModalOpen && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4"
           onClick={() => setSubModalOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl border border-white/15 bg-[#070B14] p-6 text-white space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-xl border border-white/15 bg-[#070B14] p-6 text-white space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#F4D49A]">👑 Creator Subscriptions — {displayName}</h3>
+              <h3 className="text-base font-bold text-[#F4D49A]">Creator Subscriptions - {displayName}</h3>
               <button type="button" onClick={() => setSubModalOpen(false)} className="text-xs text-white/60 hover:text-white">Close</button>
             </div>
             {activeSub && (
               <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3 flex items-center justify-between text-xs">
-                <span className="text-emerald-300 font-bold">Active Patron Member</span>
-                <button type="button" onClick={handleCancelSub} className="text-rose-300 hover:underline font-semibold">Cancel</button>
+                <span className="text-[#15803D] font-bold">Active Patron Member</span>
+                <button type="button" onClick={handleCancelSub} className="text-[#B91C1C] hover:underline font-semibold">Cancel</button>
               </div>
             )}
             {creatorTiers.length === 0 ? (
@@ -778,7 +778,7 @@ export default function ProfilePage() {
                       type="button"
                       disabled={Boolean(activeSub)}
                       onClick={() => handleSubscribeTier(t._id)}
-                      className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F59E0B] text-black text-xs font-black disabled:opacity-40"
+                      className="px-3.5 py-2 rounded-xl bg-[#2563EB] text-[#F8FAFC] text-xs font-black disabled:opacity-40"
                     >
                       {t.priceCoins} Coins/mo
                     </button>

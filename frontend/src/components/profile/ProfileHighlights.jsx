@@ -14,21 +14,21 @@ const INITIAL_HIGHLIGHTS = [
     title: 'Travel',
     type: 'image',
     img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400&auto=format&fit=crop&q=80',
-    ring: 'from-[#FF6B8A] via-[#9B6DFF] to-[#00F2FE]',
+    ring: 'from-[#B8914B] via-[#2563EB] to-[#2563EB]',
     stories: [
       {
         url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1080&auto=format&fit=crop&q=80',
-        caption: '🏔️ Sunrise over the Swiss Alps • Serenity & Perspective',
+        caption: 'Sunrise over the Swiss Alps • Serenity & Perspective',
         timestamp: '1d ago',
       },
       {
         url: 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=1080&auto=format&fit=crop&q=80',
-        caption: '🗼 Tokyo Nights • Cyberpunk Neon Reflections & Shibuya Matrix',
+        caption: ' Tokyo Nights • Cyberpunk Neon Reflections & Shibuya Matrix',
         timestamp: '3d ago',
       },
       {
         url: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=1080&auto=format&fit=crop&q=80',
-        caption: '🌊 Santorini Blue Hour • Architectural harmony on the caldera',
+        caption: 'Santorini Blue Hour • Architectural harmony on the caldera',
         timestamp: '1w ago',
       },
     ],
@@ -37,18 +37,18 @@ const INITIAL_HIGHLIGHTS = [
     id: 'coding',
     title: 'Coding',
     type: 'icon',
-    icon: <FaCode className="text-[#00F2FE] text-lg" />,
+    icon: <FaCode className="text-[#2563EB] text-lg" />,
     img: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400&auto=format&fit=crop&q=80',
-    ring: 'from-[#00F2FE] via-[#1D4ED8] to-[#10B981]',
+    ring: 'from-[#2563EB] via-[#1D4ED8] to-[#10B981]',
     stories: [
       {
         url: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1080&auto=format&fit=crop&q=80',
-        caption: '⚡ Architecting SocialVerse ∞ Core Neural Enclave & 256-bit biometrics',
+        caption: 'Architecting SocialVerse ∞ Core Neural Enclave & 256-bit biometrics',
         timestamp: '2d ago',
       },
       {
         url: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1080&auto=format&fit=crop&q=80',
-        caption: '🛡️ Zero-latency WebRTC media routing with Mediasoup clusters',
+        caption: 'Zero-latency WebRTC media routing with Mediasoup clusters',
         timestamp: '5d ago',
       },
     ],
@@ -63,12 +63,12 @@ const INITIAL_HIGHLIGHTS = [
     stories: [
       {
         url: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1080&auto=format&fit=crop&q=80',
-        caption: '📈 Multi-monitor trading battle station • Algorithmic liquidity capture',
+        caption: 'Multi-monitor trading battle station • Algorithmic liquidity capture',
         timestamp: '4d ago',
       },
       {
         url: 'https://images.unsplash.com/photo-1642543492481-44e81e3914a7?w=1080&auto=format&fit=crop&q=80',
-        caption: '💎 Bitcoin break-out structural confirmation • Bullish impulse',
+        caption: 'Bitcoin break-out structural confirmation • Bullish impulse',
         timestamp: '6d ago',
       },
     ],
@@ -77,18 +77,18 @@ const INITIAL_HIGHLIGHTS = [
     id: 'life',
     title: 'Life',
     type: 'icon',
-    icon: <FaCamera className="text-[#FF6B8A] text-lg" />,
+    icon: <FaCamera className="text-[#B8914B] text-lg" />,
     img: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&auto=format&fit=crop&q=80',
-    ring: 'from-[#FF6B8A] via-[#EC4899] to-[#8B5CF6]',
+    ring: 'from-[#B8914B] via-[#B8914B] to-[#2563EB]',
     stories: [
       {
         url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=1080&auto=format&fit=crop&q=80',
-        caption: '☕ Specialty espresso & deep morning flow state before market open',
+        caption: ' Specialty espresso & deep morning flow state before market open',
         timestamp: '3d ago',
       },
       {
         url: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1080&auto=format&fit=crop&q=80',
-        caption: '🏋️ High performance training • Discipline drives creative output',
+        caption: ' High performance training • Discipline drives creative output',
         timestamp: '1w ago',
       },
     ],
@@ -103,7 +103,7 @@ const INITIAL_HIGHLIGHTS = [
     stories: [
       {
         url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1080&auto=format&fit=crop&q=80',
-        caption: '🌅 Sunset thoughts on building timeless luxury software • Beyond Social',
+        caption: 'Sunset thoughts on building timeless luxury software • Beyond Social',
         timestamp: '2w ago',
       },
     ],
@@ -137,7 +137,7 @@ export default function ProfileHighlights({ isMe, user }) {
           title,
           type: 'image',
           img: slides[0]?.url || '',
-          ring: 'from-[#00F2FE] via-[#10B981] to-[#D4AF37]',
+          ring: 'from-[#2563EB] via-[#10B981] to-[#D4AF37]',
           stories: slides,
         }));
         setHighlights([...liveHighlights, ...INITIAL_HIGHLIGHTS]);
@@ -163,8 +163,8 @@ export default function ProfileHighlights({ isMe, user }) {
             onClick={() => setShowCreateModal(true)}
             className="flex flex-col items-center gap-1.5 shrink-0 group cursor-pointer focus:outline-none"
           >
-            <div className="w-16 h-16 rounded-full border-2 border-dashed border-white/25 flex items-center justify-center bg-white/[0.04] backdrop-blur-md group-hover:border-white/50 group-hover:bg-white/[0.08] transition-all duration-300 shadow-md">
-              <FaPlus className="text-white/70 group-hover:text-white group-hover:scale-110 transition-transform text-sm" />
+            <div className="w-16 h-16 rounded-full border-2 border-dashed border-white/25 flex items-center justify-center bg-white/[0.04] group-hover:border-white/50 group-hover:bg-white/[0.08] transition-all duration-300 shadow-md">
+              <FaPlus className="text-white/70 group-hover:text-white group- transition-transform text-sm" />
             </div>
             <span className="text-[11px] font-medium text-[#CBD5E1]/70 group-hover:text-white transition-colors">
               New
@@ -180,14 +180,14 @@ export default function ProfileHighlights({ isMe, user }) {
           >
             {/* Outer Spectrum Ring */}
             <div
-              className={`w-16 h-16 rounded-full p-[2.5px] bg-gradient-to-tr ${h.ring} shadow-md group-hover:scale-105 active:scale-95 transition-transform duration-300`}
+              className={`w-16 h-16 rounded-full p-[2.5px] bg-gradient-to-tr ${h.ring} shadow-md group- active:scale-95 transition-transform duration-300`}
             >
               <div className="w-full h-full rounded-full bg-[#070B14] p-[2px] flex items-center justify-center overflow-hidden">
                 {h.type === 'image' || h.img ? (
                   <img
                     src={h.img}
                     alt={h.title}
-                    className="w-full h-full rounded-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    className="w-full h-full rounded-full object-cover group- transition-transform duration-500"
                   />
                 ) : (
                   <div className="w-full h-full rounded-full bg-[#0D1525] flex items-center justify-center group-hover:bg-[#131E35] transition-colors">

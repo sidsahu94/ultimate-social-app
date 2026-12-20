@@ -2,63 +2,40 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ==========================================================================
-   AETHERIA IMPERIAL NOIR DESIGN SYSTEM
-   Bespoke Fusion of Three Elite Aesthetics:
-   1. QUIET ROYAL BLACK (Anti-fatigue velvet obsidian void, zero glare: #04070D)
-   2. HIGH-CONTRAST ELECTRIC OCEAN / DEEP NAVY (Bioluminescent Cyan #00F2FE,
-      Electric Ocean Blue #38BDF8, Royal Cobalt #1D4ED8, Trench Navy #070F1E)
-   3. MODERN DARK EMERALD & GOLD (Imperial Jade #052E24, Vivid Emerald #10B981,
-      Royal Liquid Gold #D4AF37, Champagne Gold #F4D49A)
-   Hyper-contrast · Regal · Cinematic · Ultra-Fluid · Specular Glass
-   ========================================================================== */
-
 :root {
-  /* 1. Quiet Royal Black & Abyssal Navy */
-  --bg-primary: #04070D;
-  --bg-secondary: #070B14;
-  --bg-surface: #0A111E;
-  --bg-elevated: #0F1A2C;
+  --bg-primary: #0B0D11;
+  --bg-secondary: #0F1218;
+  --bg-surface: #12151C;
+  --bg-elevated: #181C26;
 
-  /* 2. High-Contrast Electric Ocean */
-  --color-electric-cyan: #00F2FE;
-  --color-ocean-blue: #38BDF8;
-  --color-cobalt-royal: #1D4ED8;
-  --color-navy-abyss: #070F1E;
+  --text-primary: #ECEDF0;
+  --text-secondary: #A1A7B3;
+  --text-muted: #8B92A3;
+  --text-gold: #B8914B;
+  --text-accent: #2563EB;
 
-  /* 3. Modern Dark Emerald & Royal Gold */
-  --color-dark-emerald: #052E24;
-  --color-emerald-jade: #064E3B;
-  --color-vivid-emerald: #10B981;
-  --color-royal-gold: #D4AF37;
-  --color-liquid-gold: #F59E0B;
-  --color-champagne-gold: #F4D49A;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
 
-  /* Compatibility & Semantic Aliases */
-  --color-cherry-noir: #04070D;
-  --color-sapphire-elite: #1D4ED8;
-  --color-ocean-mist: #00F2FE;
-  --color-dark-red: #052E24;
-  --color-rose-gold: #D4AF37;
-  --color-sand-beige: #F4D49A;
-  --color-deep-teal: #052E24;
+  --radius-card: 12px;
+  --radius-button: 8px;
 
-  /* Text & Specular Contours */
-  --text-primary: #F8FAFC;
-  --text-secondary: #CBD5E1;
-  --text-muted: #94A3B8;
-  --text-gold: #F4D49A;
-  --text-cyan: #00F2FE;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --transition-ui: 180ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
 
-  --border-subtle: rgba(0, 242, 254, 0.16);
-  --border-specular: rgba(212, 175, 55, 0.22);
+html.light {
+  --bg-primary: #F3F2EE;
+  --bg-secondary: #EAE8E1;
+  --bg-surface: #E4E2DA;
+  --bg-elevated: #DDDAD0;
 
-  --radius-card: 24px;
-  --radius-button: 14px;
+  --text-primary: #14171F;
+  --text-secondary: #434856;
+  --text-muted: #6B707D;
 
-  --shadow-card: 0 16px 48px rgba(0, 0, 0, 0.65);
-  --shadow-glow: 0 0 30px rgba(0, 242, 254, 0.35);
-  --transition-ui: 240ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  --border-subtle: rgba(20, 23, 31, 0.1);
+  --border-strong: rgba(20, 23, 31, 0.18);
 }
 
 @layer base {
@@ -70,19 +47,13 @@
     width: 100%;
     height: 100%;
     overflow: hidden !important;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     color: var(--text-primary);
-    background-color: #04070D;
-    background-image:
-      radial-gradient(circle at 12% 15%, rgba(0, 242, 254, 0.09) 0%, transparent 40%),
-      radial-gradient(circle at 88% 20%, rgba(16, 185, 129, 0.08) 0%, transparent 45%),
-      radial-gradient(circle at 45% 85%, rgba(29, 78, 216, 0.10) 0%, transparent 50%),
-      radial-gradient(circle at 80% 90%, rgba(212, 175, 55, 0.07) 0%, transparent 45%);
+    background-color: var(--bg-primary);
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
 
-  /* Safe area helpers for iOS notch and home indicator */
   .pb-safe {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }
@@ -93,18 +64,9 @@
     margin-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
 
-  body {
-    color: #F8FAFC;
-    background-color: #04070D;
-  }
-
   h1, h2, h3, .font-heading {
-    font-family: 'Sora', sans-serif;
-    letter-spacing: -0.025em;
-  }
-
-  .font-editorial {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Sora', 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: -0.02em;
   }
 
   .app-layout-frame {
@@ -112,7 +74,7 @@
     height: 100%;
     overflow: hidden;
     position: relative;
-    background-color: #04070D;
+    background-color: var(--bg-primary);
   }
 
   .scroll-workspace-canvas {
@@ -126,190 +88,134 @@
   }
 
   .scroll-workspace-canvas::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, rgba(0, 242, 254, 0.55) 0%, rgba(16, 185, 129, 0.5) 50%, rgba(212, 175, 55, 0.55) 100%);
-    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
   }
 
   .scroll-workspace-canvas::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(180deg, rgba(0, 242, 254, 0.8) 0%, rgba(16, 185, 129, 0.75) 50%, rgba(212, 175, 55, 0.8) 100%);
+    background: rgba(255, 255, 255, 0.28);
   }
 }
 
-/* Specular Oceanic Obsidian Glass Panels */
 .silver-glass,
 .glass-panel {
-  background: rgba(10, 17, 30, 0.84);
-  border: 1px solid rgba(0, 242, 254, 0.16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .silver-border {
-  border: 1px solid rgba(0, 242, 254, 0.16);
+  border: 1px solid var(--border-subtle);
 }
 
 .silver-border-glow:hover {
-  border-color: rgba(0, 242, 254, 0.4);
-  box-shadow: 0 0 20px rgba(0, 242, 254, 0.25), 0 0 35px rgba(212, 175, 55, 0.15);
+  border-color: var(--border-strong);
 }
 
 .glass-dropdown {
-  background: #0A111E;
-  border: 1px solid rgba(0, 242, 254, 0.18);
-  border-radius: 18px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
 }
 
-/* Interactive Card */
 .interactive-card {
-  background-color: #0A111E;
-  border: 1px solid rgba(0, 242, 254, 0.15);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
-  transition:
-    transform var(--transition-ui),
-    border-color var(--transition-ui),
-    box-shadow var(--transition-ui);
+  transition: border-color var(--transition-ui), background-color var(--transition-ui);
 }
 
-@media (hover: hover) {
-  .interactive-card:hover {
-    transform: translateY(-3px);
-    border-color: rgba(0, 242, 254, 0.38);
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7), 0 0 25px rgba(0, 242, 254, 0.22);
-  }
+.interactive-card:hover {
+  border-color: var(--border-strong);
 }
 
 @layer components {
-  /* Standardized Cards */
   .card {
-    @apply rounded-[24px] transition-all duration-200 border;
+    @apply rounded-xl transition-colors duration-150 border;
     background-color: var(--bg-surface);
     border-color: var(--border-subtle);
-    box-shadow: var(--shadow-card);
   }
 
-  /* Primary High-Contrast Electric Ocean Button */
   .btn-primary {
-    @apply inline-flex items-center justify-center font-bold px-5 py-2.5 rounded-[14px] text-white shadow-sm active:scale-95 transition-all duration-200 cursor-pointer;
-    background: linear-gradient(135deg, #00F2FE 0%, #1D4ED8 100%);
-    box-shadow: 0 0 22px rgba(0, 242, 254, 0.45);
+    @apply inline-flex items-center justify-center font-semibold px-4 py-2 rounded-lg text-[#F8FAFC] transition-colors duration-150 cursor-pointer;
+    background-color: #2563EB;
   }
   .btn-primary:hover {
-    background: linear-gradient(135deg, #38BDF8 0%, #2563EB 100%);
-    box-shadow: 0 0 30px rgba(0, 242, 254, 0.6);
+    background-color: #1D4ED8;
   }
 
-  /* Imperial Liquid Gold Button */
   .btn-rosegold,
   .btn-gold {
-    @apply inline-flex items-center justify-center font-bold px-4 py-2 rounded-[14px] text-[#04070D] active:scale-95 transition-all duration-200 cursor-pointer;
-    background: linear-gradient(135deg, #FEF3C7 0%, #F59E0B 50%, #D4AF37 100%);
-    box-shadow: 0 0 22px rgba(212, 175, 55, 0.45);
+    @apply inline-flex items-center justify-center font-semibold px-4 py-2 rounded-lg text-[#0B0D11] transition-colors duration-150 cursor-pointer;
+    background-color: #C29B61;
   }
   .btn-rosegold:hover,
   .btn-gold:hover {
-    box-shadow: 0 0 32px rgba(212, 175, 55, 0.65);
-    background: linear-gradient(135deg, #FFFFFF 0%, #FBBF24 50%, #D4AF37 100%);
+    background-color: #B0884E;
   }
 
-  /* Modern Dark Emerald Button */
   .btn-emerald {
-    @apply inline-flex items-center justify-center font-bold px-4 py-2 rounded-[14px] text-white active:scale-95 transition-all duration-200 cursor-pointer;
-    background: linear-gradient(135deg, #052E24 0%, #064E3B 50%, #10B981 100%);
-    box-shadow: 0 0 22px rgba(16, 185, 129, 0.45);
+    @apply inline-flex items-center justify-center font-semibold px-4 py-2 rounded-lg text-[#F8FAFC] transition-colors duration-150 cursor-pointer;
+    background-color: #15803D;
   }
   .btn-emerald:hover {
-    box-shadow: 0 0 30px rgba(16, 185, 129, 0.65);
+    background-color: #166534;
   }
 
-  /* Secondary Button */
   .btn-secondary {
-    @apply inline-flex items-center justify-center font-semibold px-4 py-2.5 rounded-[14px] transition-all duration-200 border;
+    @apply inline-flex items-center justify-center font-medium px-4 py-2 rounded-lg transition-colors duration-150 border;
     background-color: var(--bg-elevated);
     border-color: var(--border-subtle);
     color: var(--text-primary);
   }
   .btn-secondary:hover {
-    border-color: rgba(0, 242, 254, 0.4);
-    color: #00F2FE;
-    box-shadow: 0 0 16px rgba(0, 242, 254, 0.2);
+    border-color: var(--border-strong);
   }
 
   .btn-error {
-    @apply inline-flex items-center justify-center font-bold px-5 py-2.5 rounded-[14px] bg-[#991B1B] text-white shadow-sm hover:bg-[#DC2626] active:scale-95 transition-all duration-200 cursor-pointer;
-    box-shadow: 0 0 20px rgba(220, 38, 38, 0.45);
+    @apply inline-flex items-center justify-center font-semibold px-4 py-2 rounded-lg bg-[#991B1B] text-[#F8FAFC] hover:bg-[#B91C1C] transition-colors duration-150 cursor-pointer;
   }
 
-  /* Master Quad-Spectrum Story Ring: Cyan -> Cobalt -> Emerald -> Gold */
   .story-ring {
-    @apply rounded-full p-[2.5px];
-    background: linear-gradient(135deg, #00F2FE 0%, #1D4ED8 30%, #10B981 65%, #D4AF37 100%);
-    box-shadow: 0 0 18px rgba(0, 242, 254, 0.4);
+    @apply rounded-full p-[2px];
+    border: 2px solid #B8914B;
   }
 
   .story-ring-viewed {
-    @apply rounded-full p-[2.5px];
-    background: rgba(0, 242, 254, 0.2);
+    @apply rounded-full p-[2px];
+    border: 2px solid rgba(255, 255, 255, 0.16);
   }
 
-  /* Text Shimmer Accents */
   .gradient-text-aetheria,
   .gradient-text-socialverse,
   .gradient-text-socialo,
   .gradient-text-masterpiece,
-  .gradient-text-aurora {
-    background: linear-gradient(135deg, #00F2FE 0%, #38BDF8 30%, #34D399 65%, #F4D49A 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
+  .gradient-text-aurora,
   .gradient-text-gold,
-  .gradient-text-rosegold {
-    background: linear-gradient(135deg, #FEF3C7 0%, #F59E0B 50%, #D4AF37 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .gradient-text-ocean {
-    background: linear-gradient(135deg, #00F2FE 0%, #38BDF8 60%, #1D4ED8 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .gradient-text-emerald {
-    background: linear-gradient(135deg, #A7F3D0 0%, #10B981 60%, #052E24 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
+  .gradient-text-rosegold,
+  .gradient-text-ocean,
+  .gradient-text-emerald,
   .gradient-text-sand {
-    background: linear-gradient(135deg, #F8FAFC 0%, #CBD5E1 50%, #F4D49A 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--text-primary);
   }
 
   @keyframes flyUp {
     0% {
-      transform: translateY(0) scale(0.6);
+      transform: translateY(0) scale(0.85);
       opacity: 0;
     }
     20% {
       opacity: 1;
-      transform: translateY(-20px) scale(1.2);
-    }
-    80% {
-      opacity: 1;
+      transform: translateY(-16px) scale(1);
     }
     100% {
-      transform: translateY(-160px) scale(1);
+      transform: translateY(-140px) scale(0.95);
       opacity: 0;
     }
   }
 
   .animate-fly-up {
-    animation: flyUp 1.4s ease-out forwards;
+    animation: flyUp 1.2s ease-out forwards;
   }
 
   @keyframes shimmer {
@@ -320,7 +226,7 @@
 
   @keyframes music-bar {
     0%, 100% {
-      height: 20%;
+      height: 25%;
     }
     50% {
       height: 100%;
@@ -333,6 +239,9 @@
 }
 
 @layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
@@ -342,7 +251,6 @@
   }
 }
 
-/* Accessibility: Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

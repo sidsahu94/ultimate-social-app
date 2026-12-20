@@ -45,9 +45,9 @@ export default function NewChatModal({ isOpen, onClose, onUserSelect }) {
   return (
     <div
       onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
     >
-      <motion.div initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-md rounded-[28px] border border-[rgba(226,232,240,0.16)] bg-[#070B14] p-6 shadow-2xl text-[#F8FAFC]">
+      <motion.div initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-md rounded-xl border border-[rgba(226,232,240,0.16)] bg-[#070B14] p-6 text-[#F8FAFC]">
         <div className="mb-4 flex items-center justify-between border-b border-[rgba(226,232,240,0.1)] pb-3">
           <h2 className="text-xl font-black text-[#F8FAFC]">New Message</h2>
           <button onClick={onClose} className="rounded-full p-2 text-[#CBD5E1]/60 hover:text-white hover:bg-white/[0.08] transition-colors">
@@ -62,7 +62,7 @@ export default function NewChatModal({ isOpen, onClose, onUserSelect }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search people..."
             autoFocus
-            className="w-full rounded-2xl border border-[rgba(226,232,240,0.14)] bg-[#04070D] px-4 py-3 pl-10 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#00F2FE] transition-all"
+            className="w-full rounded-2xl border border-[rgba(226,232,240,0.14)] bg-[#04070D] px-4 py-3 pl-10 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#2563EB] transition-all"
           />
         </div>
 

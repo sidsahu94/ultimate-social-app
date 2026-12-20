@@ -23,7 +23,7 @@ function FilePreviewItem({ file, onRemove }) {
       <button 
         type="button"
         onClick={onRemove}
-        className="absolute top-1 right-1 bg-[#052E24] text-white p-1 rounded-full shadow-md hover:scale-110 transition cursor-pointer"
+        className="absolute top-1 right-1 bg-[#052E24] text-white p-1 rounded-full shadow-md transition cursor-pointer"
       >
         <FaTimes size={8} />
       </button>
@@ -102,11 +102,11 @@ export default function EditPostModal({ isOpen, onClose, post, onUpdated }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xl p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
       <motion.div 
         initial={{ scale: 0.95, opacity: 0 }} 
         animate={{ scale: 1, opacity: 1 }} 
-        className="w-full max-w-lg p-6 relative rounded-3xl bg-[#070B14]/95 border border-white/15 shadow-2xl backdrop-blur-2xl"
+        className="w-full max-w-lg p-6 relative rounded-xl bg-[#070B14]/95 border border-white/15"
       >
         <div className="flex justify-between items-center mb-4 pb-3 border-b border-white/10">
             <h3 className="text-base font-bold text-[#F7F7FC]">Edit Broadcast</h3>
@@ -119,7 +119,7 @@ export default function EditPostModal({ isOpen, onClose, post, onUpdated }) {
         <textarea 
           value={content} 
           onChange={(e) => setContent(e.target.value)} 
-          className="w-full p-3.5 rounded-2xl bg-[#0A111E] border border-white/10 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#00F2FE]/50 h-32 resize-none mb-4 leading-relaxed transition"
+          className="w-full p-3.5 rounded-2xl bg-[#0A111E] border border-white/10 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#2563EB]/50 h-32 resize-none mb-4 leading-relaxed transition"
           placeholder="What's on your mind?"
         />
 
@@ -167,7 +167,7 @@ export default function EditPostModal({ isOpen, onClose, post, onUpdated }) {
         <div className="mb-6">
             <p className="text-[10px] font-bold text-[#A5A9BB] uppercase tracking-wider mb-2">Add Media</p>
             <div className="flex gap-2 overflow-x-auto">
-                <label className="w-20 h-20 flex-shrink-0 rounded-xl border-2 border-dashed border-white/20 flex flex-col items-center justify-center cursor-pointer hover:border-[#00F2FE]/50 transition text-[#A5A9BB] hover:text-[#00F2FE] bg-[#0A111E]">
+                <label className="w-20 h-20 flex-shrink-0 rounded-xl border-2 border-dashed border-white/20 flex flex-col items-center justify-center cursor-pointer hover:border-[#2563EB]/50 transition text-[#A5A9BB] hover:text-[#2563EB] bg-[#0A111E]">
                     <FaPlus size={14} />
                     <span className="text-[10px] font-bold mt-1">Add</span>
                     <input type="file" multiple accept="image/*,video/*" className="hidden" onChange={handleFileChange} />
@@ -190,7 +190,7 @@ export default function EditPostModal({ isOpen, onClose, post, onUpdated }) {
           <button 
             onClick={handleUpdate} 
             disabled={loading} 
-            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#1D4ED8] via-[#052E24] to-[#D4AF37] text-white text-xs font-bold shadow-md hover:opacity-95 transition disabled:opacity-50"
+            className="px-6 py-2.5 rounded-xl bg-[#2563EB] text-white text-xs font-bold shadow-md hover:opacity-95 transition disabled:opacity-50"
           >
             {loading ? 'Saving...' : 'Save Changes'}
           </button>

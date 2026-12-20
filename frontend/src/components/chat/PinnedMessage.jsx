@@ -19,7 +19,7 @@ export default function PinnedMessage({ messages = [], onUnpin }) {
   if (!latest) return null;
 
   return (
-    <div className="w-full border-b border-[rgba(226,232,240,0.1)] bg-[#070B14]/90 backdrop-blur-md shadow-sm">
+    <div className="w-full border-b border-[rgba(226,232,240,0.1)] bg-[#070B14]/90 shadow-sm">
       <button
         type="button"
         className="flex h-10 w-full items-center justify-between gap-3 px-3 text-left text-xs"
@@ -30,8 +30,8 @@ export default function PinnedMessage({ messages = [], onUnpin }) {
           <span>Pinned</span>
         </div>
 
-        <div className="min-w-0 flex-1 truncate border-l-2 border-[#D4AF37]/30 pl-2 font-medium text-[#F8FAFC]">
-          {latest.isEncrypted ? '🔒 Encrypted Pinned Message' : (latest.content || 'Media attachment')}
+        <div className="min-w-0 flex-1 truncate border-[#D4AF37]/30 pl-2 font-medium text-[#F8FAFC]">
+          {latest.isEncrypted ? 'Encrypted Pinned Message' : (latest.content || 'Media attachment')}
         </div>
 
         <FaChevronDown className={`text-[#CBD5E1]/60 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
@@ -52,7 +52,7 @@ export default function PinnedMessage({ messages = [], onUnpin }) {
                   className="flex items-center justify-between gap-3 border-b border-[rgba(226,232,240,0.06)] px-3 py-2 transition hover:bg-white/[0.04]"
                 >
                   <span className="min-w-0 flex-1 truncate text-xs text-[#F8FAFC]">
-                    {m.isEncrypted ? '🔒 Encrypted Pinned Message' : (m.content || 'Media')}
+                    {m.isEncrypted ? 'Encrypted Pinned Message' : (m.content || 'Media')}
                   </span>
                   {onUnpin && (
                     <button

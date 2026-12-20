@@ -54,7 +54,7 @@ export default function DraftsPage() {
             <FaStickyNote /> Working Studio
           </div>
           <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
-            Unpublished Drafts<span className="text-[#00F2FE]">.</span>
+            Unpublished Drafts<span className="text-[#2563EB]">.</span>
           </h1>
         </div>
       </div>
@@ -64,13 +64,13 @@ export default function DraftsPage() {
       ) : (
         <div className="space-y-4">
             {drafts.length === 0 && (
-                <div className="text-[#CBD5E1] text-center py-16 bg-[#070B14]/40 rounded-3xl border border-white/10 backdrop-blur-xl text-xs">
+                <div className="text-[#CBD5E1] text-center py-16 bg-[#070B14]/40 rounded-xl border border-white/10 text-xs">
                     No drafts saved in your queue.
                 </div>
             )}
             
             {drafts.map(draft => (
-                <div key={draft._id} className="p-5 flex justify-between items-start bg-[#070B14]/90 border border-white/10 rounded-3xl shadow-xl backdrop-blur-xl transition hover:border-white/20">
+                <div key={draft._id} className="p-5 flex justify-between items-start bg-[#070B14]/90 border border-white/10 rounded-xl transition hover:border-white/20">
                     <div className="flex-1 pr-4">
                         <p className="text-[#F7F7FC] font-medium text-sm whitespace-pre-wrap line-clamp-3 leading-relaxed">
                             {draft.content || "Untitled Draft"}
@@ -82,7 +82,7 @@ export default function DraftsPage() {
                     <div className="flex gap-2">
                         <button 
                             onClick={() => handlePublish(draft)} 
-                            className="p-2.5 bg-gradient-to-r from-[#1D4ED8] to-[#0F766E] rounded-2xl text-white shadow-md hover:opacity-95 transition text-xs"
+                            className="p-2.5 bg-[#2563EB] rounded-2xl text-white shadow-md hover:opacity-95 transition text-xs"
                             title="Edit / Publish"
                         >
                             <FaEdit />

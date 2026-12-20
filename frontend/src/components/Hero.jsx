@@ -30,13 +30,13 @@ export const Hero = () => {
         initial="hidden"
         animate="visible"
       >
-        <motion.div variants={itemVariants} className="inline-block mb-4 px-4 py-1.5 rounded-full border border-white/10 backdrop-blur-md bg-white/[0.04] text-xs font-semibold tracking-wider uppercase text-[#D4AF37] shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
-          ✨ Introducing the Next Generation
+        <motion.div variants={itemVariants} className="inline-block mb-4 px-4 py-1.5 rounded-full border border-white/10 bg-white/[0.04] text-xs font-semibold tracking-wider uppercase text-[#D4AF37]">
+          Introducing the Next Generation
         </motion.div>
         
         <motion.h1 variants={itemVariants} className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tight mb-8 text-[#F7F7FC] font-serif">
           Designed for <br/>
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00F2FE] via-[#F4D49A] to-[#D4AF37]">
+          <span className="text-transparent bg-clip-text bg-[#2563EB]">
             Human Connection.
           </span>
         </motion.h1>
@@ -47,9 +47,9 @@ export const Hero = () => {
         
         <motion.div variants={itemVariants}>
           <motion.button 
-            whileHover={{ scale: 1.05 }}
+            
             whileTap={{ scale: 0.95 }}
-            className="relative overflow-hidden group px-8 py-4 rounded-full bg-gradient-to-r from-[#1D4ED8] via-[#0F766E] to-[#00F2FE] text-white font-semibold tracking-wide shadow-[0_0_40px_-10px_rgba(100,223,223,0.4)] hover:shadow-[0_0_60px_-10px_rgba(100,223,223,0.7)] transition-all duration-300 border border-white/20"
+            className="relative overflow-hidden group px-8 py-4 rounded-full bg-[#2563EB] text-white font-semibold tracking-wide hover: transition-all duration-300 border border-white/20"
           >
             <span className="relative z-10">Explore the Feed</span>
             {/* Hover shine effect */}

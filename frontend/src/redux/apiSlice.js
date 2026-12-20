@@ -1,7 +1,7 @@
 // frontend/src/redux/apiSlice.js
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
-// 🔥 FIX: Use relative path '/api' in production
+// FIX: Use relative path '/api' in production
 const baseUrl = import.meta.env.VITE_API_URL
   ? `${String(import.meta.env.VITE_API_URL).replace(/\/$/, '')}/api`
   : '/api';

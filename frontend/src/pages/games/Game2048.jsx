@@ -145,7 +145,7 @@ export default function Game2048({ onClose, onScoreSaved }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
-      <div className="bg-[#bbada0] p-4 rounded-xl w-full max-w-sm shadow-2xl relative">
+      <div className="bg-[#bbada0] p-4 rounded-xl w-full max-w-sm relative">
         {/* Header */}
         <div className="flex justify-between items-center mb-4">
           <div className="text-3xl font-bold text-[#776e65]">2048</div>
@@ -173,7 +173,7 @@ export default function Game2048({ onClose, onScoreSaved }) {
           {gameOver && (
             <div className="absolute inset-0 bg-white/70 flex flex-col items-center justify-center rounded-lg z-10">
                 <h2 className="text-3xl font-black text-[#776e65] mb-2">Game Over!</h2>
-                <button onClick={initGame} className="bg-[#8f7a66] text-white px-6 py-2 rounded font-bold shadow-lg">Try Again</button>
+                <button onClick={initGame} className="bg-[#8f7a66] text-white px-6 py-2 rounded font-bold">Try Again</button>
             </div>
           )}
         </div>

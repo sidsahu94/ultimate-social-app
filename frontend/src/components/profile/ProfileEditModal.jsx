@@ -152,8 +152,8 @@ const ProfileEditModal = ({ isOpen = true, onClose, user, onUpdate, onUpdated })
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-            <motion.div initial={{ scale: 0.95 }} animate={{ scale: 1 }} className="w-full max-w-2xl bg-[#070B14] rounded-3xl p-6 shadow-[0_25px_80px_rgba(0,0,0,0.85)] border border-white/10 max-h-[90vh] overflow-y-auto custom-scrollbar">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
+            <motion.div initial={{ scale: 0.95 }} animate={{ scale: 1 }} className="w-full max-w-2xl bg-[#070B14] rounded-xl p-6 border border-white/10 max-h-[90vh] overflow-y-auto custom-scrollbar">
                 <div className="flex items-center justify-between mb-5 border-b border-white/10 pb-4">
                     <h3 className="text-xl font-bold text-[#F7F7FC] font-serif">Edit Profile</h3>
                     <button onClick={onClose} disabled={saving} className="text-[#CBD5E1]/60 hover:text-white p-2 rounded-full hover:bg-white/10 transition"><FaTimes /></button>
@@ -164,17 +164,17 @@ const ProfileEditModal = ({ isOpen = true, onClose, user, onUpdate, onUpdated })
                     <div className="grid md:grid-cols-2 gap-4">
                         <div>
                             <label className="text-xs font-bold uppercase tracking-wider text-[#CBD5E1]/70 mb-1.5 block">Display Name</label>
-                            <input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} className="w-full px-4 py-2.5 rounded-xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] outline-none focus:border-[#00F2FE]/50 text-sm" />
+                            <input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} className="w-full px-4 py-2.5 rounded-xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] outline-none focus:border-[#2563EB]/50 text-sm" />
                         </div>
                         <div>
                             <label className="text-xs font-bold uppercase tracking-wider text-[#CBD5E1]/70 mb-1.5 block">Website</label>
-                            <input value={form.website} onChange={e=>setForm({...form,website:e.target.value})} className="w-full px-4 py-2.5 rounded-xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] outline-none focus:border-[#00F2FE]/50 text-sm" placeholder="https://" />
+                            <input value={form.website} onChange={e=>setForm({...form,website:e.target.value})} className="w-full px-4 py-2.5 rounded-xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] outline-none focus:border-[#2563EB]/50 text-sm" placeholder="https://" />
                         </div>
                     </div>
                     
                     <div>
                         <label className="text-xs font-bold uppercase tracking-wider text-[#CBD5E1]/70 mb-1.5 block">Bio</label>
-                        <textarea value={form.bio} onChange={e=>setForm({...form,bio:e.target.value})} className="w-full px-4 py-2.5 rounded-xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] outline-none focus:border-[#00F2FE]/50 text-sm resize-none" rows={3} />
+                        <textarea value={form.bio} onChange={e=>setForm({...form,bio:e.target.value})} className="w-full px-4 py-2.5 rounded-xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] outline-none focus:border-[#2563EB]/50 text-sm resize-none" rows={3} />
                     </div>
 
                     {/* Social Links Section */}
@@ -182,15 +182,15 @@ const ProfileEditModal = ({ isOpen = true, onClose, user, onUpdate, onUpdated })
                         <label className="text-xs font-bold uppercase tracking-wider text-[#D4AF37] mb-2 block">Social Channels</label>
                         <div className="flex items-center gap-3">
                             <FaTwitter className="text-[#55E6FF]" />
-                            <input value={form.socialLinks.twitter} onChange={e=>handleSocialChange('twitter', e.target.value)} placeholder="Twitter URL" className="flex-1 px-3 py-2 rounded-xl bg-[#070B14] border border-white/10 text-[#F7F7FC] text-sm outline-none focus:border-[#00F2FE]/40" />
+                            <input value={form.socialLinks.twitter} onChange={e=>handleSocialChange('twitter', e.target.value)} placeholder="Twitter URL" className="flex-1 px-3 py-2 rounded-xl bg-[#070B14] border border-white/10 text-[#F7F7FC] text-sm outline-none focus:border-[#2563EB]/40" />
                         </div>
                         <div className="flex items-center gap-3">
-                            <FaInstagram className="text-[#FF6B8A]" />
-                            <input value={form.socialLinks.instagram} onChange={e=>handleSocialChange('instagram', e.target.value)} placeholder="Instagram URL" className="flex-1 px-3 py-2 rounded-xl bg-[#070B14] border border-white/10 text-[#F7F7FC] text-sm outline-none focus:border-[#00F2FE]/40" />
+                            <FaInstagram className="text-[#B8914B]" />
+                            <input value={form.socialLinks.instagram} onChange={e=>handleSocialChange('instagram', e.target.value)} placeholder="Instagram URL" className="flex-1 px-3 py-2 rounded-xl bg-[#070B14] border border-white/10 text-[#F7F7FC] text-sm outline-none focus:border-[#2563EB]/40" />
                         </div>
                         <div className="flex items-center gap-3">
                             <FaLinkedin className="text-[#1D4ED8]" />
-                            <input value={form.socialLinks.linkedin} onChange={e=>handleSocialChange('linkedin', e.target.value)} placeholder="LinkedIn URL" className="flex-1 px-3 py-2 rounded-xl bg-[#070B14] border border-white/10 text-[#F7F7FC] text-sm outline-none focus:border-[#00F2FE]/40" />
+                            <input value={form.socialLinks.linkedin} onChange={e=>handleSocialChange('linkedin', e.target.value)} placeholder="LinkedIn URL" className="flex-1 px-3 py-2 rounded-xl bg-[#070B14] border border-white/10 text-[#F7F7FC] text-sm outline-none focus:border-[#2563EB]/40" />
                         </div>
                     </div>
                     
@@ -204,7 +204,7 @@ const ProfileEditModal = ({ isOpen = true, onClose, user, onUpdate, onUpdated })
                             {(previewAvatar || (user?.avatar && !deleteAvatar)) && (
                                 <>
                                     <img src={previewAvatar || user.avatar} className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-20 transition" alt="preview" />
-                                    <div className="absolute bottom-1.5 text-[10px] text-[#00F2FE] font-bold bg-[#04070D]/80 border border-white/10 px-2 py-0.5 rounded-full z-20">
+                                    <div className="absolute bottom-1.5 text-[10px] text-[#2563EB] font-bold bg-[#04070D]/80 border border-white/10 px-2 py-0.5 rounded-full z-20">
                                         {previewAvatar ? 'Selected' : 'Current'}
                                     </div>
                                     
@@ -220,7 +220,7 @@ const ProfileEditModal = ({ isOpen = true, onClose, user, onUpdate, onUpdated })
                             )}
                             
                             {deleteAvatar && (
-                                <div className="absolute inset-0 bg-[#052E24]/30 flex items-center justify-center text-[#FF6B8A] text-xs font-bold">
+                                <div className="absolute inset-0 bg-[#052E24]/30 flex items-center justify-center text-[#B8914B] text-xs font-bold">
                                     Removed
                                 </div>
                             )}
@@ -233,7 +233,7 @@ const ProfileEditModal = ({ isOpen = true, onClose, user, onUpdate, onUpdated })
                             {previewCover && (
                                 <>
                                     <img src={previewCover} className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-20 transition" alt="preview" />
-                                    <div className="absolute bottom-1.5 text-[10px] text-[#00F2FE] font-bold bg-[#04070D]/80 border border-white/10 px-2 py-0.5 rounded-full z-20">Selected</div>
+                                    <div className="absolute bottom-1.5 text-[10px] text-[#2563EB] font-bold bg-[#04070D]/80 border border-white/10 px-2 py-0.5 rounded-full z-20">Selected</div>
                                 </>
                             )}
                         </label>
@@ -241,7 +241,7 @@ const ProfileEditModal = ({ isOpen = true, onClose, user, onUpdate, onUpdated })
                     
                     <div className="flex justify-end gap-3 pt-4 border-t border-white/10">
                         <button type="button" onClick={onClose} className="px-5 py-2.5 rounded-2xl border border-white/10 text-[#CBD5E1] hover:bg-white/5 transition">Cancel</button>
-                        <button disabled={saving} className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#1D4ED8] to-[#0F766E] text-white font-bold hover:opacity-90 shadow-lg shadow-blue-900/30 transition">{saving ? 'Saving...' : 'Save Changes'}</button>
+                        <button disabled={saving} className="px-6 py-2.5 rounded-2xl bg-[#2563EB] text-white font-bold hover:opacity-90 shadow-blue-900/30 transition">{saving ? 'Saving...' : 'Save Changes'}</button>
                     </div>
                 </form>
             </motion.div>

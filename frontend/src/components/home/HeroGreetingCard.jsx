@@ -100,7 +100,7 @@ export default function HeroGreetingCard() {
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="relative overflow-hidden rounded-[26px] border border-[rgba(255,255,255,0.16)] p-5 md:p-6 mb-5 shadow-[0_20px_50px_rgba(0,0,0,0.65)] backdrop-blur-2xl group"
+        className="relative overflow-hidden rounded-xl border border-[rgba(255,255,255,0.16)] p-5 md:p-6 mb-5 group"
         style={{
           boxShadow: `0 18px 45px rgba(0, 0, 0, 0.7), 0 0 30px ${currentTheme.glow}`,
           borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.16)',
@@ -108,7 +108,7 @@ export default function HeroGreetingCard() {
       >
         {/* Cinematic Panoramic Mountain Background */}
         <div
-          className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105"
+          className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-"
           style={{
             backgroundImage:
               'url("https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80")',
@@ -117,7 +117,7 @@ export default function HeroGreetingCard() {
 
         {/* Ambient Theme Gradient Overlays */}
         <div
-          className="absolute inset-0 bg-gradient-to-r from-[#04070D]/95 via-[#070B14]/75 to-transparent"
+          className="absolute inset-0 bg-[#2563EB]/95 via-[#070B14]/75 to-transparent"
           style={{
             backgroundImage: `linear-gradient(90deg, #04070D 0%, rgba(7, 11, 20, 0.85) 45%, ${currentTheme.glow} 100%)`,
           }}
@@ -132,30 +132,21 @@ export default function HeroGreetingCard() {
           style={{ background: currentTheme.glow }}
         />
 
-        {/* Luminous Fluid Ribbon across bottom */}
-        <div
-          className="pointer-events-none absolute -bottom-10 -left-10 h-32 w-72 rounded-full blur-3xl opacity-60"
-          style={{ background: currentTheme.color }}
-        />
-
         {/* Content Layout */}
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#CBD5E1]/80">
-                WELCOME BACK
+              <span className="text-[11px] font-semibold tracking-wider text-[#6E7482]">
+                Dashboard
               </span>
               <span
-                className="h-1.5 w-1.5 rounded-full animate-ping"
+                className="h-1.5 w-1.5 rounded-full"
                 style={{ backgroundColor: currentTheme.accent }}
               />
             </div>
 
-            <h2 className="mt-1 font-display text-2xl md:text-3xl font-bold tracking-tight text-white drop-shadow-md flex items-center gap-2">
-              <span>
-                {getGreeting()}, {displayName}
-              </span>
-              <span className="animate-bounce">👋</span>
+            <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#ECEDF0]">
+              {getGreeting()}, {displayName}
             </h2>
 
             <p className="mt-1.5 text-xs font-medium text-[#CBD5E1]/85 tracking-wide flex items-center gap-2">
@@ -175,7 +166,7 @@ export default function HeroGreetingCard() {
           <button
             type="button"
             onClick={() => setShowWeatherModal(true)}
-            className="flex items-center gap-2.5 rounded-2xl border border-white/20 bg-black/40 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-xl shadow-lg transition-all hover:bg-black/60 hover:scale-105 active:scale-95 cursor-pointer self-start md:self-auto"
+            className="flex items-center gap-2.5 rounded-2xl border border-white/20 bg-black/40 px-3.5 py-2 text-xs font-semibold text-white transition-all hover:bg-black/60 active:scale-95 cursor-pointer self-start md:self-auto"
             style={{
               borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.2)',
             }}
@@ -197,14 +188,14 @@ export default function HeroGreetingCard() {
         {showWeatherModal && (
           <div
             onClick={() => setShowWeatherModal(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80"
           >
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-sm rounded-3xl border border-white/20 bg-[#070B14]/95 p-6 text-white shadow-2xl backdrop-blur-2xl"
+              className="relative w-full max-w-sm rounded-xl border border-white/20 bg-[#070B14]/95 p-6 text-white"
               style={{ borderColor: currentTheme.border }}
             >
               <button
@@ -215,7 +206,7 @@ export default function HeroGreetingCard() {
               </button>
 
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#CBD5E1]">
-                <IoLocationSharp className="text-[#38BDF8]" /> {city} Live Telemetry
+                <IoLocationSharp className="text-[#3B82F6]" /> {city} Live Telemetry
               </div>
               <div className="mt-4 flex items-center justify-between">
                 <div>

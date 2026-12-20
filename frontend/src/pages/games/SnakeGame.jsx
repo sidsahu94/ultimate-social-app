@@ -118,8 +118,8 @@ export default function SnakeGame({ onClose, onScoreSaved }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="bg-gray-900 p-6 rounded-2xl shadow-2xl border border-gray-700 max-w-md w-full relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+      <div className="bg-gray-900 p-6 rounded-2xl border border-gray-700 max-w-md w-full relative">
         <div className="flex justify-between items-center mb-4 text-white">
           <div className="flex items-center gap-2 font-bold text-yellow-400">
             <FaTrophy /> {score}
@@ -144,7 +144,7 @@ export default function SnakeGame({ onClose, onScoreSaved }) {
                 key={i} 
                 className={`${
                   isSnake 
-                    ? 'bg-green-500 rounded-sm shadow-[0_0_5px_rgba(34,197,94,0.8)]' 
+                    ? 'bg-green-500 rounded-sm' 
                     : isFood 
                     ? 'bg-red-500 rounded-full animate-pulse' 
                     : ''
@@ -154,11 +154,11 @@ export default function SnakeGame({ onClose, onScoreSaved }) {
           })}
           
           {(!isPlaying || gameOver) && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 backdrop-blur-sm text-white z-10">
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 text-white z-10">
               {gameOver && <div className="text-3xl font-black text-red-500 mb-2">GAME OVER</div>}
               <button 
                 onClick={startGame} 
-                className="btn-primary flex items-center gap-2 px-8 py-3 text-lg rounded-full animate-bounce bg-blue-600 hover:bg-blue-700 font-medium"
+                className="btn-primary flex items-center gap-2 px-8 py-3 text-lg rounded-full bg-blue-600 hover:bg-blue-700 font-medium"
               >
                 {gameOver ? <><FaRedo /> Try Again</> : <><FaPlay /> Start Game</>}
               </button>

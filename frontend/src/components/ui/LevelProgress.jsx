@@ -40,7 +40,7 @@ export default function LevelProgress() {
   return (
     <div className="relative w-full max-w-[200px]">
       <div className="flex justify-between text-[10px] font-bold text-[#CBD5E1]/70 mb-1.5 uppercase tracking-wider">
-        <span className={animate ? 'text-[#F4D49A] animate-bounce' : 'text-[#D4AF37]'}>
+        <span className={animate ? 'text-[#F4D49A]' : 'text-[#D4AF37]'}>
             Lvl {user.level}
         </span>
         <span className="text-[#CBD5E1]/50">{user.xp} / {nextLevelXP} XP</span>
@@ -48,7 +48,7 @@ export default function LevelProgress() {
       
       <div className="h-2 w-full bg-[#0A111E] border border-white/5 rounded-full overflow-hidden">
         <motion.div 
-            className="h-full bg-gradient-to-r from-[#D4AF37] via-[#F4D49A] to-[#00F2FE] relative"
+            className="h-full bg-[#2563EB] relative"
             initial={{ width: 0 }}
             animate={{ width: `${progress}%` }}
             transition={{ duration: 1 }}
@@ -63,7 +63,7 @@ export default function LevelProgress() {
             initial={{ scale: 0, opacity: 0 }} 
             animate={{ scale: 1, opacity: 1 }} 
             exit={{ scale: 0 }}
-            className="absolute top-8 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[#D4AF37] to-[#F4D49A] text-black text-xs font-black px-3 py-1 rounded-xl shadow-lg shadow-yellow-900/40 z-50 whitespace-nowrap flex items-center gap-1 border border-white/20"
+            className="absolute top-8 left-1/2 -translate-x-1/2 bg-[#2563EB] text-[#F8FAFC] text-xs font-black px-3 py-1 rounded-xl z-50 whitespace-nowrap flex items-center gap-1 border border-white/20"
         >
             <FaStar className="animate-spin" /> LEVEL UP!
         </motion.div>

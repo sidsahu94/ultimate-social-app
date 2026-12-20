@@ -29,9 +29,9 @@ export default function ResetPassword() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#0A0B10] p-4 font-sans text-[#F7F7FC] relative overflow-hidden">
       <div className="absolute top-[-10%] left-[-10%] w-[450px] h-[450px] rounded-full bg-[#6558F5]/15 blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[450px] h-[450px] rounded-full bg-[#9B6DFF]/12 blur-[140px] pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[450px] h-[450px] rounded-full bg-[#2563EB]/12 blur-[140px] pointer-events-none" />
 
-      <div className="relative z-10 w-full max-w-md bg-[#171A26]/90 backdrop-blur-3xl p-8 md:p-10 rounded-[24px] shadow-[0_20px_60px_rgba(0,0,0,0.6)] border border-[#292D40]">
+      <div className="relative z-10 w-full max-w-md bg-[#171A26]/90 p-8 md:p-10 rounded-xl border border-[#292D40]">
         <h2 className="text-3xl font-bold font-display tracking-tight mb-2 text-[#F7F7FC]">Reset Password</h2>
         <p className="text-[#A5A9BB] text-sm mb-8">Enter the verification code sent to your email.</p>
 
@@ -67,7 +67,7 @@ export default function ResetPassword() {
             />
           </div>
           
-          <button disabled={loading} className="w-full py-3.5 rounded-[14px] bg-[#6558F5] text-white font-semibold hover:bg-[#5548e6] transition shadow-lg shadow-[#6558F5]/35 hover:shadow-[0_0_24px_rgba(101,88,245,0.45)] text-sm cursor-pointer disabled:opacity-70">
+          <button disabled={loading} className="w-full py-3.5 rounded-[14px] bg-[#6558F5] text-white font-semibold hover:bg-[#5548e6] transition shadow-[#6558F5]/35 hover: text-sm cursor-pointer disabled:opacity-70">
             {loading ? 'Processing...' : 'Reset Password'}
           </button>
         </form>

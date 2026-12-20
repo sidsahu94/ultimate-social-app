@@ -31,7 +31,7 @@ export default function Memories() {
           <FaHistory /> Time Capsule
         </div>
         <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
-          Memories & Flashbacks<span className="text-[#00F2FE]">.</span>
+          Memories & Flashbacks<span className="text-[#2563EB]">.</span>
         </h1>
         <p className="text-xs text-[#CBD5E1] mt-1">Revisit moments you shared on this date across past years.</p>
       </div>
@@ -39,7 +39,7 @@ export default function Memories() {
       {loading ? (
         <div className="p-12 flex justify-center"><Spinner /></div>
       ) : items.length === 0 ? (
-        <div className="p-16 text-center text-[#CBD5E1] bg-[#070B14]/40 border border-white/10 rounded-3xl backdrop-blur-xl">
+        <div className="p-16 text-center text-[#CBD5E1] bg-[#070B14]/40 border border-white/10 rounded-xl">
           <FaHistory className="mx-auto text-4xl mb-3 text-[#A5A9BB] opacity-30" />
           <p className="font-semibold text-sm">No flashbacks today.</p>
           <p className="text-xs text-[#A5A9BB] mt-1">When posts reach their anniversary dates, they will illuminate here.</p>

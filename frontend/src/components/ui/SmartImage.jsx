@@ -22,7 +22,7 @@ export default function SmartImage({ src, alt, className }) {
         transition={{ duration: 0.5 }}
         src={src}
         alt={alt}
-        className={`w-full h-full object-cover transition-transform duration-700 hover:scale-105 ${className}`}
+        className={`w-full h-full object-cover transition-transform duration-700 ${className}`}
         onLoad={() => setIsLoaded(true)}
       />
       

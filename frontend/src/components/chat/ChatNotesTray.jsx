@@ -7,7 +7,7 @@ import UserAvatar from '../ui/UserAvatar';
 import { FaPlus, FaTimes, FaSmile } from 'react-icons/fa';
 import { useToast } from '../ui/ToastProvider';
 
-const QUICK_EMOJIS = ['💭', '☕', '🎧', '🚀', '💻', '✨', '🔥', '🌴'];
+const QUICK_EMOJIS = ['Thought', 'Coffee', 'Work', 'Music', 'Travel', 'Focus'];
 
 export default function ChatNotesTray({ onSelectUser }) {
   const { user } = useSelector((s) => s.auth);
@@ -16,7 +16,7 @@ export default function ChatNotesTray({ onSelectUser }) {
   const [notes, setNotes] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [noteText, setNoteText] = useState('');
-  const [selectedEmoji, setSelectedEmoji] = useState('💭');
+  const [selectedEmoji, setSelectedEmoji] = useState('Thought');
   const [saving, setSaving] = useState(false);
 
   const handleOpenFriendDM = async (friendId) => {
@@ -84,18 +84,18 @@ export default function ChatNotesTray({ onSelectUser }) {
           <div
             onClick={() => {
               setNoteText(myNote?.text || '');
-              setSelectedEmoji(myNote?.emoji || '💭');
+              setSelectedEmoji(myNote?.emoji || '');
               setShowModal(true);
             }}
             className="flex-shrink-0 flex flex-col items-center cursor-pointer group"
           >
             <div className="relative mb-1">
-              <div className="w-12 h-12 rounded-full ring-2 ring-transparent group-hover:ring-[#00F2FE]/50 transition-all">
+              <div className="w-12 h-12 rounded-full ring-2 ring-transparent group-hover:ring-[#2563EB]/50 transition-all">
                 <UserAvatar src={user?.avatar} name={user?.name} className="w-12 h-12 rounded-full" />
               </div>
 
               {myNote?.text ? (
-                <div className="absolute -top-3 -right-2 max-w-[85px] bg-[#171A26] border border-[#00F2FE]/30 text-[10px] text-white px-2 py-0.5 rounded-full shadow-lg truncate backdrop-blur-md animate-bounce">
+                <div className="absolute -top-3 -right-2 max-w-[85px] bg-[#171A26] border border-[#2563EB]/30 text-[10px] text-white px-2 py-0.5 rounded-full truncate">
                   <span>{myNote.emoji} {myNote.text}</span>
                 </div>
               ) : (
@@ -119,11 +119,11 @@ export default function ChatNotesTray({ onSelectUser }) {
                 className="flex-shrink-0 flex flex-col items-center cursor-pointer group"
               >
                 <div className="relative mb-1">
-                  <div className="w-12 h-12 rounded-full ring-2 ring-transparent group-hover:ring-[#00F2FE]/50 transition-all">
+                  <div className="w-12 h-12 rounded-full ring-2 ring-transparent group-hover:ring-[#2563EB]/50 transition-all">
                     <UserAvatar src={friend.avatar} name={friend.name} className="w-12 h-12 rounded-full" />
                   </div>
                   {friend.dailyNote?.text && (
-                    <div className="absolute -top-3 -right-2 max-w-[85px] bg-[#070B14]/95 border border-white/20 text-[10px] text-white px-2 py-0.5 rounded-full shadow-lg truncate backdrop-blur-md">
+                    <div className="absolute -top-3 -right-2 max-w-[85px] bg-[#070B14]/95 border border-white/20 text-[10px] text-white px-2 py-0.5 rounded-full truncate">
                       <span>{friend.dailyNote.emoji} {friend.dailyNote.text}</span>
                     </div>
                   )}
@@ -139,11 +139,11 @@ export default function ChatNotesTray({ onSelectUser }) {
       {/* Note Creation Modal */}
       {showModal && (
         <div 
-          className="fixed inset-0 z-[120] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[120] bg-black/70 flex items-center justify-center p-4"
           onClick={() => setShowModal(false)}
         >
           <div 
-            className="w-full max-w-sm bg-[#070B14] border border-white/10 rounded-3xl p-6 shadow-2xl relative animate-in fade-in zoom-in duration-200"
+            className="w-full max-w-sm bg-[#070B14] border border-white/10 rounded-xl p-6 relative animate-in fade-in zoom-in duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -186,7 +186,7 @@ export default function ChatNotesTray({ onSelectUser }) {
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value.slice(0, 60))}
                 placeholder="What's on your mind?..."
-                className="w-full p-3.5 rounded-2xl bg-[#0A111E] border border-white/10 text-sm text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#00F2FE]/50 transition"
+                className="w-full p-3.5 rounded-2xl bg-[#0A111E] border border-white/10 text-sm text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#2563EB]/50 transition"
               />
               <span className="absolute right-3.5 bottom-3.5 text-[10px] text-[#A5A9BB] font-mono">
                 {60 - noteText.length}
@@ -210,7 +210,7 @@ export default function ChatNotesTray({ onSelectUser }) {
                 type="button"
                 disabled={saving}
                 onClick={() => handleSaveNote()}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#0F766E] text-white text-xs font-bold shadow-lg hover:opacity-95 transition disabled:opacity-50"
+                className="flex-1 py-2.5 rounded-xl bg-[#2563EB] text-white text-xs font-bold hover:opacity-95 transition disabled:opacity-50"
               >
                 {saving ? 'Saving...' : 'Share Note'}
               </button>

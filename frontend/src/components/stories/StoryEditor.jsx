@@ -6,7 +6,7 @@ import API from '../../services/api';
 import { useToast } from '../ui/ToastProvider';
 import { compressImage } from '../../utils/compressor';
 
-const COLORS = ['#ffffff', '#000000', '#ff0055', '#00ccff', '#ffcc00'];
+const COLORS = ['#ffffff', '#000000', '#ff0055', '#2563EB', '#ffcc00'];
 const FONT_STYLES = ['font-sans', 'font-serif', 'font-mono', 'italic font-black'];
 
 export default function StoryEditor({ file, onClose, onPosted }) {
@@ -97,7 +97,7 @@ export default function StoryEditor({ file, onClose, onPosted }) {
         <button 
           type="button"
           onClick={onClose} 
-          className="p-2.5 bg-black/60 rounded-full text-white backdrop-blur-md hover:bg-black/80 transition cursor-pointer"
+          className="p-2.5 bg-black/60 rounded-full text-white hover:bg-black/80 transition cursor-pointer"
         >
           <FaTimes size={16} />
         </button>
@@ -106,7 +106,7 @@ export default function StoryEditor({ file, onClose, onPosted }) {
           <button
             type="button"
             onClick={() => setStickerMode((m) => (m === 'poll' ? null : 'poll'))}
-            className="px-2.5 py-1.5 rounded-full bg-black/60 text-white text-[11px] font-bold backdrop-blur-md border border-white/15 hover:bg-black/80 cursor-pointer"
+            className="px-2.5 py-1.5 rounded-full bg-black/60 text-white text-[11px] font-bold border border-white/15 hover:bg-black/80 cursor-pointer"
           >
             + Sticker ({stickers.length})
           </button>
@@ -115,12 +115,12 @@ export default function StoryEditor({ file, onClose, onPosted }) {
             type="button"
             onClick={cycleFontStyle} 
             title="Toggle Caption Typography"
-            className="p-2.5 bg-black/60 rounded-full text-white backdrop-blur-md hover:bg-black/80 hover:text-[#00F2FE] transition cursor-pointer"
+            className="p-2.5 bg-black/60 rounded-full text-white hover:bg-black/80 hover:text-[#2563EB] transition cursor-pointer"
           >
             <FaFont size={15} />
           </button>
 
-          <div className="flex gap-1.5 bg-black/60 p-1.5 rounded-full backdrop-blur-md border border-white/10">
+          <div className="flex gap-1.5 bg-black/60 p-1.5 rounded-full border border-white/10">
             {COLORS.map(c => (
               <button 
                 key={c} 
@@ -137,7 +137,7 @@ export default function StoryEditor({ file, onClose, onPosted }) {
             type="button"
             disabled={loading}
             onClick={handlePost}
-            className="bg-gradient-to-r from-[#00F2FE] via-[#10B981] to-[#D4AF37] text-[#04070D] font-extrabold px-4 py-2 rounded-full text-xs shadow-lg flex items-center gap-1.5 hover:scale-105 active:scale-95 transition cursor-pointer disabled:opacity-50"
+            className="bg-[#2563EB] text-[#04070D] font-extrabold px-4 py-2 rounded-full text-xs flex items-center gap-1.5 active:scale-95 transition cursor-pointer disabled:opacity-50"
           >
             <FaPaperPlane size={11} />
             <span>{loading ? 'Posting...' : 'Share'}</span>
@@ -158,19 +158,19 @@ export default function StoryEditor({ file, onClose, onPosted }) {
             />
           )
         ) : (
-          <div className="w-10 h-10 border-2 border-[#00F2FE] border-t-transparent rounded-full animate-spin" />
+          <div className="w-10 h-10 border-2 border-[#2563EB] border-t-transparent rounded-full animate-spin" />
         )}
         
         {/* Interactive Sticker Builder */}
         {stickerMode && (
-          <div className="absolute top-20 left-4 right-4 max-w-sm mx-auto z-30 rounded-2xl bg-[#070B14]/95 border border-white/15 p-3.5 text-white shadow-2xl space-y-2.5">
+          <div className="absolute top-20 left-4 right-4 max-w-sm mx-auto z-30 rounded-2xl bg-[#070B14]/95 border border-white/15 p-3.5 text-white space-y-2.5">
             <div className="flex gap-1.5">
               {['poll', 'question', 'location'].map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setStickerMode(t)}
-                  className={`flex-1 py-1 rounded-xl text-[11px] font-bold capitalize ${stickerMode === t ? 'bg-[#00F2FE] text-black' : 'bg-white/10 text-white/70'}`}
+                  className={`flex-1 py-1 rounded-xl text-[11px] font-bold capitalize ${stickerMode === t ? 'bg-[#2563EB] text-[#F8FAFC]' : 'bg-white/10 text-white/70'}`}
                 >
                   {t}
                 </button>
@@ -207,7 +207,7 @@ export default function StoryEditor({ file, onClose, onPosted }) {
                   setStickerMode(null);
                   add('Interactive sticker attached!', { type: 'info' });
                 }}
-                className="px-3 py-1 rounded-xl bg-[#00F2FE] text-black text-xs font-bold"
+                className="px-3 py-1 rounded-xl bg-[#2563EB] text-[#F8FAFC] text-xs font-bold"
               >
                 Attach
               </button>
@@ -222,7 +222,7 @@ export default function StoryEditor({ file, onClose, onPosted }) {
             value={caption}
             onChange={e => setCaption(e.target.value)}
             placeholder="Add a caption..."
-            className={`bg-black/70 text-white p-3.5 rounded-2xl flex-1 text-center outline-none placeholder-white/50 backdrop-blur-md border border-white/20 shadow-2xl text-sm sm:text-base ${FONT_STYLES[fontIndex]}`}
+            className={`bg-black/70 text-white p-3.5 rounded-2xl flex-1 text-center outline-none placeholder-white/50 border border-white/20 text-sm sm:text-base ${FONT_STYLES[fontIndex]}`}
             style={{ color: color }}
           />
           {/* Quick Floating Share Action */}
@@ -230,7 +230,7 @@ export default function StoryEditor({ file, onClose, onPosted }) {
             type="button"
             disabled={loading}
             onClick={handlePost}
-            className="h-12 px-4 rounded-2xl bg-gradient-to-r from-[#00F2FE] via-[#10B981] to-[#D4AF37] text-[#04070D] font-extrabold flex items-center justify-center gap-1.5 shadow-xl hover:scale-105 active:scale-95 transition cursor-pointer disabled:opacity-50 shrink-0"
+            className="h-12 px-4 rounded-2xl bg-[#2563EB] text-[#04070D] font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer disabled:opacity-50 shrink-0"
             title="Post story"
           >
             <FaPaperPlane size={13} />
@@ -240,7 +240,7 @@ export default function StoryEditor({ file, onClose, onPosted }) {
       </div>
 
       {/* Footer Bar with Close Friends and Dedicated Share Button */}
-      <div className="p-4 pb-8 sm:pb-5 bg-black/85 backdrop-blur-2xl flex justify-between items-center z-30 border-t border-white/10 safe-area-inset-bottom">
+      <div className="p-4 pb-8 sm:pb-5 bg-black/85 flex justify-between items-center z-30 border-t border-white/10 safe-area-inset-bottom">
         {/* Close Friends Toggle */}
         <button 
           type="button"
@@ -260,7 +260,7 @@ export default function StoryEditor({ file, onClose, onPosted }) {
           type="button"
           disabled={loading}
           onClick={handlePost} 
-          className="bg-white text-black px-6 py-2.5 rounded-full font-black text-sm flex items-center gap-2 hover:bg-gray-200 active:scale-95 transition shadow-lg disabled:opacity-50 cursor-pointer"
+          className="bg-[#ECEDF0] text-black px-6 py-2.5 rounded-full font-black text-sm flex items-center gap-2 hover:bg-gray-200 active:scale-95 transition disabled:opacity-50 cursor-pointer"
         >
           <FaPaperPlane size={13} />
           <span>{loading ? 'Posting...' : 'Share Story'}</span>

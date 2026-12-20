@@ -13,12 +13,13 @@ import {
   IoLocationOutline,
   IoFlame,
   IoPeopleOutline,
-  IoSparkles,
+  IoCreateOutline,
   IoTimeOutline,
 } from "react-icons/io5";
 
 import API from "../../services/api";
 import Spinner from "../../components/common/Spinner";
+import { PageSkeleton } from "../../components/common/Skeleton";
 import UserAvatar from "../../components/ui/UserAvatar";
 import { getImageUrl } from "../../utils/imageUtils";
 import { playSound } from "../../utils/soundEffects";
@@ -30,7 +31,7 @@ const CURATED_EXPLORE_PIECES = [
     _id: "exp-1",
     aspect: "tall", // Portrait aspect
     image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=700&auto=format&fit=crop&q=80",
-    caption: "Frozen peaks reaching into the infinite sky 🏔️",
+    caption: "Frozen peaks reaching into the infinite sky ",
     isCarousel: true,
     user: { name: "Elena Vance", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200" },
     likes: "18.4K",
@@ -40,7 +41,7 @@ const CURATED_EXPLORE_PIECES = [
     _id: "exp-2",
     aspect: "square",
     image: "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=700&auto=format&fit=crop&q=80",
-    caption: "City cadence and neon reflections in the midnight rain 🌃✨",
+    caption: "City cadence and neon reflections in the midnight rain ",
     isCarousel: false,
     user: { name: "Marcus Thorne", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200" },
     likes: "22.1K",
@@ -50,7 +51,7 @@ const CURATED_EXPLORE_PIECES = [
     _id: "exp-3",
     aspect: "square",
     image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=700&auto=format&fit=crop&q=80",
-    caption: "Turquoise shorelines and calm Pacific breeze 🌊🌴",
+    caption: "Turquoise shorelines and calm Pacific breeze ",
     isCarousel: false,
     user: { name: "Kai Sterling", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200" },
     likes: "14.9K",
@@ -60,7 +61,7 @@ const CURATED_EXPLORE_PIECES = [
     _id: "exp-4",
     aspect: "tall",
     image: "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=700&auto=format&fit=crop&q=80",
-    caption: "Pristine macro morning dew drops on emerald foliage 🍃💧",
+    caption: "Pristine macro morning dew drops on emerald foliage ",
     isCarousel: true,
     user: { name: "Aria Chen", avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=200" },
     likes: "31.2K",
@@ -72,7 +73,7 @@ const CURATED_EXPLORE_PIECES = [
     isVideo: true,
     viewCount: "1.2M",
     image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=700&auto=format&fit=crop&q=80",
-    caption: "Sunset hiker atop the clouds watching golden horizons 🌄",
+    caption: "Sunset hiker atop the clouds watching golden horizons ",
     isCarousel: true,
     user: { name: "Sidhanta Sahu", avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200" },
     likes: "45.7K",
@@ -82,7 +83,7 @@ const CURATED_EXPLORE_PIECES = [
     _id: "exp-6",
     aspect: "square",
     image: "https://images.unsplash.com/photo-1548013146-72479768bada?w=700&auto=format&fit=crop&q=80",
-    caption: "Ancient heritage sandstone temple bathed in dusk light 🏛️✨",
+    caption: "Ancient heritage sandstone temple bathed in dusk light ",
     isCarousel: false,
     user: { name: "Neha Sharma", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200" },
     likes: "19.3K",
@@ -94,7 +95,7 @@ const CURATED_EXPLORE_PIECES = [
     isVideo: true,
     viewCount: "432K",
     image: "https://images.unsplash.com/photo-1534188753412-3e26d0d618d6?w=700&auto=format&fit=crop&q=80",
-    caption: "Serengeti king in deep golden gaze 🦁",
+    caption: "Serengeti king in deep golden gaze ",
     isCarousel: true,
     user: { name: "Vikram Mehta", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200" },
     likes: "38.6K",
@@ -104,7 +105,7 @@ const CURATED_EXPLORE_PIECES = [
     _id: "exp-8",
     aspect: "tall",
     image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=700&auto=format&fit=crop&q=80",
-    caption: "Secret turquoise cove surrounded by lush alpine pines 🌲💧",
+    caption: "Secret turquoise cove surrounded by lush alpine pines ",
     isCarousel: false,
     user: { name: "Ishita Roy", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200" },
     likes: "27.4K",
@@ -150,10 +151,11 @@ export default function Explore() {
     };
     fetchSuggestions();
     API.get("/search/history")
-      .then((r) => setSearchHistory(Array.isArray(r.data?.history) ? r.data.history : []))
+      .then((r) => {
+        const list = r.data?.data || r.data?.history;
+        setSearchHistory(Array.isArray(list) ? list.map((x) => x?.query || x).filter(Boolean) : []);
+      })
       .catch(() => {});
-    };
-    fetchSuggestions();
   }, []);
 
   // Fetch Feed for current category
@@ -196,9 +198,12 @@ export default function Explore() {
           API.get(`/search/autocomplete?q=${encodeURIComponent(query)}`).catch(() => ({ data: {} })),
         ]);
         setResults(r.data.data || r.data || { users: [], posts: [], hashtags: [] });
+        const acPayload = ac.data?.data || ac.data || {};
         setAutocomplete({
-          users: Array.isArray(ac.data?.users) ? ac.data.users : [],
-          hashtags: Array.isArray(ac.data?.hashtags) ? ac.data.hashtags : [],
+          users: Array.isArray(acPayload.users) ? acPayload.users : [],
+          hashtags: Array.isArray(acPayload.hashtags)
+            ? acPayload.hashtags.map((h) => (typeof h === "string" ? h : h?.tag)).filter(Boolean)
+            : [],
         });
         setSearchHistory((prev) => [query.trim(), ...prev.filter((h) => h !== query.trim())].slice(0, 12));
       } catch (e) {
@@ -225,7 +230,7 @@ export default function Explore() {
       {/* =====================================================================
           HEADER (Mobile Screen 2: Hamburger + Explore + Search with QR Scanner)
           ===================================================================== */}
-      <div className="sticky top-0 z-30 bg-[#070B14]/90 backdrop-blur-2xl border-b border-white/10 px-4 pt-3 pb-3">
+      <div className="sticky top-0 z-30 bg-[#070B14]/90 border-b border-white/10 px-4 pt-3 pb-3">
         {/* Title Row */}
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-3">
@@ -265,7 +270,7 @@ export default function Explore() {
             className="w-full pl-10 pr-11 py-2.5 rounded-2xl bg-[#04070D]/85 border border-white/15 outline-none focus:border-white/40 transition-all text-white placeholder-white/40 text-sm shadow-inner"
           />
           {searchFocused && ((!query.trim() && searchHistory.length > 0) || (query.trim() && (autocomplete.users.length > 0 || autocomplete.hashtags.length > 0))) && (
-            <div className="absolute left-0 right-0 top-full mt-2 z-40 rounded-2xl bg-[#070B14]/95 border border-white/15 backdrop-blur-xl shadow-2xl p-3 space-y-2">
+            <div className="absolute left-0 right-0 top-full mt-2 z-40 rounded-2xl bg-[#070B14]/95 border border-white/15 p-3 space-y-2">
               {!query.trim() && searchHistory.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-1.5 px-1">
@@ -288,7 +293,7 @@ export default function Explore() {
                         onClick={() => setQuery(item)}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-xs text-white/80 hover:bg-white/10"
                       >
-                        <IoTimeOutline className="text-[#00F2FE]" />
+                        <IoTimeOutline className="text-[#2563EB]" />
                         {item}
                       </button>
                     ))}
@@ -303,9 +308,9 @@ export default function Explore() {
                       type="button"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => navigate(`/tags/${encodeURIComponent(String(tag).replace(/^#/, ""))}`)}
-                      className="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-[#00F2FE] font-semibold flex items-center gap-2"
+                      className="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-[#2563EB] font-semibold flex items-center gap-2"
                     >
-                      <IoSparkles size={12} /> #{String(tag).replace(/^#/, "")}
+                      <IoCreateOutline size={12} /> #{String(tag).replace(/^#/, "")}
                     </button>
                   ))}
                   {autocomplete.users.slice(0, 4).map((u) => (
@@ -345,12 +350,12 @@ export default function Explore() {
           )}
         </div>
 
-        {/* CATEGORY FILTER PILLS (Screen 2: For You | 🔥 Trending | 👥 People | 📍 Places) */}
+        {/* CATEGORY FILTER PILLS (Screen 2: For You | Trending |  People | Places) */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
           {[
             { id: "For You", label: "For You", icon: null },
-            { id: "Trending", label: "Trending", icon: <IoFlame className="text-[#FF6B8A]" /> },
-            { id: "People", label: "People", icon: <IoPeopleOutline className="text-[#00F2FE]" /> },
+            { id: "Trending", label: "Trending", icon: <IoFlame className="text-[#B8914B]" /> },
+            { id: "People", label: "People", icon: <IoPeopleOutline className="text-[#2563EB]" /> },
             { id: "Places", label: "Places", icon: <IoLocationOutline className="text-[#F59E0B]" /> },
           ].map((cat) => {
             const isActive = activeCategory === cat.id;
@@ -364,7 +369,7 @@ export default function Explore() {
                 }}
                 className={`flex items-center gap-1.5 whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200 border cursor-pointer ${
                   isActive
-                    ? "text-white shadow-lg scale-105"
+                    ? "text-white scale-105"
                     : "bg-[#04070D]/70 border-white/10 text-white/70 hover:text-white hover:border-white/20"
                 }`}
                 style={
@@ -391,11 +396,7 @@ export default function Explore() {
             ===================================================================== */}
         {query ? (
           <div className="space-y-6">
-            {loading && (
-              <div className="flex justify-center py-12">
-                <Spinner />
-              </div>
-            )}
+            {loading && <PageSkeleton count={3} />}
 
             {!loading && results.users?.length === 0 && results.posts?.length === 0 && (
               <div className="text-center text-white/60 py-14 rounded-2xl border border-dashed border-white/15 bg-white/[0.02]">
@@ -405,7 +406,7 @@ export default function Explore() {
 
             {/* Users */}
             {results.users?.length > 0 && (
-              <div className="rounded-2xl border border-white/15 bg-[#070B14]/85 p-4 backdrop-blur-md">
+              <div className="rounded-2xl border border-white/15 bg-[#070B14]/85 p-4">
                 <h3 className="font-bold mb-3 text-white/70 text-xs uppercase tracking-wider">
                   Creators
                 </h3>
@@ -441,7 +442,7 @@ export default function Explore() {
                     <img
                       src={getImageUrl(post.image || post.images?.[0] || post.mediaUrl, "feed")}
                       alt="Result"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-cover transition-transform duration-500 group-"
                     />
                   </div>
                 ))}
@@ -450,7 +451,7 @@ export default function Explore() {
           </div>
         ) : activeCategory === "People" ? (
           /* ===================================================================
-              PEOPLE VIEW (When "👥 People" tab is selected)
+              PEOPLE VIEW (When " People" tab is selected)
               =================================================================== */
           <div className="space-y-4">
             <h2 className="text-sm font-bold uppercase tracking-wider text-white/70">
@@ -468,7 +469,7 @@ export default function Explore() {
               ).map((u) => (
                 <div
                   key={u._id}
-                  className="flex items-center justify-between p-3.5 rounded-2xl border border-white/15 bg-[#070B14]/85 backdrop-blur-xl"
+                  className="flex items-center justify-between p-3.5 rounded-2xl border border-white/15 bg-[#070B14]/85"
                 >
                   <Link
                     to={`/profile/${u._id}`}
@@ -480,7 +481,7 @@ export default function Explore() {
                       <div className="text-xs text-white/50 truncate">
                         @{u.username || "creator"}
                       </div>
-                      <div className="text-[11px] font-semibold text-[#00F2FE] mt-0.5">
+                      <div className="text-[11px] font-semibold text-[#2563EB] mt-0.5">
                         {u.followersCount || `${u.followers?.length || 12} followers`}
                       </div>
                     </div>
@@ -491,7 +492,7 @@ export default function Explore() {
                     onClick={() => {
                       playSound("pop");
                     }}
-                    className="px-4 py-1.5 rounded-full text-xs font-bold text-white shadow-md hover:scale-105 transition-transform"
+                    className="px-4 py-1.5 rounded-full text-xs font-bold text-white shadow-md transition-transform"
                     style={{
                       background: `linear-gradient(135deg, ${currentTheme.color}, ${currentTheme.accent})`,
                     }}
@@ -504,7 +505,7 @@ export default function Explore() {
           </div>
         ) : activeCategory === "Places" ? (
           /* ===================================================================
-              PLACES VIEW (When "📍 Places" tab is selected)
+              PLACES VIEW (When "Places" tab is selected)
               =================================================================== */
           <div className="space-y-4">
             <h2 className="text-sm font-bold uppercase tracking-wider text-white/70">
@@ -517,15 +518,15 @@ export default function Explore() {
                   onClick={() => {
                     setQuery(place.name.split(",")[0]);
                   }}
-                  className="group relative h-40 rounded-2xl overflow-hidden border border-white/15 cursor-pointer shadow-lg"
+                  className="group relative h-40 rounded-2xl overflow-hidden border border-white/15 cursor-pointer"
                 >
                   <img
                     src={place.img}
                     alt={place.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    className="w-full h-full object-cover transition-transform duration-700 group-"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex flex-col justify-end p-3.5">
-                    <span className="font-bold text-white text-sm drop-shadow">
+                    <span className="font-bold text-white text-sm">
                       {place.name}
                     </span>
                     <span className="text-[11px] text-white/70 font-medium">
@@ -556,9 +557,8 @@ export default function Explore() {
                     onClick={() => setQuery(item.tag)}
                     className="flex items-center gap-2 whitespace-nowrap px-3.5 py-2 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-white/25 text-xs text-white transition-all cursor-pointer group shrink-0"
                   >
-                    <span className="font-bold text-[#38BDF8]">{item.tag}</span>
-                    <span className="text-[10px] text-[#CBD5E1]/60">{item.count}</span>
-                    <span className="text-[#10B981] text-xs font-bold transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
+                    <span className="font-semibold text-[#2563EB]">{item.tag}</span>
+                    <span className="text-[10px] text-[#6E7482] tabular-nums">{item.count}</span>
                   </button>
                 ))}
               </div>
@@ -590,20 +590,20 @@ export default function Explore() {
                   <img
                     src={getImageUrl(img, "feed")}
                     alt="Explore piece"
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="w-full h-full object-cover transition-transform duration-700 group-"
                     loading="lazy"
                   />
 
                   {/* Stacked Carousel Icon (Top Right, Screen 2) */}
                   {isCarousel && (
-                    <div className="absolute top-2.5 right-2.5 p-1 rounded-md bg-black/60 backdrop-blur-md text-white/90 shadow-md">
+                    <div className="absolute top-2.5 right-2.5 p-1 rounded-md bg-black/60 text-white/90 shadow-md">
                       <IoCopyOutline size={14} />
                     </div>
                   )}
 
                   {/* Video Play Badge (Bottom Left, Screen 2: ▷ 1.2M / ▷ 432K) */}
                   {isVideo && viewCount && (
-                    <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white font-bold text-[11px] shadow-lg">
+                    <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 border border-white/20 text-white font-bold text-[11px]">
                       <IoPlay size={11} className="text-white" />
                       <span>{viewCount}</span>
                     </div>
@@ -625,10 +625,10 @@ export default function Explore() {
                     )}
 
                     <div className="flex items-center gap-3 text-white text-xs font-bold">
-                      <span className="flex items-center gap-1 text-[#FF6B8A]">
+                      <span className="flex items-center gap-1 text-[#B8914B]">
                         <IoHeart size={12} /> {piece.likes || piece.likesCount || 0}
                       </span>
-                      <span className="flex items-center gap-1 text-[#00F2FE]">
+                      <span className="flex items-center gap-1 text-[#2563EB]">
                         <IoChatbubble size={11} /> {piece.comments || piece.commentsCount || 0}
                       </span>
                     </div>

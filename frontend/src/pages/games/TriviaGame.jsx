@@ -27,7 +27,7 @@ export default function TriviaGame({ onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-purple-900/90 p-4">
-      <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl text-center">
+      <div className="bg-[#ECEDF0] rounded-xl p-8 max-w-md w-full text-center">
         {!finished ? (
           <>
             <h2 className="text-gray-500 font-bold mb-4 uppercase tracking-widest">Question {idx + 1}</h2>
@@ -37,7 +37,7 @@ export default function TriviaGame({ onClose }) {
                 <button 
                   key={i} 
                   onClick={() => answer(i)}
-                  className="w-full py-4 rounded-xl border-2 border-gray-100 hover:border-purple-500 hover:bg-purple-50 font-bold transition text-lg"
+                  className="w-full py-4 rounded-xl border-2 border-gray-100 hover:border-blue-500 hover:bg-purple-50 font-bold transition text-lg"
                 >
                   {opt}
                 </button>
@@ -46,8 +46,8 @@ export default function TriviaGame({ onClose }) {
           </>
         ) : (
           <div className="py-10">
-            <h2 className="text-4xl font-black text-purple-600 mb-4">Quiz Complete!</h2>
-            <div className="text-6xl mb-6">🏆</div>
+            <h2 className="text-4xl font-black text-blue-600 mb-4">Quiz Complete!</h2>
+            <div className="text-6xl mb-6"></div>
             <p className="text-2xl font-bold text-gray-800 mb-8">Score: {score}</p>
             <button onClick={onClose} className="btn-primary w-full py-3">Close</button>
           </div>

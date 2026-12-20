@@ -53,21 +53,21 @@ export default function ScheduledPostsPage() {
   return (
     <div className="max-w-4xl mx-auto p-4 md:p-6 pb-24">
       <div className="mb-6 pb-4 border-b border-white/10">
-        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#00F2FE] mb-1">
+        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#2563EB] mb-1">
           <FaCalendarAlt /> Automation Scheduler
         </div>
         <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
-          Scheduled Broadcasts<span className="text-[#00F2FE]">.</span>
+          Scheduled Broadcasts<span className="text-[#2563EB]">.</span>
         </h1>
         <p className="text-xs text-[#CBD5E1] mt-1">Compose posts and program publication times for autonomous publishing.</p>
       </div>
 
-      <form onSubmit={submit} className="bg-[#070B14]/90 border border-white/10 p-5 md:p-6 rounded-3xl shadow-xl backdrop-blur-xl mb-8">
+      <form onSubmit={submit} className="bg-[#070B14]/90 border border-white/10 p-5 md:p-6 rounded-xl mb-8">
         <textarea 
           value={content} 
           onChange={(e)=>setContent(e.target.value)} 
           placeholder="Write content to schedule..." 
-          className="w-full p-4 rounded-2xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-xs focus:border-[#00F2FE]/50 transition mb-3 resize-none leading-relaxed" 
+          className="w-full p-4 rounded-2xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-xs focus:border-[#2563EB]/50 transition mb-3 resize-none leading-relaxed" 
           rows={4} 
         />
         <div className="flex flex-wrap gap-3 items-center justify-between">
@@ -83,16 +83,16 @@ export default function ScheduledPostsPage() {
               <span>Attach</span>
               <input type="file" accept="image/*,video/*" multiple onChange={handleFiles} className="hidden" />
             </label>
-            {files.length > 0 && <span className="text-xs text-[#00F2FE] font-semibold">{files.length} attached</span>}
+            {files.length > 0 && <span className="text-xs text-[#2563EB] font-semibold">{files.length} attached</span>}
           </div>
           
-          <button type="submit" className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#1D4ED8] via-[#052E24] to-[#D4AF37] text-white text-xs font-bold shadow-md hover:opacity-95 transition flex items-center gap-1.5">
+          <button type="submit" className="px-6 py-2.5 rounded-xl bg-[#2563EB] text-white text-xs font-bold shadow-md hover:opacity-95 transition flex items-center gap-1.5">
             <FaClock size={11} /> Schedule Post
           </button>
         </div>
       </form>
 
-      <div className="bg-[#070B14]/90 border border-white/10 p-6 rounded-3xl shadow-xl backdrop-blur-xl">
+      <div className="bg-[#070B14]/90 border border-white/10 p-6 rounded-xl">
         <h3 className="font-bold text-base text-[#F7F7FC] mb-4">Pending Queue</h3>
         {loading ? <div className="p-8 flex justify-center"><Spinner /></div> : (
           <div className="space-y-3">
@@ -105,7 +105,7 @@ export default function ScheduledPostsPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
                       <div className="font-bold text-xs text-[#F7F7FC]">{p.user?.name}</div>
-                      <div className="text-[10px] text-[#00F2FE] font-mono bg-[#0F766E]/20 px-2 py-0.5 rounded-full border border-[#0F766E]/30">
+                      <div className="text-[10px] text-[#2563EB] font-mono bg-[#0F766E]/20 px-2 py-0.5 rounded-full border border-[#0F766E]/30">
                         {new Date(p.scheduledAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' })}
                       </div>
                     </div>

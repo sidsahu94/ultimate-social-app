@@ -13,8 +13,8 @@ export const Surface = ({ children, className, ...props }) => {
         clsx(
           // Base luxury glassmorphism styles
           "relative overflow-hidden rounded-2xl border",
-          "backdrop-blur-2xl transition-all duration-300",
-          "bg-[#070B14]/80 border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.4)] hover:shadow-[0_8px_32px_0_rgba(100,223,223,0.1)] hover:border-white/20",
+          " transition-all duration-300",
+          "bg-[#070B14]/80 border-white/10 hover: hover:border-white/20",
           className
         )
       )}

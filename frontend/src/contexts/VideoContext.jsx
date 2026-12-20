@@ -37,7 +37,7 @@ export const VideoProvider = ({ children }) => {
               : { scale: 1, opacity: 1, width: '100%', height: '100%', top: 0, left: 0, position: 'fixed', borderRadius: 0 }
             }
             exit={{ opacity: 0, scale: 0.5 }}
-            className="z-[70] overflow-hidden bg-black shadow-2xl"
+            className="z-[70] overflow-hidden bg-black"
             drag={isMinimized}
             dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
           >
@@ -52,7 +52,7 @@ export const VideoProvider = ({ children }) => {
             <div className="absolute top-2 right-2 flex gap-2">
               <button 
                 onClick={(e) => { e.stopPropagation(); isMinimized ? setIsMinimized(false) : minimize(); }} 
-                className="bg-black/50 text-white p-1 rounded-full backdrop-blur-md"
+                className="bg-black/50 text-white p-1 rounded-full"
               >
                 <FaExpand size={12} />
               </button>

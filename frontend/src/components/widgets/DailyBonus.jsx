@@ -33,7 +33,7 @@ export default function DailyBonus() {
       const data = res.data?.data || res.data;
       
       if (data?.success) {
-        addToast(`🎉 Claimed! New balance: ${data.newBalance}`, { type: 'success' });
+        addToast(`Claimed! New balance: ${data.newBalance}`, { type: 'success' });
         localStorage.setItem('last_daily_bonus', new Date().toDateString());
         setShow(false);
       } else {
@@ -52,15 +52,15 @@ export default function DailyBonus() {
   return (
     <AnimatePresence>
       {show && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80">
           <motion.div 
             initial={{ scale: 0, rotate: -10 }}
             animate={{ scale: 1, rotate: 0 }}
             exit={{ scale: 0, y: 100 }}
-            className="p-[1px] bg-gradient-to-br from-[#D4AF37] via-[#F4D49A] to-[#14B8A6] rounded-[32px] shadow-[0_25px_80px_rgba(0,0,0,0.9)] max-w-sm w-full mx-4"
+            className="p-[1px] bg-[#2563EB] rounded-xl max-w-sm w-full mx-4"
           >
             <div className="bg-[#070B14] rounded-[31px] p-8 text-center relative overflow-hidden border border-white/10">
-              <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-[#F4D49A]/15 to-transparent rounded-b-full -mt-16 pointer-events-none" />
+              <div className="absolute top-0 left-0 right-0 h-32 bg-[#2563EB]/15 to-transparent rounded-b-full -mt-16 pointer-events-none" />
               
               <div className="relative z-10">
                 <div className="w-20 h-20 bg-[#0A111E] text-[#F4D49A] border border-white/10 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl shadow-inner shadow-black/60">
@@ -69,13 +69,13 @@ export default function DailyBonus() {
                 <h2 className="text-2xl font-black mb-2 text-[#F7F7FC] font-serif">Daily Reward!</h2>
                 <p className="text-[#CBD5E1]/70 mb-6 text-sm">Return every day to claim exclusive collector credits.</p>
                 
-                <div className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#F4D49A] to-[#D4AF37] mb-8 flex items-center justify-center gap-2">
+                <div className="text-4xl font-black text-transparent bg-clip-text bg-[#2563EB] mb-8 flex items-center justify-center gap-2">
                   +{reward} <FaCoins className="text-2xl text-[#F4D49A]" />
                 </div>
 
                 <button 
                   onClick={claim}
-                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#1D4ED8] via-[#0F766E] to-[#00F2FE] text-white font-bold tracking-wide shadow-lg shadow-blue-900/40 hover:opacity-95 transition"
+                  className="w-full py-3.5 rounded-2xl bg-[#2563EB] text-white font-bold tracking-wide shadow-blue-900/40 hover:opacity-95 transition"
                 >
                   Claim Bonus
                 </button>

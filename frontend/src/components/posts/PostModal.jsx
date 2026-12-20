@@ -52,8 +52,8 @@ const PostModal = ({ postId, isOpen, onClose }) => {
 	if (loading || !post) {
 		return (
 			<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-				<div className="absolute inset-0 bg-black/80 backdrop-blur-xl" onClick={() => onClose && onClose()}></div>
-				<motion.div initial={{ scale: 0.98, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-[#070B14]/95 border border-white/15 rounded-3xl p-6 z-10 shadow-2xl backdrop-blur-2xl text-center">
+				<div className="absolute inset-0 bg-black/80" onClick={() => onClose && onClose()}></div>
+				<motion.div initial={{ scale: 0.98, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-[#070B14]/95 border border-white/15 rounded-xl p-6 z-10 text-center">
 					<div>{loading ? <Spinner /> : <span className="text-xs text-[#CBD5E1]">Broadcast could not be loaded.</span>}</div>
 					<div className="mt-4">
 						<button onClick={() => onClose && onClose()} className="px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold text-white">Close</button>
@@ -65,11 +65,11 @@ const PostModal = ({ postId, isOpen, onClose }) => {
 
 	return (
 		<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-			<div className="absolute inset-0 bg-black/80 backdrop-blur-xl" onClick={() => onClose && onClose()} />
+			<div className="absolute inset-0 bg-black/80" onClick={() => onClose && onClose()} />
 			<motion.div 
 				initial={{ scale: 0.96, opacity: 0 }} 
 				animate={{ scale: 1, opacity: 1 }} 
-				className={`relative w-full max-w-5xl bg-[#070B14]/95 border border-white/15 rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 ${postMedia ? 'md:grid-cols-2' : 'md:grid-cols-1'} backdrop-blur-2xl`}
+				className={`relative w-full max-w-5xl bg-[#070B14]/95 border border-white/15 rounded-xl overflow-hidden grid grid-cols-1 ${postMedia ? 'md:grid-cols-2' : 'md:grid-cols-1'}`}
 			>
 				{/* Left: media */}
 				{postMedia && (
@@ -101,7 +101,7 @@ const PostModal = ({ postId, isOpen, onClose }) => {
 								/>
 							</Link>
 							<div>
-								<Link to={`/profile/${post.user?._id}`} className="font-bold text-sm text-[#F7F7FC] hover:text-[#00F2FE] transition">{post.user?.name}</Link>
+								<Link to={`/profile/${post.user?._id}`} className="font-bold text-sm text-[#F7F7FC] hover:text-[#2563EB] transition">{post.user?.name}</Link>
 								<div className="text-[11px] text-[#A5A9BB]">{new Date(post.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' })}</div>
 							</div>
 							<div className="ml-auto">
@@ -126,7 +126,7 @@ const PostModal = ({ postId, isOpen, onClose }) => {
 												<img src={c.user?.avatar || "/default-avatar.png"} className="w-7 h-7 rounded-full border border-white/10" alt="avatar" />
 												<div className="min-w-0 flex-1">
 													<div className="text-xs">
-														<Link to={`/profile/${c.user?._id}`} className="font-bold text-[#F7F7FC] hover:text-[#00F2FE] transition mr-2">
+														<Link to={`/profile/${c.user?._id}`} className="font-bold text-[#F7F7FC] hover:text-[#2563EB] transition mr-2">
 															{c.user?.name}
 														</Link>
 														<span className="text-[#CBD5E1]">{c.text || c.content}</span>
@@ -144,7 +144,7 @@ const PostModal = ({ postId, isOpen, onClose }) => {
 					{/* Footer Actions */}
 					<div className="mt-4 border-t border-white/10 pt-4 flex gap-2">
 						<button 
-							className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#1D4ED8] via-[#052E24] to-[#D4AF37] text-white text-xs font-bold shadow-md hover:opacity-95 transition" 
+							className="px-5 py-2.5 rounded-xl bg-[#2563EB] text-white text-xs font-bold shadow-md hover:opacity-95 transition" 
 							onClick={() => {
 								const u = `${window.location.origin}/post/${post._id}`;
 								if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => addToast("Link copied", { type: 'success' }));

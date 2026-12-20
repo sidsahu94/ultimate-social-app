@@ -24,7 +24,7 @@ export default function FollowRequestButton({ userId, onChange }) {
   };
 
   return (
-    <button onClick={toggle} className={`px-4 py-2 rounded ${status === 'following' ? 'bg-white border' : 'bg-indigo-600 text-white'}`}>
+    <button onClick={toggle} className={`px-4 py-2 rounded ${status === 'following' ? 'bg-[#ECEDF0] border' : 'bg-indigo-600 text-white'}`}>
       {status === 'me' ? 'You' : (status === 'following' ? 'Following' : 'Follow')}
     </button>
   );

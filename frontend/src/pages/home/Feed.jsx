@@ -28,7 +28,7 @@ const SHOWCASE_POSTS = [
       avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80",
       isVerified: true
     },
-    content: "City lights, calm mind, and endless possibilities ✨\n#Mumbai #NightVibes #Cityscape #Photography",
+    content: "City lights, calm mind, and endless possibilities \n#Mumbai #NightVibes #Cityscape #Photography",
     mediaUrl: "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?auto=format&fit=crop&w=1200&q=80",
     likes: ["demo1", "demo2", "demo3", "demo4"],
     comments: [
@@ -48,7 +48,7 @@ const SHOWCASE_POSTS = [
       avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80",
       isVerified: true
     },
-    content: "Nature heals everything 🌿 Sunrise expedition in the high ranges.\n#Wanderlust #Mountains #Explore #Adventure",
+    content: "Nature heals everything Sunrise expedition in the high ranges.\n#Wanderlust #Mountains #Explore #Adventure",
     mediaUrl: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80",
     likes: ["demo1", "demo2"],
     comments: [],
@@ -65,7 +65,7 @@ const SHOWCASE_POSTS = [
       avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80",
       isVerified: true
     },
-    content: "The architecture of stillness 🏛️✨\n\nTrue focus isn't about ignoring distractions—it's about giving yourself completely to what creates lasting meaning. We design better when we protect our cognitive quiet.\n\n#DeepWork #Architecture #DesignPhilosophy #SocialVerse",
+    content: "The architecture of stillness\n\nSustained focus comes from giving full attention to work that creates lasting meaning. Better systems emerge when teams protect quiet time.\n\n#DeepWork #Architecture #DesignNotes #SocialVerse",
     mediaUrl: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80",
     likes: ["demo1", "demo2", "demo3"],
     comments: [
@@ -84,7 +84,7 @@ const SHOWCASE_POSTS = [
       avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=300&q=80",
       isVerified: true
     },
-    content: "Quick pulse check for product designers and creators 👇 What visual paradigm defines the next 5 years of user experience?",
+    content: "Quick pulse check for product designers and creators  What visual paradigm defines the next 5 years of user experience?",
     poll: {
       question: "Which UI paradigm leads the next generation?",
       options: [
@@ -111,7 +111,7 @@ const SHOWCASE_POSTS = [
       avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80",
       isVerified: true
     },
-    content: "Macro morning dew drops catching early sunlight 🍃💧 Nature is the greatest graphic designer in the universe.\n\n#MacroPhotography #NatureArt #Emerald #MorningVibes",
+    content: "Macro morning dew drops catching early sunlight Nature is the greatest graphic designer in the universe.\n\n#MacroPhotography #NatureArt #Emerald #MorningVibes",
     mediaUrl: "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=1200&q=80",
     likes: ["demo1", "demo2", "demo3"],
     comments: [],
@@ -128,7 +128,7 @@ const SHOWCASE_POSTS = [
       avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80",
       isVerified: true
     },
-    content: "Midnight in Tokyo. Neon reflections and cyber kinetics after a long architecture sprint 🌃⚡ Building the next generation of social connectivity.\n\n#TokyoNights #CyberAesthetic #Developer #BuildInPublic",
+    content: "Midnight in Tokyo. Neon reflections and cyber kinetics after a long architecture sprint Building the next generation of social connectivity.\n\n#TokyoNights #CyberAesthetic #Developer #BuildInPublic",
     mediaUrl: "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1200&q=80",
     likes: ["demo1", "demo2", "demo3", "demo4"],
     comments: [
@@ -147,7 +147,7 @@ const SHOWCASE_POSTS = [
       avatar: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=300&q=80",
       isVerified: false
     },
-    content: "Turquoise lagoon secret cove surrounded by lush alpine pines 🌲🌊 Disconnecting to reconnect with the physical world.\n\n#Coastlines #Alpine #TravelMoments #Serenity",
+    content: "Turquoise lagoon secret cove surrounded by lush alpine pines Disconnecting to reconnect with the physical world.\n\n#Coastlines #Alpine #TravelMoments #Serenity",
     mediaUrl: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
     likes: ["demo1", "demo2"],
     comments: [],
@@ -164,7 +164,7 @@ const SHOWCASE_POSTS = [
       avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=300&q=80",
       isVerified: true
     },
-    content: "Building in public teaches you humility faster than any business school ever could 🚀\n\n1. Launch before you feel 100% ready.\n2. Treat customer feedback as gold ore.\n3. Consistent small improvements compound exponentially.\n\nWhat are you shipping this week?\n\n#FounderJourney #Startups #BuildInPublic #Creators",
+    content: "Building in public teaches you humility faster than any business school ever could \n\n1. Launch before you feel 100% ready.\n2. Treat customer feedback as gold ore.\n3. Consistent small improvements compound exponentially.\n\nWhat are you shipping this week?\n\n#FounderJourney #Startups #BuildInPublic #Creators",
     likes: ["demo1", "demo2", "demo3", "demo4", "demo5", "demo6"],
     comments: [
       { _id: "c6", text: "Shipping our spatial audio engine!", user: { name: "Aria" } },
@@ -439,11 +439,11 @@ export default function Feed() {
         {/* Pull to Refresh Dynamic 3D Infinity Indicator */}
         <div className={`w-full flex justify-center items-center overflow-hidden transition-all duration-300 ${refreshing ? 'h-20 py-3' : 'h-0'}`}>
           <div className="relative flex items-center justify-center">
-            <div className="absolute h-10 w-10 rounded-full bg-[#00F2FE]/30 blur-xl animate-pulse" />
+            <div className="absolute h-10 w-10 rounded-full bg-[#2563EB]/30 blur-xl animate-pulse" />
             <motion.div
               animate={{ rotate: 360, scale: [0.92, 1.08, 0.92] }}
               transition={{ repeat: Infinity, duration: 1.6, ease: 'linear' }}
-              className="relative flex items-center justify-center p-2.5 rounded-2xl border border-[#00F2FE]/40 bg-[#070B14]/90 shadow-lg shadow-[#00F2FE]/25"
+              className="relative flex items-center justify-center p-2.5 rounded-2xl border border-[#2563EB]/40 bg-[#070B14]/90 shadow-[#2563EB]/25"
             >
               <svg width="26" height="26" viewBox="0 0 100 100" fill="none">
                 <path
@@ -454,7 +454,7 @@ export default function Feed() {
                 />
                 <defs>
                   <linearGradient id="pullGlow" x1="0" y1="0" x2="100" y2="100">
-                    <stop offset="0%" stopColor="#00F2FE" />
+                    <stop offset="0%" stopColor="#2563EB" />
                     <stop offset="50%" stopColor="#10B981" />
                     <stop offset="100%" stopColor="#D4AF37" />
                   </linearGradient>
@@ -478,39 +478,39 @@ export default function Feed() {
 
         {/* Feed Scope Selector: For You vs Following */}
         <div className="flex items-center justify-between gap-3 mb-4 mt-2 px-1">
-          <div className="flex items-center gap-1.5 p-1 bg-[#070B14]/80 border border-white/10 rounded-2xl backdrop-blur-xl shadow-lg">
+          <div className="flex items-center gap-1.5 p-1 bg-[#070B14]/80 border border-white/10 rounded-2xl">
             <button
               type="button"
               onClick={() => handleFeedTypeChange('forYou')}
               className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 ${
                 feedType === 'forYou'
-                  ? 'bg-gradient-to-r from-[#1D4ED8] to-[#0F766E] text-white shadow-md'
+                  ? 'bg-[#2563EB] text-white shadow-md'
                   : 'text-[#CBD5E1]/70 hover:text-white hover:bg-white/5'
               }`}
             >
-              <span>✨ For You</span>
+              <span>For You</span>
             </button>
             <button
               type="button"
               onClick={() => handleFeedTypeChange('following')}
               className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 ${
                 feedType === 'following'
-                  ? 'bg-gradient-to-r from-[#1D4ED8] to-[#0F766E] text-white shadow-md'
+                  ? 'bg-[#2563EB] text-white shadow-md'
                   : 'text-[#CBD5E1]/70 hover:text-white hover:bg-white/5'
               }`}
             >
-              <span>👥 Following</span>
+              <span> Following</span>
             </button>
             <button
               type="button"
               onClick={() => handleFeedTypeChange('favorites')}
               className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 ${
                 feedType === 'favorites'
-                  ? 'bg-gradient-to-r from-[#D4AF37] to-[#F59E0B] text-[#04070D] shadow-md'
+                  ? 'bg-[#2563EB] text-[#04070D] shadow-md'
                   : 'text-[#CBD5E1]/70 hover:text-white hover:bg-white/5'
               }`}
             >
-              <span>⭐ Favorites</span>
+              <span>Favorites</span>
             </button>
           </div>
         </div>
@@ -527,11 +527,11 @@ export default function Feed() {
                 setNewUpdatesCount(0);
                 load(true);
               }}
-              className="fixed top-20 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#00F2FE]/95 via-[#0A84FF]/95 to-[#7928CA]/95 text-white text-xs font-bold shadow-[0_8px_30px_rgba(0,242,254,0.45)] backdrop-blur-xl border border-white/30 hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+              className="fixed top-20 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#2563EB]/95 via-[#0A84FF]/95 to-[#7928CA]/95 text-white text-xs font-bold border border-white/30 active:scale-95 transition-transform cursor-pointer"
             >
               <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-80" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white" />
+                <span className=" absolute inline-flex h-full w-full rounded-full bg-[#ECEDF0] opacity-80" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#ECEDF0]" />
               </span>
               <span>{newUpdatesCount} new {newUpdatesCount === 1 ? 'post' : 'posts'} available • Tap to view ↑</span>
             </motion.button>
@@ -540,8 +540,8 @@ export default function Feed() {
 
         {/* 4. Feed Stream */}
         {feedError && posts.length === 0 && (
-          <div className="mb-6 rounded-3xl border border-rose-500/30 bg-[#070B14]/90 p-6 text-center shadow-xl">
-            <p className="text-sm font-semibold text-rose-300">{feedError}</p>
+          <div className="mb-6 rounded-xl border border-rose-500/30 bg-[#070B14]/90 p-6 text-center">
+            <p className="text-sm font-semibold text-[#B91C1C]">{feedError}</p>
             <button
               type="button"
               onClick={() => load(true)}
@@ -553,7 +553,7 @@ export default function Feed() {
         )}
 
         {!initialLoading && !feedError && posts.length === 0 && (
-          <div className="mb-6 rounded-3xl border border-white/10 bg-[#070B14]/90 p-8 text-center shadow-xl">
+          <div className="mb-6 rounded-xl border border-white/10 bg-[#070B14]/90 p-8 text-center">
             <p className="text-sm font-semibold text-[#F7F7FC]">
               {feedType === 'following'
                 ? 'No posts from people you follow yet.'
@@ -572,7 +572,7 @@ export default function Feed() {
               <button
                 type="button"
                 onClick={() => setPosts(SHOWCASE_POSTS)}
-                className="mt-3 rounded-xl bg-[#00F2FE]/15 border border-[#00F2FE]/30 px-4 py-2 text-xs font-bold text-[#00F2FE] hover:bg-[#00F2FE]/25 transition cursor-pointer"
+                className="mt-3 rounded-xl bg-[#2563EB]/15 border border-[#2563EB]/30 px-4 py-2 text-xs font-bold text-[#2563EB] hover:bg-[#2563EB]/25 transition cursor-pointer"
               >
                 Load Dev Showcase Posts
               </button>
@@ -604,7 +604,7 @@ export default function Feed() {
             <motion.div
               animate={{ rotate: 360 }}
               transition={{ repeat: Infinity, duration: 0.9, ease: 'linear' }}
-              className="w-5 h-5 border-2 border-[#00F2FE] border-t-transparent rounded-full shadow-[0_0_12px_rgba(0,242,254,0.35)]"
+              className="w-5 h-5 border-2 border-[#2563EB] border-t-transparent rounded-full"
             />
           ) : (
             <div className="h-4" />
@@ -635,7 +635,7 @@ export default function Feed() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0 }}
               onClick={handleScrollToTop}
-              className="fixed bottom-24 right-6 md:bottom-10 md:right-10 z-40 bg-[#070B14]/90 border border-white/20 text-[#00F2FE] p-3.5 rounded-full shadow-2xl backdrop-blur-xl hover:bg-[#0A111E] hover:border-[#00F2FE]/40 transition cursor-pointer"
+              className="fixed bottom-24 right-6 md:bottom-10 md:right-10 z-40 bg-[#070B14]/90 border border-white/20 text-[#2563EB] p-3.5 rounded-full hover:bg-[#0A111E] hover:border-[#2563EB]/40 transition cursor-pointer"
             >
               <FaArrowUp />
             </motion.button>

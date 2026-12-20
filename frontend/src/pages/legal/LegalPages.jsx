@@ -8,7 +8,7 @@ import { useToast } from '../../components/ui/ToastProvider';
 const SECTIONS = {
   '/privacy': {
     title: 'Privacy Policy & Data Protection (GDPR / DPDPA)',
-    icon: <FaShieldAlt className="text-[#00F2FE]" />,
+    icon: <FaShieldAlt className="text-[#2563EB]" />,
     updated: 'December 2026',
     paragraphs: [
       'SocialVerse collects only the account, content, device-session, and safety telemetry required to operate real-time feeds, encrypted messaging, live audio/video streams, and abuse prevention.',
@@ -18,7 +18,7 @@ const SECTIONS = {
   },
   '/terms': {
     title: 'Terms of Service',
-    icon: <FaFileContract className="text-[#00F2FE]" />,
+    icon: <FaFileContract className="text-[#2563EB]" />,
     updated: 'December 2026',
     paragraphs: [
       'By creating a SocialVerse account, you confirm you meet the minimum age requirement (13+ years) and accept responsibility for content published through your account.',
@@ -100,7 +100,7 @@ export default function LegalPages() {
             to={nav.to}
             className={`px-3.5 py-2 rounded-2xl text-xs font-bold border transition ${
               pathname === nav.to
-                ? 'bg-[#00F2FE]/15 border-[#00F2FE]/50 text-[#00F2FE]'
+                ? 'bg-[#2563EB]/15 border-[#2563EB]/50 text-[#2563EB]'
                 : 'bg-white/5 border-white/10 text-[#CBD5E1] hover:bg-white/10'
             }`}
           >
@@ -109,7 +109,7 @@ export default function LegalPages() {
         ))}
       </div>
 
-      <article className="rounded-[28px] border border-white/10 bg-[#070B14]/90 p-6 md:p-8 shadow-2xl space-y-5 text-[#F8FAFC]">
+      <article className="rounded-xl border border-white/10 bg-[#070B14]/90 p-6 md:p-8 space-y-5 text-[#F8FAFC]">
         <div className="flex items-center gap-3 border-b border-white/10 pb-4">
           <div className="p-3 rounded-2xl bg-white/5 text-xl">{section.icon}</div>
           <div>
@@ -146,7 +146,7 @@ export default function LegalPages() {
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#00F2FE] text-xs font-bold text-white disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-[#2563EB] text-xs font-bold text-white disabled:opacity-50"
             >
               {submitting ? 'Submitting...' : 'Submit Grievance'}
             </button>

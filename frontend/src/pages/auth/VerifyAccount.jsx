@@ -98,7 +98,7 @@ export default function VerifyAccount() {
   if (!email) {
       return (
           <div className="min-h-screen flex items-center justify-center bg-[#0A0B10] text-center p-4">
-              <div className="bg-[#171A26] border border-[#292D40] rounded-[24px] p-8 max-w-sm">
+              <div className="bg-[#171A26] border border-[#292D40] rounded-xl p-8 max-w-sm">
                   <p className="text-[#A5A9BB] mb-4">No email provided. Session expired.</p>
                   <Link to="/login" className="btn-primary">Go to Login</Link>
               </div>
@@ -115,10 +115,10 @@ export default function VerifyAccount() {
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-md bg-[#171A26]/90 backdrop-blur-3xl border border-[#292D40] rounded-[24px] shadow-[0_20px_60px_rgba(0,0,0,0.6)] p-8 md:p-10 text-center"
+        className="relative z-10 w-full max-w-md bg-[#171A26]/90 border border-[#292D40] rounded-xl p-8 md:p-10 text-center"
       >
         <div className="mb-8">
-            <div className="inline-flex p-4 rounded-2xl bg-[#101321] border border-[#292D40] text-[#55E6FF] shadow-[0_0_25px_rgba(85,230,255,0.25)] mb-4">
+            <div className="inline-flex p-4 rounded-2xl bg-[#101321] border border-[#292D40] text-[#55E6FF] mb-4">
                 <FaShieldAlt size={32} />
             </div>
             <h2 className="text-3xl font-bold font-display tracking-tight text-[#F7F7FC]">
@@ -149,7 +149,7 @@ export default function VerifyAccount() {
           
           <button 
             disabled={loading} 
-            className="w-full py-4 rounded-[14px] bg-[#6558F5] text-white font-semibold hover:bg-[#5548e6] transition shadow-lg shadow-[#6558F5]/35 hover:shadow-[0_0_24px_rgba(101,88,245,0.45)] text-base flex justify-center items-center cursor-pointer disabled:opacity-70"
+            className="w-full py-4 rounded-[14px] bg-[#6558F5] text-white font-semibold hover:bg-[#5548e6] transition shadow-[#6558F5]/35 hover: text-base flex justify-center items-center cursor-pointer disabled:opacity-70"
           >
             {loading ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : 'Verify Code'}
           </button>

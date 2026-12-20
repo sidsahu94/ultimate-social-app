@@ -23,11 +23,11 @@ export default function SearchAdvanced() {
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-6 pb-24">
       <div className="mb-6 pb-4 border-b border-white/10">
-        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#00F2FE] mb-1">
+        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#2563EB] mb-1">
           <FaCompass /> Universal Search
         </div>
         <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
-          Deep Network Index<span className="text-[#00F2FE]">.</span>
+          Deep Network Index<span className="text-[#2563EB]">.</span>
         </h1>
       </div>
 
@@ -37,11 +37,11 @@ export default function SearchAdvanced() {
           <input 
             value={q} 
             onChange={e => setQ(e.target.value)} 
-            className="w-full pl-11 p-3.5 rounded-2xl bg-[#070B14]/90 border border-white/10 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#00F2FE]/50 transition backdrop-blur-xl" 
+            className="w-full pl-11 p-3.5 rounded-2xl bg-[#070B14]/90 border border-white/10 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#2563EB]/50 transition" 
             placeholder="Search profiles, broadcasts, and #hashtags..."
           />
         </div>
-        <button type="submit" className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#1D4ED8] via-[#052E24] to-[#D4AF37] text-white text-xs font-bold shadow-lg hover:opacity-95 transition">
+        <button type="submit" className="px-6 py-3.5 rounded-2xl bg-[#2563EB] text-white text-xs font-bold hover:opacity-95 transition">
           Search
         </button>
       </form>
@@ -49,7 +49,7 @@ export default function SearchAdvanced() {
       {out && (
         <div className="grid md:grid-cols-3 gap-6 mt-6 animate-fade-in">
           {/* Users column */}
-          <div className="p-5 bg-[#070B14]/90 border border-white/10 rounded-3xl shadow-xl backdrop-blur-xl">
+          <div className="p-5 bg-[#070B14]/90 border border-white/10 rounded-xl">
             <div className="font-bold text-xs uppercase tracking-wider text-[#D4AF37] mb-4 flex items-center gap-2">
               <FaUsers /> People ({out.users?.length || 0})
             </div>
@@ -69,8 +69,8 @@ export default function SearchAdvanced() {
           </div>
 
           {/* Posts column */}
-          <div className="p-5 bg-[#070B14]/90 border border-white/10 rounded-3xl shadow-xl backdrop-blur-xl md:col-span-2">
-            <div className="font-bold text-xs uppercase tracking-wider text-[#00F2FE] mb-4">
+          <div className="p-5 bg-[#070B14]/90 border border-white/10 rounded-xl md:col-span-2">
+            <div className="font-bold text-xs uppercase tracking-wider text-[#2563EB] mb-4">
               Broadcast Matches ({out.posts?.length || 0})
             </div>
             <div className="space-y-3">
@@ -88,7 +88,7 @@ export default function SearchAdvanced() {
       )}
 
       {out?.hashtags && out.hashtags.length > 0 && (
-        <div className="p-5 mt-6 bg-[#070B14]/90 border border-white/10 rounded-3xl shadow-xl backdrop-blur-xl">
+        <div className="p-5 mt-6 bg-[#070B14]/90 border border-white/10 rounded-xl">
           <div className="font-bold text-xs uppercase tracking-wider text-[#D4AF37] mb-3 flex items-center gap-2">
             <FaHashtag /> Related Tags
           </div>
@@ -97,7 +97,7 @@ export default function SearchAdvanced() {
               <Link 
                 to={`/tag/${h}`} 
                 key={h} 
-                className="px-3.5 py-1.5 rounded-full bg-[#171A26] border border-white/10 text-xs font-bold text-[#00F2FE] hover:border-[#00F2FE]/40 hover:bg-[#00F2FE]/10 transition"
+                className="px-3.5 py-1.5 rounded-full bg-[#171A26] border border-white/10 text-xs font-bold text-[#2563EB] hover:border-[#2563EB]/40 hover:bg-[#2563EB]/10 transition"
               >
                 #{h}
               </Link>

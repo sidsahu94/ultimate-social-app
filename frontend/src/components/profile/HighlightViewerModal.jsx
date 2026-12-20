@@ -84,16 +84,16 @@ export default function HighlightViewerModal({ highlight, onClose, user }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/95 backdrop-blur-2xl p-2 sm:p-4 select-none">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/95 p-2 sm:p-4 select-none">
       {/* Background ambient glow matching ring */}
-      <div className="pointer-events-none absolute h-96 w-96 rounded-full bg-[#00F2FE]/15 blur-[140px]" />
+      <div className="pointer-events-none absolute h-96 w-96 rounded-full bg-[#2563EB]/15 blur-[140px]" />
 
       <motion.div
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
         transition={{ duration: 0.25, ease: 'easeOut' }}
-        className="relative flex flex-col justify-between h-[85vh] max-h-[750px] w-full max-w-[420px] rounded-[32px] overflow-hidden border border-white/20 bg-[#070B14] shadow-[0_25px_80px_rgba(0,0,0,0.9)]"
+        className="relative flex flex-col justify-between h-[85vh] max-h-[750px] w-full max-w-[420px] rounded-xl overflow-hidden border border-white/20 bg-[#070B14]"
       >
         {/* Story Media */}
         <div className="absolute inset-0 z-0">
@@ -112,7 +112,7 @@ export default function HighlightViewerModal({ highlight, onClose, user }) {
             {stories.map((_, idx) => (
               <div key={idx} className="flex-1 h-1 rounded-full bg-white/25 overflow-hidden">
                 <div
-                  className="h-full bg-white transition-all duration-75"
+                  className="h-full bg-[#ECEDF0] transition-all duration-75"
                   style={{
                     width:
                       idx < currentIndex
@@ -137,7 +137,7 @@ export default function HighlightViewerModal({ highlight, onClose, user }) {
               <div className="leading-tight">
                 <div className="flex items-center gap-1.5">
                   <span className="font-bold text-xs">{user?.name || 'Sidhanta Sahu'}</span>
-                  <span className="text-[10px] rounded-full bg-white/10 px-2 py-0.5 text-[#00F2FE] font-mono">
+                  <span className="text-[10px] rounded-full bg-white/10 px-2 py-0.5 text-[#2563EB] font-mono">
                     {highlight?.title}
                   </span>
                 </div>
@@ -173,7 +173,7 @@ export default function HighlightViewerModal({ highlight, onClose, user }) {
         {/* Bottom Caption & Interactive Footer */}
         <div className="relative z-20 p-4">
           {currentStory.caption && (
-            <div className="rounded-2xl bg-black/60 backdrop-blur-md border border-white/10 p-3 mb-3 text-xs text-white leading-relaxed">
+            <div className="rounded-2xl bg-black/60 border border-white/10 p-3 mb-3 text-xs text-white leading-relaxed">
               {currentStory.caption}
             </div>
           )}

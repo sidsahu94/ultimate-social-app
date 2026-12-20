@@ -37,10 +37,10 @@ export default function MessageBubble({
     if (message.isEncrypted && message.content) {
       decryptMessage(message.content, message.chat?._id || message.chat)
         .then((dec) => {
-          if (active) setDisplayContent(dec || '🔐 Unable to decrypt message on this device');
+          if (active) setDisplayContent(dec || ' Unable to decrypt message on this device');
         })
         .catch(() => {
-          if (active) setDisplayContent('🔐 Unable to decrypt message on this device');
+          if (active) setDisplayContent(' Unable to decrypt message on this device');
         });
     } else {
       setDisplayContent(message.content || '');
@@ -89,7 +89,7 @@ export default function MessageBubble({
     const regex = new RegExp(`(${escapeReg(q)})`, 'gi');
     return String(str).split(regex).map((chunk, idx) =>
       regex.test(chunk) ? (
-        <mark key={idx} className="rounded bg-[#00F2FE]/35 px-0.5 text-white">
+        <mark key={idx} className="rounded bg-[#2563EB]/35 px-0.5 text-white">
           {chunk}
         </mark>
       ) : (
@@ -112,7 +112,7 @@ export default function MessageBubble({
           href={part}
           target="_blank"
           rel="noreferrer"
-          className="break-all font-medium underline text-[#00F2FE] hover:text-white transition-colors"
+          className="break-all font-medium underline text-[#2563EB] hover:text-white transition-colors"
         >
           {part}
         </a>
@@ -159,14 +159,14 @@ export default function MessageBubble({
                 e.stopPropagation();
                 if (message.replyTo._id) onJumpToMessage?.(message.replyTo._id);
               }}
-              className={`mb-1 flex flex-col rounded-xl border-l-4 px-3 py-1.5 text-left text-xs opacity-90 hover:opacity-100 transition cursor-pointer ${isMe ? 'items-end border-white/60 bg-white/10 text-white' : 'items-start border-[#00F2FE] bg-[#070B14] text-[#F8FAFC] border border-[rgba(226,232,240,0.12)]'}`}
+              className={`mb-1 flex flex-col rounded-xl px-3 py-1.5 text-left text-xs opacity-90 hover:opacity-100 transition cursor-pointer ${isMe ? 'items-end border-white/60 bg-white/10 text-white' : 'items-start border-[#2563EB] bg-[#070B14] text-[#F8FAFC] border border-[rgba(226,232,240,0.12)]'}`}
             >
               <span className="text-[10px] font-bold text-[#D4AF37]">{message.replyTo.sender?.name || 'User'}</span>
               <span className="max-w-[220px] truncate text-[#CBD5E1]/80">
                 {message.replyTo.deletedAt || message.replyTo.content === '[deleted]'
                   ? 'This message was deleted'
                   : message.replyTo.isEncrypted
-                  ? '🔒 Encrypted Message'
+                  ? 'Encrypted Message'
                   : message.replyTo.content || 'Attachment'}
               </span>
             </button>
@@ -176,9 +176,9 @@ export default function MessageBubble({
             onClick={() => setShowMenu((v) => !v)}
             className={`relative min-w-[80px] cursor-pointer rounded-2xl shadow-sm transition-transform active:scale-95 ${
               isMe
-                ? 'rounded-br-sm bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#1E3A8A] text-white shadow-sapphireGlow border border-[rgba(226,232,240,0.2)]'
-                : 'rounded-bl-sm border border-[rgba(226,232,240,0.14)] bg-[#070B14]/85 backdrop-blur-xl text-[#F8FAFC] shadow-silverGlass'
-            } ${showMenu ? 'ring-2 ring-[#00F2FE]/70 ring-offset-2 ring-offset-[#04070D]' : ''}`}
+                ? 'rounded-br-sm bg-[#2563EB] text-white border border-[rgba(226,232,240,0.2)]'
+                : 'rounded-bl-sm border border-[rgba(226,232,240,0.14)] bg-[#070B14]/85 text-[#F8FAFC]'
+            } ${showMenu ? 'ring-2 ring-[#2563EB]/70 ring-offset-2 ring-offset-[#04070D]' : ''}`}
           >
             {message.type === 'poll' ? (
               <div className="p-3">
@@ -187,7 +187,7 @@ export default function MessageBubble({
             ) : message.audio ? (
               <div>
                 <VoiceMessage src={message.audio} isMe={isMe} />
-                {displayContent && displayContent !== '🎤 Voice Message' && (
+                {displayContent && displayContent !== ' Voice Message' && (
                   <div className="px-4 pb-2 text-xs whitespace-pre-wrap opacity-90">{renderText(displayContent)}</div>
                 )}
               </div>
@@ -216,7 +216,7 @@ export default function MessageBubble({
 
             <div className={`flex items-center justify-end gap-1.5 px-3 pb-2 text-[10px] ${isMe ? 'text-white/80' : 'text-[#CBD5E1]/60'}`}>
               {message.isEncrypted && (
-                <FaLock className="text-[#00F2FE] text-[9px]" title="Secret Mode Payload (AES-GCM)" />
+                <FaLock className="text-[#2563EB] text-[9px]" title="Secret Mode Payload (AES-GCM)" />
               )}
               {secondsRemaining !== null && (
                 <span className="flex items-center gap-0.5 text-[#D4AF37] font-semibold bg-[#D4AF37]/20 px-1.5 py-0.5 rounded-full text-[9px] border border-[#D4AF37]/40">
@@ -227,10 +227,10 @@ export default function MessageBubble({
               <span className="font-mono">{new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
               {isMe && (
                 <span 
-                  className={`text-[11px] font-bold tracking-tighter ${message.isRead || (Array.isArray(message.readBy) && message.readBy.length > 1) ? 'text-[#00F2FE]' : 'text-white/60'}`} 
+                  className={`text-[11px] font-bold tracking-tighter ${message.isRead || (Array.isArray(message.readBy) && message.readBy.length > 1) ? 'text-[#2563EB]' : 'text-white/60'}`} 
                   title={message.isRead ? 'Read' : 'Delivered'}
                 >
-                  {message.isRead || (Array.isArray(message.readBy) && message.readBy.length > 1) ? '✓✓' : '✓'}
+                  {message.isRead || (Array.isArray(message.readBy) && message.readBy.length > 1) ? 'Read' : ''}
                 </span>
               )}
             </div>
@@ -258,7 +258,7 @@ export default function MessageBubble({
                     }}
                     className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition ${
                       meta.mine
-                        ? 'border-[#00F2FE]/60 bg-[#00F2FE]/15 text-white'
+                        ? 'border-[#2563EB]/60 bg-[#2563EB]/15 text-white'
                         : 'border-white/15 bg-[#070B14]/90 text-[#CBD5E1]'
                     }`}
                   >
@@ -271,10 +271,10 @@ export default function MessageBubble({
           })()}
 
           {showMenu && (
-            <div className={`absolute ${isMe ? 'right-0' : 'left-0'} top-full z-50 mt-2 w-52 overflow-hidden rounded-2xl border border-[rgba(226,232,240,0.15)] bg-[#070B14]/95 backdrop-blur-2xl shadow-[0_16px_40px_rgba(0,0,0,0.8)]`}>
+            <div className={`absolute ${isMe ? 'right-0' : 'left-0'} top-full z-50 mt-2 w-52 overflow-hidden rounded-2xl border border-[rgba(226,232,240,0.15)] bg-[#070B14]/95`}>
               {onReact && !message.deletedAt && (
                 <div className="flex items-center justify-around border-b border-[rgba(226,232,240,0.1)] px-2 py-2">
-                  {['❤️', '😂', '👍', '🔥', '😮'].map((emoji) => (
+                  {['', '', '', '', ''].map((emoji) => (
                     <button
                       key={emoji}
                       type="button"
@@ -283,14 +283,14 @@ export default function MessageBubble({
                         onReact(message._id, emoji);
                         setShowMenu(false);
                       }}
-                      className="text-base hover:scale-125 transition-transform p-1"
+                      className="text-base transition-transform p-1"
                     >
                       {emoji}
                     </button>
                   ))}
                 </div>
               )}
-              <MenuItem icon={<FaReply className="text-[#00F2FE]" />} label="Reply" onClick={() => onReply?.(message)} />
+              <MenuItem icon={<FaReply className="text-[#2563EB]" />} label="Reply" onClick={() => onReply?.(message)} />
               <MenuItem icon={<FaShare className="text-[#D4AF37]" />} label="Forward" onClick={() => onForward?.(message)} />
               <MenuItem icon={<FaThumbtack className="text-[#1D4ED8]" />} label={message.isPinned ? 'Unpin' : 'Pin'} onClick={() => onPin?.(message._id)} />
               {isMe && <MenuItem icon={<FaPen className="text-[#CBD5E1]" />} label="Edit" onClick={() => onEdit?.(message)} />}

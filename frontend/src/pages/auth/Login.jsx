@@ -120,20 +120,20 @@ export default function Login() {
       {/* Specular Ambient Glow Mesh */}
       <div className="pointer-events-none absolute top-[-15%] left-[-10%] h-[550px] w-[550px] rounded-full bg-[#1D4ED8]/18 blur-[160px]" />
       <div className="pointer-events-none absolute bottom-[-15%] right-[-10%] h-[600px] w-[600px] rounded-full bg-[#052E24]/16 blur-[180px]" />
-      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[450px] w-[450px] rounded-full bg-[#00F2FE]/08 blur-[170px]" />
+      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[450px] w-[450px] rounded-full bg-[#2563EB]/08 blur-[170px]" />
 
       <motion.div
         initial={{ y: 24, opacity: 0, scale: 0.96 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-md rounded-[28px] border border-[rgba(226,232,240,0.16)] bg-[#070B14]/90 p-8 md:p-10 shadow-[0_25px_70px_rgba(0,0,0,0.7)] backdrop-blur-3xl ring-1 ring-white/10"
+        className="relative z-10 w-full max-w-md rounded-xl border border-[rgba(226,232,240,0.16)] bg-[#070B14]/90 p-8 md:p-10 ring-1 ring-white/10"
       >
         <div className="text-center mb-8">
-          <div className="inline-flex justify-center mb-3 drop-shadow-[0_0_25px_rgba(29,78,216,0.4)]">
+          <div className="inline-flex justify-center mb-3-[0_0_25px_rgba(29,78,216,0.4)]">
             <AppIcon size={64} />
           </div>
           <h1 className="font-display text-3xl font-bold tracking-tight text-[#F7F7FC]">
-            Welcome to SocialVerse<span className="text-[#38BDF8]"> ∞</span>
+            Welcome to SocialVerse<span className="text-[#3B82F6]"> ∞</span>
           </h1>
           <p className="text-[11px] text-[#CBD5E1]/80 font-sans tracking-[0.25em] uppercase mt-1.5 font-semibold">
             BEYOND SOCIAL &bull; NEXT-GEN NETWORK
@@ -144,7 +144,7 @@ export default function Login() {
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
-            className="mb-6 p-3 bg-[#052E24]/20 border border-[#10B981]/40 rounded-[14px] text-rose-300 text-sm text-center font-medium shadow-inner"
+            className="mb-6 p-3 bg-[#052E24]/20 border border-[#10B981]/40 rounded-[14px] text-[#B91C1C] text-sm text-center font-medium shadow-inner"
           >
             {error}
           </motion.div>
@@ -152,16 +152,16 @@ export default function Login() {
 
         <div className="space-y-5">
           {/* Public 1-Click Creator Demo Experience */}
-          <div className="rounded-[18px] border border-white/10 bg-[#04070D]/80 p-3.5 text-center shadow-silverGlass">
+          <div className="rounded-[18px] border border-white/10 bg-[#04070D]/80 p-3.5 text-center">
             <span className="block text-[10px] font-bold uppercase tracking-widest text-[#CBD5E1]/70 mb-2">
-              ⚡ Instant Creator Access
+              Instant Creator Access
             </span>
             <button
               type="button"
               onClick={() => fillDemo('user@socialapp.com', 'password123')}
-              className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-gradient-to-r from-[#1D4ED8]/20 via-[#052E24]/15 to-[#D4AF37]/20 py-2.5 text-xs font-bold text-[#F8FAFC] shadow-sm transition hover:border-[#00F2FE] hover:shadow-[0_0_20px_rgba(100,223,223,0.3)] active:scale-98"
+              className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#2563EB]/20 via-[#052E24]/15 to-[#D4AF37]/20 py-2.5 text-xs font-bold text-[#F8FAFC] shadow-sm transition hover:border-[#2563EB] hover: active:scale-98"
             >
-              <span>👤 Elena Vance (Digital Creator)</span>
+              <span>Elena Vance (Digital Creator)</span>
             </button>
           </div>
 
@@ -184,7 +184,7 @@ export default function Login() {
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 required
-                className="w-full bg-[#04070D] border border-white/15 rounded-[14px] px-4 py-3.5 focus:outline-none focus:border-[#00F2FE] focus:ring-1 focus:ring-[#00F2FE] text-[#F7F7FC] transition placeholder-[#CBD5E1]/40 text-sm"
+                className="w-full bg-[#04070D] border border-white/15 rounded-[14px] px-4 py-3.5 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] text-[#F7F7FC] transition placeholder-[#CBD5E1]/40 text-sm"
               />
             </div>
 
@@ -196,12 +196,12 @@ export default function Login() {
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
                 required
-                className="w-full bg-[#04070D] border border-white/15 rounded-[14px] pl-4 pr-11 py-3.5 focus:outline-none focus:border-[#00F2FE] focus:ring-1 focus:ring-[#00F2FE] text-[#F7F7FC] transition placeholder-[#CBD5E1]/40 text-sm"
+                className="w-full bg-[#04070D] border border-white/15 rounded-[14px] pl-4 pr-11 py-3.5 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] text-[#F7F7FC] transition placeholder-[#CBD5E1]/40 text-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowPass(!showPass)}
-                className="absolute right-3.5 top-3.5 text-[#CBD5E1]/60 hover:text-[#00F2FE] transition-colors"
+                className="absolute right-3.5 top-3.5 text-[#CBD5E1]/60 hover:text-[#2563EB] transition-colors"
               >
                 {showPass ? <FaEyeSlash size={18} /> : <FaEye size={18} />}
               </button>
@@ -210,22 +210,22 @@ export default function Login() {
             <div className="flex justify-end">
               <Link
                 to="/forgot-password"
-                className="text-xs font-medium text-[#CBD5E1]/70 hover:text-[#00F2FE] transition-colors"
+                className="text-xs font-medium text-[#CBD5E1]/70 hover:text-[#2563EB] transition-colors"
               >
                 Forgot Password?
               </Link>
             </div>
 
             {totpChallenge && (
-              <div className="rounded-2xl border border-[#00F2FE]/30 bg-[#04070D]/90 p-4 space-y-2.5">
+              <div className="rounded-2xl border border-[#2563EB]/30 bg-[#04070D]/90 p-4 space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-[#00F2FE]">
+                  <span className="font-bold text-[#2563EB]">
                     {useBackupCode ? 'Recovery Backup Code' : 'Authenticator App 2FA Code'}
                   </span>
                   <button
                     type="button"
                     onClick={() => { setUseBackupCode((v) => !v); setTotpCode(''); }}
-                    className="text-[11px] font-semibold text-[#CBD5E1] hover:text-[#00F2FE] underline cursor-pointer"
+                    className="text-[11px] font-semibold text-[#CBD5E1] hover:text-[#2563EB] underline cursor-pointer"
                   >
                     {useBackupCode ? 'Use 6-digit code' : 'Use backup code'}
                   </button>
@@ -237,7 +237,7 @@ export default function Login() {
                   placeholder={useBackupCode ? 'XXXX-XXXX' : '6-digit code'}
                   required
                   autoFocus
-                  className="w-full bg-[#070B14] border border-white/15 rounded-xl px-4 py-2.5 text-center font-mono text-sm tracking-widest text-[#F7F7FC] focus:outline-none focus:border-[#00F2FE]"
+                  className="w-full bg-[#070B14] border border-white/15 rounded-xl px-4 py-2.5 text-center font-mono text-sm tracking-widest text-[#F7F7FC] focus:outline-none focus:border-[#2563EB]"
                 />
               </div>
             )}
@@ -245,7 +245,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={loading || isSubmitting}
-              className="w-full py-3.5 px-6 rounded-[14px] bg-gradient-to-r from-[#1D4ED8] via-[#052E24] to-[#D4AF37] text-white font-bold hover:opacity-95 active:scale-[0.99] transition shadow-[0_4px_25px_rgba(29,78,216,0.35)] flex items-center justify-center gap-2 text-sm disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full py-3.5 px-6 rounded-[14px] bg-[#2563EB] text-white font-bold hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2 text-sm disabled:opacity-70 disabled:cursor-not-allowed"
             >
               <span>
                 {loading || isSubmitting ? (
@@ -261,7 +261,7 @@ export default function Login() {
 
           <div className="text-center text-sm text-[#CBD5E1]/70">
             Don't have an account?{' '}
-            <Link to="/register" className="text-[#00F2FE] font-semibold hover:underline">
+            <Link to="/register" className="text-[#2563EB] font-semibold hover:underline">
               Create one
             </Link>
           </div>
@@ -274,9 +274,9 @@ export default function Login() {
                 playCyberClick();
                 setShowAdminPortal(true);
               }}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-widest text-[#CBD5E1]/50 hover:text-[#00F2FE] hover:bg-white/5 transition-all group"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-widest text-[#CBD5E1]/50 hover:text-[#2563EB] hover:bg-white/5 transition-all group"
             >
-              <FaShieldAlt className="text-[#10B981] group-hover:text-[#00F2FE] transition-colors" />
+              <FaShieldAlt className="text-[#10B981] group-hover:text-[#2563EB] transition-colors" />
               <span>Architect Gateway [Ctrl+Shift+A]</span>
             </button>
           </div>

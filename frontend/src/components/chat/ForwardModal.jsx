@@ -66,8 +66,8 @@ export default function ForwardModal({ isOpen, onClose, message }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
-      <motion.div initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex max-h-[70vh] w-full max-w-sm flex-col overflow-hidden rounded-[28px] border border-[rgba(226,232,240,0.16)] bg-[#070B14] shadow-2xl text-[#F8FAFC]">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 p-4">
+      <motion.div initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex max-h-[70vh] w-full max-w-sm flex-col overflow-hidden rounded-xl border border-[rgba(226,232,240,0.16)] bg-[#070B14] text-[#F8FAFC]">
         <div className="flex items-center justify-between border-b border-[rgba(226,232,240,0.1)] p-4">
           <h3 className="font-black text-[#F8FAFC]">Forward to…</h3>
           <button onClick={onClose} className="rounded-full p-2 text-[#CBD5E1]/60 hover:text-white hover:bg-white/[0.08] transition-colors">
@@ -110,9 +110,9 @@ export default function ForwardModal({ isOpen, onClose, message }) {
                     </div>
                   </div>
                 </div>
-                <span className="ml-3 text-[#00F2FE]">
+                <span className="ml-3 text-[#2563EB]">
                   {sending === c._id ? (
-                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[rgba(226,232,240,0.2)] border-t-[#00F2FE]" />
+                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[rgba(226,232,240,0.2)] border-t-[#2563EB]" />
                   ) : (
                     <FaPaperPlane />
                   )}

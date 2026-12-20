@@ -16,7 +16,7 @@ const ProtectedRoute = ({ children }) => {
         <motion.div 
           animate={{ scale: [0.98, 1.05, 0.98], opacity: [0.5, 1, 0.5] }}
           transition={{ repeat: Infinity, duration: 2, ease: [0.16, 1, 0.3, 1] }}
-          className="w-16 h-16 rounded-full bg-white/5 border border-white/10 backdrop-blur-xl shadow-[0_0_30px_rgba(255,255,255,0.15)]"
+          className="w-16 h-16 rounded-full bg-white/5 border border-white/10"
         />
       </div>
     );

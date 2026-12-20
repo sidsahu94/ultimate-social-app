@@ -50,7 +50,7 @@ const CreatePost = () => {
 
   return (
     <motion.div
-      className="mb-4 rounded-2xl bg-[#070B14]/85 backdrop-blur-xl border border-[rgba(226,232,240,0.14)] p-4 shadow-silverGlass text-[#F8FAFC]"
+      className="mb-4 rounded-2xl bg-[#070B14]/85 border border-[rgba(226,232,240,0.14)] p-4 text-[#F8FAFC]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
     >
@@ -59,11 +59,11 @@ const CreatePost = () => {
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="Share a moment with the world…"
-          className="mb-3 w-full resize-none rounded-xl bg-[#04070D] border border-[rgba(226,232,240,0.12)] p-3 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#00F2FE] transition-all"
+          className="mb-3 w-full resize-none rounded-xl bg-[#04070D] border border-[rgba(226,232,240,0.12)] p-3 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#2563EB] transition-all"
           rows={3}
         />
         <div className="flex items-center justify-between gap-3">
-          <label className="cursor-pointer rounded-xl bg-white/[0.06] border border-[rgba(226,232,240,0.12)] px-3.5 py-2 text-xs font-semibold text-[#CBD5E1] hover:text-[#00F2FE] transition-colors">
+          <label className="cursor-pointer rounded-xl bg-white/[0.06] border border-[rgba(226,232,240,0.12)] px-3.5 py-2 text-xs font-semibold text-[#CBD5E1] hover:text-[#2563EB] transition-colors">
             Add media
             <input
               onChange={handleFiles}
@@ -78,7 +78,7 @@ const CreatePost = () => {
 
           <button
             disabled={sending}
-            className="rounded-xl bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#00F2FE] px-5 py-2 text-xs font-bold text-white shadow-sapphireGlow disabled:opacity-50 transition-all hover:opacity-95"
+            className="rounded-xl bg-[#2563EB] px-5 py-2 text-xs font-bold text-white disabled:opacity-50 transition-all hover:opacity-95"
           >
             {sending ? 'Posting...' : 'Post'}
           </button>

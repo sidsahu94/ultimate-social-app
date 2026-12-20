@@ -32,25 +32,25 @@ export default function CookieConsentBanner() {
     <div
       role="region"
       aria-label="Cookie and privacy consent"
-      className="fixed bottom-16 md:bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-md z-[9000] rounded-2xl border border-white/15 bg-[#070B14]/95 p-4 text-xs text-[#CBD5E1] shadow-2xl backdrop-blur-xl"
+      className="fixed bottom-16 md:bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-md z-[9000] rounded-xl border border-white/15 bg-[#12151C] p-4 text-xs text-[#CBD5E1]"
     >
       <p className="leading-relaxed">
         We use strictly necessary cookies for authentication security and optional telemetry to improve SocialVerse.{' '}
-        <Link to="/cookies" className="text-[#00F2FE] underline">Cookie Policy</Link> &bull;{' '}
-        <Link to="/privacy" className="text-[#00F2FE] underline">Privacy</Link>.
+        <Link to="/cookies" className="text-[#60A5FA] underline">Cookie Policy</Link> &bull;{' '}
+        <Link to="/privacy" className="text-[#60A5FA] underline">Privacy</Link>.
       </p>
       <div className="mt-3 flex gap-2 justify-end">
         <button
           type="button"
           onClick={() => choose('essential')}
-          className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 font-semibold text-white hover:bg-white/10"
+          className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 font-semibold text-white hover:bg-white/10"
         >
           Essential Only
         </button>
         <button
           type="button"
           onClick={() => choose('all')}
-          className="rounded-xl bg-[#00F2FE] px-3 py-1.5 font-bold text-black hover:opacity-90"
+          className="rounded-lg bg-[#2563EB] px-3 py-1.5 font-bold text-[#F8FAFC] hover:opacity-90"
         >
           Accept All
         </button>

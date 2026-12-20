@@ -67,20 +67,20 @@ export default function PollBubble({ message, isMe }) {
                 e.stopPropagation();
                 handleVote(i);
               }}
-              className={`relative h-9 w-full overflow-hidden rounded-xl border border-[rgba(226,232,240,0.12)] transition-all cursor-pointer hover:border-[#00F2FE]/60 ${
+              className={`relative h-9 w-full overflow-hidden rounded-xl border border-[rgba(226,232,240,0.12)] transition-all cursor-pointer hover:border-[#2563EB]/60 ${
                 isMe ? 'bg-black/30' : 'bg-[#070B14]'
               }`}
             >
               <div
                 className={`absolute bottom-0 left-0 top-0 transition-all duration-500 ease-out ${
-                  isSelected ? 'bg-gradient-to-r from-[#1D4ED8]/70 to-[#00F2FE]/70' : 'bg-white/10'
+                  isSelected ? 'bg-[#2563EB]/70 to-[#2563EB]/70' : 'bg-white/10'
                 }`}
                 style={{ width: `${pct}%` }}
               />
               <div className="absolute inset-0 z-10 flex items-center justify-between px-3 text-xs font-bold">
                 <span className="flex items-center gap-2 text-[#F8FAFC]">
                   {opt.text}
-                  {isSelected && <FaCheckCircle className="text-[#00F2FE]" />}
+                  {isSelected && <FaCheckCircle className="text-[#2563EB]" />}
                 </span>
                 <span className="text-[#CBD5E1]/70 font-mono">{pct}%</span>
               </div>

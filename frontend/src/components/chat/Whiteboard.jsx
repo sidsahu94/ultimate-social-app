@@ -6,7 +6,7 @@ export default function Whiteboard({ roomId, onClose }) {
   const canvasRef = useRef(null);
   const lastPosRef = useRef(null);
   const [isDrawing, setIsDrawing] = useState(false);
-  const [color, setColor] = useState('#00F2FE');
+  const [color, setColor] = useState('#2563EB');
   const [brushSize, setBrushSize] = useState(5);
 
   useEffect(() => {
@@ -23,11 +23,11 @@ export default function Whiteboard({ roomId, onClose }) {
       const px = typeof nx === 'number' ? nx * canvas.width : x;
       const py = typeof ny === 'number' ? ny * canvas.height : y;
       ctx.lineWidth = size || 5;
-      ctx.strokeStyle = remoteColor || '#00F2FE';
+      ctx.strokeStyle = remoteColor || '#2563EB';
       if (type === 'start') {
         ctx.beginPath();
         ctx.arc(px, py, (size || 5) / 2, 0, Math.PI * 2);
-        ctx.fillStyle = remoteColor || '#00F2FE';
+        ctx.fillStyle = remoteColor || '#2563EB';
         ctx.fill();
       } else if (type === 'move') {
         const sx = typeof prevNx === 'number' ? prevNx * canvas.width : px;
@@ -125,9 +125,9 @@ export default function Whiteboard({ roomId, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 backdrop-blur-md">
-      <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-[#070B14] shadow-[0_25px_80px_rgba(0,0,0,.8)]">
-        <div className="absolute left-4 top-4 flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#0A111E]/90 p-3 backdrop-blur-xl z-10 shadow-lg">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85">
+      <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#070B14]">
+        <div className="absolute left-4 top-4 flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#0A111E]/90 p-3 z-10">
           <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-8 w-8 cursor-pointer rounded bg-transparent border-0" />
           <button onClick={() => setColor('#070B14')} title="Eraser" className="rounded p-2 text-[#CBD5E1] hover:bg-white/10 transition">
             <FaEraser />
@@ -138,15 +138,15 @@ export default function Whiteboard({ roomId, onClose }) {
             max="20"
             value={brushSize}
             onChange={(e) => setBrushSize(Number(e.target.value))}
-            className="mb-4 mt-8 w-20 -rotate-90 accent-[#00F2FE]"
+            className="mb-4 mt-8 w-20 -rotate-90 accent-[#2563EB]"
           />
           <button onClick={handleClear} title="Clear Board" className="rounded p-2 text-[#CBD5E1] hover:bg-white/10 transition">
             <FaTrash size={13} />
           </button>
-          <button onClick={handleDownload} title="Save PNG" className="rounded p-2 text-[#00F2FE] hover:bg-white/10 transition">
+          <button onClick={handleDownload} title="Save PNG" className="rounded p-2 text-[#2563EB] hover:bg-white/10 transition">
             <FaDownload size={13} />
           </button>
-          <button onClick={onClose} title="Close Whiteboard" className="rounded bg-[#052E24]/30 p-2 text-[#FF6B8A] hover:bg-[#052E24]/60 transition">
+          <button onClick={onClose} title="Close Whiteboard" className="rounded bg-[#052E24]/30 p-2 text-[#B8914B] hover:bg-[#052E24]/60 transition">
             <FaTimes />
           </button>
         </div>

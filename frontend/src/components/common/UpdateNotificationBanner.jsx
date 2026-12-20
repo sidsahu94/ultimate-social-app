@@ -112,14 +112,14 @@ export default function UpdateNotificationBanner() {
         transition={{ type: 'spring', stiffness: 320, damping: 28 }}
         className="fixed top-4 left-4 right-4 md:left-auto md:right-8 md:top-6 z-[9999] max-w-md pointer-events-auto"
       >
-        <div className="relative overflow-hidden rounded-2xl border border-[rgba(0,242,254,0.3)] bg-gradient-to-r from-[#070B14]/95 via-[#0A111E]/95 to-[#04070D]/95 p-4 shadow-[0_12px_40px_rgba(0,0,0,0.85),0_0_25px_rgba(0,242,254,0.2)] backdrop-blur-2xl ring-1 ring-white/10">
+        <div className="relative overflow-hidden rounded-2xl border border-[rgba(0,242,254,0.3)] bg-[#2563EB]/95 via-[#0A111E]/95 to-[#04070D]/95 p-4 ring-1 ring-white/10">
           {/* Subtle Ambient Orbs */}
-          <div className="pointer-events-none absolute -top-8 -right-8 h-24 w-24 rounded-full bg-[#00F2FE]/20 blur-2xl" />
+          <div className="pointer-events-none absolute -top-8 -right-8 h-24 w-24 rounded-full bg-[#2563EB]/20 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-[#D4AF37]/20 blur-2xl" />
 
           <div className="relative z-10 flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-[#00F2FE] via-[#1D4ED8] to-[#D4AF37] text-[#04070D] shadow-lg shadow-[#00F2FE]/30">
+              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2563EB] text-[#04070D] shadow-[#2563EB]/30">
                 <FaRocket className="text-white text-lg animate-pulse" />
               </div>
               <div>
@@ -158,7 +158,7 @@ export default function UpdateNotificationBanner() {
               type="button"
               disabled={isUpdating}
               onClick={handleApplyUpdate}
-              className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#00F2FE] via-[#1D4ED8] to-[#10B981] text-xs font-black text-white shadow-md shadow-[#00F2FE]/25 hover:scale-105 active:scale-95 transition cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#2563EB] text-xs font-black text-white shadow-md shadow-[#2563EB]/25 active:scale-95 transition cursor-pointer"
             >
               <FaSyncAlt className={`text-[11px] ${isUpdating ? 'animate-spin' : ''}`} />
               <span>{isUpdating ? 'Updating...' : 'Update & Reload'}</span>

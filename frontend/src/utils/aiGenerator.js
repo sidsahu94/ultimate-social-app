@@ -2,10 +2,10 @@
 import API from '../services/api';
 
 export const AI_TONES = [
-  { id: 'obsidian', label: 'Obsidian Minimal', icon: '🕶️', badge: '#0B0B0F' },
-  { id: 'champagne', label: 'Editorial Luxury', icon: '🍸', badge: '#D6B779' },
-  { id: 'viral', label: 'Viral Creator', icon: '⚡', badge: '#48D6C0' },
-  { id: 'visionary', label: 'Tech Visionary', icon: '🔭', badge: '#D88DA3' },
+  { id: 'obsidian', label: 'Obsidian Minimal', icon: '', badge: '#0B0B0F' },
+  { id: 'champagne', label: 'Editorial Luxury', icon: '', badge: '#D6B779' },
+  { id: 'viral', label: 'Viral Creator', icon: '', badge: '#48D6C0' },
+  { id: 'visionary', label: 'Tech Visionary', icon: '', badge: '#D88DA3' },
 ];
 
 const LOCAL_FALLBACKS = {
@@ -20,9 +20,9 @@ const LOCAL_FALLBACKS = {
     "The subtleties that turn an ordinary moment into art. #EditorialVibes #SocialVerse #GoldenHour",
   ],
   viral: [
-    "Stop scrolling. We need to talk about this right now! Drop your thoughts below! 🔥🚀 #Viral #SocialVerse #TrendingNow",
-    "POV: You finally unlocked the blueprint and everything clicked. Who else relates? 💯✨ #CreatorLife #SocialVerse #Explore",
-    "Don’t sleep on this. Changing the entire game today. Tag a friend who needs to see this! ⚡ #GameChanger #SocialVerse",
+    "Stop scrolling. We need to talk about this right now! Drop your thoughts below! #Viral #SocialVerse #TrendingNow",
+    "POV: You finally unlocked the blueprint and everything clicked. Who else relates? #CreatorLife #SocialVerse #Explore",
+    "Don’t sleep on this. Changing the entire game today. Tag a friend who needs to see this! #GameChanger #SocialVerse",
   ],
   visionary: [
     "Building at the intersection of intuition and intelligence. This is just the beginning. #FutureForward #BuildInPublic #SocialVerse",

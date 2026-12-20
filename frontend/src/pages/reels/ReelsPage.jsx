@@ -40,7 +40,7 @@ const DEMO_REELS = [
     _id: "demo-reel-1",
     videoUrl: "https://res.cloudinary.com/demo/video/upload/so_0,du_12,w_540,q_auto/dog.mp4",
     posterUrl: "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&auto=format&fit=crop&q=80",
-    caption: "Nature heals everything 🌿 Taking in the golden hour silence atop the ridge.",
+    caption: "Nature heals everything Taking in the golden hour silence atop the ridge.",
     audioTrack: "Acoustic Vibes • Original Audio",
     user: {
       _id: "sidhanta-1",
@@ -59,7 +59,7 @@ const DEMO_REELS = [
     _id: "demo-reel-2",
     videoUrl: "https://res.cloudinary.com/demo/video/upload/so_0,du_10,w_540,q_auto/sea_turtle.mp4",
     posterUrl: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80",
-    caption: "Azure currents & deep tranquility 🌊🐢 Ocean drifting in crystal waters.",
+    caption: "Azure currents & deep tranquility Ocean drifting in crystal waters.",
     audioTrack: "Ocean Drift • Ambient Sound",
     user: {
       _id: "maya-2",
@@ -78,7 +78,7 @@ const DEMO_REELS = [
     _id: "demo-reel-3",
     videoUrl: "https://res.cloudinary.com/demo/video/upload/so_0,du_8,w_540,q_auto/elephants.mp4",
     posterUrl: "https://images.unsplash.com/photo-1548013146-72479768bada?w=800&auto=format&fit=crop&q=80",
-    caption: "Serengeti sovereigns under dusk 🦁🌅 Majestic earth in golden light.",
+    caption: "Serengeti sovereigns under dusk Majestic earth in golden light.",
     audioTrack: "Serengeti Sunrise • Earth Sounds",
     user: {
       _id: "arjun-3",
@@ -104,18 +104,18 @@ const ActionBtn = ({ icon, label, onClick, active, color = "text-white" }) => (
     <div
       className={`p-3 rounded-full transition-all duration-300 ${
         active
-          ? "bg-white/20 border border-white/40 shadow-lg backdrop-blur-xl"
-          : "bg-black/40 border border-white/15 backdrop-blur-xl group-hover:bg-black/60 group-hover:border-white/30"
+          ? "bg-white/20 border border-white/40"
+          : "bg-black/40 border border-white/15 group-hover:bg-black/60 group-hover:border-white/30"
       }`}
     >
       {React.cloneElement(icon, {
         size: 22,
-        className: `drop-shadow-lg transition-transform group-active:scale-75 ${
+        className: `drop- transition-transform group-active:scale-75 ${
           active ? color : "text-white"
         }`,
       })}
     </div>
-    <span className="text-white text-[11px] font-semibold drop-shadow-md tracking-wide">
+    <span className="text-white text-[11px] font-semibold tracking-wide">
       {label}
     </span>
   </button>
@@ -307,7 +307,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
               transition={{ duration: 0.4 }}
               className="absolute z-30 pointer-events-none"
             >
-              <FaHeart size={90} className="text-[#FF6B8A] drop-shadow-[0_0_30px_rgba(255,107,138,0.8)]" />
+              <FaHeart size={90} className="text-[#B8914B]-[0_0_30px_rgba(255,107,138,0.8)]" />
             </motion.div>
           )}
         </AnimatePresence>
@@ -320,7 +320,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
               animate={{ scale: 1.1, opacity: 0.8 }}
               exit={{ scale: 1.5, opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="absolute z-20 p-5 rounded-full bg-black/60 backdrop-blur-md text-white pointer-events-none"
+              className="absolute z-20 p-5 rounded-full bg-black/60 text-white pointer-events-none"
             >
               {isPlaying ? <FaPlay size={36} /> : <FaPause size={36} />}
             </motion.div>
@@ -340,7 +340,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
               if (videoRef.current) videoRef.current.playbackRate = nextSpeed;
               addToast(`Speed: ${nextSpeed}x`, { type: 'info' });
             }}
-            className="px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-white/90 text-xs font-bold font-mono hover:text-white hover:scale-105 transition shadow-lg cursor-pointer"
+            className="px-2.5 py-1 rounded-full bg-black/40 border border-white/20 text-white/90 text-xs font-bold font-mono hover:text-white transition cursor-pointer"
             title="Change Playback Speed"
           >
             {playbackRate}x
@@ -351,7 +351,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
         <button
           type="button"
           onClick={handleToggleMute}
-          className="absolute top-16 right-4 z-20 p-2.5 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-white/90 hover:text-white hover:scale-105 transition shadow-lg cursor-pointer"
+          className="absolute top-16 right-4 z-20 p-2.5 rounded-full bg-black/40 border border-white/20 text-white/90 hover:text-white transition cursor-pointer"
         >
           {isMuted ? <FaVolumeMute size={16} /> : <FaVolumeUp size={16} />}
         </button>
@@ -363,7 +363,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
           {/* Creator Avatar with Pink + Follow Badge */}
           <div className="relative mb-2">
             <div
-              className="w-12 h-12 rounded-full p-[2px] transition-transform hover:scale-105 cursor-pointer"
+              className="w-12 h-12 rounded-full p-[2px] transition-transform cursor-pointer"
               style={{
                 background: `linear-gradient(135deg, ${currentTheme.color}, ${currentTheme.accent})`,
               }}
@@ -390,7 +390,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
                   playSound("pop");
                   addToast(`Following ${creatorName}`, { type: "success" });
                 }}
-                className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-[#FF6B8A] text-white flex items-center justify-center border-2 border-black hover:scale-110 active:scale-95 transition shadow-md cursor-pointer"
+                className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-[#B8914B] text-white flex items-center justify-center border-2 border-black active:scale-95 transition shadow-md cursor-pointer"
               >
                 <IoAdd size={14} />
               </button>
@@ -402,7 +402,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
             icon={isLiked ? <FaHeart /> : <FaRegHeart />}
             label={displayLikes}
             active={isLiked}
-            color="text-[#FF6B8A]"
+            color="text-[#B8914B]"
             onClick={(e) => {
               e.stopPropagation();
               onToggleLike();
@@ -447,7 +447,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
               e.stopPropagation();
               setShowMenu((m) => !m);
             }}
-            className="p-2.5 rounded-full bg-black/40 border border-white/15 backdrop-blur-md text-white/90 hover:text-white transition cursor-pointer"
+            className="p-2.5 rounded-full bg-black/40 border border-white/15 text-white/90 hover:text-white transition cursor-pointer"
           >
             <FaEllipsisV size={16} />
           </button>
@@ -464,12 +464,12 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
                 e.stopPropagation();
                 if (reel.user?._id) navigate(`/profile/${reel.user._id}`);
               }}
-              className="font-bold text-white text-sm md:text-base drop-shadow-md hover:underline cursor-pointer"
+              className="font-bold text-white text-sm md:text-base hover:underline cursor-pointer"
             >
               {creatorName}
             </span>
             {isVerified && (
-              <IoCheckmarkCircle className="text-[#38BDF8] text-base shrink-0 drop-shadow" />
+              <IoCheckmarkCircle className="text-[#3B82F6] text-base shrink-0" />
             )}
 
             {/* Frosted Glass Follow Button (Screen 3) */}
@@ -491,7 +491,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
           </div>
 
           {/* Caption with Expand / Collapse */}
-          <div className="text-white/95 text-xs md:text-sm drop-shadow-md mb-3 pr-2 leading-relaxed">
+          <div className="text-white/95 text-xs md:text-sm mb-3 pr-2 leading-relaxed">
             <span className={expandedCaption ? "" : "line-clamp-2"}>
               {reel.caption}
             </span>
@@ -509,16 +509,17 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
             )}
           </div>
 
-          {/* Animated Glowing Audio Pill (Screen 3: 🎵 Acoustic Vibes • Original Audio) */}
+          {/* Animated Glowing Audio Pill (Screen 3: Acoustic Vibes • Original Audio) */}
           <div
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/60 border border-white/20 backdrop-blur-xl shadow-lg cursor-pointer hover:bg-black/75 transition-all"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/60 border border-white/20 cursor-pointer hover:bg-black/75 transition-all"
             onClick={async (e) => {
               e.stopPropagation();
               setShowAudioDrawer(true);
               setLoadingAudio(true);
               try {
                 const res = await API.get(`/reels/audio/${encodeURIComponent(audioTitle)}`);
-                setAudioReels(Array.isArray(res.data?.reels) ? res.data.reels : []);
+                const list = res.data?.data || res.data?.reels;
+                setAudioReels(Array.isArray(list) ? list : []);
               } catch (_) {
                 setAudioReels([]);
               } finally {
@@ -526,7 +527,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
               }
             }}
           >
-            <IoMusicalNotes className="text-[#00F2FE] text-xs shrink-0" />
+            <IoMusicalNotes className="text-[#2563EB] text-xs shrink-0" />
             <span className="text-[11px] font-medium text-white/90 truncate max-w-[170px] sm:max-w-[220px]">
               {audioTitle}
             </span>
@@ -534,12 +535,12 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
             {/* 4 Animated Soundwave Equalizer Bars */}
             <div className="flex items-end gap-[2px] h-3 ml-1 shrink-0">
               <span
-                className={`w-[2.5px] rounded-full bg-[#00F2FE] transition-all duration-300 ${
+                className={`w-[2.5px] rounded-full bg-[#2563EB] transition-all duration-300 ${
                   isPlaying ? "h-3 animate-pulse" : "h-1"
                 }`}
               />
               <span
-                className={`w-[2.5px] rounded-full bg-[#FF6B8A] transition-all duration-200 ${
+                className={`w-[2.5px] rounded-full bg-[#B8914B] transition-all duration-200 ${
                   isPlaying ? "h-2.5 animate-pulse delay-75" : "h-1.5"
                 }`}
               />
@@ -549,7 +550,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
                 }`}
               />
               <span
-                className={`w-[2.5px] rounded-full bg-[#38BDF8] transition-all duration-200 ${
+                className={`w-[2.5px] rounded-full bg-[#3B82F6] transition-all duration-200 ${
                   isPlaying ? "h-2 animate-pulse" : "h-1"
                 }`}
               />
@@ -571,7 +572,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
           }}
         >
           <div
-            className="h-full bg-gradient-to-r from-[#00F2FE] via-[#10B981] to-[#D4AF37] transition-all"
+            className="h-full bg-[#2563EB] transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -586,16 +587,16 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
 
       {showAudioDrawer && (
         <div
-          className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/75 p-4"
           onClick={() => setShowAudioDrawer(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl border border-white/15 bg-[#070B14] p-5 text-white shadow-2xl space-y-4"
+            className="w-full max-w-md rounded-xl border border-white/15 bg-[#070B14] p-5 text-white space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="p-2.5 rounded-2xl bg-[#00F2FE]/15 text-[#00F2FE]">
+                <div className="p-2.5 rounded-2xl bg-[#2563EB]/15 text-[#2563EB]">
                   <IoMusicalNotes size={18} />
                 </div>
                 <div>
@@ -625,7 +626,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
                 setShowAudioDrawer(false);
                 window.dispatchEvent(new CustomEvent("reels:useAudio", { detail: { audioName: audioTitle } }));
               }}
-              className="w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#1D4ED8] to-[#00F2FE] text-xs font-bold text-white"
+              className="w-full py-2.5 rounded-2xl bg-[#2563EB] text-xs font-bold text-white"
             >
               Use This Audio
             </button>
@@ -938,7 +939,7 @@ export default function ReelsPage() {
       >
         {reels.length === 0 ? (
           <div className="flex h-full w-full flex-col items-center justify-center px-6 text-center text-white/80">
-            <IoCameraOutline size={44} className="mb-3 text-[#00F2FE]" />
+            <IoCameraOutline size={44} className="mb-3 text-[#2563EB]" />
             <h2 className="text-lg font-bold text-white">No Reels Published Yet</h2>
             <p className="mt-1 max-w-xs text-xs text-white/60">
               Be the first creator to share a short video on SocialVerse Reels.

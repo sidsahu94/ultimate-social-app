@@ -22,8 +22,8 @@ const Badge = ({ ok, label }) => (
   <span
     className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider border ${
       ok
-        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-        : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+        ? 'bg-emerald-500/15 text-[#15803D] border-emerald-500/30'
+        : 'bg-rose-500/15 text-[#B91C1C] border-rose-500/30'
     }`}
   >
     <span className={`h-1.5 w-1.5 rounded-full ${ok ? 'bg-emerald-400' : 'bg-rose-400'}`} />
@@ -126,11 +126,11 @@ export default function SystemDiagnostics() {
         <div>
           <Link
             to="/admin/dashboard"
-            className="mb-2 inline-flex items-center gap-2 text-xs font-bold text-[#00F2FE] hover:underline"
+            className="mb-2 inline-flex items-center gap-2 text-xs font-bold text-[#2563EB] hover:underline"
           >
             <FaArrowLeft /> Back to Admin Command Matrix
           </Link>
-          <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-[#00F2FE]">
+          <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-[#2563EB]">
             <FaShieldAlt /> Founder Enclave Telemetry Center
           </div>
           <h1 className="text-2xl md:text-3xl font-black tracking-tight font-display">
@@ -144,7 +144,7 @@ export default function SystemDiagnostics() {
             onClick={() => setAutoRefresh((v) => !v)}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
               autoRefresh
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                ? 'bg-emerald-500/20 text-[#15803D] border-emerald-500/40'
                 : 'bg-white/5 text-[#CBD5E1] border-white/10 hover:bg-white/10'
             }`}
           >
@@ -162,7 +162,7 @@ export default function SystemDiagnostics() {
             type="button"
             disabled={probing}
             onClick={handleRunProbes}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#00F2FE]/20 text-[#00F2FE] hover:bg-[#00F2FE]/30 border border-[#00F2FE]/40 transition disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#2563EB]/20 text-[#2563EB] hover:bg-[#2563EB]/30 border border-[#2563EB]/40 transition disabled:opacity-60"
           >
             <FaPlay /> {probing ? 'Running Probes...' : 'Run Safe Endpoint Probes'}
           </button>
@@ -181,12 +181,12 @@ export default function SystemDiagnostics() {
         <div className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#A5A9BB]">MongoDB Core</span>
-            <FaDatabase className="text-[#00F2FE]" />
+            <FaDatabase className="text-[#2563EB]" />
           </div>
           <div className="flex items-center justify-between">
             <Badge ok={dbOk} label={summary?.database?.status || 'unknown'} />
             <span className="font-mono text-xs text-[#CBD5E1]">
-              {summary?.database?.pingMs != null ? `${summary.database.pingMs} ms` : '—'}
+              {summary?.database?.pingMs != null ? `${summary.database.pingMs} ms` : ' - '}
             </span>
           </div>
           <p className="mt-2 text-[11px] text-[#94A3B8] truncate">DB: {summary?.database?.name || 'n/a'}</p>
@@ -195,7 +195,7 @@ export default function SystemDiagnostics() {
         <div className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#A5A9BB]">Redis Cache &amp; PubSub</span>
-            <FaServer className="text-purple-400" />
+            <FaServer className="text-blue-400" />
           </div>
           <div className="flex items-center justify-between">
             <Badge ok={redisOk} label={summary?.redis?.status || 'disconnected'} />
@@ -232,7 +232,7 @@ export default function SystemDiagnostics() {
           </div>
           <div className="flex items-center justify-between">
             <span className="font-mono text-sm font-bold text-[#F7F7FC]">{summary?.nodeVersion}</span>
-            <span className="font-mono text-xs text-emerald-300">Up {summary?.uptimeSeconds || 0}s</span>
+            <span className="font-mono text-xs text-[#15803D]">Up {summary?.uptimeSeconds || 0}s</span>
           </div>
           <p className="mt-2 text-[11px] text-[#94A3B8] font-mono">
             Heap {summary?.memoryMb?.heapUsed || 0}MB / RSS {summary?.memoryMb?.rss || 0}MB
@@ -254,7 +254,7 @@ export default function SystemDiagnostics() {
             onClick={() => setActiveSection(tab.id)}
             className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition whitespace-nowrap ${
               activeSection === tab.id
-                ? 'bg-[#00F2FE]/15 text-[#00F2FE] border border-[#00F2FE]/30'
+                ? 'bg-[#2563EB]/15 text-[#2563EB] border border-[#2563EB]/30'
                 : 'text-[#A5A9BB] hover:text-white'
             }`}
           >
@@ -266,7 +266,7 @@ export default function SystemDiagnostics() {
       {activeSection === 'health' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[#00F2FE] mb-4">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#2563EB] mb-4">
               HTTP Telemetry Since Boot
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
@@ -279,14 +279,14 @@ export default function SystemDiagnostics() {
                 <div className="text-xl font-black font-mono">{telemetry.avgLatencyMs || 0} ms</div>
               </div>
               <div className="rounded-xl bg-emerald-500/10 p-3">
-                <div className="text-[11px] text-emerald-300">2xx OK</div>
-                <div className="text-xl font-black font-mono text-emerald-300">
+                <div className="text-[11px] text-[#15803D]">2xx OK</div>
+                <div className="text-xl font-black font-mono text-[#15803D]">
                   {telemetry.statusBuckets?.s2xx || 0}
                 </div>
               </div>
               <div className="rounded-xl bg-rose-500/10 p-3">
-                <div className="text-[11px] text-rose-300">4xx / 5xx</div>
-                <div className="text-xl font-black font-mono text-rose-300">
+                <div className="text-[11px] text-[#B91C1C]">4xx / 5xx</div>
+                <div className="text-xl font-black font-mono text-[#B91C1C]">
                   {(telemetry.statusBuckets?.s4xx || 0) + (telemetry.statusBuckets?.s5xx || 0)}
                 </div>
               </div>
@@ -298,7 +298,7 @@ export default function SystemDiagnostics() {
               {(telemetry.recentRequests || []).slice(0, 20).map((r, i) => (
                 <div key={i} className="flex items-center justify-between rounded-lg bg-white/5 px-3 py-1.5">
                   <span className="truncate max-w-[65%]">
-                    <span className="text-[#00F2FE] mr-2">{r.method}</span>
+                    <span className="text-[#2563EB] mr-2">{r.method}</span>
                     {r.path}
                   </span>
                   <span className="flex items-center gap-3 shrink-0">
@@ -316,7 +316,7 @@ export default function SystemDiagnostics() {
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[#00F2FE] mb-4">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#2563EB] mb-4">
               Service &amp; Integration Readiness (Redacted)
             </h2>
             <div className="space-y-2.5 text-xs">
@@ -346,7 +346,7 @@ export default function SystemDiagnostics() {
           {(indexes?.collections || []).map((col) => (
             <div key={col.name} className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-mono text-sm font-bold text-[#00F2FE]">{col.name}</h3>
+                <h3 className="font-mono text-sm font-bold text-[#2563EB]">{col.name}</h3>
                 <span className="text-xs text-[#94A3B8] font-mono">
                   {col.exists ? `${col.count ?? 0} docs • ${col.indexes?.length || 0} indexes` : 'missing'}
                 </span>
@@ -374,7 +374,7 @@ export default function SystemDiagnostics() {
       {activeSection === 'errors' && (
         <div className="space-y-6">
           <div className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[#00F2FE] mb-3">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#2563EB] mb-3">
               Scheduled Background Jobs (Cron Status)
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
@@ -406,8 +406,8 @@ export default function SystemDiagnostics() {
                   className="rounded-xl bg-rose-500/5 border border-rose-500/20 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2"
                 >
                   <div>
-                    <span className="text-rose-300 font-bold mr-2">{err.statusCode}</span>
-                    <span className="text-[#00F2FE] mr-2">{err.method}</span>
+                    <span className="text-[#B91C1C] font-bold mr-2">{err.statusCode}</span>
+                    <span className="text-[#2563EB] mr-2">{err.method}</span>
                     <span className="text-[#F7F7FC]">{err.path}</span>
                     <p className="text-[11px] text-[#CBD5E1] mt-1">{err.message}</p>
                   </div>
@@ -417,7 +417,7 @@ export default function SystemDiagnostics() {
                 </div>
               ))}
               {(!errorsData?.recentErrors || errorsData.recentErrors.length === 0) && (
-                <p className="text-emerald-300 py-6 text-center font-sans">
+                <p className="text-[#15803D] py-6 text-center font-sans">
                   Zero API errors captured since server startup.
                 </p>
               )}
@@ -429,14 +429,14 @@ export default function SystemDiagnostics() {
       {activeSection === 'probes' && (
         <div className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[#00F2FE]">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#2563EB]">
               Live Subsystem Verification Probes
             </h2>
             <button
               type="button"
               disabled={probing}
               onClick={handleRunProbes}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#00F2FE]/20 text-[#00F2FE] border border-[#00F2FE]/40"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#2563EB]/20 text-[#2563EB] border border-[#2563EB]/40"
             >
               <FaPlay /> {probing ? 'Running...' : 'Run Now'}
             </button>

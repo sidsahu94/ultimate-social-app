@@ -5,6 +5,7 @@ import PostCard from '../../components/posts/PostCard';
 import { useToast } from '../../components/ui/ToastProvider';
 import { useSelector } from 'react-redux';
 import Spinner from '../../components/common/Spinner';
+import { PageSkeleton } from '../../components/common/Skeleton';
 import useInfiniteScroll from '../../hooks/useInfiniteScroll';
 import { FaBookmark, FaFolderPlus, FaFolder, FaTrash } from 'react-icons/fa';
 
@@ -116,7 +117,7 @@ export default function SavedPage() {
             <FaBookmark /> Curated Collections
           </div>
           <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
-            Saved Editorial Artifacts<span className="text-[#00F2FE]">.</span>
+            Saved Editorial Artifacts<span className="text-[#2563EB]">.</span>
           </h1>
         </div>
 
@@ -127,11 +128,11 @@ export default function SavedPage() {
             onChange={(e) => setNewCollectionName(e.target.value)}
             placeholder="New collection folder..."
             maxLength={60}
-            className="rounded-xl border border-white/15 bg-[#070B14] px-3 py-2 text-xs text-white outline-none focus:border-[#00F2FE]"
+            className="rounded-xl border border-white/15 bg-[#070B14] px-3 py-2 text-xs text-white outline-none focus:border-[#2563EB]"
           />
           <button
             type="submit"
-            className="flex items-center gap-1.5 rounded-xl bg-[#00F2FE]/15 border border-[#00F2FE]/40 px-3 py-2 text-xs font-bold text-[#00F2FE] hover:bg-[#00F2FE]/25 cursor-pointer"
+            className="flex items-center gap-1.5 rounded-xl bg-[#2563EB]/15 border border-[#2563EB]/40 px-3 py-2 text-xs font-bold text-[#2563EB] hover:bg-[#2563EB]/25 cursor-pointer"
           >
             <FaFolderPlus /> Create
           </button>
@@ -145,7 +146,7 @@ export default function SavedPage() {
           onClick={() => setActiveCollectionId('all')}
           className={`px-4 py-1.5 rounded-full text-xs font-bold border transition whitespace-nowrap cursor-pointer ${
             activeCollectionId === 'all'
-              ? 'bg-gradient-to-r from-[#1D4ED8] to-[#00F2FE] text-white border-transparent'
+              ? 'bg-[#2563EB] text-white border-transparent'
               : 'border-white/15 bg-[#070B14] text-[#CBD5E1] hover:text-white'
           }`}
         >
@@ -157,7 +158,7 @@ export default function SavedPage() {
               type="button"
               onClick={() => setActiveCollectionId(col._id)}
               className={`flex items-center gap-1.5 pl-3.5 pr-2 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap cursor-pointer ${
-                activeCollectionId === col._id ? 'text-[#00F2FE]' : 'text-[#CBD5E1] hover:text-white'
+                activeCollectionId === col._id ? 'text-[#2563EB]' : 'text-[#CBD5E1] hover:text-white'
               }`}
             >
               <FaFolder /> {col.name} ({col.posts?.length || 0})
@@ -166,7 +167,7 @@ export default function SavedPage() {
               type="button"
               aria-label={`Delete ${col.name}`}
               onClick={() => handleDeleteCollection(col._id)}
-              className="text-[10px] text-rose-400/70 hover:text-rose-300 p-1 cursor-pointer"
+              className="text-[10px] text-rose-400/70 hover:text-[#B91C1C] p-1 cursor-pointer"
             >
               <FaTrash />
             </button>
@@ -174,10 +175,10 @@ export default function SavedPage() {
         ))}
       </div>
 
-      {loading && <div className="p-12 flex justify-center"><Spinner /></div>}
+      {loading && <PageSkeleton count={3} />}
 
       {!loading && displayedPosts.length === 0 && (
-        <div className="p-16 text-center text-[#CBD5E1] bg-[#070B14]/40 border border-dashed border-white/10 rounded-3xl backdrop-blur-xl">
+        <div className="p-16 text-center text-[#CBD5E1] bg-[#070B14]/40 border border-dashed border-white/10 rounded-xl">
           <FaBookmark className="mx-auto text-4xl mb-3 text-[#A5A9BB] opacity-30" />
           <p className="font-semibold text-sm">
             {activeCollectionId === 'all' ? 'No saved posts yet.' : 'No posts inside this collection yet.'}
@@ -201,11 +202,11 @@ export default function SavedPage() {
                       onClick={() => handleAssignToCollection(col._id, p._id)}
                       className={`px-2.5 py-0.5 rounded-full border text-[10px] font-semibold transition cursor-pointer ${
                         inCol
-                          ? 'border-[#00F2FE]/50 bg-[#00F2FE]/15 text-[#00F2FE]'
+                          ? 'border-[#2563EB]/50 bg-[#2563EB]/15 text-[#2563EB]'
                           : 'border-white/10 bg-white/5 text-[#CBD5E1] hover:border-white/30'
                       }`}
                     >
-                      {inCol ? `✓ ${col.name}` : `+ ${col.name}`}
+                      {inCol ? `${col.name}` : `+ ${col.name}`}
                     </button>
                   );
                 })}

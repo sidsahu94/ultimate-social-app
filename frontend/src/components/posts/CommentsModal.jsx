@@ -12,7 +12,7 @@ import AudioRecorder from "../chat/AudioRecorder";
 import { playSound } from "../../utils/soundEffects";
 import ConfirmModal from "../common/ConfirmModal";
 
-const QUICK_EMOJIS = ['❤️', '🔥', '👏', '✨', '💎', '🙌', '💯', '😍', '🚀'];
+const QUICK_EMOJIS = ['Love', 'Agree', 'Clap', 'Well said', 'Helpful', '100%'];
 
 const CommentsModal = ({ postId, isOpen, onClose }) => {
     const cleanPostId = postId ? String(postId).split('_loop_')[0] : postId;
@@ -243,7 +243,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
 
     return (
         <div 
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-2xl animate-fade-in"
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 animate-fade-in"
           onClick={onClose}
         >
             <motion.div 
@@ -251,12 +251,12 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
               animate={{ y: 0, opacity: 1, scale: 1 }} 
               exit={{ y: 25, opacity: 0, scale: 0.98 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg bg-[#070B14]/95 border border-white/15 rounded-[32px] flex flex-col max-h-[85vh] shadow-[0_25px_80px_rgba(0,0,0,0.9)] overflow-hidden backdrop-blur-3xl"
+              className="w-full max-w-lg bg-[#070B14]/95 border border-white/15 rounded-xl flex flex-col max-h-[85vh] overflow-hidden"
             >
                 {/* Header */}
-                <div className="px-5 py-4 border-b border-white/10 flex justify-between items-center bg-[#0A111E]/80 backdrop-blur-md">
+                <div className="px-5 py-4 border-b border-white/10 flex justify-between items-center bg-[#0A111E]/80">
                     <div className="flex items-center gap-2">
-                        <span className="h-2 w-2 rounded-full bg-[#00F2FE] animate-pulse" />
+                        <span className="h-2 w-2 rounded-full bg-[#2563EB] animate-pulse" />
                         <h3 className="font-bold text-sm text-[#F7F7FC] tracking-wide font-display">Community Dialogue</h3>
                     </div>
                     <button 
@@ -273,7 +273,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                     
                     {!loading && (!post?.comments || post.comments.length === 0) && (
                         <div className="text-[#A5A9BB] text-center py-16 text-xs flex flex-col items-center justify-center">
-                            <span className="text-3xl mb-2">💬</span>
+                            <span className="text-3xl mb-2"></span>
                             <span>No comments yet. Start the conversation!</span>
                         </div>
                     )}
@@ -296,7 +296,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                                             <span className="font-bold text-xs text-[#F7F7FC]">{c.user?.name}</span>
                                             <button
                                                 onClick={() => handleReplyTo(c.user?.username || c.user?.name, c._id)}
-                                                className="text-[10px] text-[#00F2FE] hover:underline flex items-center gap-1 opacity-0 group-hover:opacity-100 transition"
+                                                className="text-[10px] text-[#2563EB] hover:underline flex items-center gap-1 opacity-0 group-hover:opacity-100 transition"
                                             >
                                                 <FaReply size={9} /> Reply
                                             </button>
@@ -348,7 +348,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                     {!loading && hasMore && (post?.comments?.length > 0) && (
                         <button 
                             onClick={() => loadComments(false)}
-                            className="w-full py-2.5 text-xs text-[#00F2FE] font-semibold hover:bg-white/5 transition rounded-xl border border-white/5"
+                            className="w-full py-2.5 text-xs text-[#2563EB] font-semibold hover:bg-white/5 transition rounded-xl border border-white/5"
                         >
                             Load earlier comments
                         </button>
@@ -364,7 +364,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                                 key={emoji}
                                 type="button"
                                 onClick={() => handleInsertEmoji(emoji)}
-                                className="text-sm px-1.5 py-1 rounded-lg hover:bg-white/10 transition hover:scale-125 active:scale-95"
+                                className="text-sm px-1.5 py-1 rounded-lg hover:bg-white/10 transition active:scale-95"
                             >
                                 {emoji}
                             </button>
@@ -373,8 +373,8 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
 
                     <div className="flex items-center gap-2">
                         {audioFile ? (
-                           <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0F766E]/20 text-[#00F2FE] rounded-full border border-[#0F766E]/30 text-xs font-bold animate-pulse whitespace-nowrap">
-                               <span>🎵 Audio Note Ready</span>
+                           <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0F766E]/20 text-[#2563EB] rounded-full border border-[#0F766E]/30 text-xs font-bold animate-pulse whitespace-nowrap">
+                               <span>Audio Note Ready</span>
                                 <button 
                                    type="button"
                                    onClick={() => setAudioFile(null)} 
@@ -396,12 +396,12 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                                 value={content} 
                                 onChange={(e) => setContent(e.target.value)} 
                                 placeholder={audioFile ? "Add caption (optional)..." : "Write a comment..."}
-                                className="flex-1 bg-[#0A111E] border border-white/15 rounded-full px-4 py-2.5 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] focus:outline-none focus:border-[#00F2FE] transition" 
+                                className="flex-1 bg-[#0A111E] border border-white/15 rounded-full px-4 py-2.5 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] focus:outline-none focus:border-[#2563EB] transition" 
                             />
                             <button 
                               type="submit"
                               disabled={sending || (!content.trim() && !audioFile)} 
-                              className="px-4 py-2 rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#0F766E] text-white font-bold text-xs disabled:opacity-40 transition hover:scale-105 active:scale-95 shadow-md"
+                              className="px-4 py-2 rounded-full bg-[#2563EB] text-white font-bold text-xs disabled:opacity-40 transition active:scale-95 shadow-md"
                             >
                               Post
                             </button>

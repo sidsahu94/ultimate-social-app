@@ -3,7 +3,6 @@ import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from './redux/slices/authSlice';
-import { motion } from 'framer-motion';
 
 import { useSocket } from './contexts/SocketContext';
 import { useToast } from './components/ui/ToastProvider';
@@ -91,22 +90,13 @@ const Onboarding = lazy(() => import('./pages/intro/Onboarding'));
 
 function LoadingShell() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#04070D]">
-      <div className="relative flex flex-col items-center justify-center gap-4">
-        <div className="relative flex items-center justify-center">
-          <div className="absolute h-24 w-24 rounded-full bg-[#00F2FE]/20 blur-2xl animate-pulse" />
-          <motion.div
-            animate={{ scale: [0.94, 1.06, 0.94], rotate: [0, 180, 360] }}
-            transition={{ repeat: Infinity, duration: 2.8, ease: "easeInOut" }}
-            className="h-16 w-16 rounded-2xl border border-[rgba(0,242,254,0.25)] bg-gradient-to-tr from-[#00F2FE] via-[#10B981] to-[#D4AF37] p-[2px] shadow-2xl shadow-[#00F2FE]/30"
-          >
-            <div className="h-full w-full rounded-[14px] bg-[#04070D] flex items-center justify-center">
-              <span className="h-3 w-3 rounded-full bg-[#00F2FE] animate-ping" />
-            </div>
-          </motion.div>
+    <div className="min-h-screen flex items-center justify-center bg-[#0B0D11]">
+      <div className="flex flex-col items-center justify-center gap-3">
+        <div className="h-12 w-12 rounded-xl border border-white/10 bg-[#12151C] flex items-center justify-center">
+          <div className="h-2.5 w-2.5 rounded-full bg-[#2563EB] animate-pulse" />
         </div>
-        <p className="font-display text-xs tracking-widest uppercase bg-gradient-to-r from-[#00F2FE] via-[#10B981] to-[#D4AF37] bg-clip-text text-transparent font-semibold">
-          SocialVerse ∞ • Beyond Social
+        <p className="font-display text-xs tracking-wider text-[#A1A7B3] font-medium">
+          SocialVerse - Connected Publishing
         </p>
       </div>
     </div>
@@ -266,7 +256,7 @@ function AppContent() {
   // --- CLOUD WARMUP & KEEP-ALIVE (Prevents free tier dyno cold-starts during active use) ---
   useEffect(() => {
     const keepAlive = () => {
-      if (document.visibilityState === 'visible' && navigator.onLine) {
+      if (localStorage.getItem('token') && document.visibilityState === 'visible' && navigator.onLine) {
         API.get('/health').catch(() => {});
       }
     };
@@ -280,33 +270,25 @@ function AppContent() {
     <div className="app-layout-frame relative flex h-[100dvh] overflow-hidden bg-[#04070D] font-sans text-[#F8FAFC]">
       <a
         href="#main-scroll-container"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[10000] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#00F2FE] focus:text-black focus:font-bold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[10000] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#2563EB] focus:text-[#F8FAFC] focus:font-bold"
       >
         Skip to main content
       </a>
       {!isImmersiveRoute && <CinematicEnvironmentalBackdrop />}
 
       {maintenanceActive && (
-        <div className="absolute left-0 right-0 top-0 z-[9999] bg-amber-950/95 border-b border-amber-400/50 py-1.5 text-center text-xs font-bold text-amber-200 shadow-md">
-          Platform maintenance freeze is active — read-only mode enabled briefly.
+        <div className="absolute left-0 right-0 top-0 z-[9999] bg-amber-950 border-b border-amber-400/50 py-1.5 text-center text-xs font-semibold text-amber-200">
+          Platform maintenance freeze is active: read-only mode enabled briefly.
         </div>
       )}
 
       {!isOnline && (
-        <div className="absolute left-0 right-0 top-0 z-[9999] bg-[#070F1E] border-b border-[#00F2FE]/40 py-1 text-center text-xs font-bold text-[#00F2FE] shadow-md">
+        <div className="absolute left-0 right-0 top-0 z-[9999] bg-[#12151C] border-b border-[#2563EB]/50 py-1 text-center text-xs font-semibold text-[#A1A7B3]">
           You are offline. Reconnecting to SocialVerse network...
         </div>
       )}
 
       {!isAuthRoute && <Navbar />}
-
-      {!isImmersiveRoute && (
-        <>
-          <div className="pointer-events-none absolute left-[-10%] top-[-20%] h-[50%] w-[50%] rounded-full bg-[#00F2FE]/10 blur-[150px]" />
-          <div className="pointer-events-none absolute top-[25%] right-[-10%] h-[45%] w-[45%] rounded-full bg-[#10B981]/08 blur-[160px]" />
-          <div className="pointer-events-none absolute bottom-[-20%] left-[20%] h-[50%] w-[50%] rounded-full bg-[#D4AF37]/07 blur-[160px]" />
-        </>
-      )}
 
       <main
         id="main-scroll-container"

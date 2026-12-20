@@ -56,7 +56,7 @@ export default function SwipeExplore() {
           <FaBolt /> Rapid Discovery
         </div>
         <h2 className="text-2xl md:text-3xl font-black text-[#F7F7FC] font-display">
-          Swipe Creators<span className="text-[#00F2FE]">.</span>
+          Swipe Creators<span className="text-[#2563EB]">.</span>
         </h2>
       </div>
 
@@ -73,13 +73,13 @@ export default function SwipeExplore() {
         </AnimatePresence>
         
         {profiles.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-[#A5A9BB] bg-[#070B14]/40 border border-white/10 rounded-3xl p-8 backdrop-blur-xl">
-            <div className="text-5xl mb-3">✨</div>
+          <div className="flex flex-col items-center justify-center h-full text-[#A5A9BB] bg-[#070B14]/40 border border-white/10 rounded-xl p-8">
+            <div className="text-5xl mb-3"></div>
             <p className="font-semibold text-sm text-[#F7F7FC]">You've reached the end of the orbit!</p>
             <p className="text-xs text-[#CBD5E1] mt-1 text-center">Check back soon for new creator suggestions.</p>
             <button 
               onClick={loadProfiles} 
-              className="mt-6 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#1D4ED8] to-[#0F766E] text-white text-xs font-bold shadow-md hover:opacity-95 transition flex items-center gap-2 cursor-pointer"
+              className="mt-6 px-6 py-2.5 rounded-2xl bg-[#2563EB] text-white text-xs font-bold shadow-md hover:opacity-95 transition flex items-center gap-2 cursor-pointer"
             >
               <FaSync size={11} className={loading ? 'animate-spin' : ''} /> Refresh Deck
             </button>
@@ -108,7 +108,7 @@ const Card = ({ profile, onSwipe, isTop }) => {
       drag="x"
       dragConstraints={{ left: 0, right: 0 }}
       onDragEnd={handleDragEnd}
-      className="absolute inset-0 bg-[#070B14] rounded-3xl shadow-2xl overflow-hidden cursor-grab active:cursor-grabbing border border-white/15 backdrop-blur-xl"
+      className="absolute inset-0 bg-[#070B14] rounded-xl overflow-hidden cursor-grab active:cursor-grabbing border border-white/15"
     >
       <div className="h-3/4 relative bg-black/40">
         <img src={getImageUrl(profile.avatar)} className="w-full h-full object-cover pointer-events-none" alt={profile.name} />
@@ -122,13 +122,13 @@ const Card = ({ profile, onSwipe, isTop }) => {
       <div className="h-1/4 flex items-center justify-center gap-8 bg-[#070B14]">
         <button 
           onClick={() => onSwipe('left', profile)} 
-          className="p-4 rounded-full bg-[#0A111E] border border-white/10 text-[#F87171] shadow-lg hover:scale-110 active:scale-95 transition cursor-pointer"
+          className="p-4 rounded-full bg-[#0A111E] border border-white/10 text-[#F87171] active:scale-95 transition cursor-pointer"
         >
           <FaTimes size={20} />
         </button>
         <button 
           onClick={() => onSwipe('right', profile)} 
-          className="p-4 rounded-full bg-gradient-to-r from-[#1D4ED8] via-[#052E24] to-[#D4AF37] text-white shadow-[0_0_20px_rgba(29,78,216,0.4)] hover:scale-110 active:scale-95 transition cursor-pointer"
+          className="p-4 rounded-full bg-[#2563EB] text-white active:scale-95 transition cursor-pointer"
         >
           <FaHeart size={20} />
         </button>

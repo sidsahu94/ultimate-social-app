@@ -1,21 +1,21 @@
 // frontend/src/pages/games/GamesPage.jsx
 import React, { useState, useEffect } from 'react';
-import { FaGamepad, FaTrophy, FaPlay } from 'react-icons/fa';
+import { FaGamepad, FaTrophy, FaPlay, FaThLarge, FaQuestionCircle } from 'react-icons/fa';
 import API from '../../services/api';
-import SnakeGame from './SnakeGame'; 
+import SnakeGame from './SnakeGame';
 import Game2048 from './Game2048';
 import TriviaGame from './TriviaGame';
 
 const GAMES = [
-  { id: 'snake', name: 'Cyber Snake', color: 'from-[#0F766E] to-[#00F2FE]', icon: '🐍' },
-  { id: '2048', name: '2048 Elite', color: 'from-[#D4AF37] to-[#F4D49A]', icon: '🔢' },
-  { id: 'quiz', name: 'Trivia Royale', color: 'from-[#1D4ED8] to-[#052E24]', icon: '❓' },
+  { id: 'snake', name: 'Snake Arena', desc: 'Grid survival and reflex challenge', icon: <FaGamepad size={22} /> },
+  { id: '2048', name: '2048 Tiles', desc: 'Number merging strategy puzzle', icon: <FaThLarge size={22} /> },
+  { id: 'quiz', name: 'Trivia Match', desc: 'Timed knowledge rounds', icon: <FaQuestionCircle size={22} /> },
 ];
 
 export default function GamesPage() {
-  const [activeGame, setActiveGame] = useState('snake'); 
+  const [activeGame, setActiveGame] = useState('snake');
   const [leaderboard, setLeaderboard] = useState([]);
-  const [playingGame, setPlayingGame] = useState(null); 
+  const [playingGame, setPlayingGame] = useState(null);
 
   useEffect(() => {
     loadLeaderboard('snake');
@@ -28,79 +28,83 @@ export default function GamesPage() {
       const res = await API.get(`/apps/games/${gameId}/leaderboard`);
       const data = Array.isArray(res.data) ? res.data : (res.data.data || []);
       setLeaderboard(data);
-    } catch (e) { 
-        console.error("Leaderboard load failed", e); 
-        setLeaderboard([]);
+    } catch (e) {
+      setLeaderboard([]);
     }
   };
 
   return (
-    <div className="max-w-6xl mx-auto p-4 md:p-6 min-h-screen">
-      <div className="mb-8">
-        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#00F2FE] mb-1">
-          <FaGamepad /> Interactive Hub
+    <div className="max-w-5xl mx-auto p-4 md:p-6 min-h-screen pb-24">
+      <div className="mb-6 border-b border-white/[0.08] pb-4">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#2563EB] mb-1">
+          <FaGamepad /> Arcade
         </div>
-        <h1 className="text-3xl md:text-4xl font-black text-[#F7F7FC] tracking-tight font-display">
-          Arcade Zone<span className="text-[#00F2FE]">.</span>
+        <h1 className="text-2xl md:text-3xl font-semibold text-[#ECEDF0] font-display">
+          Mini Games &amp; Leaderboards
         </h1>
-        <p className="mt-1 text-sm text-[#CBD5E1]">
-          Challenge your peers in competitive minigames and climb the global leaderboards.
+        <p className="mt-1 text-sm text-[#A1A7B3]">
+          Play casual games and track top community scores.
         </p>
       </div>
 
-      {/* Game Selector */}
-      <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 mb-8">
-        {GAMES.map(g => (
-          <div 
-            key={g.id} 
-            onClick={() => loadLeaderboard(g.id)} 
-            className={`relative overflow-hidden rounded-3xl p-6 cursor-pointer transform hover:scale-[1.02] transition-all shadow-2xl bg-gradient-to-br ${g.color} border transition-all ${
-              activeGame === g.id 
-                ? 'border-[#00F2FE] ring-2 ring-[#00F2FE]/40 shadow-[0_0_30px_rgba(100,223,223,0.35)]' 
-                : 'border-white/20'
-            } group`}
-          >
-            <div className="text-5xl mb-4 group-hover:scale-110 transition-transform">{g.icon}</div>
-            <h3 className="text-2xl font-bold text-white font-display">{g.name}</h3>
-            <button 
-                onClick={(e) => { e.stopPropagation(); setPlayingGame(g.id); }} 
-                className="mt-5 bg-black/30 backdrop-blur-md text-white px-5 py-2.5 rounded-full text-xs font-bold flex items-center gap-2 hover:bg-black/50 transition border border-white/20 shadow-lg"
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-5 space-y-3">
+          {GAMES.map((g) => (
+            <div
+              key={g.id}
+              onClick={() => loadLeaderboard(g.id)}
+              className={`rounded-xl p-4 cursor-pointer border transition-colors flex items-center justify-between gap-4 ${
+                activeGame === g.id
+                  ? 'border-[#2563EB] bg-[#181C26]'
+                  : 'border-white/[0.08] bg-[#12151C] hover:border-white/20'
+              }`}
             >
-              <FaPlay size={10} /> Play Now
-            </button>
-          </div>
-        ))}
-      </div>
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#0B0D11] border border-white/[0.08] text-[#A1A7B3]">
+                  {g.icon}
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-[#ECEDF0]">{g.name}</h3>
+                  <p className="text-xs text-[#6E7482]">{g.desc}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setPlayingGame(g.id); }}
+                className="bg-[#2563EB] hover:bg-[#1D4ED8] text-[#F8FAFC] px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 shrink-0"
+              >
+                <FaPlay size={10} /> Play
+              </button>
+            </div>
+          ))}
+        </div>
 
-      {/* Leaderboard Section */}
-      {activeGame && (
-        <div className="bg-[#070B14]/90 border border-white/10 rounded-3xl p-6 shadow-2xl backdrop-blur-xl animate-fade-in">
-          <h3 className="text-lg font-bold text-[#F7F7FC] mb-4 flex items-center gap-2">
-            <FaTrophy className="text-[#F4D49A]" /> Leaderboard: {GAMES.find(g=>g.id===activeGame)?.name}
+        <div className="lg:col-span-7 bg-[#12151C] border border-white/[0.08] rounded-xl p-5">
+          <h3 className="text-base font-semibold text-[#ECEDF0] mb-4 flex items-center gap-2">
+            <FaTrophy className="text-[#B8914B]" /> Leaderboard: {GAMES.find((g) => g.id === activeGame)?.name}
           </h3>
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {leaderboard.length === 0 ? (
-              <div className="text-[#A5A9BB] text-center py-8 text-xs">Be the first to record a score on this board!</div>
+              <div className="text-[#6E7482] text-center py-8 text-xs">No scores recorded yet.</div>
             ) : (
               leaderboard.map((score, i) => (
-                <div key={i} className="flex items-center justify-between p-3.5 bg-[#04070D] border border-white/5 rounded-2xl hover:border-white/15 transition">
+                <div key={i} className="flex items-center justify-between p-3 bg-[#0B0D11] border border-white/[0.06] rounded-lg">
                   <div className="flex items-center gap-3">
-                    <span className={`font-bold w-6 text-center ${i < 3 ? 'text-[#F4D49A] text-lg font-black' : 'text-[#A5A9BB] text-sm'}`}>#{i+1}</span>
-                    <img src={score.user?.avatar || '/default-avatar.png'} className="w-9 h-9 rounded-full object-cover border border-white/10" alt="User" />
-                    <span className="font-semibold text-sm text-[#F7F7FC]">{score.user?.name}</span>
+                    <span className={`font-semibold w-6 text-center tabular-nums ${i < 3 ? 'text-[#B8914B]' : 'text-[#6E7482]'} text-xs`}>#{i + 1}</span>
+                    <img src={score.user?.avatar || '/default-avatar.png'} className="w-8 h-8 rounded-full object-cover border border-white/10" alt={score.user?.name || 'Player'} />
+                    <span className="font-medium text-xs text-[#ECEDF0]">{score.user?.name}</span>
                   </div>
-                  <span className="font-mono font-bold text-xs text-[#00F2FE] bg-[#0F766E]/20 px-3 py-1 rounded-full border border-[#0F766E]/30">{score.score} pts</span>
+                  <span className="font-mono font-semibold text-xs text-[#ECEDF0] tabular-nums">{score.score} pts</span>
                 </div>
               ))
             )}
           </div>
         </div>
-      )}
+      </div>
 
-      {/* Game Modals */}
-      {playingGame === 'snake' && <SnakeGame onClose={() => setPlayingGame(null)} onScoreSaved={() => loadLeaderboard('snake')} />}
-      {playingGame === '2048' && <Game2048 onClose={() => setPlayingGame(null)} onScoreSaved={() => loadLeaderboard('2048')} />}
-      {playingGame === 'quiz' && <TriviaGame onClose={() => setPlayingGame(null)} onScoreSaved={() => loadLeaderboard('quiz')} />}
+      {playingGame === 'snake' && <SnakeGame onClose={() => { setPlayingGame(null); loadLeaderboard('snake'); }} />}
+      {playingGame === '2048' && <Game2048 onClose={() => { setPlayingGame(null); loadLeaderboard('2048'); }} />}
+      {playingGame === 'quiz' && <TriviaGame onClose={() => { setPlayingGame(null); loadLeaderboard('quiz'); }} />}
     </div>
   );
 }

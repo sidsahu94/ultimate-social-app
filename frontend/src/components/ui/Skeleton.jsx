@@ -7,7 +7,7 @@ export const Skeleton = ({ className }) => (
 
 export const PostSkeleton = () => {
   return (
-    <div className="card p-5 mb-4 bg-[#070B14] border border-white/10 rounded-3xl shadow-xl">
+    <div className="card p-5 mb-4 bg-[#070B14] border border-white/10 rounded-xl">
       <div className="flex items-center gap-3 mb-4">
         <Skeleton className="w-12 h-12 rounded-full" />
         <div className="flex-1 space-y-2">

@@ -16,7 +16,7 @@ export const store = configureStore({
     notifications: notificationReducer,
     [apiSlice.reducerPath]: apiSlice.reducer,
   },
-  // 🔥 FIX: Configure middleware to ignore serializability checks
+  // FIX: Configure middleware to ignore serializability checks
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: false, // Disables the warning

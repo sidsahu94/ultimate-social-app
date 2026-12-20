@@ -66,7 +66,7 @@ export default function MarketPage() {
   };
 
   const PriceCard = ({ title, price, unit, change, icon, color }) => (
-    <div className="bg-[#070B14]/90 border border-white/10 p-5 rounded-3xl shadow-xl relative overflow-hidden group hover:border-white/20 hover:shadow-[0_8px_30px_rgba(29,78,216,0.18)] transition-all backdrop-blur-xl">
+    <div className="bg-[#070B14]/90 border border-white/10 p-5 rounded-xl relative overflow-hidden group hover:border-white/20 hover: transition-all">
       <div className={`absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-25 transition ${color} rounded-bl-3xl`}>
         {icon}
       </div>
@@ -82,7 +82,7 @@ export default function MarketPage() {
       <div className="flex items-center justify-between mt-2 pt-2 border-t border-white/5">
         <span className="text-[11px] font-medium text-[#A5A9BB]">per {unit}</span>
         {change !== undefined && change !== 0 && (
-          <span className={`text-[11px] font-bold flex items-center gap-1 ${change >= 0 ? 'text-[#00F2FE]' : 'text-[#F87171]'}`}>
+          <span className={`text-[11px] font-bold flex items-center gap-1 ${change >= 0 ? 'text-[#2563EB]' : 'text-[#F87171]'}`}>
             {change >= 0 ? <FaArrowUp size={9} /> : <FaArrowDown size={9} />} {Math.abs(change).toFixed(2)}%
           </span>
         )}
@@ -96,18 +96,18 @@ export default function MarketPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4 pb-4 border-b border-white/10">
         <div className="flex items-center gap-3 w-full md:w-auto">
-          <div className="p-3 bg-[#D4AF37]/20 border border-[#D4AF37]/30 text-[#F4D49A] rounded-2xl shadow-[0_0_15px_rgba(212,140,123,0.25)]">
+          <div className="p-3 bg-[#D4AF37]/20 border border-[#D4AF37]/30 text-[#F4D49A] rounded-2xl">
             <FaChartLine size={20} />
           </div>
           <div>
-            <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">Global Telemetry<span className="text-[#00F2FE]">.</span></h1>
+            <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">Global Telemetry<span className="text-[#2563EB]">.</span></h1>
             <p className="text-xs text-[#CBD5E1] mt-0.5">Live Commodities, Energy Indices & Forex Pricing</p>
           </div>
         </div>
 
         <div className="flex items-center gap-3 w-full md:w-auto">
             <div className="flex items-center bg-[#070B14] border border-white/10 px-3.5 py-2.5 rounded-2xl shadow-sm flex-1">
-                <FaMoneyBillWave className="text-[#00F2FE] mr-2" size={14} />
+                <FaMoneyBillWave className="text-[#2563EB] mr-2" size={14} />
                 <select 
                     value={currency} 
                     onChange={(e) => setCurrency(e.target.value)}
@@ -149,8 +149,8 @@ export default function MarketPage() {
 
           {/* Industrial Metals */}
           <section>
-            <h3 className="text-xs font-bold mb-4 flex items-center gap-2 text-[#00F2FE] uppercase tracking-widest">
-              <FaIndustry className="text-[#00F2FE]" /> Industrial Metals
+            <h3 className="text-xs font-bold mb-4 flex items-center gap-2 text-[#2563EB] uppercase tracking-widest">
+              <FaIndustry className="text-[#2563EB]" /> Industrial Metals
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {data?.metals?.filter(m => m.type === 'industrial').map(m => (
@@ -161,7 +161,7 @@ export default function MarketPage() {
                   change={m.change}
                   unit={m.unit}
                   icon={<FaIndustry />} 
-                  color="text-[#00F2FE]"
+                  color="text-[#2563EB]"
                 />
               ))}
             </div>

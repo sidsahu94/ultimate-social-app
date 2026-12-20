@@ -35,7 +35,7 @@ export default function LeaderboardWidget() {
   }, []);
 
   return (
-    <div className="card p-5 bg-[#070B14] border border-white/10 rounded-3xl shadow-xl">
+    <div className="card p-5 bg-[#070B14] border border-white/10 rounded-xl">
       <div className="flex items-center gap-2 mb-4 text-[#F4D49A]">
         <FaTrophy className="text-xl" />
         <h3 className="font-bold text-base font-serif text-[#F7F7FC]">Top Creators</h3>
@@ -51,7 +51,7 @@ export default function LeaderboardWidget() {
             <div
               className={`w-6 h-6 flex items-center justify-center font-bold text-xs rounded-full ${
                 i === 0
-                  ? 'bg-[#F4D49A] text-black shadow-[0_0_12px_rgba(244,212,154,0.4)]'
+                  ? 'bg-[#F4D49A] text-black'
                   : i === 1
                   ? 'bg-white/20 text-[#F7F7FC]'
                   : i === 2
@@ -73,7 +73,7 @@ export default function LeaderboardWidget() {
 
       <button
         onClick={() => navigate('/analytics')}
-        className="w-full mt-4 text-xs font-bold text-[#00F2FE] uppercase tracking-wider hover:opacity-80 transition text-left flex items-center justify-between"
+        className="w-full mt-4 text-xs font-bold text-[#2563EB] uppercase tracking-wider hover:opacity-80 transition text-left flex items-center justify-between"
       >
         <span>View Global Rankings →</span>
       </button>

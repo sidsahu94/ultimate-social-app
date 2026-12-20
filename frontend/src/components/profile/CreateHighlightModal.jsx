@@ -1,7 +1,7 @@
 // frontend/src/components/profile/CreateHighlightModal.jsx
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { FaTimes, FaCamera, FaMagic } from 'react-icons/fa';
+import { FaTimes, FaCamera, FaPenNib } from 'react-icons/fa';
 import { useToast } from '../ui/ToastProvider';
 
 const PRESET_COVERS = [
@@ -13,11 +13,11 @@ const PRESET_COVERS = [
 ];
 
 const PRESET_RINGS = [
-  'from-[#FF6B8A] via-[#9B6DFF] to-[#00F2FE]',
-  'from-[#00F2FE] via-[#1D4ED8] to-[#10B981]',
+  'from-[#B8914B] via-[#2563EB] to-[#2563EB]',
+  'from-[#2563EB] via-[#1D4ED8] to-[#10B981]',
   'from-[#F59E0B] via-[#EF4444] to-[#D4AF37]',
   'from-[#10B981] via-[#052E24] to-[#D4AF37]',
-  'from-[#8B5CF6] via-[#EC4899] to-[#FF6B8A]',
+  'from-[#2563EB] via-[#B8914B] to-[#B8914B]',
 ];
 
 export default function CreateHighlightModal({ isOpen, onClose, onCreated }) {
@@ -57,16 +57,16 @@ export default function CreateHighlightModal({ isOpen, onClose, onCreated }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/85">
       <motion.div
         initial={{ scale: 0.94, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.94, opacity: 0 }}
-        className="relative w-full max-w-md rounded-[28px] border border-white/15 bg-[#070B14] p-6 text-[#F8FAFC] shadow-2xl"
+        className="relative w-full max-w-md rounded-xl border border-white/15 bg-[#070B14] p-6 text-[#F8FAFC]"
       >
         <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
           <div className="flex items-center gap-2">
-            <FaMagic className="text-[#00F2FE] text-base" />
+            <FaPenNib className="text-[#2563EB] text-base" />
             <h3 className="font-display font-bold text-lg">New Story Highlight</h3>
           </div>
           <button
@@ -90,7 +90,7 @@ export default function CreateHighlightModal({ isOpen, onClose, onCreated }) {
               placeholder="e.g. Keynotes, Tokyo, Architecture"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-[#04070D] px-3.5 py-2.5 text-xs text-white placeholder-[#CBD5E1]/40 focus:border-[#00F2FE] focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-[#04070D] px-3.5 py-2.5 text-xs text-white placeholder-[#CBD5E1]/40 focus:border-[#2563EB] focus:outline-none"
             />
           </div>
 
@@ -106,7 +106,7 @@ export default function CreateHighlightModal({ isOpen, onClose, onCreated }) {
                   type="button"
                   onClick={() => setSelectedCover(cover)}
                   className={`relative aspect-square rounded-xl overflow-hidden border-2 transition cursor-pointer ${
-                    selectedCover === cover ? 'border-[#00F2FE] scale-105 shadow-md' : 'border-white/10 opacity-70 hover:opacity-100'
+                    selectedCover === cover ? 'border-[#2563EB] scale-105 shadow-md' : 'border-white/10 opacity-70 hover:opacity-100'
                   }`}
                 >
                   <img src={cover} alt="preset cover" className="w-full h-full object-cover" />
@@ -127,7 +127,7 @@ export default function CreateHighlightModal({ isOpen, onClose, onCreated }) {
                   type="button"
                   onClick={() => setSelectedRing(ring)}
                   className={`w-9 h-9 rounded-full p-[2px] bg-gradient-to-tr ${ring} transition cursor-pointer ${
-                    selectedRing === ring ? 'ring-2 ring-white scale-110 shadow-lg' : 'opacity-60 hover:opacity-100'
+                    selectedRing === ring ? 'ring-2 ring-white scale-110' : 'opacity-60 hover:opacity-100'
                   }`}
                 >
                   <div className="w-full h-full rounded-full bg-[#070B14]" />
@@ -146,7 +146,7 @@ export default function CreateHighlightModal({ isOpen, onClose, onCreated }) {
             </button>
             <button
               type="submit"
-              className="flex-1 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#00F2FE] py-2.5 text-xs font-bold text-white shadow-lg hover:opacity-95 transition cursor-pointer"
+              className="flex-1 rounded-xl bg-[#2563EB] py-2.5 text-xs font-bold text-white hover:opacity-95 transition cursor-pointer"
             >
               Add to Profile
             </button>

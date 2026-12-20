@@ -29,11 +29,11 @@ export default function LikesModal({ isOpen, onClose, postId }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-xl p-4">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4">
       <motion.div 
         initial={{ scale: 0.95, opacity: 0 }} 
         animate={{ scale: 1, opacity: 1 }} 
-        className="bg-[#070B14]/95 border border-white/15 w-full max-w-sm rounded-3xl shadow-2xl flex flex-col max-h-[60vh] overflow-hidden backdrop-blur-2xl"
+        className="bg-[#070B14]/95 border border-white/15 w-full max-w-sm rounded-xl flex flex-col max-h-[60vh] overflow-hidden"
       >
         <div className="p-4 border-b border-white/10 flex justify-between items-center bg-[#171A26]/50">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#F7F7FC] flex items-center gap-2">

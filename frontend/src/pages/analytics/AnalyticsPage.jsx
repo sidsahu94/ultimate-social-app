@@ -49,7 +49,7 @@ export default function AnalyticsPage() {
 
   if (!data) {
     return (
-      <div className="p-16 text-center text-[#CBD5E1] bg-[#070B14]/40 border border-white/10 rounded-3xl backdrop-blur-xl max-w-4xl mx-auto my-8">
+      <div className="p-16 text-center text-[#CBD5E1] bg-[#070B14]/40 border border-white/10 rounded-xl max-w-4xl mx-auto my-8">
         Analytics telemetry is currently unavailable.
       </div>
     );
@@ -62,13 +62,13 @@ export default function AnalyticsPage() {
     datasets: [{
       label: 'Engagement',
       data: chartValues,
-      borderColor: '#00F2FE',
+      borderColor: '#2563EB',
       backgroundColor: 'rgba(100, 223, 223, 0.12)',
       tension: 0.4,
       fill: true,
       pointBackgroundColor: '#F7F7FC',
       pointBorderColor: '#1D4ED8',
-      pointHoverBackgroundColor: '#00F2FE',
+      pointHoverBackgroundColor: '#2563EB',
       borderWidth: 2,
     }]
   };
@@ -104,47 +104,47 @@ export default function AnalyticsPage() {
 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-6 min-h-[80vh] pb-24">
-      <div className="mb-6 pb-4 border-b border-white/10 flex items-center justify-between">
+      <div className="mb-6 pb-4 border-b border-white/[0.08] flex items-center justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#00F2FE] mb-1">
-            <FaChartLine /> Telemetry & Growth
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#2563EB] mb-1">
+            <FaChartLine /> Telemetry &amp; Growth
           </div>
-          <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
-            Creator Studio Analytics<span className="text-[#00F2FE]">.</span>
+          <h1 className="text-2xl md:text-3xl font-semibold text-[#ECEDF0] tracking-tight font-display">
+            Creator Analytics
           </h1>
         </div>
       </div>
       
       {/* Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
-        <div className="bg-[#070B14]/90 border border-white/10 p-5 rounded-3xl shadow-xl backdrop-blur-xl border-l-4 border-l-[#1D4ED8]">
-          <div className="text-[#A5A9BB] text-[11px] font-bold uppercase tracking-wider mb-1">Total Followers</div>
-          <div className="text-3xl font-black text-[#F7F7FC] font-mono">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+        <div className="bg-[#12151C] border border-white/[0.08] p-5 rounded-xl">
+          <div className="text-[#6E7482] text-xs font-medium mb-1">Total Followers</div>
+          <div className="text-2xl font-semibold text-[#ECEDF0] font-mono tabular-nums">
             {data.overview?.followers || 0}
           </div>
         </div>
         
-        <div className="bg-[#070B14]/90 border border-white/10 p-5 rounded-3xl shadow-xl backdrop-blur-xl border-l-4 border-l-[#0F766E]">
-          <div className="text-[#A5A9BB] text-[11px] font-bold uppercase tracking-wider mb-1">Broadcast Posts</div>
-          <div className="text-3xl font-black text-[#F7F7FC] font-mono">
+        <div className="bg-[#12151C] border border-white/[0.08] p-5 rounded-xl">
+          <div className="text-[#6E7482] text-xs font-medium mb-1">Published Posts</div>
+          <div className="text-2xl font-semibold text-[#ECEDF0] font-mono tabular-nums">
             {data.overview?.posts || 0}
           </div>
         </div>
         
-        <div className="bg-[#070B14]/90 border border-white/10 p-5 rounded-3xl shadow-xl backdrop-blur-xl border-l-4 border-l-[#052E24] col-span-2 md:col-span-1">
-          <div className="text-[#A5A9BB] text-[11px] font-bold uppercase tracking-wider mb-1">Total Impressions</div>
-          <div className="text-3xl font-black text-[#F7F7FC] font-mono">
+        <div className="bg-[#12151C] border border-white/[0.08] p-5 rounded-xl col-span-2 md:col-span-1">
+          <div className="text-[#6E7482] text-xs font-medium mb-1">Total Likes</div>
+          <div className="text-2xl font-semibold text-[#ECEDF0] font-mono tabular-nums">
             {data.overview?.likes || 0}
           </div>
         </div>
       </div>
 
       {/* Main Chart */}
-      <div className="bg-[#070B14]/90 border border-white/10 p-6 rounded-3xl shadow-2xl backdrop-blur-xl">
+      <div className="bg-[#12151C] border border-white/[0.08] p-6 rounded-xl">
         <div className="flex justify-between items-center mb-6">
-            <h3 className="font-bold text-base text-[#F7F7FC]">Audience Trajectory</h3>
-            <div className="text-xs font-bold text-[#00F2FE] bg-[#0F766E]/20 border border-[#0F766E]/30 px-3 py-1 rounded-full">
-                +{(data.overview?.engagement || '0%')} Momentum
+            <h3 className="font-semibold text-base text-[#ECEDF0]">Audience Trajectory</h3>
+            <div className="text-xs font-mono font-medium text-[#A1A7B3] bg-[#181C26] border border-white/10 px-3 py-1 rounded-md tabular-nums">
+                +{(data.overview?.engagement || '0%')} avg
             </div>
         </div>
         <div className="h-64 w-full">

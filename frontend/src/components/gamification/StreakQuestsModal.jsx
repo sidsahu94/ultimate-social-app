@@ -108,18 +108,18 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/85"
     >
       <motion.div
         initial={{ scale: 0.94, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.94, opacity: 0 }}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-lg overflow-hidden rounded-[32px] border border-[rgba(0,242,254,0.22)] bg-gradient-to-br from-[#070B14] via-[#0A111E] to-[#04070D] p-6 text-[#F8FAFC] shadow-[0_25px_70px_rgba(0,0,0,0.95)] backdrop-blur-3xl ring-1 ring-white/10"
+        className="relative w-full max-w-lg overflow-hidden rounded-xl border border-[rgba(0,242,254,0.22)] bg-[#2563EB] p-6 text-[#F8FAFC] ring-1 ring-white/10"
       >
         {/* Ambient Glow Orbs */}
         <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#10B981]/25 blur-[90px]" />
-        <div className="pointer-events-none absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-[#00F2FE]/20 blur-[90px]" />
+        <div className="pointer-events-none absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-[#2563EB]/20 blur-[90px]" />
         <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-40 w-40 rounded-full bg-[#D4AF37]/15 blur-[100px]" />
 
         {/* Close Button */}
@@ -132,7 +132,7 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
 
         {/* Streak Header */}
         <div className="relative z-10 flex items-center gap-4 border-b border-white/10 pb-5">
-          <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#052E24] via-[#10B981] to-[#D4AF37] text-white shadow-[0_0_30px_rgba(16,185,129,0.5)] border border-[rgba(212,175,55,0.4)]">
+          <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-[#2563EB] text-white border border-[rgba(212,175,55,0.4)]">
             <FaFire size={32} className="animate-pulse text-[#FEF3C7]" />
           </div>
           <div>
@@ -140,7 +140,7 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
               <span className="text-[10px] font-black uppercase tracking-widest text-[#D4AF37]">
                 {streakTier}
               </span>
-              <span className="rounded-full bg-[#00F2FE]/15 border border-[#00F2FE]/30 px-2 py-0.5 font-mono text-[9px] text-[#00F2FE]">
+              <span className="rounded-full bg-[#2563EB]/15 border border-[#2563EB]/30 px-2 py-0.5 font-mono text-[9px] text-[#2563EB]">
                 AETHERIA PRESTIGE
               </span>
             </div>
@@ -159,7 +159,7 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
             <span className="text-xs font-bold uppercase tracking-wider text-[#CBD5E1]/80 flex items-center gap-1.5">
               <FaBolt className="text-[#D4AF37]" /> Daily Action Quests
             </span>
-            <span className="text-[10px] font-mono text-[#00F2FE]">{resetLabel}</span>
+            <span className="text-[10px] font-mono text-[#2563EB]">{resetLabel}</span>
           </div>
 
           <div className="space-y-2.5 max-h-[280px] overflow-y-auto custom-scrollbar pr-1">
@@ -195,7 +195,7 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
                     className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition shrink-0 ${
                       q.claimed || !q.completed
                         ? 'bg-white/5 text-[#CBD5E1]/40 border border-white/5 cursor-not-allowed'
-                        : 'bg-gradient-to-r from-[#00F2FE] via-[#1D4ED8] to-[#10B981] text-white shadow-md shadow-[#00F2FE]/25 hover:scale-105 active:scale-95 cursor-pointer'
+                        : 'bg-[#2563EB] text-white shadow-md shadow-[#2563EB]/25 active:scale-95 cursor-pointer'
                     }`}
                   >
                     {q.claimed ? (

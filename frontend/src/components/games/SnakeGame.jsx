@@ -138,8 +138,8 @@ export default function SnakeGame({ onClose, onScoreSaved }) {
   }, [isPlaying, gameOver]); // Dependency array is now stable!
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/90 backdrop-blur-sm p-4">
-      <div className="bg-gray-900 p-4 rounded-2xl shadow-2xl border border-gray-700 w-full max-w-sm relative">
+    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/90 p-4">
+      <div className="bg-gray-900 p-4 rounded-2xl border border-gray-700 w-full max-w-sm relative">
         {/* Header */}
         <div className="flex justify-between items-center mb-4 text-white">
           <div className="flex items-center gap-2 font-bold text-yellow-400 text-xl"><FaTrophy /> {score}</div>
@@ -159,9 +159,9 @@ export default function SnakeGame({ onClose, onScoreSaved }) {
           })}
           
           {(!isPlaying || gameOver) && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 backdrop-blur-sm text-white z-10">
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 text-white z-10">
               {gameOver && <div className="text-3xl font-black text-red-500 mb-2">GAME OVER</div>}
-              <button onClick={startGame} className="btn-primary flex items-center gap-2 px-8 py-3 text-lg rounded-full animate-bounce">
+              <button onClick={startGame} className="btn-primary flex items-center gap-2 px-8 py-3 text-lg rounded-full">
                 {gameOver ? <><FaRedo /> Try Again</> : <><FaPlay /> Start Game</>}
               </button>
             </div>

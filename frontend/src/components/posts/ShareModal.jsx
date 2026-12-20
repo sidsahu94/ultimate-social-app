@@ -59,11 +59,11 @@ export default function ShareModal({ isOpen, onClose, post }) {
   const filtered = chats.filter(c => getOther(c).name?.toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-xl p-4">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 p-4">
       <motion.div 
         initial={{ scale: 0.95, opacity: 0 }} 
         animate={{ scale: 1, opacity: 1 }} 
-        className="bg-[#070B14]/95 border border-white/15 w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[72vh] backdrop-blur-2xl"
+        className="bg-[#070B14]/95 border border-white/15 w-full max-w-sm rounded-xl overflow-hidden flex flex-col max-h-[72vh]"
       >
         <div className="p-4 border-b border-white/10 flex justify-between items-center bg-[#171A26]/50">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#F7F7FC]">Share Broadcast</h3>
@@ -76,7 +76,7 @@ export default function ShareModal({ isOpen, onClose, post }) {
         <div className="p-4 border-b border-white/10 bg-[#171A26]/30">
             <button 
                 onClick={handleRepost}
-                className="w-full flex items-center justify-center gap-2 bg-[#0A111E] hover:bg-white/5 py-3 rounded-2xl transition font-bold text-xs text-[#00F2FE] border border-white/10 shadow-sm"
+                className="w-full flex items-center justify-center gap-2 bg-[#0A111E] hover:bg-white/5 py-3 rounded-2xl transition font-bold text-xs text-[#2563EB] border border-white/10 shadow-sm"
             >
                 <FaRetweet size={14} /> Repost to Global Feed
             </button>
@@ -112,7 +112,7 @@ export default function ShareModal({ isOpen, onClose, post }) {
                     className={`px-4 py-1.5 rounded-full text-xs font-bold transition shadow-sm ${
                       sending === c._id 
                         ? 'bg-[#0F766E] text-white' 
-                        : 'bg-gradient-to-r from-[#1D4ED8] to-[#0F766E] text-white hover:opacity-90'
+                        : 'bg-[#2563EB] text-white hover:opacity-90'
                     }`}
                   >
                     {sending === c._id ? 'Sent' : 'Send'}

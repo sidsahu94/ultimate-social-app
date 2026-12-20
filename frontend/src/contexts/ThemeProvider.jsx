@@ -3,122 +3,82 @@ import React, { createContext, useEffect, useState, useContext } from 'react';
 
 export const THEMES = [
   {
-    id: 'darkRed',
-    name: 'Dark Red',
-    color: '#DC2626',
-    glow: 'rgba(220, 38, 38, 0.65)',
-    border: 'rgba(251, 113, 133, 0.42)',
-    bgVoid: '#0A0204',
-    bgSurface: '#18060E',
-    accent: '#FB7185',
-    activeGradient: 'from-[#DC2626] via-[#BE123C] to-[#FB7185]',
-    envMode: 'crimsonMaple',
-    waveformColors: ['#DC2626', '#FB7185', '#FDE047'],
-  },
-  {
-    id: 'silverGlass',
-    name: 'Silver Glass',
-    color: '#E2E8F0',
-    glow: 'rgba(226, 232, 240, 0.55)',
-    border: 'rgba(226, 232, 240, 0.35)',
-    bgVoid: '#050810',
-    bgSurface: '#0D1322',
-    accent: '#38BDF8',
-    activeGradient: 'from-[#E2E8F0] via-[#94A3B8] to-[#38BDF8]',
-    envMode: 'silverCrystal',
-    waveformColors: ['#E2E8F0', '#94A3B8', '#38BDF8'],
-  },
-  {
-    id: 'roseGold',
-    name: 'Rose Gold',
-    color: '#E09F8F',
-    glow: 'rgba(224, 159, 143, 0.6)',
-    border: 'rgba(244, 212, 154, 0.42)',
-    bgVoid: '#0F060A',
-    bgSurface: '#1C0D15',
-    accent: '#F4D49A',
-    activeGradient: 'from-[#E09F8F] via-[#F4D49A] to-[#D4AF37]',
-    envMode: 'roseSunset',
-    waveformColors: ['#E09F8F', '#F4D49A', '#D4AF37'],
-  },
-  {
-    id: 'sandBeige',
-    name: 'Sand Beige',
-    color: '#F59E0B',
-    glow: 'rgba(245, 158, 11, 0.55)',
-    border: 'rgba(253, 230, 138, 0.4)',
-    bgVoid: '#0A0805',
-    bgSurface: '#17130B',
-    accent: '#D4AF37',
-    activeGradient: 'from-[#FDE68A] via-[#F59E0B] to-[#D4AF37]',
-    envMode: 'sandDune',
-    waveformColors: ['#FDE68A', '#F59E0B', '#D4AF37'],
+    id: 'deepTeal',
+    name: 'Obsidian Pine',
+    color: '#0F766E',
+    glow: 'transparent',
+    border: 'rgba(255, 255, 255, 0.09)',
+    bgVoid: '#0B0D11',
+    bgSurface: '#12151C',
+    accent: '#14B8A6',
+    activeGradient: 'from-[#0F766E] to-[#0F766E]',
+    envMode: 'deepTealBonsai',
+    waveformColors: ['#0F766E', '#14B8A6', '#6E7482'],
   },
   {
     id: 'sapphireElite',
-    name: 'Sapphire Elite',
+    name: 'Cobalt Slate',
     color: '#2563EB',
-    glow: 'rgba(37, 99, 235, 0.65)',
-    border: 'rgba(96, 165, 250, 0.45)',
-    bgVoid: '#030714',
-    bgSurface: '#0A1430',
-    accent: '#00F2FE',
-    activeGradient: 'from-[#2563EB] via-[#1D4ED8] to-[#00F2FE]',
+    glow: 'transparent',
+    border: 'rgba(255, 255, 255, 0.09)',
+    bgVoid: '#0B0D11',
+    bgSurface: '#12151C',
+    accent: '#3B82F6',
+    activeGradient: 'from-[#2563EB] to-[#2563EB]',
     envMode: 'sapphireAbyss',
-    waveformColors: ['#00F2FE', '#2563EB', '#60A5FA'],
+    waveformColors: ['#2563EB', '#3B82F6', '#6E7482'],
   },
   {
-    id: 'deepTeal',
-    name: 'Deep Teal',
-    color: '#0D9488',
-    glow: 'rgba(13, 148, 136, 0.6)',
-    border: 'rgba(45, 212, 191, 0.42)',
-    bgVoid: '#020B0C',
-    bgSurface: '#07181A',
-    accent: '#00F2FE',
-    activeGradient: 'from-[#0D9488] via-[#14B8A6] to-[#00F2FE]',
-    envMode: 'deepTealBonsai',
-    waveformColors: ['#00F2FE', '#0D9488', '#2DD4BF'],
+    id: 'sandBeige',
+    name: 'Warm Brass',
+    color: '#B8914B',
+    glow: 'transparent',
+    border: 'rgba(255, 255, 255, 0.09)',
+    bgVoid: '#0C0B09',
+    bgSurface: '#151310',
+    accent: '#C29B61',
+    activeGradient: 'from-[#B8914B] to-[#B8914B]',
+    envMode: 'sandDune',
+    waveformColors: ['#B8914B', '#C29B61', '#6E7482'],
   },
   {
-    id: 'cherryNoir',
-    name: 'Cherry Noir',
-    color: '#BE123C',
-    glow: 'rgba(190, 18, 60, 0.65)',
-    border: 'rgba(251, 113, 133, 0.45)',
-    bgVoid: '#060104',
-    bgSurface: '#15030A',
-    accent: '#FDA4AF',
-    activeGradient: 'from-[#BE123C] via-[#9F1239] to-[#FDA4AF]',
+    id: 'darkRed',
+    name: 'Oxblood Noir',
+    color: '#991B1B',
+    glow: 'transparent',
+    border: 'rgba(255, 255, 255, 0.09)',
+    bgVoid: '#0D0A0B',
+    bgSurface: '#161113',
+    accent: '#B91C1C',
+    activeGradient: 'from-[#991B1B] to-[#991B1B]',
     envMode: 'crimsonMaple',
-    waveformColors: ['#BE123C', '#E11D48', '#FDA4AF'],
+    waveformColors: ['#991B1B', '#B91C1C', '#6E7482'],
   },
   {
-    id: 'oceanMist',
-    name: 'Ocean Mist',
-    color: '#00F2FE',
-    glow: 'rgba(0, 242, 254, 0.65)',
-    border: 'rgba(56, 189, 248, 0.45)',
-    bgVoid: '#03070E',
-    bgSurface: '#081220',
-    accent: '#38BDF8',
-    activeGradient: 'from-[#00F2FE] via-[#38BDF8] to-[#1D4ED8]',
-    envMode: 'deepTealBonsai',
-    waveformColors: ['#00F2FE', '#38BDF8', '#10B981'],
+    id: 'silverGlass',
+    name: 'Graphite Steel',
+    color: '#64748B',
+    glow: 'transparent',
+    border: 'rgba(255, 255, 255, 0.09)',
+    bgVoid: '#0B0D11',
+    bgSurface: '#12151C',
+    accent: '#94A3B8',
+    activeGradient: 'from-[#64748B] to-[#64748B]',
+    envMode: 'silverCrystal',
+    waveformColors: ['#64748B', '#94A3B8', '#CBD5E1'],
   },
   {
-    id: 'royalAether',
-    name: 'Royal Aether',
-    color: '#00F2FE',
-    glow: 'rgba(0, 242, 254, 0.75)',
-    border: 'rgba(16, 185, 129, 0.48)',
-    bgVoid: '#020408',
-    bgSurface: '#06101E',
-    accent: '#10B981',
-    gold: '#D4AF37',
-    activeGradient: 'from-[#00F2FE] via-[#10B981] to-[#D4AF37]',
-    envMode: 'royalAether',
-    waveformColors: ['#00F2FE', '#10B981', '#D4AF37'],
+    id: 'roseGold',
+    name: 'Bronze Copper',
+    color: '#B45309',
+    glow: 'transparent',
+    border: 'rgba(255, 255, 255, 0.09)',
+    bgVoid: '#0C0B0A',
+    bgSurface: '#151210',
+    accent: '#D97706',
+    activeGradient: 'from-[#B45309] to-[#B45309]',
+    envMode: 'roseSunset',
+    waveformColors: ['#B45309', '#D97706', '#6E7482'],
   },
 ];
 
@@ -126,26 +86,25 @@ const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
   const [themeId, setThemeId] = useState(() => {
-    return localStorage.getItem('socialverse_theme_id') || 'deepTeal';
+    return localStorage.getItem('socialverse_theme_id') || 'sapphireElite';
   });
 
   const [isLightMode, setIsLightMode] = useState(() => {
     return localStorage.getItem('socialverse_theme_mode') === 'light';
   });
 
-  const currentTheme = THEMES.find((t) => t.id === themeId) || THEMES[5];
+  const currentTheme = THEMES.find((t) => t.id === themeId) || THEMES[0];
 
   useEffect(() => {
     localStorage.setItem('socialverse_theme_id', themeId);
     localStorage.setItem('socialverse_theme_mode', isLightMode ? 'light' : 'dark');
 
     const root = document.documentElement;
-
     root.style.setProperty('--theme-color', currentTheme.color);
-    root.style.setProperty('--theme-glow', currentTheme.glow);
+    root.style.setProperty('--theme-glow', 'transparent');
     root.style.setProperty('--theme-border', currentTheme.border);
-    root.style.setProperty('--theme-bg-void', currentTheme.bgVoid);
-    root.style.setProperty('--theme-bg-surface', currentTheme.bgSurface);
+    root.style.setProperty('--theme-bg-void', isLightMode ? '#F3F2EE' : currentTheme.bgVoid);
+    root.style.setProperty('--theme-bg-surface', isLightMode ? '#E4E2DA' : currentTheme.bgSurface);
     root.style.setProperty('--theme-accent', currentTheme.accent);
 
     if (isLightMode) {
@@ -156,14 +115,13 @@ export function ThemeProvider({ children }) {
       root.classList.add('dark');
     }
 
-    // Dynamic Mobile PWA Status Bar Color
     let metaTheme = document.querySelector('meta[name="theme-color"]');
     if (!metaTheme) {
       metaTheme = document.createElement('meta');
       metaTheme.name = 'theme-color';
       document.head.appendChild(metaTheme);
     }
-    metaTheme.content = isLightMode ? '#F8FAFC' : (currentTheme.bgVoid || '#04070D');
+    metaTheme.content = isLightMode ? '#F3F2EE' : (currentTheme.bgVoid || '#0B0D11');
   }, [themeId, isLightMode, currentTheme]);
 
   const selectTheme = (newThemeId) => {

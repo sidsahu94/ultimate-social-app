@@ -19,7 +19,7 @@ export default function LiveOverlay({ roomId }) {
     <div className="absolute inset-0 pointer-events-none">
       <div className="absolute left-4 bottom-20 flex flex-col gap-2 max-w-xs">
         {comments.slice().reverse().map(c => (
-          <div key={c.id} className="bg-black/60 text-white px-3 py-1 rounded-lg text-sm backdrop-blur-sm">
+          <div key={c.id} className="bg-black/60 text-white px-3 py-1 rounded-lg text-sm">
             <b className="mr-2">{c.from?.name||'anon'}</b>{c.message}
           </div>
         ))}

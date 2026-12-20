@@ -11,7 +11,7 @@ function StatusDot({ userId }) {
   if (!isOnline) return null;
 
   return (
-    <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-[#00F2FE] ring-2 ring-[#04070D] shadow-[0_0_8px_rgba(100,223,223,0.8)] pointer-events-none" />
+    <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-[#2563EB] ring-2 ring-[#04070D] pointer-events-none" />
   );
 }
 

@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "../../components/ui/ToastProvider";
 import { Link } from "react-router-dom";
 import Spinner from "../../components/common/Spinner";
+import { PageSkeleton } from "../../components/common/Skeleton";
 import { useSelector } from "react-redux";
 import { FaBell, FaCircle, FaCheckDouble } from 'react-icons/fa';
 import UserAvatar from "../../components/ui/UserAvatar";
@@ -111,7 +112,7 @@ export default function NotificationsPage() {
         }
     };
 
-    if (loading) return <div className="flex justify-center items-center h-[50vh]"><Spinner /></div>;
+    if (loading) return <div className="max-w-3xl mx-auto px-4 md:px-8 py-8"><PageSkeleton count={4} /></div>;
 
     const safeItemsToRender = Array.isArray(items) ? items : [];
 
@@ -119,9 +120,9 @@ export default function NotificationsPage() {
         <div className="max-w-3xl mx-auto px-4 md:px-8 py-8 min-h-screen">
             
             {/* Header with Glass Pill Actions */}
-            <div className="flex items-center justify-between mb-8 sticky top-0 z-30 pt-4 pb-4 bg-[#04070D]/85 backdrop-blur-2xl border-b border-white/10">
+            <div className="flex items-center justify-between mb-8 sticky top-0 z-30 pt-4 pb-4 bg-[#04070D]/85 border-b border-white/10">
               <h1 className="text-3xl font-bold tracking-tight text-[#F7F7FC] flex items-center gap-3">
-                 <div className="p-2.5 bg-[#0F766E]/20 border border-[#0F766E]/30 rounded-2xl text-[#00F2FE] shadow-[0_0_15px_rgba(100,223,223,0.2)]">
+                 <div className="p-2.5 bg-[#0F766E]/20 border border-[#0F766E]/30 rounded-2xl text-[#2563EB]">
                     <FaBell size={18} />
                  </div>
                  Activity
@@ -136,7 +137,7 @@ export default function NotificationsPage() {
                   </button>
                   <button 
                     onClick={handleMarkAllRead}
-                    className="px-4 py-2 flex items-center gap-2 text-xs font-bold rounded-full bg-[#070B14] border border-white/15 text-[#CBD5E1] hover:text-[#00F2FE] hover:border-[#00F2FE]/40 transition-all shadow-md active:scale-95"
+                    className="px-4 py-2 flex items-center gap-2 text-xs font-bold rounded-full bg-[#070B14] border border-white/15 text-[#CBD5E1] hover:text-[#2563EB] hover:border-[#2563EB]/40 transition-all shadow-md active:scale-95"
                   >
                     <FaCheckDouble /> Mark all read
                   </button>
@@ -147,7 +148,7 @@ export default function NotificationsPage() {
             <div className="flex flex-col gap-3">
                 <AnimatePresence initial={false}>
                     {safeItemsToRender.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center py-20 text-[#A5A9BB] bg-[#070B14]/40 border border-white/5 rounded-3xl">
+                        <div className="flex flex-col items-center justify-center py-20 text-[#A5A9BB] bg-[#070B14]/40 border border-white/5 rounded-xl">
                             <div className="w-20 h-20 bg-[#171A26] rounded-full flex items-center justify-center mb-4 border border-white/10 shadow-inner">
                                 <FaBell className="text-4xl text-[#A5A9BB] opacity-40" />
                             </div>
@@ -158,15 +159,15 @@ export default function NotificationsPage() {
                             const link = getNotificationLink(n);
                             
                             const Content = (
-                                <div className={`relative group flex items-start gap-4 p-4 md:p-5 rounded-2xl backdrop-blur-xl border transition-all duration-300 cursor-pointer overflow-hidden ${
+                                <div className={`relative group flex items-start gap-4 p-4 md:p-5 rounded-2xl border transition-all duration-300 cursor-pointer overflow-hidden ${
                                   n.isRead 
                                       ? 'bg-[#070B14]/60 border-white/5 opacity-80 hover:opacity-100 hover:border-white/15' 
-                                      : 'bg-[#171A26]/90 border-white/15 shadow-[0_8px_25px_rgba(29,78,216,0.15)] transform hover:-translate-y-0.5'
+                                      : 'bg-[#171A26]/90 border-white/15 transform hover:-translate-y-0.5'
                                   }`}>
                                     
                                     {/* Unread Glow Indicator */}
                                     {!n.isRead && (
-                                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-12 bg-gradient-to-b from-[#1D4ED8] to-[#052E24] rounded-r-full shadow-[0_0_12px_rgba(29,78,216,0.8)]" />
+                                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-12 bg-[#2563EB] rounded-r-full" />
                                     )}
 
                                     {/* Avatar */}
@@ -181,7 +182,7 @@ export default function NotificationsPage() {
                                     {/* Content */}
                                     <div className="flex-1 min-w-0 pt-0.5">
                                       <p className="text-sm text-[#F7F7FC] leading-relaxed">
-                                        <span className="font-bold cursor-pointer hover:text-[#00F2FE] transition-colors">
+                                        <span className="font-bold cursor-pointer hover:text-[#2563EB] transition-colors">
                                           {n.actor?.name || 'Someone'}
                                         </span>
                                         {' '}
@@ -211,12 +212,12 @@ export default function NotificationsPage() {
                                             }
                                           }}
                                           disabled={Boolean(n.data?.accepted)}
-                                          className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#00F2FE] px-3 py-1.5 text-[11px] font-bold text-white shadow hover:opacity-95 disabled:opacity-50"
+                                          className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-3 py-1.5 text-[11px] font-bold text-white shadow hover:opacity-95 disabled:opacity-50"
                                         >
                                           {n.data?.accepted ? 'Collaboration Accepted' : 'Accept Collaboration'}
                                         </button>
                                       )}
-                                      <span className="text-xs text-[#00F2FE] mt-1.5 block font-medium tracking-wide">
+                                      <span className="text-xs text-[#2563EB] mt-1.5 block font-medium tracking-wide">
                                         {new Date(n.createdAt || n.ts || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' })}
                                       </span>
                                     </div>
@@ -239,7 +240,7 @@ export default function NotificationsPage() {
                                                     e.stopPropagation();
                                                     markSingleRead(n._id);
                                                 }}
-                                                className="p-1.5 text-[#00F2FE] hover:bg-[#0F766E]/20 rounded-full transition-colors"
+                                                className="p-1.5 text-[#2563EB] hover:bg-[#0F766E]/20 rounded-full transition-colors"
                                                 title="Mark as read"
                                             >
                                                 <FaCircle size={10} />

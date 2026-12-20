@@ -37,7 +37,7 @@ export default function DoubleTapLike({ children, onLike }) {
             transition={{ type: "spring", stiffness: 200, damping: 10 }}
             className="absolute inset-0 flex items-center justify-center pointer-events-none"
           >
-            <FaHeart className="text-white drop-shadow-2xl filter" size={80} />
+            <FaHeart className="text-white drop- filter" size={80} />
           </motion.div>
         )}
       </AnimatePresence>

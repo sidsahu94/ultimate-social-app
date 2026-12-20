@@ -101,20 +101,20 @@ export default function Register() {
       {/* Cinematic Ambient Background Mesh */}
       <div className="absolute top-[-15%] left-[-15%] w-[550px] h-[550px] rounded-full bg-[#1D4ED8]/18 blur-[160px] pointer-events-none" />
       <div className="absolute bottom-[-15%] right-[-15%] w-[650px] h-[650px] rounded-full bg-[#0F766E]/14 blur-[180px] pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full bg-[#00F2FE]/08 blur-[160px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full bg-[#2563EB]/08 blur-[160px] pointer-events-none" />
 
       <motion.div
         initial={{ y: 24, opacity: 0, scale: 0.96 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-md bg-[#171A26]/90 backdrop-blur-3xl border border-[#292D40] rounded-[28px] shadow-[0_20px_60px_rgba(0,0,0,0.6)] p-7 md:p-9"
+        className="relative z-10 w-full max-w-md bg-[#171A26]/90 border border-[#292D40] rounded-xl p-7 md:p-9"
       >
         <div className="text-center mb-6">
-          <div className="inline-flex justify-center mb-3 drop-shadow-[0_0_20px_rgba(0,242,254,0.35)]">
+          <div className="inline-flex justify-center mb-3-[0_0_20px_rgba(0,242,254,0.35)]">
             <AppIcon size={60} />
           </div>
           <h1 className="font-display text-2xl md:text-3xl font-black tracking-tight text-[#F7F7FC]">
-            Join SocialVerse<span className="text-[#00F2FE]"> ∞</span>
+            Join SocialVerse<span className="text-[#2563EB]"> ∞</span>
           </h1>
           <p className="text-[11px] text-[#A5A9BB] font-sans tracking-[0.2em] uppercase mt-1 font-semibold">
             Beyond Social • Next-Gen Network
@@ -135,20 +135,20 @@ export default function Register() {
           <form onSubmit={submit} className="space-y-3.5">
             {/* Full Name */}
             <div className="relative group">
-              <FaUser className="absolute left-4 top-3.5 text-[#A5A9BB] group-focus-within:text-[#00F2FE] transition-colors" />
+              <FaUser className="absolute left-4 top-3.5 text-[#A5A9BB] group-focus-within:text-[#2563EB] transition-colors" />
               <input
                 type="text"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Full Name"
                 required
-                className="w-full bg-[#101321] border border-[#292D40] rounded-[14px] pl-11 pr-4 py-3 focus:outline-none focus:border-[#00F2FE] text-[#F7F7FC] transition placeholder-[#A5A9BB]/60 text-sm"
+                className="w-full bg-[#101321] border border-[#292D40] rounded-[14px] pl-11 pr-4 py-3 focus:outline-none focus:border-[#2563EB] text-[#F7F7FC] transition placeholder-[#A5A9BB]/60 text-sm"
               />
             </div>
 
             {/* Username with Live Availability Indicator */}
             <div className="relative group">
-              <FaAt className="absolute left-4 top-3.5 text-[#A5A9BB] group-focus-within:text-[#00F2FE] transition-colors" />
+              <FaAt className="absolute left-4 top-3.5 text-[#A5A9BB] group-focus-within:text-[#2563EB] transition-colors" />
               <input
                 type="text"
                 value={form.username}
@@ -162,11 +162,11 @@ export default function Register() {
                     ? 'border-emerald-500 focus:border-emerald-500'
                     : usernameStatus === 'taken'
                     ? 'border-red-500 focus:border-red-500'
-                    : 'border-[#292D40] focus:border-[#00F2FE]'
+                    : 'border-[#292D40] focus:border-[#2563EB]'
                 }`}
               />
               <div className="absolute right-3.5 top-3.5">
-                {usernameStatus === 'checking' && <Spinner className="w-4 h-4 text-[#00F2FE]" />}
+                {usernameStatus === 'checking' && <Spinner className="w-4 h-4 text-[#2563EB]" />}
                 {usernameStatus === 'available' && <FaCheckCircle className="text-emerald-400" size={16} />}
                 {usernameStatus === 'taken' && <FaTimesCircle className="text-red-400" size={16} />}
               </div>
@@ -183,14 +183,14 @@ export default function Register() {
 
             {/* Email Address */}
             <div className="relative group">
-              <FaEnvelope className="absolute left-4 top-3.5 text-[#A5A9BB] group-focus-within:text-[#00F2FE] transition-colors" />
+              <FaEnvelope className="absolute left-4 top-3.5 text-[#A5A9BB] group-focus-within:text-[#2563EB] transition-colors" />
               <input
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 placeholder="Email Address"
                 required
-                className="w-full bg-[#101321] border border-[#292D40] rounded-[14px] pl-11 pr-4 py-3 focus:outline-none focus:border-[#00F2FE] text-[#F7F7FC] transition placeholder-[#A5A9BB]/60 text-sm"
+                className="w-full bg-[#101321] border border-[#292D40] rounded-[14px] pl-11 pr-4 py-3 focus:outline-none focus:border-[#2563EB] text-[#F7F7FC] transition placeholder-[#A5A9BB]/60 text-sm"
               />
             </div>
 
@@ -205,25 +205,25 @@ export default function Register() {
                 max={new Date(new Date().setFullYear(new Date().getFullYear() - 13)).toISOString().split('T')[0]}
                 value={form.dateOfBirth}
                 onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
-                className="w-full bg-[#101321] border border-[#292D40] rounded-[14px] px-4 py-2.5 focus:outline-none focus:border-[#00F2FE] text-[#F7F7FC] transition text-sm"
+                className="w-full bg-[#101321] border border-[#292D40] rounded-[14px] px-4 py-2.5 focus:outline-none focus:border-[#2563EB] text-[#F7F7FC] transition text-sm"
               />
             </div>
 
             {/* Password */}
             <div className="relative group">
-              <FaLock className="absolute left-4 top-3.5 text-[#A5A9BB] group-focus-within:text-[#00F2FE] transition-colors" />
+              <FaLock className="absolute left-4 top-3.5 text-[#A5A9BB] group-focus-within:text-[#2563EB] transition-colors" />
               <input
                 type={showPass ? 'text' : 'password'}
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
                 placeholder="Password (Min 8 chars, 1 uppercase, 1 number)"
                 required
-                className="w-full bg-[#101321] border border-[#292D40] rounded-[14px] pl-11 pr-11 py-3 focus:outline-none focus:border-[#00F2FE] text-[#F7F7FC] transition placeholder-[#A5A9BB]/60 text-sm"
+                className="w-full bg-[#101321] border border-[#292D40] rounded-[14px] pl-11 pr-11 py-3 focus:outline-none focus:border-[#2563EB] text-[#F7F7FC] transition placeholder-[#A5A9BB]/60 text-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowPass(!showPass)}
-                className="absolute right-3.5 top-3.5 text-[#A5A9BB] hover:text-[#00F2FE] transition-colors"
+                className="absolute right-3.5 top-3.5 text-[#A5A9BB] hover:text-[#2563EB] transition-colors"
               >
                 {showPass ? <FaEyeSlash size={16} /> : <FaEye size={16} />}
               </button>
@@ -255,19 +255,19 @@ export default function Register() {
                 type="checkbox"
                 checked={agreeTerms}
                 onChange={(e) => setAgreeTerms(e.target.checked)}
-                className="mt-0.5 rounded border-white/20 text-[#00F2FE] focus:ring-0 bg-[#101321]"
+                className="mt-0.5 rounded border-white/20 text-[#2563EB] focus:ring-0 bg-[#101321]"
               />
               <span className="text-[11px] text-[#A5A9BB] leading-tight">
                 I agree to the SocialVerse{' '}
-                <Link to="/terms" className="text-[#00F2FE] hover:underline">
+                <Link to="/terms" className="text-[#2563EB] hover:underline">
                   Terms of Service
                 </Link>
                 ,{' '}
-                <Link to="/guidelines" className="text-[#00F2FE] hover:underline">
+                <Link to="/guidelines" className="text-[#2563EB] hover:underline">
                   Community Guidelines
                 </Link>
                 , and{' '}
-                <Link to="/privacy" className="text-[#00F2FE] hover:underline">
+                <Link to="/privacy" className="text-[#2563EB] hover:underline">
                   Privacy Policy
                 </Link>
                 .
@@ -277,7 +277,7 @@ export default function Register() {
             <button
               type="submit"
               disabled={loading || (usernameStatus && usernameStatus !== 'available') || !agreeTerms}
-              className="w-full py-3.5 px-6 rounded-[14px] bg-gradient-to-r from-[#1D4ED8] via-[#0F766E] to-[#D4AF37] text-white font-bold hover:opacity-95 active:scale-[0.99] transition shadow-lg shadow-[#1D4ED8]/30 flex items-center justify-center gap-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full py-3.5 px-6 rounded-[14px] bg-[#2563EB] text-white font-bold hover:opacity-95 active:scale-[0.99] transition shadow-[#1D4ED8]/30 flex items-center justify-center gap-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <span>{loading ? <Spinner className="border-current" /> : 'Create SocialVerse Account'}</span>
             </button>
@@ -285,7 +285,7 @@ export default function Register() {
 
           <div className="text-center text-sm text-[#A5A9BB] pt-1">
             Already have an account?{' '}
-            <Link to="/login" className="text-[#00F2FE] font-bold hover:underline">
+            <Link to="/login" className="text-[#2563EB] font-bold hover:underline">
               Sign in
             </Link>
           </div>

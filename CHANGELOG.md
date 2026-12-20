@@ -1,5 +1,18 @@
 # Changelog
 
+## [2026-12-20] Blueprint Feature Expansion, Anti-Slop Design System & Verification
+
+### Added
+- **Auth, Security & Privacy ([`totp.js`](backend/utils/totp.js), [`Session.js`](backend/models/Session.js), [`LoginHistory.js`](backend/models/LoginHistory.js), [`SettingsPage.jsx`](frontend/src/pages/settings/SettingsPage.jsx))**: Added RFC-6238 TOTP Authenticator App 2FA + SHA-256 backup codes, persistent device `Session` and `LoginHistory` tracking/revocation, reversible account deactivation, 13+ registration DOB age check (`Register.jsx`), GDPR JSON personal data export (`/users/me/export`), mute/restrict/favorites controls, Quiet Hours, and fixed `pushSubscription` -> `pushSubscriptions` in `backend/utils/notify.js`.
+- **Content, Search, Messaging & Communities ([`CommunityNote.js`](backend/models/CommunityNote.js), [`Collection.js`](backend/models/Collection.js), [`collections.js`](backend/routes/collections.js))**: Added Community Notes & voting (`PostCard.jsx`), Bookmark Collections (`Saved.jsx`), post geotags & alt-text (`CreatePostModal.jsx`), interactive Story stickers & Story Archive (`StoryEditor.jsx`, `StoryViewer.jsx`, `StoriesPage.jsx`), Reels reusable audio track discovery (`ReelsPage.jsx`), Search autocomplete & saved search history (`Explore.jsx`), Chat archive/folders/shared media gallery (`ChatPage.jsx`, `ChatInfoModal.jsx`), Group moderator roles & join request approvals (`GroupsPage.jsx`), Event leave (`EventsPage.jsx`), and Space demote speaker (`AudioSpaceModal.jsx`).
+- **Governance, Monetization, Analytics, Docs & Legal ([`AuditLog.js`](backend/models/AuditLog.js), [`FeatureFlag.js`](backend/models/FeatureFlag.js), [`Appeal.js`](backend/models/Appeal.js), [`SubscriptionTier.js`](backend/models/SubscriptionTier.js), [`Subscription.js`](backend/models/Subscription.js), [`AnalyticsEvent.js`](backend/models/AnalyticsEvent.js), [`openapi.json`](backend/docs/openapi.json), [`idempotency.js`](backend/middleware/idempotency.js), [`LegalPages.jsx`](frontend/src/pages/legal/LegalPages.jsx), [`CookieConsentBanner.jsx`](frontend/src/components/common/CookieConsentBanner.jsx))**: Added admin audit logs, rollout feature flags, user/moderator appeals workflow, creator subscription tiers, DAU/WAU/MAU telemetry, OpenAPI `/api/v1/docs.json` & `/api/v1/docs`, HTTP `Idempotency-Key` middleware, `./mediasoup` path fix in `diagnosticsService.js`, and `/privacy`, `/terms`, `/guidelines`, `/cookies`, `/grievance` compliance routes.
+- **CI/CD & Automated Tests ([`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`verify_blueprint_suite.js`](backend/scripts/verify_blueprint_suite.js), [`app.test.jsx`](frontend/src/__tests__/app.test.jsx))**: Added GitHub Actions workflow, Vitest + React Testing Library frontend tests, and full blueprint backend integration tests.
+
+### Design & Performance Refinements
+- Replaced Inter typography with `Plus Jakarta Sans`, `Sora`, and `JetBrains Mono` (`index.html`, `tailwind.config.js`, `index.css`).
+- Removed neon cyan/purple palettes, conic rainbow rings, liquid `backdrop-blur` glass panels, radial blur orbs, dot grids, colored left card stripes, sparkle icons, fake terminal theater (`AdminCyberGateway.jsx`), simulated hover scale animations, em dashes, and decorative UI emojis.
+- Added skeleton loaders (`Skeleton.jsx`), an interactive UI preview on `Onboarding.jsx`, non-render-blocking font loading, and trimmed eager `framer-motion` from `App.jsx` / `PageTransition.jsx`.
+
 ## [2026-12-04] Audit Remediation & Admin System Diagnostics Center
 
 ### Added

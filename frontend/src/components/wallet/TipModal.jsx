@@ -31,7 +31,7 @@ export default function TipModal({ isOpen, onClose, recipient: propRecipient, re
 
       if (res.data?.success || res.status === 200) {
         setSuccess(true);
-        addToast(`💎 Successfully tipped ${selectedAmount} coins to ${recipient.name}!`, {
+        addToast(`Successfully tipped ${selectedAmount} coins to ${recipient.name}!`, {
           type: 'success',
         });
         onTipSuccess?.(selectedAmount);
@@ -49,12 +49,12 @@ export default function TipModal({ isOpen, onClose, recipient: propRecipient, re
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
       <motion.div
         initial={{ scale: 0.93, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.93, opacity: 0 }}
-        className="relative w-full max-w-sm rounded-[24px] bg-[#171A26] border border-[#292D40] p-6 text-[#F7F7FC] shadow-2xl"
+        className="relative w-full max-w-sm rounded-xl bg-[#171A26] border border-[#292D40] p-6 text-[#F7F7FC]"
       >
         <button
           onClick={onClose}
@@ -74,10 +74,9 @@ export default function TipModal({ isOpen, onClose, recipient: propRecipient, re
                 transition={{ duration: 1.2, delay: idx * 0.08, ease: 'easeOut' }}
                 className="absolute top-0 text-xl text-[#F59E0B] pointer-events-none"
               >
-                🪙
-              </motion.div>
+                </motion.div>
             ))}
-            <FaCheckCircle className="mx-auto text-5xl text-[#55E6FF] animate-bounce" />
+            <FaCheckCircle className="mx-auto text-5xl text-[#55E6FF]" />
             <h3 className="font-display text-xl font-bold text-white">Tip Sent!</h3>
             <p className="text-xs text-[#A5A9BB]">
               {selectedAmount} coins sent directly to {recipient.name}.
@@ -86,7 +85,7 @@ export default function TipModal({ isOpen, onClose, recipient: propRecipient, re
         ) : (
           <form onSubmit={handleSendTip} className="space-y-5">
             <div className="text-center">
-              <div className="mx-auto mb-2 inline-block rounded-full p-1 bg-gradient-to-tr from-[#F4D49A] via-[#9B6DFF] to-[#6558F5] shadow-lg">
+              <div className="mx-auto mb-2 inline-block rounded-full p-1 bg-[#2563EB]">
                 <UserAvatar user={recipient} size="w-14 h-14" />
               </div>
               <h3 className="font-display text-lg font-bold text-white">
@@ -142,7 +141,7 @@ export default function TipModal({ isOpen, onClose, recipient: propRecipient, re
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-[14px] bg-gradient-to-r from-[#F4D49A] to-[#e6be79] text-[#0A0B10] font-bold text-xs shadow-lg shadow-[#F4D49A]/25 hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-[14px] bg-[#2563EB] text-[#0A0B10] font-bold text-xs shadow-[#F4D49A]/25 hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2"
             >
               <FaGem />
               <span>{loading ? 'Transferring Coins...' : `Send ${selectedAmount} Coins`}</span>

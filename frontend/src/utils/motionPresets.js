@@ -24,6 +24,5 @@ export const pageTransitionVariants = {
 };
 
 export const adaptiveHoverTapFeedback = {
-  whileHover: { scale: 1.015, translateY: -2, transition: { duration: 0.2, ease: 'easeOut' } },
-  whileTap: { scale: 0.985, translateY: 0 }
+  whileTap: { opacity: 0.92 }
 };

@@ -100,11 +100,11 @@ export default function ScanQR({ onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[110] bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-[110] bg-black/85 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-sm rounded-[32px] border border-white/10 bg-[#070B14]/95 p-6 shadow-2xl backdrop-blur-2xl text-center animate-in fade-in zoom-in duration-200"
+        className="relative w-full max-w-sm rounded-xl border border-white/10 bg-[#070B14]/95 p-6 text-center animate-in fade-in zoom-in duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -116,7 +116,7 @@ export default function ScanQR({ onClose }) {
         </button>
 
         <h3 className="text-base font-bold text-white mb-4 flex items-center justify-center gap-2">
-          <FaQrcode className="text-[#00F2FE]" /> Scan QR Nametag
+          <FaQrcode className="text-[#2563EB]" /> Scan QR Nametag
         </h3>
 
         <div className="overflow-hidden rounded-2xl border border-white/15 bg-black/60 aspect-square flex items-center justify-center">
@@ -144,11 +144,11 @@ export default function ScanQR({ onClose }) {
             value={manualValue}
             onChange={(e) => setManualValue(e.target.value)}
             placeholder="Or enter @username / profile link"
-            className="flex-1 rounded-xl bg-[#04070D] border border-white/15 px-3 py-2 text-xs text-white placeholder-[#CBD5E1]/40 outline-none focus:border-[#00F2FE]"
+            className="flex-1 rounded-xl bg-[#04070D] border border-white/15 px-3 py-2 text-xs text-white placeholder-[#CBD5E1]/40 outline-none focus:border-[#2563EB]"
           />
           <button
             type="submit"
-            className="rounded-xl bg-[#00F2FE] px-3 py-2 text-xs font-bold text-[#04070D]"
+            className="rounded-xl bg-[#2563EB] px-3 py-2 text-xs font-bold text-[#04070D]"
           >
             Go
           </button>

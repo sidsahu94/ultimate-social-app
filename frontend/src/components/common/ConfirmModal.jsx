@@ -27,7 +27,7 @@ export default function ConfirmModal({
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-fade-in"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 p-4 animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
@@ -35,7 +35,7 @@ export default function ConfirmModal({
         if (e.target === e.currentTarget) onCancel?.();
       }}
     >
-      <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#12090e]/95 p-5 shadow-2xl text-white">
+      <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#12090e]/95 p-5 text-white">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div
@@ -74,8 +74,8 @@ export default function ConfirmModal({
             onClick={onConfirm}
             className={`rounded-xl px-4 py-2 text-xs font-bold text-white transition ${
               danger
-                ? "bg-rose-600 hover:bg-rose-500 shadow-lg shadow-rose-900/30"
-                : "bg-primary hover:bg-primary/90 shadow-lg shadow-primary/30"
+                ? "bg-rose-600 hover:bg-rose-500 shadow-rose-900/30"
+                : "bg-primary hover:bg-primary/90 shadow-primary/30"
             }`}
           >
             {confirmText}

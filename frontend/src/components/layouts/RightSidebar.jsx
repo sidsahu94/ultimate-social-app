@@ -145,7 +145,7 @@ export default function RightSidebar() {
 
       {/* 2. Trending Now Widget (Matching Image 1 & 2) */}
       <div
-        className="rounded-[26px] border border-[rgba(255,255,255,0.14)] bg-[#070B14]/85 p-5 shadow-[0_16px_40px_rgba(0,0,0,0.6)] backdrop-blur-2xl"
+        className="rounded-xl border border-[rgba(255,255,255,0.14)] bg-[#070B14]/85 p-5"
         style={{
           boxShadow: `0 16px 40px rgba(0, 0, 0, 0.65), 0 0 25px ${currentTheme.glow}`,
           borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.14)',
@@ -178,7 +178,7 @@ export default function RightSidebar() {
                   className="h-10 w-12 rounded-xl object-cover border border-white/10 group-hover/item:border-white/30 transition shrink-0"
                 />
                 <div className="min-w-0 leading-tight">
-                  <span className="font-display font-semibold text-xs text-white group-hover/item:text-[#38BDF8] transition block truncate">
+                  <span className="font-display font-semibold text-xs text-white group-hover/item:text-[#3B82F6] transition block truncate">
                     {topic.tag}
                   </span>
                   <span className="text-[10px] text-[#CBD5E1]/60 font-mono block mt-0.5">
@@ -189,7 +189,7 @@ export default function RightSidebar() {
 
               {/* Green Growth Trend Arrow */}
               <span className="text-sm font-bold text-[#10B981] group-hover/item:scale-125 transition-transform shrink-0">
-                ↗
+                
               </span>
             </Link>
           ))}
@@ -198,7 +198,7 @@ export default function RightSidebar() {
 
       {/* 3. Upcoming Events Widget (Matching Image 1) */}
       <div
-        className="rounded-[26px] border border-[rgba(255,255,255,0.14)] bg-[#070B14]/85 p-5 shadow-[0_16px_40px_rgba(0,0,0,0.6)] backdrop-blur-2xl"
+        className="rounded-xl border border-[rgba(255,255,255,0.14)] bg-[#070B14]/85 p-5"
         style={{
           boxShadow: `0 16px 40px rgba(0, 0, 0, 0.65), 0 0 25px ${currentTheme.glow}`,
           borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.14)',
@@ -206,7 +206,7 @@ export default function RightSidebar() {
       >
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-display font-bold text-sm text-white flex items-center gap-2">
-            <IoCalendarOutline className="text-[#38BDF8] text-base" />
+            <IoCalendarOutline className="text-[#3B82F6] text-base" />
             <span>Upcoming Events</span>
           </h3>
           <Link
@@ -265,7 +265,7 @@ export default function RightSidebar() {
 
       {/* 4. People You May Know / Suggested for You (Matching Images 1 & 2) */}
       <div
-        className="rounded-[26px] border border-[rgba(255,255,255,0.14)] bg-[#070B14]/85 p-5 shadow-[0_16px_40px_rgba(0,0,0,0.6)] backdrop-blur-2xl"
+        className="rounded-xl border border-[rgba(255,255,255,0.14)] bg-[#070B14]/85 p-5"
         style={{
           boxShadow: `0 16px 40px rgba(0, 0, 0, 0.65), 0 0 25px ${currentTheme.glow}`,
           borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.14)',
@@ -308,7 +308,7 @@ export default function RightSidebar() {
                 <button
                   type="button"
                   onClick={() => toggleFollow(su.id)}
-                  className="rounded-xl px-3.5 py-1.5 text-xs font-bold text-white transition-all hover:scale-105 active:scale-95 cursor-pointer shrink-0"
+                  className="rounded-xl px-3.5 py-1.5 text-xs font-bold text-white transition-all active:scale-95 cursor-pointer shrink-0"
                   style={{
                     background: isFollowed
                       ? 'rgba(255, 255, 255, 0.1)'

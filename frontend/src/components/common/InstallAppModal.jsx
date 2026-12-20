@@ -12,7 +12,6 @@ import {
   IoCheckmarkCircle,
   IoDesktopOutline,
   IoPhonePortraitOutline,
-  IoSparklesOutline,
   IoOpenOutline
 } from 'react-icons/io5';
 import { useTheme } from '../../contexts/ThemeProvider';
@@ -106,7 +105,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
   return (
     <AnimatePresence>
       <div 
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80"
         onClick={onClose}
       >
         <motion.div
@@ -114,7 +113,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-md overflow-hidden rounded-[28px] border border-white/20 bg-[#070B14] p-6 shadow-2xl backdrop-blur-2xl text-white"
+          className="relative w-full max-w-md overflow-hidden rounded-xl border border-white/20 bg-[#070B14] p-6 text-white"
           style={{
             borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.2)',
             boxShadow: `0 24px 60px rgba(0,0,0,0.8), 0 0 45px ${currentTheme.glow}`,
@@ -131,7 +130,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
           {/* Header with 3D Emblem & Title */}
           <div className="flex flex-col items-center text-center mt-2 mb-5">
             <div
-              className="relative flex h-20 w-20 items-center justify-center rounded-2xl p-[2px] shadow-2xl mb-3"
+              className="relative flex h-20 w-20 items-center justify-center rounded-2xl p-[2px] mb-3"
               style={{
                 background: `linear-gradient(135deg, ${currentTheme.color}, ${currentTheme.accent})`,
                 boxShadow: `0 0 35px ${currentTheme.glow}`,
@@ -150,24 +149,23 @@ export default function InstallAppModal({ isOpen, onClose }) {
             </p>
           </div>
 
-          {/* Feature Highlights */}
-          <div className="grid grid-cols-3 gap-2.5 mb-5 text-center">
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 flex flex-col items-center">
-              <IoFlashOutline className="text-lg text-[#00F2FE] mb-1" />
-              <span className="text-[11px] font-bold text-white">Instant Launch</span>
-              <span className="text-[9px] text-[#CBD5E1]/60 mt-0.5">Zero lag 60fps</span>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5 text-center">
+            <div className="rounded-lg border border-white/10 bg-[#0B0D11] p-3 flex flex-col items-center">
+              <IoFlashOutline className="text-base text-[#2563EB] mb-1" />
+              <span className="text-[11px] font-semibold text-[#ECEDF0]">Fast Launch</span>
+              <span className="text-[10px] text-[#6E7482] mt-0.5">Standalone mode</span>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 flex flex-col items-center">
-              <IoWifiOutline className="text-lg text-[#10B981] mb-1" />
-              <span className="text-[11px] font-bold text-white">Offline Ready</span>
-              <span className="text-[9px] text-[#CBD5E1]/60 mt-0.5">Read anywhere</span>
+            <div className="rounded-lg border border-white/10 bg-[#0B0D11] p-3 flex flex-col items-center">
+              <IoWifiOutline className="text-base text-[#15803D] mb-1" />
+              <span className="text-[11px] font-semibold text-[#ECEDF0]">Offline Ready</span>
+              <span className="text-[10px] text-[#6E7482] mt-0.5">Cached reading</span>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 flex flex-col items-center">
-              <IoShieldCheckmarkOutline className="text-lg text-[#F59E0B] mb-1" />
-              <span className="text-[11px] font-bold text-white">Encrypted</span>
-              <span className="text-[9px] text-[#CBD5E1]/60 mt-0.5">Secure storage</span>
+            <div className="rounded-lg border border-white/10 bg-[#0B0D11] p-3 flex flex-col items-center">
+              <IoShieldCheckmarkOutline className="text-base text-[#B8914B] mb-1" />
+              <span className="text-[11px] font-semibold text-[#ECEDF0]">Encrypted</span>
+              <span className="text-[10px] text-[#6E7482] mt-0.5">Secure storage</span>
             </div>
           </div>
 
@@ -198,22 +196,16 @@ export default function InstallAppModal({ isOpen, onClose }) {
               <button
                 type="button"
                 onClick={handlePrimaryInstall}
-                className="w-full flex items-center justify-center gap-2.5 rounded-2xl py-3.5 text-sm font-black text-white shadow-xl hover:scale-[1.02] active:scale-95 transition-all cursor-pointer relative overflow-hidden group"
-                style={{
-                  background: `linear-gradient(135deg, ${currentTheme.color}, ${currentTheme.accent})`,
-                  boxShadow: `0 0 30px ${currentTheme.glow}`,
-                }}
+                className="w-full flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold text-[#F8FAFC] transition-colors cursor-pointer"
+                style={{ backgroundColor: currentTheme.color }}
               >
-                <motion.div
-                  className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"
-                />
-                <IoDownloadOutline size={20} className="animate-bounce" />
+                <IoDownloadOutline size={18} />
                 <span>
                   {isReady 
-                    ? '⚡ Install App Now (1-Click Native)' 
+                    ? 'Install App (Native)' 
                     : platform === 'desktop' 
-                    ? '⬇️ Download Desktop App (1-Click)' 
-                    : '📲 Install SocialVerse App'}
+                    ? 'Download Desktop Shortcut' 
+                    : 'Install SocialVerse App'}
                 </span>
               </button>
 
@@ -225,7 +217,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
                     onClick={handleDownloadDesktopShortcut}
                     className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] py-2.5 text-xs font-bold text-white hover:bg-white/10 transition-all cursor-pointer"
                   >
-                    <IoDesktopOutline size={16} className="text-[#00F2FE]" />
+                    <IoDesktopOutline size={16} className="text-[#2563EB]" />
                     <span>Download Desktop Shortcut (.url)</span>
                   </button>
 
@@ -243,19 +235,14 @@ export default function InstallAppModal({ isOpen, onClose }) {
                 </div>
               )}
 
-              {/* BROWSER OMNIBOX GUIDE BANNER (Visual & Clear) */}
               {platform === 'desktop' && !isReady && (
-                <div className="rounded-2xl border border-cyan-500/30 bg-cyan-950/20 p-3.5 text-xs text-[#CBD5E1]">
-                  <div className="flex items-center gap-2 font-bold text-white text-xs mb-1.5">
-                    <IoSparklesOutline className="text-cyan-400 text-sm animate-pulse" />
-                    <span>Instant Browser Install:</span>
+                <div className="rounded-xl border border-white/10 bg-[#0B0D11] p-3.5 text-xs text-[#A1A7B3]">
+                  <div className="flex items-center gap-2 font-semibold text-[#ECEDF0] text-xs mb-1">
+                    <IoFlashOutline className="text-[#2563EB] text-sm" />
+                    <span>Browser Install</span>
                   </div>
-                  <p className="text-[11px] leading-relaxed text-[#94A3B8]">
-                    In Chrome or Edge, look at the top-right of your address bar and click the{' '}
-                    <span className="inline-flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 font-bold text-white">
-                      ⊕ Install
-                    </span>{' '}
-                    icon next to the bookmark star for an instant standalone install!
+                  <p className="text-[11px] leading-relaxed text-[#6E7482]">
+                    In Chrome or Edge, click the Install icon in the address bar next to the bookmark star for standalone launch.
                   </p>
                 </div>
               )}
@@ -269,7 +256,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
                   </div>
                   <div className="flex items-center gap-2.5">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold">1</span>
-                    <span>Tap the <IoShareOutline className="inline text-base text-[#38BDF8]" /> Share button in Safari toolbar.</span>
+                    <span>Tap the <IoShareOutline className="inline text-base text-[#3B82F6]" /> Share button in Safari toolbar.</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold">2</span>

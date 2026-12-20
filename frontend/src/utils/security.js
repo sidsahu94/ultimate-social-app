@@ -124,7 +124,7 @@ export async function decryptMessage(cipherText, chatId = '') {
     return dec.decode(decryptedBuffer);
   } catch (err) {
     console.warn('[E2EE] Decryption failed (bad key or corrupted payload):', err);
-    return '🔒 [Encrypted Secret Message]';
+    return '[Encrypted Secret Message]';
   }
 }
 

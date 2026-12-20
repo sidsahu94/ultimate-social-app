@@ -41,7 +41,7 @@ export default function PostActionSheet({ post, isMine, onClose }) {
 
   return (
     <>
-      <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-xl" onClick={onClose}>
+      <div className="fixed inset-0 z-[60] bg-black/80" onClick={onClose}>
         <motion.div 
           initial={{ y: '100%' }} 
           animate={{ y: 0 }} 
@@ -55,7 +55,7 @@ export default function PostActionSheet({ post, isMine, onClose }) {
             }
           }}
           onClick={(e) => e.stopPropagation()}
-          className="absolute bottom-0 left-0 right-0 bg-[#070B14]/95 border-t border-white/15 rounded-t-3xl overflow-hidden shadow-2xl max-w-md mx-auto backdrop-blur-2xl touch-pan-x"
+          className="absolute bottom-0 left-0 right-0 bg-[#070B14]/95 border-t border-white/15 rounded-t-3xl overflow-hidden max-w-md mx-auto touch-pan-x"
         >
           <div className="p-3.5 border-b border-white/5 flex justify-center">
             <div className="w-12 h-1.5 bg-white/20 rounded-full" />
@@ -74,7 +74,7 @@ export default function PostActionSheet({ post, isMine, onClose }) {
                   onClick={() => setShowEdit(true)} 
                   className="w-full p-4 flex items-center gap-3.5 hover:bg-white/5 rounded-2xl transition font-medium text-xs text-[#F7F7FC]"
                 >
-                  <FaEdit className="text-[#00F2FE]" size={14} /> Edit Broadcast
+                  <FaEdit className="text-[#2563EB]" size={14} /> Edit Broadcast
                 </button>
                 <button 
                   onClick={() => setConfirmDeleteOpen(true)} 

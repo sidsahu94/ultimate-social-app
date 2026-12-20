@@ -22,13 +22,13 @@ const FAB = () => {
       aria-label="Scroll to top"
       className="fixed bottom-24 left-4 z-40 group md:hidden"
       onClick={() => document.getElementById('main-scroll-container')?.scrollTo({ top: 0, behavior: 'smooth' })}
-      whileHover={{ scale: 1.08 }}
+      
       whileTap={{ scale: 0.92 }}
       initial={{ scale: 0 }}
       animate={{ scale: 1 }}
     >
-      <div className="relative w-11 h-11 rounded-full bg-[#070B14]/90 border border-white/20 flex items-center justify-center shadow-lg backdrop-blur-xl">
-        <FaArrowUp className="relative z-10 text-[#00F2FE] text-sm" />
+      <div className="relative w-11 h-11 rounded-full bg-[#070B14]/90 border border-white/20 flex items-center justify-center">
+        <FaArrowUp className="relative z-10 text-[#2563EB] text-sm" />
       </div>
     </motion.button>
   );

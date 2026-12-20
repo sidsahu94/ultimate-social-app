@@ -125,25 +125,25 @@ export default function IncomingCallModal() {
   return (
     <AnimatePresence>
       {incomingCall && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/70">
           <motion.div
             initial={{ scale: 0.85, opacity: 0, y: 30 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.85, opacity: 0, y: 30 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="relative w-full max-w-sm rounded-[32px] border border-white/20 bg-gradient-to-b from-slate-900 via-slate-950 to-black p-8 text-center text-white shadow-2xl overflow-hidden"
+            className="relative w-full max-w-sm rounded-xl border border-white/20 bg-[#2563EB] to-black p-8 text-center text-white overflow-hidden"
           >
             {/* Ambient pulse glow */}
             <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-48 h-48 rounded-full bg-emerald-500/20 blur-[80px]" />
 
             {/* Pulsing Avatar Container */}
             <div className="relative mx-auto mb-6 flex h-28 w-28 items-center justify-center">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-20" />
+              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-20" />
               <span className="absolute inline-flex h-24 w-24 rounded-full border border-emerald-400/40" />
               <UserAvatar
                 src={incomingCall.from?.avatar}
                 name={incomingCall.from?.name || 'Caller'}
-                className="relative h-20 w-20 rounded-full border-2 border-emerald-400 shadow-xl"
+                className="relative h-20 w-20 rounded-full border-2 border-emerald-400"
               />
             </div>
 
@@ -165,7 +165,7 @@ export default function IncomingCallModal() {
                 <button
                   type="button"
                   onClick={handleDecline}
-                  className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-600 text-white shadow-lg shadow-rose-600/30 transition-transform hover:scale-110 active:scale-95"
+                  className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-600 text-white shadow-rose-600/30 transition-transform active:scale-95"
                 >
                   <FaPhoneSlash size={24} />
                 </button>
@@ -176,7 +176,7 @@ export default function IncomingCallModal() {
                 <button
                   type="button"
                   onClick={handleAccept}
-                  className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/30 transition-transform hover:scale-110 active:scale-95 animate-bounce"
+                  className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-white shadow-emerald-500/30 transition-transform active:scale-95"
                 >
                   <FaPhoneAlt size={24} />
                 </button>

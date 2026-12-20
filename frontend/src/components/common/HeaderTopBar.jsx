@@ -4,12 +4,12 @@ import { useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import API from '../../services/api';
 import { useSocket } from '../../contexts/SocketContext';
-import { 
-  IoSearch, 
-  IoSparkles, 
-  IoAdd, 
-  IoVideocamOutline, 
-  IoNotificationsOutline 
+import {
+  IoSearch,
+  IoCreateOutline,
+  IoAdd,
+  IoVideocamOutline,
+  IoNotificationsOutline,
 } from 'react-icons/io5';
 import UserAvatar from '../ui/UserAvatar';
 import { useTheme } from '../../contexts/ThemeProvider';
@@ -83,98 +83,79 @@ export default function HeaderTopBar({ onOpenCreate, onOpenAiStudio }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 mb-6 hidden md:flex items-center justify-between gap-4 py-3 px-1 backdrop-blur-xl bg-transparent">
-      {/* Central Glass Search Pill */}
-      <div
+    <header className="sticky top-0 z-30 mb-6 hidden md:flex items-center justify-between gap-4 py-3 px-1 bg-[#0B0D11]">
+      <button
+        type="button"
         onClick={handleOpenSearch}
-        className="relative flex-1 max-w-xl flex items-center justify-between rounded-full border border-[rgba(255,255,255,0.14)] bg-[#070B14]/85 px-4 py-2.5 text-xs text-[#CBD5E1]/75 shadow-lg backdrop-blur-2xl transition-all duration-300 hover:border-[rgba(255,255,255,0.28)] hover:text-white cursor-pointer group"
-        style={{
-          boxShadow: `0 8px 25px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1)`,
-        }}
+        aria-label="Open command search"
+        className="relative flex-1 max-w-xl flex items-center justify-between rounded-lg border border-white/10 bg-[#12151C] px-3.5 py-2 text-xs text-[#A1A7B3] transition-colors hover:border-white/20 hover:text-[#ECEDF0] cursor-pointer text-left"
       >
-        <div className="flex items-center gap-2.5">
-          <IoSearch size={16} className="text-[#38BDF8] group-hover:scale-110 transition-transform" />
-          <span className="font-medium">Search for people, posts, groups, AI, and more...</span>
-        </div>
+        <span className="flex items-center gap-2.5">
+          <IoSearch size={16} className="text-[#6E7482]" />
+          <span className="font-medium">Search people, posts, or communities</span>
+        </span>
 
-        <kbd className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-[#CBD5E1]/70">
-          {isMac ? '⌘ + K' : 'Ctrl + K'}
+        <kbd className="rounded border border-white/10 bg-[#181C26] px-2 py-0.5 font-mono text-[10px] text-[#A1A7B3]">
+          {isMac ? 'Cmd + K' : 'Ctrl + K'}
         </kbd>
-      </div>
+      </button>
 
-      {/* Right Action Icons Group */}
-      <div className="flex items-center gap-3">
-        {/* Sparkles AI Button */}
+      <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={handleAiToggle}
-          className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/15 bg-[#070B14]/85 text-white shadow-md backdrop-blur-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
-          title="Social AI Assistant"
-          style={{
-            borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.15)',
-            boxShadow: `0 4px 15px rgba(0, 0, 0, 0.4), 0 0 15px ${currentTheme.glow}`,
-          }}
+          aria-label="Open Writing Assistant"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#12151C] text-[#A1A7B3] transition-colors hover:border-white/25 hover:text-[#ECEDF0] cursor-pointer"
+          title="Writing Assistant"
         >
-          <IoSparkles className="text-base text-[#F4D49A] animate-pulse" />
+          <IoCreateOutline size={18} />
         </button>
 
-        {/* Create Post Button */}
         <button
           type="button"
           onClick={handleCreate}
-          className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/15 bg-[#070B14]/85 text-white shadow-md backdrop-blur-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
-          title="Create New Post / Reel"
-          style={{
-            borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.15)',
-          }}
+          aria-label="Create Post or Reel"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#12151C] text-[#ECEDF0] transition-colors hover:border-white/25 cursor-pointer"
+          title="Create Post"
         >
-          <IoAdd className="text-xl text-white" />
+          <IoAdd size={19} />
         </button>
 
-        {/* Reels Shortcut */}
         <Link
           to="/reels"
-          className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/15 bg-[#070B14]/85 text-white shadow-md backdrop-blur-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
-          title="Watch Reels"
-          style={{
-            borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.15)',
-          }}
+          aria-label="Watch Reels"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#12151C] text-[#A1A7B3] transition-colors hover:border-white/25 hover:text-[#ECEDF0]"
+          title="Reels"
         >
-          <IoVideocamOutline className="text-xl text-white" />
+          <IoVideocamOutline size={18} />
         </Link>
 
-        {/* Notifications with Badge */}
         <Link
           to="/notifications"
-          className="relative flex h-10 w-10 items-center justify-center rounded-2xl border border-white/15 bg-[#070B14]/85 text-white shadow-md backdrop-blur-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
+          aria-label="Notifications"
+          className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#12151C] text-[#A1A7B3] transition-colors hover:border-white/25 hover:text-[#ECEDF0]"
           title="Notifications"
-          style={{
-            borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.15)',
-          }}
         >
-          <IoNotificationsOutline className="text-xl text-white" />
+          <IoNotificationsOutline size={18} />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#EF4444] text-[9px] font-black text-white shadow-[0_0_8px_#EF4444]">
+            <span className="tabular-nums absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-[#B91C1C] text-[9px] font-semibold text-[#F8FAFC]">
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}
         </Link>
 
-        {/* User Avatar with Ring */}
         {user && (
           <Link
             to={`/profile/${user._id}`}
-            className="flex items-center rounded-full p-[2px] transition-transform hover:scale-105"
-            style={{
-              background: `linear-gradient(135deg, ${currentTheme.color}, ${currentTheme.accent})`,
-              boxShadow: `0 0 12px ${currentTheme.glow}`,
-            }}
+            aria-label="My Profile"
+            className="flex items-center rounded-full p-[1px] border"
+            style={{ borderColor: currentTheme.accent }}
           >
             <UserAvatar
               src={user.avatar}
               name={user.name}
               userId={user._id}
-              className="h-9 w-9 border border-[#04070D]"
+              className="h-8 w-8"
               showStatus={false}
             />
           </Link>

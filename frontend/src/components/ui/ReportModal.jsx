@@ -26,11 +26,11 @@ export default function ReportModal({ isOpen, onClose, targetPostId, targetUserI
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-xl">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4">
       <motion.div 
         initial={{ scale: 0.95, opacity: 0 }} 
         animate={{ scale: 1, opacity: 1 }} 
-        className="bg-[#070B14]/95 border border-white/15 rounded-3xl p-6 w-full max-w-sm shadow-2xl backdrop-blur-2xl"
+        className="bg-[#070B14]/95 border border-white/15 rounded-xl p-6 w-full max-w-sm"
       >
         <h3 className="text-lg font-bold text-[#F7F7FC] mb-1">Report Content</h3>
         <p className="text-xs text-[#CBD5E1] mb-4">Select the primary reason for reporting this artifact:</p>
@@ -42,7 +42,7 @@ export default function ReportModal({ isOpen, onClose, targetPostId, targetUserI
               onClick={() => setReason(r)}
               className={`w-full text-left p-3 rounded-2xl border text-xs font-semibold transition ${
                 reason === r 
-                  ? 'border-[#10B981] bg-[#052E24]/25 text-[#F7F7FC] shadow-[0_0_15px_rgba(185,28,28,0.25)]' 
+                  ? 'border-[#10B981] bg-[#052E24]/25 text-[#F7F7FC]' 
                   : 'border-white/10 bg-[#0A111E] text-[#CBD5E1] hover:border-white/20'
               }`}
             >

@@ -50,9 +50,9 @@ export default function GoogleLoginButton() {
     <button
       type="button" 
       onClick={() => login()}
-      className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-2xl bg-[#070B14]/90 hover:bg-[#0A111E] text-[#F7F7FC] transition-all active:scale-95 border border-white/10 hover:border-white/20 shadow-[0_4px_20px_rgba(0,0,0,0.4)] group cursor-pointer"
+      className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-2xl bg-[#070B14]/90 hover:bg-[#0A111E] text-[#F7F7FC] transition-all active:scale-95 border border-white/10 hover:border-white/20 group cursor-pointer"
     >
-      <FaGoogle className="text-[#FF6B8A] group-hover:scale-110 transition-transform drop-shadow-[0_0_8px_rgba(255,107,138,0.5)]" />
+      <FaGoogle className="text-[#B8914B] group- transition-transform-[0_0_8px_rgba(255,107,138,0.5)]" />
       <span className="font-semibold text-sm tracking-wide text-[#CBD5E1]">Continue with Google</span>
     </button>
   );

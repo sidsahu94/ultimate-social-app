@@ -53,11 +53,28 @@ This document summarizes the verified security, correctness, economy, reliabilit
 - **Auth & API Client ([`authSlice.js`](../frontend/src/redux/slices/authSlice.js), [`api.js`](../frontend/src/services/api.js), [`apiSlice.js`](../frontend/src/redux/apiSlice.js))**: Scoped logout/401 cleanup to auth storage keys only (preserving theme/UI preferences), attached `X-Device-Id` on API & refresh calls, called `updateSocketAuth` after refresh, aligned `apiSlice` `baseUrl` with `/api`, and corrected `5xx` error toast wording.
 - **User Flows**: Wired `Resend OTP` in [`VerifyAccount.jsx`](../frontend/src/pages/auth/VerifyAccount.jsx), Password Change / Wallet PIN Email OTP Reset / Password Delete confirmation in [`SettingsPage.jsx`](../frontend/src/pages/settings/SettingsPage.jsx), `Accept Collaboration` button in [`NotificationsPage.jsx`](../frontend/src/pages/notifications/NotificationsPage.jsx), Group Enclave Feed & Post composer modal in [`GroupsPage.jsx`](../frontend/src/pages/groups/GroupsPage.jsx), and `promoBalance` / `earnedBalance` breakdown + `My Withdrawal Requests` in [`WalletPage.jsx`](../frontend/src/pages/wallet/WalletPage.jsx).
 
-## 5. Verification Results (Latest Post-Edit Run)
+## 5. Blueprint Expansion, Compliance & Anti-Slop Release Gate
+- **Backend Governance, Auth Lifecycle & Engagement**:
+  - Fixed `backend/services/diagnosticsService.js` (`./mediasoupService` -> `./mediasoup`).
+  - Added models & routes for `Session`, `LoginHistory`, `AuditLog`, `FeatureFlag`, `Appeal`, `CommunityNote`, `BookmarkCollection`, `SubscriptionTier`, `Subscription`, and `AnalyticsEvent`.
+  - Wired RFC-6238 TOTP 2FA + backup codes, reversible deactivation, DOB age check (`13+`), GDPR JSON data export, HTTP `Idempotency-Key` middleware (`backend/middleware/idempotency.js`), and OpenAPI docs (`/api/v1/docs.json` and `/api/v1/docs`).
+  - Updated [Feed / Explore / Chat / PostCard / Groups / Reels / Stories / Events / Spaces / AdminDashboard / SafetyPage / CreatorStudio / SupportCenter / Register] and added [LegalPages.jsx](../frontend/src/pages/legal/LegalPages.jsx) (`/privacy`, `/terms`, `/guidelines`, `/cookies`, `/grievance`) plus [CookieConsentBanner.jsx](../frontend/src/components/common/CookieConsentBanner.jsx).
+- **30-Point Anti-Slop Design System & Lighthouse Accessibility Remediation**:
+  - Replaced `Inter` with `Plus Jakarta Sans`, `Sora`, and `JetBrains Mono` (`display=optional` to eliminate font-swap CLS) and shifted surfaces to calibrated dark slate (`#0B0D11` / `#12151C`) and Stone (`#F3F2EE`).
+  - Removed all `lucide-react` usages, emojis, em dashes, sparkle/glow icons, `backdrop-blur`, `border-l-*` stripes, fake terminal theater, hover scaling (`motionPresets.js`), neon `#00F2FE`/`#38BDF8`/`#FF6B8A` accents, and multi-stop rainbow gradients.
+  - Added [Skeleton.jsx](../frontend/src/components/common/Skeleton.jsx) async loaders (`Explore`, `Saved`, `NotificationsPage`), [robots.txt](../frontend/public/robots.txt), lightweight `/logo.svg` replacing 324 KiB JPEG in header logo, WCAG AA `>= 4.5:1` Cobalt/muted text contrast fixes, and deferred PWA SW registration.
+- **CI/CD & Test Coverage**: Added [.github/workflows/ci.yml](../.github/workflows/ci.yml), [verify_blueprint_suite.js](../backend/scripts/verify_blueprint_suite.js), and Vitest + React Testing Library suite ([app.test.jsx](../frontend/src/__tests__/app.test.jsx)).
+
+## 6. Verification Results (Latest Post-Edit Run)
 - `node -c` across all `backend/**/*.js`: `ALL_BACKEND_SYNTAX_OK`
 - `node backend/scripts/verify_remediation_suite.js`: `9/9` passed
-- `npm test --prefix backend` (`run_full_system_test.js`): `15/15 PASSED`
-- `node backend/scripts/syncIndexes.js`: exited 0 (`All production indexes synchronized successfully`; note existing Atlas `pollvotes` `postId_1_userId_1` index remained non-unique because an identically named non-unique index already existed on Atlas)
-- `npm run lint --prefix frontend`: `0 errors, 32 warnings`
-- `npm run build --prefix frontend`: built cleanly in `24.72s` (`dist/`, `89 entries` precache)
-- Live production server probe (`NODE_ENV=production`, `PORT=5099`, `GET /api/v1/health`): `200 healthy` (`database.status: "connected"`)
+- `node backend/scripts/verify_blueprint_suite.js`: `8/8` passed
+- `npm run lint --prefix frontend`: `0 errors, 34 warnings`
+- `npx vitest run --prefix frontend`: `1` test file, `4/4` tests passed
+- `npm run build --prefix frontend`: built cleanly in `9.51s` (`dist/`, `91 entries` precache)
+- `autocannon` (`20` concurrent connections, `5s` per route against in-memory Express/Mongo):
+  - `/api/v1/health`: `3920.4 req/s`, `4.6 ms` mean (`36 ms` p99), `0` errors
+  - `/api/v1/docs.json`: `3848.6 req/s`, `4.68 ms` mean (`16 ms` p99), `0` errors
+  - `/api/v1/posts/feed`: `206.8 req/s`, `95.54 ms` mean (`201 ms` p99), `0` errors
+  - `/api/v1/search/global?q=bench`: `178 req/s`, `111.23 ms` mean (`184 ms` p99), `0` errors
+- `lighthouse` (`http://127.0.0.1:4173/welcome`): Performance `87`, Accessibility `100`, Best Practices `100`, SEO `100`.

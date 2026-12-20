@@ -194,14 +194,14 @@ export default function Marketplace() {
   return (
     <div className="mx-auto min-h-screen max-w-7xl px-4 py-5 md:px-6">
       {/* Header Hero */}
-      <div className="mb-7 overflow-hidden rounded-[32px] border border-white/10 bg-[#070B14]/90 p-6 md:p-8 shadow-2xl backdrop-blur-xl">
+      <div className="mb-7 overflow-hidden rounded-xl border border-white/10 bg-[#070B14]/90 p-6 md:p-8">
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#171A26]/80 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#00F2FE] backdrop-blur">
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#171A26]/80 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#2563EB]">
               <FaStore /> Marketplace
             </div>
             <h1 className="text-3xl md:text-5xl font-black tracking-tight text-[#F7F7FC] font-display">
-              Curated Luxury Commerce<span className="text-[#00F2FE]">.</span>
+              Curated Luxury Commerce<span className="text-[#2563EB]">.</span>
             </h1>
             <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#CBD5E1]">
               Discover digital assets, creator merchandise, services, and collector NFTs in one editorial showcase.
@@ -215,13 +215,13 @@ export default function Marketplace() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search catalog..."
-                className="w-full rounded-2xl border border-white/10 bg-[#0A111E] py-3 pl-11 pr-4 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#00F2FE]/50 transition"
+                className="w-full rounded-2xl border border-white/10 bg-[#0A111E] py-3 pl-11 pr-4 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#2563EB]/50 transition"
               />
             </div>
 
             <button
               onClick={() => (user ? setShowCreate(true) : navigate('/login'))}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#1D4ED8] via-[#052E24] to-[#D4AF37] px-6 py-3 text-xs font-bold text-white shadow-[0_4px_20px_rgba(29,78,216,0.35)] transition hover:opacity-95 active:scale-95 whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#2563EB] px-6 py-3 text-xs font-bold text-white transition hover:opacity-95 active:scale-95 whitespace-nowrap"
             >
               <FaPlus /> Sell Item
             </button>
@@ -237,7 +237,7 @@ export default function Marketplace() {
             onClick={() => setFilter(cat)}
             className={`whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-bold transition ${
               filter === cat
-                ? 'bg-gradient-to-r from-[#1D4ED8] to-[#0F766E] text-white shadow-lg shadow-[#1D4ED8]/25'
+                ? 'bg-[#2563EB] text-white shadow-[#1D4ED8]/25'
                 : 'bg-[#070B14]/80 text-[#CBD5E1] border border-white/10 hover:bg-white/10'
             }`}
           >
@@ -249,7 +249,7 @@ export default function Marketplace() {
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-            <div key={n} className="relative h-72 rounded-3xl overflow-hidden bg-[#070B14]/90 border border-white/10 animate-pulse">
+            <div key={n} className="relative h-72 rounded-xl overflow-hidden bg-[#070B14]/90 border border-white/10 animate-pulse">
               <div className="h-44 bg-[#0A111E]" />
               <div className="p-4 space-y-2">
                 <div className="h-3.5 bg-[#0A111E] rounded w-2/3" />
@@ -260,7 +260,7 @@ export default function Marketplace() {
           ))}
         </div>
       ) : visibleItems.length === 0 ? (
-        <div className="rounded-[28px] border border-white/10 bg-[#070B14]/40 py-16 text-center text-[#CBD5E1] shadow-sm backdrop-blur-xl text-sm">
+        <div className="rounded-xl border border-white/10 bg-[#070B14]/40 py-16 text-center text-[#CBD5E1] shadow-sm text-sm">
           No items found in this category.
         </div>
       ) : (
@@ -290,12 +290,12 @@ export default function Marketplace() {
       {/* Create Listing Modal */}
       <AnimatePresence>
         {showCreate && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 py-6 backdrop-blur-xl">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 py-6">
             <motion.div
               initial={{ scale: 0.95, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 12 }}
-              className="w-full max-w-2xl overflow-hidden rounded-[30px] border border-white/15 bg-[#070B14]/95 shadow-2xl backdrop-blur-2xl"
+              className="w-full max-w-2xl overflow-hidden rounded-[30px] border border-white/15 bg-[#070B14]/95"
             >
               <div className="border-b border-white/10 px-6 py-5 bg-[#171A26]/40">
                 <h3 className="text-xl font-bold text-[#F7F7FC]">List New Item</h3>
@@ -307,7 +307,7 @@ export default function Marketplace() {
               <div className="grid gap-6 p-6 md:grid-cols-[1fr_220px]">
                 <div className="space-y-4">
                   <input
-                    className="w-full rounded-2xl border border-white/10 bg-[#0A111E] px-4 py-3 text-xs text-[#F7F7FC] outline-none placeholder-[#A5A9BB] focus:border-[#00F2FE]/50"
+                    className="w-full rounded-2xl border border-white/10 bg-[#0A111E] px-4 py-3 text-xs text-[#F7F7FC] outline-none placeholder-[#A5A9BB] focus:border-[#2563EB]/50"
                     placeholder="Item Title"
                     value={newItem.title}
                     onChange={(e) => setNewItem({ ...newItem, title: e.target.value })}
@@ -315,7 +315,7 @@ export default function Marketplace() {
 
                   <div className="grid gap-4 md:grid-cols-2">
                     <input
-                      className="w-full rounded-2xl border border-white/10 bg-[#0A111E] px-4 py-3 text-xs text-[#F7F7FC] outline-none placeholder-[#A5A9BB] focus:border-[#00F2FE]/50"
+                      className="w-full rounded-2xl border border-white/10 bg-[#0A111E] px-4 py-3 text-xs text-[#F7F7FC] outline-none placeholder-[#A5A9BB] focus:border-[#2563EB]/50"
                       placeholder="Price in Coins"
                       type="number"
                       min="0"
@@ -323,7 +323,7 @@ export default function Marketplace() {
                       onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
                     />
                     <input
-                      className="w-full rounded-2xl border border-white/10 bg-[#0A111E] px-4 py-3 text-xs text-[#F7F7FC] outline-none placeholder-[#A5A9BB] focus:border-[#00F2FE]/50"
+                      className="w-full rounded-2xl border border-white/10 bg-[#0A111E] px-4 py-3 text-xs text-[#F7F7FC] outline-none placeholder-[#A5A9BB] focus:border-[#2563EB]/50"
                       placeholder="Stock quantity"
                       type="number"
                       min="1"
@@ -333,7 +333,7 @@ export default function Marketplace() {
                   </div>
 
                   <select
-                    className="w-full rounded-2xl border border-white/10 bg-[#0A111E] px-4 py-3 text-xs text-[#F7F7FC] outline-none focus:border-[#00F2FE]/50"
+                    className="w-full rounded-2xl border border-white/10 bg-[#0A111E] px-4 py-3 text-xs text-[#F7F7FC] outline-none focus:border-[#2563EB]/50"
                     value={newItem.category}
                     onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
                   >
@@ -345,14 +345,14 @@ export default function Marketplace() {
                   </select>
 
                   <textarea
-                    className="h-28 w-full rounded-2xl border border-white/10 bg-[#0A111E] px-4 py-3 text-xs text-[#F7F7FC] outline-none placeholder-[#A5A9BB] focus:border-[#00F2FE]/50 resize-none leading-relaxed"
+                    className="h-28 w-full rounded-2xl border border-white/10 bg-[#0A111E] px-4 py-3 text-xs text-[#F7F7FC] outline-none placeholder-[#A5A9BB] focus:border-[#2563EB]/50 resize-none leading-relaxed"
                     placeholder="Item description..."
                     value={newItem.description}
                     onChange={(e) => setNewItem({ ...newItem, description: e.target.value })}
                   />
 
                   <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-white/20 bg-[#0A111E] px-4 py-3 text-xs text-[#CBD5E1] hover:border-white/40 transition">
-                    <FaUpload className="text-[#00F2FE]" />
+                    <FaUpload className="text-[#2563EB]" />
                     <span className="truncate">{imageFile ? imageFile.name : 'Upload product image'}</span>
                     <input
                       type="file"
@@ -364,7 +364,7 @@ export default function Marketplace() {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="overflow-hidden rounded-[24px] border border-white/10 bg-black/50 shadow-inner">
+                  <div className="overflow-hidden rounded-xl border border-white/10 bg-black/50 shadow-inner">
                     <div className="aspect-[4/5] flex items-center justify-center">
                       {imagePreview ? (
                         <img
@@ -399,7 +399,7 @@ export default function Marketplace() {
                 </button>
                 <button
                   onClick={handleCreate}
-                  className="rounded-xl bg-gradient-to-r from-[#1D4ED8] via-[#052E24] to-[#D4AF37] px-5 py-2.5 text-xs font-bold text-white shadow-lg hover:opacity-95 transition"
+                  className="rounded-xl bg-[#2563EB] px-5 py-2.5 text-xs font-bold text-white hover:opacity-95 transition"
                 >
                   Publish Listing
                 </button>

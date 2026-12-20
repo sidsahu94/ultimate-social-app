@@ -105,7 +105,7 @@ const Root = () => {
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
   if (!clientId) {
-    console.warn("⚠️ VITE_GOOGLE_CLIENT_ID is missing. Google Login may fail.");
+    console.warn(" VITE_GOOGLE_CLIENT_ID is missing. Google Login may fail.");
   }
 
   return (

@@ -17,7 +17,7 @@ export default function ThemeToggle({ className = '' }) {
       type="button"
       onClick={handleNextTheme}
       title={`Active Theme: ${currentTheme.name} (Click to cycle themes)`}
-      className={`group relative flex h-9 items-center gap-2.5 rounded-full px-3.5 py-1 select-none border shadow-lg backdrop-blur-xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer ${className}`}
+      className={`group relative flex h-9 items-center gap-2.5 rounded-full px-3.5 py-1 select-none border transition-all duration-300 active:scale-95 cursor-pointer ${className}`}
       style={{
         backgroundColor: currentTheme.bgSurface || 'rgba(10, 17, 30, 0.85)',
         borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.2)',
@@ -45,7 +45,7 @@ export default function ThemeToggle({ className = '' }) {
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}
-            className="h-1.5 w-1.5 rounded-full bg-white opacity-95 shadow-[0_0_6px_#fff]"
+            className="h-1.5 w-1.5 rounded-full bg-[#ECEDF0] opacity-95"
           />
         </div>
       </div>

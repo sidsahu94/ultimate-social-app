@@ -25,7 +25,7 @@ const API = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  withCredentials: true, // 🔥 Crucial: Allows sending/receiving HTTP-Only Cookies
+  withCredentials: true, // Crucial: Allows sending/receiving HTTP-Only Cookies
 });
 
 // --- REQUEST INTERCEPTOR ---
@@ -184,7 +184,7 @@ API.interceptors.response.use(
         processQueue(refreshError, null);
 
         const refreshStatus = refreshError?.response?.status;
-        // Only force logout on a real 401/403 from /auth/refresh — never on 429, 5xx cold-starts, or offline errors
+        // Only force logout on a real 401/403 from /auth/refresh - never on 429, 5xx cold-starts, or offline errors
         if (refreshStatus === 401 || refreshStatus === 403) {
           localStorage.removeItem('token');
           localStorage.removeItem('refreshToken');

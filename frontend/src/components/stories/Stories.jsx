@@ -148,7 +148,7 @@ export default function Stories() {
   return (
     <>
       <div
-        className="mb-6 rounded-[26px] border border-[rgba(255,255,255,0.14)] bg-[#070B14]/85 p-3.5 md:p-4 shadow-[0_16px_40px_rgba(0,0,0,0.6)] backdrop-blur-2xl"
+        className="mb-6 rounded-xl border border-[rgba(255,255,255,0.14)] bg-[#070B14]/85 p-3.5 md:p-4"
         style={{
           boxShadow: `0 16px 40px rgba(0, 0, 0, 0.65), 0 0 25px ${currentTheme.glow}`,
           borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.14)',
@@ -158,7 +158,7 @@ export default function Stories() {
           {/* 1. "Your Story" Bubble with + Badge */}
           <div className="flex flex-col items-center gap-1.5 min-w-[68px] md:min-w-[72px] cursor-pointer group relative">
             <div
-              className="relative h-[66px] w-[66px] md:h-[72px] md:w-[72px] rounded-full p-[2.5px] transition-transform duration-300 group-hover:scale-105"
+              className="relative h-[66px] w-[66px] md:h-[72px] md:w-[72px] rounded-full p-[2.5px] transition-transform duration-300 group-"
               style={{
                 boxShadow: `0 0 16px ${currentTheme.glow}`,
               }}
@@ -169,7 +169,7 @@ export default function Stories() {
                 transition={{ duration: 15, repeat: Infinity, ease: 'linear' }}
                 className="absolute inset-0 rounded-full"
                 style={{
-                  background: `conic-gradient(from 0deg, ${currentTheme.color}, ${currentTheme.accent}, #F4D49A, ${currentTheme.color})`,
+                  background: `#B8914B`,
                 }}
               />
 
@@ -183,9 +183,9 @@ export default function Stories() {
 
               {/* Pink / Rose-Gold + Badge on Bottom Right */}
               <div
-                className="absolute bottom-0 right-0 z-20 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#04070D] shadow-md transition-transform group-hover:scale-110"
+                className="absolute bottom-0 right-0 z-20 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#04070D] shadow-md transition-transform group-"
                 style={{
-                  background: 'linear-gradient(135deg, #EC4899 0%, #F43F5E 100%)',
+                  background: 'linear-gradient(135deg, #B8914B 0%, #F43F5E 100%)',
                 }}
               >
                 <IoAdd className="text-white text-xs font-bold" />
@@ -213,12 +213,12 @@ export default function Stories() {
             const isViewed = story.isViewed;
             const isCloseFriends = story.privacy === 'close_friends';
             const ringGradient = isCloseFriends
-              ? 'conic-gradient(from 0deg, #10B981, #00F2FE, #10B981)'
+              ? '#B8914B'
               : i % 3 === 0
-              ? `conic-gradient(from 0deg, ${currentTheme.color}, ${currentTheme.accent}, #F4D49A, ${currentTheme.color})`
+              ? `#B8914B`
               : i % 3 === 1
-              ? `conic-gradient(from 0deg, #00F2FE, #38BDF8, ${currentTheme.color}, #00F2FE)`
-              : `conic-gradient(from 0deg, #F43F5E, #EC4899, #D48C7B, #F43F5E)`;
+              ? `#B8914B`
+              : `#B8914B`;
 
             return (
               <motion.div
@@ -232,7 +232,7 @@ export default function Stories() {
                 {!isViewed ? (
                   // --- UNVIEWED: VIBRANT ROTATING GRADIENT RING + GLOW + LIVE PULSE ---
                   <div
-                    className="relative h-[66px] w-[66px] md:h-[72px] md:w-[72px] rounded-full p-[2.5px] transition-transform duration-300 group-hover:scale-105"
+                    className="relative h-[66px] w-[66px] md:h-[72px] md:w-[72px] rounded-full p-[2.5px] transition-transform duration-300 group-"
                     style={{
                       boxShadow: `0 0 16px ${currentTheme.glow || 'rgba(0,242,254,0.35)'}`,
                     }}
@@ -246,19 +246,19 @@ export default function Stories() {
                     />
 
                     {/* Unviewed Live Story Dot Badge */}
-                    <span className="absolute top-0 right-0 z-20 flex h-2.5 w-2.5 items-center justify-center rounded-full bg-[#00F2FE] shadow-[0_0_8px_#00F2FE] border-2 border-[#04070D]" />
+                    <span className="absolute top-0 right-0 z-20 flex h-2.5 w-2.5 items-center justify-center rounded-full bg-[#2563EB] border-2 border-[#04070D]" />
 
                     <div className="relative h-full w-full rounded-full bg-[#04070D] p-[2px] overflow-hidden z-10">
                       <img
                         src={avatarUrl}
                         alt={firstName}
-                        className="h-full w-full rounded-full object-cover transition-transform group-hover:scale-110"
+                        className="h-full w-full rounded-full object-cover transition-transform group-"
                       />
                     </div>
                   </div>
                 ) : (
                   // --- VIEWED: MUTED STATIC BORDER + DIMMED AVATAR (Instagram Style) ---
-                  <div className="relative h-[66px] w-[66px] md:h-[72px] md:w-[72px] rounded-full p-[2px] border border-white/20 bg-white/[0.03] transition-all duration-300 group-hover:border-white/40 group-hover:scale-105 shadow-sm">
+                  <div className="relative h-[66px] w-[66px] md:h-[72px] md:w-[72px] rounded-full p-[2px] border border-white/20 bg-white/[0.03] transition-all duration-300 group-hover:border-white/40 group- shadow-sm">
                     <div className="relative h-full w-full rounded-full bg-[#04070D] p-[1.5px] overflow-hidden">
                       <img
                         src={avatarUrl}
@@ -287,7 +287,7 @@ export default function Stories() {
             onClick={() => setViewIndex(0)}
             className="flex flex-col items-center gap-1.5 min-w-[68px] md:min-w-[72px] cursor-pointer group"
           >
-            <div className="relative h-[66px] w-[66px] md:h-[72px] md:w-[72px] rounded-full border border-white/20 bg-white/[0.04] p-[2px] flex items-center justify-center transition-all duration-300 group-hover:border-white/40 group-hover:scale-105 shadow-md">
+            <div className="relative h-[66px] w-[66px] md:h-[72px] md:w-[72px] rounded-full border border-white/20 bg-white/[0.04] p-[2px] flex items-center justify-center transition-all duration-300 group-hover:border-white/40 group- shadow-md">
               <IoEllipsisHorizontal className="text-xl text-[#CBD5E1] group-hover:text-white transition-colors" />
             </div>
             <span className="text-[11px] font-medium text-[#CBD5E1]/70 group-hover:text-white transition-colors">

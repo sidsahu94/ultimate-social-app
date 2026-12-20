@@ -241,7 +241,7 @@ export default function CommandPalette({ onOpenAdminPortal }) {
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-[100] flex items-start justify-center bg-black/85 px-4 pt-[16vh] backdrop-blur-2xl"
+          className="fixed inset-0 z-[100] flex items-start justify-center bg-black/85 px-4 pt-[16vh]"
           onClick={() => setOpen(false)}
         >
           <motion.div
@@ -252,14 +252,14 @@ export default function CommandPalette({ onOpenAdminPortal }) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -16 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-2xl overflow-hidden rounded-[28px] border border-[rgba(226,232,240,0.18)] bg-[#070B14]/95 shadow-[0_40px_120px_rgba(0,0,0,0.85)] text-[#F8FAFC] backdrop-blur-3xl ring-1 ring-white/10"
+            className="w-full max-w-2xl overflow-hidden rounded-xl border border-[rgba(226,232,240,0.18)] bg-[#070B14]/95 text-[#F8FAFC] ring-1 ring-white/10"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Holographic specular glow */}
             <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-44 w-96 rounded-full bg-[#1D4ED8]/20 blur-3xl" />
 
             <div className="flex items-center gap-3 border-b border-[rgba(226,232,240,0.1)] px-5 py-4 bg-[#04070D]/85">
-              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#04070D] border border-[rgba(226,232,240,0.12)] text-[#00F2FE] shadow-[0_0_15px_rgba(100,223,223,0.3)]">
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#04070D] border border-[rgba(226,232,240,0.12)] text-[#2563EB]">
                 <FaSearch />
               </div>
               <input
@@ -292,25 +292,25 @@ export default function CommandPalette({ onOpenAdminPortal }) {
                     window.dispatchEvent(new CustomEvent('openAdminGateway'));
                   }
                 }}
-                className="mx-3 mt-3 flex cursor-pointer items-center justify-between rounded-xl border border-[#052E24]/60 bg-gradient-to-r from-[#052E24]/30 via-[#1D4ED8]/20 to-[#00F2FE]/10 p-3.5 shadow-[0_0_25px_rgba(185,28,28,0.4)] transition hover:border-[#00F2FE]"
+                className="mx-3 mt-3 flex cursor-pointer items-center justify-between rounded-xl border border-[#052E24]/60 bg-[#2563EB]/30 via-[#1D4ED8]/20 to-[#2563EB]/10 p-3.5 transition hover:border-[#2563EB]"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#052E24] text-white shadow-lg">
-                    <FaShieldAlt className="animate-pulse" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#181C26] text-[#2563EB]">
+                    <FaShieldAlt />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-white flex items-center gap-2">
-                      <span>ARCHITECT COMMAND ENCLAVE</span>
-                      <span className="rounded bg-[#10B981] px-1.5 py-0.2 text-[9px] font-mono font-black tracking-widest">
+                    <p className="text-xs font-semibold text-[#ECEDF0] flex items-center gap-2">
+                      <span>Admin Governance Access</span>
+                      <span className="rounded bg-[#15803D] px-1.5 py-0.5 text-[9px] font-mono font-semibold text-white">
                         RESTRICTED
                       </span>
                     </p>
-                    <p className="text-[10px] text-[#CBD5E1]/80 font-mono">
-                      Press [Enter] to initiate Quantum Clearance Terminal
+                    <p className="text-[11px] text-[#A1A7B3]">
+                      Press [Enter] to verify administrator credentials
                     </p>
                   </div>
                 </div>
-                <span className="font-mono text-xs font-bold text-[#00F2FE]">&gt;&gt;</span>
+                <span className="font-mono text-xs font-bold text-[#2563EB]">&gt;&gt;</span>
               </div>
             )}
 
@@ -328,11 +328,11 @@ export default function CommandPalette({ onOpenAdminPortal }) {
                     onMouseEnter={() => setActiveIndex(index)}
                     className={`flex w-full items-center gap-4 rounded-[20px] px-4 py-3 text-left transition-all ${
                       index === activeIndex
-                        ? 'bg-gradient-to-r from-[#1D4ED8]/20 via-[#052E24]/15 to-[#00F2FE]/10 ring-1 ring-[rgba(226,232,240,0.18)] shadow-silverGlass text-[#F8FAFC]'
+                        ? 'bg-[#2563EB]/20 via-[#052E24]/15 to-[#2563EB]/10 ring-1 ring-[rgba(226,232,240,0.18)] text-[#F8FAFC]'
                         : 'hover:bg-white/[0.04]'
                     }`}
                   >
-                    <div className="grid h-10 w-10 place-items-center rounded-2xl bg-[#04070D] border border-[rgba(226,232,240,0.12)] text-[#00F2FE] shadow-sm">
+                    <div className="grid h-10 w-10 place-items-center rounded-2xl bg-[#04070D] border border-[rgba(226,232,240,0.12)] text-[#2563EB] shadow-sm">
                       {action.icon}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -347,10 +347,10 @@ export default function CommandPalette({ onOpenAdminPortal }) {
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-[rgba(226,232,240,0.1)] px-5 py-3 text-xs text-[#CBD5E1]/60 bg-[#04070D]/60 font-mono">
+            <div className="flex items-center justify-between border-t border-white/[0.08] px-5 py-3 text-xs text-[#6E7482] bg-[#0B0D11] font-mono">
               <span className="flex items-center gap-1.5 text-[10px]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#00F2FE] animate-ping" />
-                <span>ATLAS SHARD ONLINE &bull; 0.8ms</span>
+                <span className="h-1.5 w-1.5 rounded-full bg-[#15803D]" />
+                <span>CONNECTED</span>
               </span>
               <div className="flex items-center gap-3 text-[10px]">
                 <span>&uarr;&darr; Navigate</span>

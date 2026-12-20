@@ -454,7 +454,7 @@ export default function SettingsPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`flex items-center gap-3 p-3.5 rounded-2xl transition font-medium text-sm cursor-pointer ${
               activeTab === tab.id
-                ? 'bg-gradient-to-r from-[#1D4ED8] to-[#0F766E] text-white shadow-[0_4px_20px_rgba(29,78,216,0.35)]'
+                ? 'bg-[#2563EB] text-white'
                 : 'text-[#CBD5E1] hover:bg-white/5 hover:text-white'
             }`}
           >
@@ -473,7 +473,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 bg-[#070B14]/90 rounded-3xl p-6 md:p-8 shadow-2xl border border-white/10 backdrop-blur-xl">
+      <div className="flex-1 bg-[#070B14]/90 rounded-xl p-6 md:p-8 border border-white/10">
 
         {/* --- PROFILE TAB --- */}
         {activeTab === 'profile' && (
@@ -483,7 +483,7 @@ export default function SettingsPage() {
             <div className="flex flex-col sm:flex-row gap-6">
               <div className="flex flex-col items-center gap-2">
                 <div
-                  className="w-24 h-24 rounded-full border-2 border-white/20 shadow-lg relative group cursor-pointer overflow-hidden bg-[#0A111E]"
+                  className="w-24 h-24 rounded-full border-2 border-white/20 relative group cursor-pointer overflow-hidden bg-[#0A111E]"
                   onClick={() => avatarInputRef.current?.click()}
                 >
                   <img
@@ -541,7 +541,7 @@ export default function SettingsPage() {
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full mt-1.5 p-3.5 rounded-2xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-sm focus:border-[#00F2FE]/60 transition"
+                  className="w-full mt-1.5 p-3.5 rounded-2xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-sm focus:border-[#2563EB]/60 transition"
                 />
               </div>
               <div>
@@ -551,7 +551,7 @@ export default function SettingsPage() {
                   value={profession}
                   onChange={(e) => setProfession(e.target.value)}
                   placeholder="e.g. Digital Creator, Software Architect"
-                  className="w-full mt-1.5 p-3.5 rounded-2xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-sm focus:border-[#00F2FE]/60 transition"
+                  className="w-full mt-1.5 p-3.5 rounded-2xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-sm focus:border-[#2563EB]/60 transition"
                 />
               </div>
               <div>
@@ -560,7 +560,7 @@ export default function SettingsPage() {
                   type="text"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  className="w-full mt-1.5 p-3.5 rounded-2xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-sm focus:border-[#00F2FE]/60 transition"
+                  className="w-full mt-1.5 p-3.5 rounded-2xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-sm focus:border-[#2563EB]/60 transition"
                 />
               </div>
               <div>
@@ -569,7 +569,7 @@ export default function SettingsPage() {
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   rows={4}
-                  className="w-full mt-1.5 p-3.5 rounded-2xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-sm focus:border-[#00F2FE]/60 transition resize-none leading-relaxed"
+                  className="w-full mt-1.5 p-3.5 rounded-2xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-sm focus:border-[#2563EB]/60 transition resize-none leading-relaxed"
                 />
               </div>
             </div>
@@ -577,7 +577,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={savingProfile}
-              className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-[#1D4ED8] via-[#052E24] to-[#D4AF37] text-white font-bold rounded-2xl shadow-[0_4px_20px_rgba(29,78,216,0.35)] hover:opacity-95 transition disabled:opacity-50 text-sm cursor-pointer"
+              className="w-full sm:w-auto px-8 py-3.5 bg-[#2563EB] text-white font-bold rounded-2xl hover:opacity-95 transition disabled:opacity-50 text-sm cursor-pointer"
             >
               {savingProfile ? 'Saving...' : 'Save Changes'}
             </button>
@@ -593,7 +593,7 @@ export default function SettingsPage() {
             <div className="flex items-center justify-between p-4 bg-[#171A26]/80 border border-white/10 rounded-2xl">
               <div>
                 <h4 className="font-bold text-[#F7F7FC] flex items-center gap-2 text-sm">
-                  <FaLock className="text-[#00F2FE]" /> Email OTP Two-Factor Authentication
+                  <FaLock className="text-[#2563EB]" /> Email OTP Two-Factor Authentication
                 </h4>
                 <p className="text-xs text-[#CBD5E1] mt-1">Require a 6-digit verification code sent to your email on login.</p>
               </div>
@@ -604,7 +604,7 @@ export default function SettingsPage() {
                   checked={is2FAEnabled}
                   onChange={toggle2FA}
                 />
-                <div className="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#00F2FE]" />
+                <div className="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#ECEDF0] after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2563EB]" />
               </label>
             </div>
 
@@ -626,7 +626,7 @@ export default function SettingsPage() {
                     type="button"
                     disabled={totpBusy}
                     onClick={handleDisableTotp}
-                    className="px-3.5 py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-xs font-bold text-rose-300 hover:bg-rose-500/30 transition cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-xs font-bold text-[#B91C1C] hover:bg-rose-500/30 transition cursor-pointer"
                   >
                     Disable TOTP
                   </button>
@@ -635,7 +635,7 @@ export default function SettingsPage() {
                     type="button"
                     disabled={totpBusy}
                     onClick={handleStartTotpSetup}
-                    className="px-3.5 py-2 rounded-xl bg-[#00F2FE]/15 border border-[#00F2FE]/40 text-xs font-bold text-[#00F2FE] hover:bg-[#00F2FE]/25 transition cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-[#2563EB]/15 border border-[#2563EB]/40 text-xs font-bold text-[#2563EB] hover:bg-[#2563EB]/25 transition cursor-pointer"
                   >
                     {totpBusy ? 'Generating...' : 'Configure Authenticator'}
                   </button>
@@ -643,14 +643,14 @@ export default function SettingsPage() {
               </div>
 
               {totpSetup && (
-                <form onSubmit={handleVerifyTotpSetup} className="rounded-2xl border border-[#00F2FE]/25 bg-[#0A111E] p-4 flex flex-col sm:flex-row items-center gap-4">
-                  <div className="bg-white p-2.5 rounded-xl shrink-0">
+                <form onSubmit={handleVerifyTotpSetup} className="rounded-2xl border border-[#2563EB]/25 bg-[#0A111E] p-4 flex flex-col sm:flex-row items-center gap-4">
+                  <div className="bg-[#ECEDF0] p-2.5 rounded-xl shrink-0">
                     <QRCodeSVG value={totpSetup.otpauthUri} size={132} />
                   </div>
                   <div className="flex-1 space-y-2.5 w-full">
                     <p className="text-xs text-[#CBD5E1]">
                       Scan this QR code in your authenticator app or enter secret:{' '}
-                      <code className="px-1.5 py-0.5 rounded bg-white/10 text-[#00F2FE] font-mono text-[11px]">{totpSetup.secret}</code>
+                      <code className="px-1.5 py-0.5 rounded bg-white/10 text-[#2563EB] font-mono text-[11px]">{totpSetup.secret}</code>
                     </p>
                     <div className="flex gap-2">
                       <input
@@ -659,12 +659,12 @@ export default function SettingsPage() {
                         value={totpVerifyCode}
                         onChange={(e) => setTotpVerifyCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                         placeholder="Enter 6-digit TOTP"
-                        className="flex-1 p-2.5 rounded-xl border border-white/15 bg-[#04070D] text-xs font-mono text-white outline-none focus:border-[#00F2FE]"
+                        className="flex-1 p-2.5 rounded-xl border border-white/15 bg-[#04070D] text-xs font-mono text-white outline-none focus:border-[#2563EB]"
                       />
                       <button
                         type="submit"
                         disabled={totpBusy}
-                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#00F2FE] to-[#1D4ED8] text-xs font-bold text-white cursor-pointer"
+                        className="px-4 py-2 rounded-xl bg-[#2563EB] text-xs font-bold text-white cursor-pointer"
                       >
                         Verify &amp; Activate
                       </button>
@@ -692,7 +692,7 @@ export default function SettingsPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h4 className="font-bold text-[#F7F7FC] flex items-center gap-2 text-sm">
-                    <FaDesktop className="text-[#00F2FE]" /> Active Device Sessions
+                    <FaDesktop className="text-[#2563EB]" /> Active Device Sessions
                   </h4>
                   <p className="text-xs text-[#CBD5E1] mt-0.5">Live authenticated refresh sessions synced from your account ledger.</p>
                 </div>
@@ -700,7 +700,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={handleRevokeAllSessions}
                   disabled={revoking}
-                  className="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/35 text-xs font-bold hover:bg-rose-500/25 transition disabled:opacity-50 cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-rose-500/15 text-[#B91C1C] border border-rose-500/35 text-xs font-bold hover:bg-rose-500/25 transition disabled:opacity-50 cursor-pointer"
                 >
                   {revoking ? 'Revoking...' : 'Revoke All Sessions'}
                 </button>
@@ -715,14 +715,14 @@ export default function SettingsPage() {
                   {sessions.map((s) => (
                     <div key={s._id} className="flex items-center justify-between p-3 rounded-xl bg-[#0A111E] border border-white/5">
                       <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 rounded-full bg-[#0F766E]/20 text-[#00F2FE] flex items-center justify-center text-sm border border-[#0F766E]/30">
+                        <div className="h-9 w-9 rounded-full bg-[#0F766E]/20 text-[#2563EB] flex items-center justify-center text-sm border border-[#0F766E]/30">
                           {s.deviceType === 'mobile' ? <FaMobileAlt /> : <FaDesktop />}
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-bold text-[#F7F7FC]">{s.deviceLabel || `${s.browser} on ${s.os}`}</span>
                             {s.isCurrent && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#0F766E]/20 text-[#00F2FE]">This Device</span>
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#0F766E]/20 text-[#2563EB]">This Device</span>
                             )}
                           </div>
                           <span className="text-[10px] text-[#A5A9BB]">
@@ -733,7 +733,7 @@ export default function SettingsPage() {
                       <button
                         type="button"
                         onClick={() => handleRevokeSingleSession(s._id)}
-                        className="px-2.5 py-1 rounded-lg border border-white/10 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20 transition cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg border border-white/10 text-[11px] font-semibold text-[#B91C1C] hover:bg-rose-500/20 transition cursor-pointer"
                       >
                         Revoke
                       </button>
@@ -746,7 +746,7 @@ export default function SettingsPage() {
             {/* Login History */}
             <div className="p-4 bg-[#171A26]/80 border border-white/10 rounded-2xl space-y-3">
               <h4 className="font-bold text-[#F7F7FC] flex items-center gap-2 text-sm">
-                <FaHistory className="text-[#00F2FE]" /> Recent Login History
+                <FaHistory className="text-[#2563EB]" /> Recent Login History
               </h4>
               {loginHistory.length === 0 ? (
                 <p className="text-xs text-[#CBD5E1]/70">No recent authentication events recorded.</p>
@@ -760,10 +760,10 @@ export default function SettingsPage() {
                         {ev.isSuspicious && (
                           <span className="ml-2 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">New Context</span>
                         )}
-                        <div className="text-[10px] text-[#A5A9BB]/80">IP: {ev.ip || '—'} · {new Date(ev.createdAt).toLocaleString()}</div>
+                        <div className="text-[10px] text-[#A5A9BB]/80">IP: {ev.ip || ' - '} · {new Date(ev.createdAt).toLocaleString()}</div>
                       </div>
                       <span className={`font-bold uppercase text-[10px] px-2 py-0.5 rounded-full ${
-                        ev.status === 'success' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'
+                        ev.status === 'success' ? 'bg-emerald-500/15 text-[#15803D]' : 'bg-rose-500/15 text-[#B91C1C]'
                       }`}>
                         {ev.status}
                       </span>
@@ -776,7 +776,7 @@ export default function SettingsPage() {
             {/* Account Password Change */}
             <form onSubmit={handleChangePassword} className="p-4 bg-[#171A26]/80 border border-white/10 rounded-2xl space-y-3">
               <h4 className="font-bold text-[#F7F7FC] flex items-center gap-2 text-sm">
-                <FaKey className="text-[#00F2FE]" /> Change Account Password
+                <FaKey className="text-[#2563EB]" /> Change Account Password
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <input
@@ -784,21 +784,21 @@ export default function SettingsPage() {
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Current password"
-                  className="p-2.5 rounded-xl border border-white/10 bg-[#0A111E] text-xs text-[#F7F7FC] outline-none focus:border-[#00F2FE]"
+                  className="p-2.5 rounded-xl border border-white/10 bg-[#0A111E] text-xs text-[#F7F7FC] outline-none focus:border-[#2563EB]"
                 />
                 <input
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="New password (min 8 chars)"
-                  className="p-2.5 rounded-xl border border-white/10 bg-[#0A111E] text-xs text-[#F7F7FC] outline-none focus:border-[#00F2FE]"
+                  className="p-2.5 rounded-xl border border-white/10 bg-[#0A111E] text-xs text-[#F7F7FC] outline-none focus:border-[#2563EB]"
                 />
                 <input
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Confirm new password"
-                  className="p-2.5 rounded-xl border border-white/10 bg-[#0A111E] text-xs text-[#F7F7FC] outline-none focus:border-[#00F2FE]"
+                  className="p-2.5 rounded-xl border border-white/10 bg-[#0A111E] text-xs text-[#F7F7FC] outline-none focus:border-[#2563EB]"
                 />
               </div>
               <button
@@ -838,7 +838,7 @@ export default function SettingsPage() {
                     value={pinOtp}
                     onChange={(e) => setPinOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="6-digit Email OTP"
-                    className="p-2.5 rounded-xl border border-white/10 bg-[#0A111E] text-xs font-mono text-[#F7F7FC] outline-none focus:border-[#00F2FE]"
+                    className="p-2.5 rounded-xl border border-white/10 bg-[#0A111E] text-xs font-mono text-[#F7F7FC] outline-none focus:border-[#2563EB]"
                   />
                   <input
                     type="password"
@@ -846,12 +846,12 @@ export default function SettingsPage() {
                     value={resetNewPin}
                     onChange={(e) => setResetNewPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="New 6-digit Wallet PIN"
-                    className="p-2.5 rounded-xl border border-white/10 bg-[#0A111E] text-xs font-mono text-[#F7F7FC] outline-none focus:border-[#00F2FE]"
+                    className="p-2.5 rounded-xl border border-white/10 bg-[#0A111E] text-xs font-mono text-[#F7F7FC] outline-none focus:border-[#2563EB]"
                   />
                   <button
                     type="submit"
                     disabled={pinResetting}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#00F2FE] text-xs font-bold text-white hover:opacity-95 transition disabled:opacity-50 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#2563EB] text-xs font-bold text-white hover:opacity-95 transition disabled:opacity-50 cursor-pointer"
                   >
                     {pinResetting ? 'Saving PIN...' : 'Confirm PIN Reset'}
                   </button>
@@ -985,7 +985,7 @@ export default function SettingsPage() {
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" className="sr-only peer" checked={item.checked} onChange={(e) => item.onChange(e.target.checked)} />
-                    <div className="w-11 h-6 bg-white/10 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#00F2FE]" />
+                    <div className="w-11 h-6 bg-white/10 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#ECEDF0] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2563EB]" />
                   </label>
                 </div>
               ))}
@@ -1024,7 +1024,7 @@ export default function SettingsPage() {
                   value={mutedKeywordsInput}
                   onChange={(e) => setMutedKeywordsInput(e.target.value)}
                   placeholder="spoiler, crypto-spam, promo"
-                  className="w-full mt-1 p-2.5 rounded-xl bg-[#0A111E] border border-white/10 text-xs text-white outline-none focus:border-[#00F2FE]"
+                  className="w-full mt-1 p-2.5 rounded-xl bg-[#0A111E] border border-white/10 text-xs text-white outline-none focus:border-[#2563EB]"
                 />
               </div>
 
@@ -1032,7 +1032,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={handleSavePrivacy}
                 disabled={savingPrivacy}
-                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#00F2FE] text-xs font-bold text-white shadow cursor-pointer disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl bg-[#2563EB] text-xs font-bold text-white shadow cursor-pointer disabled:opacity-50"
               >
                 {savingPrivacy ? 'Saving Privacy...' : 'Save Privacy Settings'}
               </button>
@@ -1049,7 +1049,7 @@ export default function SettingsPage() {
                 <div key={sec.key} className="p-4 rounded-2xl bg-[#171A26]/80 border border-white/10 space-y-2">
                   <div className="text-xs font-bold text-white flex justify-between">
                     <span>{sec.title}</span>
-                    <span className="text-[#00F2FE] font-mono">{socialLists[sec.key]?.length || 0}</span>
+                    <span className="text-[#2563EB] font-mono">{socialLists[sec.key]?.length || 0}</span>
                   </div>
                   {(socialLists[sec.key] || []).length === 0 ? (
                     <p className="text-[11px] text-[#A5A9BB]">None added yet.</p>
@@ -1061,7 +1061,7 @@ export default function SettingsPage() {
                           <button
                             type="button"
                             onClick={() => handleRemoveFromSocialList(sec.key, u._id)}
-                            className="text-[10px] text-rose-300 hover:text-rose-200 font-bold ml-2 cursor-pointer"
+                            className="text-[10px] text-[#B91C1C] hover:text-rose-200 font-bold ml-2 cursor-pointer"
                           >
                             Remove
                           </button>
@@ -1074,10 +1074,10 @@ export default function SettingsPage() {
             </div>
 
             {/* Self-Service Data Download (GDPR / DPDPA) */}
-            <div className="p-4 rounded-2xl border border-[#00F2FE]/25 bg-[#00F2FE]/5 flex flex-wrap items-center justify-between gap-3">
+            <div className="p-4 rounded-2xl border border-[#2563EB]/25 bg-[#2563EB]/5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                  <FaDownload className="text-[#00F2FE]" /> Download Your Data Archive
+                  <FaDownload className="text-[#2563EB]" /> Download Your Data Archive
                 </h4>
                 <p className="text-xs text-[#CBD5E1]/80 mt-0.5">Export a portable JSON archive of your profile, posts, comments, stories, wallet history, and logins.</p>
               </div>
@@ -1085,7 +1085,7 @@ export default function SettingsPage() {
                 type="button"
                 disabled={exportingData}
                 onClick={handleExportData}
-                className="px-4 py-2 rounded-xl bg-[#00F2FE] text-[#04070D] text-xs font-black hover:opacity-90 transition cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-[#2563EB] text-[#04070D] text-xs font-black hover:opacity-90 transition cursor-pointer disabled:opacity-50"
               >
                 {exportingData ? 'Preparing Archive...' : 'Download JSON'}
               </button>
@@ -1118,7 +1118,7 @@ export default function SettingsPage() {
                       checked={Boolean(notifPrefs[item.key])}
                       onChange={(e) => setNotifPrefs((p) => ({ ...p, [item.key]: e.target.checked }))}
                     />
-                    <div className="w-11 h-6 bg-white/10 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#00F2FE]" />
+                    <div className="w-11 h-6 bg-white/10 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#ECEDF0] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2563EB]" />
                   </label>
                 </div>
               ))}
@@ -1144,7 +1144,7 @@ export default function SettingsPage() {
                         }))
                       }
                     />
-                    <div className="w-11 h-6 bg-white/10 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#D4AF37]" />
+                    <div className="w-11 h-6 bg-white/10 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#ECEDF0] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#D4AF37]" />
                   </label>
                 </div>
                 {notifPrefs.quietHours?.enabled && (
@@ -1189,7 +1189,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={handleSaveNotifications}
                 disabled={savingNotifs}
-                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#00F2FE] text-xs font-bold text-white shadow cursor-pointer disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl bg-[#2563EB] text-xs font-bold text-white shadow cursor-pointer disabled:opacity-50"
               >
                 {savingNotifs ? 'Saving...' : 'Save Notification Settings'}
               </button>
@@ -1203,7 +1203,7 @@ export default function SettingsPage() {
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div>
                 <h3 className="text-xl font-bold text-[#F8FAFC] font-display flex items-center gap-2">
-                  <FaRocket className="text-[#00F2FE]" /> System &amp; Updates
+                  <FaRocket className="text-[#2563EB]" /> System &amp; Updates
                 </h3>
                 <p className="text-xs text-[#CBD5E1]/70 mt-1">
                   SocialVerse Platform Telemetry, PWA caching, and release management.
@@ -1237,7 +1237,7 @@ export default function SettingsPage() {
                       }
                       add('Checked for newest SocialVerse PWA build!', { type: 'success' });
                     }}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#00F2FE] via-[#1D4ED8] to-[#10B981] text-xs font-black text-white shadow-md shadow-[#00F2FE]/20 hover:scale-105 active:scale-95 transition cursor-pointer"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] text-xs font-black text-white shadow-md shadow-[#2563EB]/20 active:scale-95 transition cursor-pointer"
                   >
                     <FaSyncAlt size={11} /> Check for Updates
                   </button>

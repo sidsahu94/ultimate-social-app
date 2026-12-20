@@ -52,7 +52,7 @@ export default function AnalyticsDashboard() {
       {loading ? (
         <div>Loading…</div>
       ) : (
-        <div className="p-4 border rounded bg-white">
+        <div className="p-4 border rounded bg-[#ECEDF0]">
           <Line data={chartData} />
           <div className="mt-4 text-sm text-gray-600">
             This is demo data from <code>/api/extra/insights</code>. Replace with real analytics for production.

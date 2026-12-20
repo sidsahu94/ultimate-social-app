@@ -3,7 +3,7 @@ import React from 'react';
 
 const SkeletonPost = () => {
   return (
-    <div className="relative overflow-hidden p-6 mb-6 bg-[#070B14]/90 backdrop-blur-xl rounded-[28px] shadow-2xl border border-white/10">
+    <div className="relative overflow-hidden p-6 mb-6 bg-[#070B14]/90 rounded-xl border border-white/10">
       {/* Specular Aurora Shimmer Sweep */}
       <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/[0.05] to-transparent pointer-events-none" />
 
