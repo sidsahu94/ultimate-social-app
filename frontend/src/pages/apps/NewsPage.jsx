@@ -1,5 +1,5 @@
 // frontend/src/pages/apps/NewsPage.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import API from '../../services/api';
 import { FaSearch, FaNewspaper, FaGlobe } from 'react-icons/fa';
 import Spinner from '../../components/common/Spinner';
@@ -17,11 +17,13 @@ export default function NewsPage() {
   const [loading, setLoading] = useState(false);
   const [country, setCountry] = useState('in');
   const [query, setQuery] = useState('');
+  const queryRef = useRef(query);
+  queryRef.current = query;
 
-  const fetchNews = async () => {
+  const fetchNews = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await API.get(`/integrations/news?country=${country}&q=${query}`);
+      const r = await API.get(`/integrations/news?country=${country}&q=${encodeURIComponent(queryRef.current)}`);
       const data = r.data?.data || r.data;
       setNews(Array.isArray(data) ? data : []);
     } catch (e) {
@@ -30,9 +32,9 @@ export default function NewsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [country]);
 
-  useEffect(() => { fetchNews(); }, [country]);
+  useEffect(() => { fetchNews(); }, [fetchNews]);
 
   return (
     <div className="max-w-4xl mx-auto p-4 md:p-6 min-h-screen pb-24">

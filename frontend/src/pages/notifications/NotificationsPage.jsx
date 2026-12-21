@@ -7,7 +7,8 @@ import { useToast } from "../../components/ui/ToastProvider";
 import { Link } from "react-router-dom";
 import Spinner from "../../components/common/Spinner";
 import { PageSkeleton } from "../../components/common/Skeleton";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { clearUnread, decrementUnread } from "../../redux/slices/notificationSlice";
 import { FaBell, FaCircle, FaCheckDouble } from 'react-icons/fa';
 import UserAvatar from "../../components/ui/UserAvatar";
 
@@ -39,6 +40,7 @@ export default function NotificationsPage() {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const { add: addToast } = useToast();
+    const dispatch = useDispatch();
     const myId = useSelector(s => s.auth?.user?._id);
 
     const load = async () => {
@@ -88,6 +90,7 @@ export default function NotificationsPage() {
             return safePrev.map(i => i._id === id ? { ...i, isRead: true } : i);
         });
         
+        dispatch(decrementUnread());
         window.dispatchEvent(new Event('notificationDecremented'));
 
         try {
@@ -102,6 +105,7 @@ export default function NotificationsPage() {
             const safePrev = Array.isArray(prev) ? prev : [];
             return safePrev.map(n => ({ ...n, isRead: true }));
         });
+        dispatch(clearUnread());
         window.dispatchEvent(new Event('notificationsRead'));
         
         try {

@@ -1,14 +1,14 @@
 // frontend/src/components/auth/GoogleLoginButton.jsx
 import React from 'react';
-import { useGoogleLogin } from '@react-oauth/google';
+import { GoogleOAuthProvider, useGoogleLogin } from '@react-oauth/google';
 import { FaGoogle } from 'react-icons/fa';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { setUser } from '../../redux/slices/authSlice'; 
+import { setUser } from '../../redux/slices/authSlice';
 import API from '../../services/api';
 import { useToast } from '../ui/ToastProvider';
 
-export default function GoogleLoginButton() {
+function GoogleLoginInner() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { add: addToast } = useToast();
@@ -16,25 +16,23 @@ export default function GoogleLoginButton() {
   const login = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
       try {
-        const res = await API.post('/auth/google-login', { 
-          token: tokenResponse.access_token 
+        const res = await API.post('/auth/google-login', {
+          token: tokenResponse.access_token,
         });
-        
+
         const payload = res.data.data || res.data;
         const { token, user } = payload;
-        
+
         if (!user || !user._id) {
-          throw new Error("Invalid user data received");
+          throw new Error('Invalid user data received');
         }
-        
+
         localStorage.setItem('token', token);
         localStorage.removeItem('refreshToken');
         localStorage.setItem('meId', user._id);
-        
+
         dispatch(setUser(user));
-        
         addToast(`Welcome back, ${user.name}!`, { type: 'success' });
-        
         navigate('/', { replace: true });
       } catch (error) {
         console.error('Google Login Error', error);
@@ -43,17 +41,41 @@ export default function GoogleLoginButton() {
     },
     onError: () => {
       addToast('Google popup closed or failed.', { type: 'error' });
-    }
+    },
   });
 
   return (
     <button
-      type="button" 
+      type="button"
       onClick={() => login()}
-      className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-2xl bg-[#070B14]/90 hover:bg-[#0A111E] text-[#F7F7FC] transition-all active:scale-95 border border-white/10 hover:border-white/20 group cursor-pointer"
+      className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-lg bg-[#12151C] hover:bg-[#181C26] text-[#ECEDF0] transition-colors border border-white/10 hover:border-white/25 cursor-pointer"
     >
-      <FaGoogle className="text-[#B8914B] group- transition-transform-[0_0_8px_rgba(255,107,138,0.5)]" />
+      <FaGoogle className="text-[#B8914B]" />
       <span className="font-semibold text-sm tracking-wide text-[#CBD5E1]">Continue with Google</span>
     </button>
+  );
+}
+
+export default function GoogleLoginButton() {
+  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const { add: addToast } = useToast();
+
+  if (!clientId) {
+    return (
+      <button
+        type="button"
+        onClick={() => addToast('Google Sign-In is not configured for this environment.', { type: 'info' })}
+        className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-lg bg-[#12151C] text-[#8B92A3] border border-white/10 cursor-not-allowed"
+      >
+        <FaGoogle />
+        <span className="font-semibold text-sm tracking-wide">Continue with Google</span>
+      </button>
+    );
+  }
+
+  return (
+    <GoogleOAuthProvider clientId={clientId}>
+      <GoogleLoginInner />
+    </GoogleOAuthProvider>
   );
 }

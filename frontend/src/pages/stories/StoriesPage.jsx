@@ -1,5 +1,5 @@
 // frontend/src/pages/stories/StoriesPage.jsx
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaFire, FaPlus, FaClock, FaImage, FaStar } from 'react-icons/fa';
@@ -55,7 +55,7 @@ export default function StoriesPage() {
   const currentUser = useSelector((s) => s.auth?.user);
   const myId = currentUser?._id;
 
-  const loadStories = async () => {
+  const loadStories = useCallback(async () => {
     setLoading(true);
     try {
       const [res, archRes] = await Promise.all([
@@ -63,7 +63,7 @@ export default function StoriesPage() {
         myId ? API.get('/stories/archive/me').catch(() => ({ data: { data: [] } })) : Promise.resolve({ data: { data: [] } }),
       ]);
       const payload = res.data?.data || res.data || [];
-      setStories(Array.isArray(payload) && payload.length > 0 ? payload : DEMO_STORIES);
+      setStories(Array.isArray(payload) && payload.length > 0 ? payload : (import.meta.env.DEV ? DEMO_STORIES : []));
       setArchiveStories(Array.isArray(archRes.data?.data) ? archRes.data.data : []);
     } catch (err) {
       console.warn('Failed to load stories:', err);
@@ -71,11 +71,11 @@ export default function StoriesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [myId]);
 
   useEffect(() => {
     loadStories();
-  }, []);
+  }, [loadStories]);
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];

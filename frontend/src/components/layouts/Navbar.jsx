@@ -48,6 +48,7 @@ import { FaCrown } from 'react-icons/fa';
 
 import { useSocket } from '../../contexts/SocketContext';
 import { logout } from '../../redux/slices/authSlice';
+import { fetchUnreadCount, clearUnread, decrementUnread, incrementUnread } from '../../redux/slices/notificationSlice';
 import ThemeSelector from '../ui/ThemeSelector';
 import UserAvatar from '../ui/UserAvatar';
 import usePWAInstall from '../../hooks/usePWAInstall';
@@ -69,9 +70,8 @@ const NavItem = ({ to, iconActive, iconInactive, label, active, badge = 0, curre
     style={
       active
         ? {
-            background: `linear-gradient(90deg, ${currentTheme.color}35 0%, ${currentTheme.accent}20 100%)`,
-            border: `1px solid ${currentTheme.border || 'rgba(255,255,255,0.2)'}`,
-            boxShadow: `0 8px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15)`,
+            backgroundColor: `${currentTheme.accent}18`,
+            border: `1px solid ${currentTheme.accent}45`,
           }
         : {}
     }
@@ -122,7 +122,7 @@ export default function Navbar() {
   const { currentTheme } = useTheme();
 
   const [msgCount, setMsgCount] = useState(0);
-  const [activityCount, setActivityCount] = useState(0);
+  const activityCount = useSelector((s) => s.notifications?.unreadCount || 0);
   const [showMoreFeatures, setShowMoreFeatures] = useState(() =>
     ['/creator-studio', '/support', '/nearby', '/live', '/games', '/wallet', '/analytics', '/discover', '/feature-hub', '/scheduled-posts', '/discovery', '/settings', '/admin'].some((p) =>
       location.pathname.startsWith(p)
@@ -148,18 +148,13 @@ export default function Navbar() {
       setMsgCount(0);
     }
     if (location.pathname.startsWith('/notifications')) {
-      setActivityCount(0);
+      dispatch(clearUnread());
     }
-  }, [location.pathname]);
+  }, [location.pathname, dispatch]);
 
   useEffect(() => {
     if (!user?._id) return;
-    API.get('/notifications/unread-count')
-      .then((res) => {
-        const count = res.data?.count ?? res.data?.unreadCount ?? res.data?.data?.unreadCount ?? 0;
-        setActivityCount(Number(count) || 0);
-      })
-      .catch(() => {});
+    dispatch(fetchUnreadCount());
     API.get('/chat')
       .then((res) => {
         const chats = Array.isArray(res.data) ? res.data : res.data?.data || [];
@@ -168,11 +163,11 @@ export default function Navbar() {
         setMsgCount(unreadMsgs);
       })
       .catch(() => {});
-  }, [user?._id]);
+  }, [user?._id, dispatch]);
 
   useEffect(() => {
-    const onRead = () => setActivityCount(0);
-    const onDec = () => setActivityCount((c) => Math.max(0, c - 1));
+    const onRead = () => dispatch(clearUnread());
+    const onDec = () => dispatch(decrementUnread());
     const onChatRead = () => setMsgCount(0);
     window.addEventListener('notificationsRead', onRead);
     window.addEventListener('notificationDecremented', onDec);
@@ -182,7 +177,7 @@ export default function Navbar() {
       window.removeEventListener('notificationDecremented', onDec);
       window.removeEventListener('chat:read', onChatRead);
     };
-  }, []);
+  }, [dispatch]);
 
   useEffect(() => {
     if (!socket) return undefined;
@@ -196,7 +191,7 @@ export default function Navbar() {
     };
     const onNewNotification = () => {
       if (!pathnameRef.current.startsWith('/notifications')) {
-        setActivityCount((c) => c + 1);
+        dispatch(incrementUnread());
       }
     };
     socket.on('chat:message', onNewMessage);
@@ -207,7 +202,7 @@ export default function Navbar() {
       socket.off('receiveMessage', onNewMessage);
       socket.off('notification', onNewNotification);
     };
-  }, [socket, user?._id]);
+  }, [socket, user?._id, dispatch]);
 
   const isActive = (path) => {
     if (path === '/' && (location.pathname === '/' || location.pathname === '/welcome')) return true;

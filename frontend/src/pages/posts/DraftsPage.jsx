@@ -1,5 +1,5 @@
 // frontend/src/pages/posts/DraftsPage.jsx
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import API from '../../services/api';
 import { FaEdit, FaTrash, FaStickyNote } from 'react-icons/fa';
 import { useToast } from '../../components/ui/ToastProvider';
@@ -10,9 +10,7 @@ export default function DraftsPage() {
   const [loading, setLoading] = useState(true);
   const { add } = useToast();
 
-  useEffect(() => { loadDrafts(); }, []);
-
-  const loadDrafts = async () => {
+  const loadDrafts = useCallback(async () => {
     try {
       const res = await API.get('/posts/drafts');
       const payload = res.data?.data || res.data;
@@ -23,7 +21,9 @@ export default function DraftsPage() {
     } finally { 
       setLoading(false); 
     }
-  };
+  }, [add]);
+
+  useEffect(() => { loadDrafts(); }, [loadDrafts]);
 
   const handleDelete = async (id) => {
     if(!confirm("Delete this draft permanently?")) return;

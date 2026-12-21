@@ -1,5 +1,5 @@
 // frontend/src/pages/posts/ScheduledPosts.jsx
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import API from '../../services/api';
 import { useToast } from '../../components/ui/ToastProvider';
 import { FaCalendarAlt, FaClock, FaPaperclip, FaPaperPlane } from 'react-icons/fa';
@@ -14,7 +14,7 @@ export default function ScheduledPostsPage() {
   const [scheduledAt, setScheduledAt] = useState('');
   const { add } = useToast();
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const res = await API.get('/posts/scheduled');
@@ -26,9 +26,9 @@ export default function ScheduledPostsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [add]);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [load]);
 
   const handleFiles = (e) => setFiles(Array.from(e.target.files || []));
 

@@ -1,5 +1,5 @@
 // frontend/src/pages/saved/Saved.jsx
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import API from '../../services/api';
 import PostCard from '../../components/posts/PostCard';
 import { useToast } from '../../components/ui/ToastProvider';
@@ -61,10 +61,13 @@ export default function SavedPage() {
     }
   }, [myId, page, loadingMore, addToast]);
 
+  const loadRef = useRef(load);
+  loadRef.current = load;
+
   useEffect(() => {
-    load(true);
+    loadRef.current(true);
     loadCollections();
-  }, [myId]);
+  }, [myId, loadCollections]);
 
   const loaderRef = useInfiniteScroll(() => {
     if (hasMore && activeCollectionId === 'all') load();

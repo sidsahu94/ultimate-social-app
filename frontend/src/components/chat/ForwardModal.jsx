@@ -40,7 +40,13 @@ export default function ForwardModal({ isOpen, onClose, message }) {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return chats;
-    return chats.filter((c) => getOther(c).name.toLowerCase().includes(q));
+    return chats.filter((c) => {
+      const other =
+        c?.isGroup || c?.isGroupChat
+          ? { name: c.name || c.chatName || 'Group Chat' }
+          : c.participants?.find((p) => String(p._id) !== String(myId)) || c.participants?.[0] || { name: 'User' };
+      return other.name.toLowerCase().includes(q);
+    });
   }, [chats, search, myId]);
 
   if (!isOpen || !message) return null;

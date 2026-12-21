@@ -1,5 +1,5 @@
 // frontend/src/pages/auth/VerifyAccount.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import API from '../../services/api';
 import { useLocation, useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useToast } from '../../components/ui/ToastProvider';
@@ -45,11 +45,13 @@ export default function VerifyAccount() {
     }
   };
 
+  const verifyRef = useRef(null);
+
   // Auto-submit if opened via Magic Link
   useEffect(() => {
     if (urlCode && urlCode.length === 6 && email) {
         setOtp(urlCode);
-        handleVerify(null, urlCode); // Auto trigger
+        verifyRef.current?.(null, urlCode); // Auto trigger
     }
   }, [urlCode, email]);
 
@@ -94,6 +96,7 @@ export default function VerifyAccount() {
       setLoading(false);
     }
   };
+  verifyRef.current = handleVerify;
 
   if (!email) {
       return (

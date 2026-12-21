@@ -1,5 +1,5 @@
 // frontend/src/pages/chat/ChatPage.jsx
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import API from '../../services/api';
 import socket from '../../services/socket';
@@ -145,9 +145,11 @@ export default function ChatPage() {
       if (!selectedChatId && window.innerWidth >= 768) setSelectedChatId(SEED_CONVERSATIONS[0]._id);
     }
   };
+  const loadConversationsRef = useRef(loadConversations);
+  loadConversationsRef.current = loadConversations;
 
   useEffect(() => {
-    loadConversations();
+    loadConversationsRef.current();
 
     const onMsg = (payload) => {
       if (!payload?.chatId) return;
@@ -164,7 +166,7 @@ export default function ChatPage() {
           return [next, ...rest];
         }
 
-        loadConversations();
+        loadConversationsRef.current();
         return prev;
       });
     };
@@ -206,11 +208,11 @@ export default function ChatPage() {
     };
   }, [myId]);
 
-  const getOther = (c) => {
+  const getOther = useCallback((c) => {
     if (!c) return { name: 'Chat' };
     if (c.isGroup || c.isGroupChat) return { name: c.name || c.chatName || 'Group Chat', avatar: null };
     return c.participants?.find((p) => String(p._id) !== String(myId)) || c.participants?.[0] || { name: 'User' };
-  };
+  }, [myId]);
 
   const filtered = useMemo(() => {
     const q = chatSearch.trim().toLowerCase();
@@ -238,7 +240,7 @@ export default function ChatPage() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [chatSearch, chatFolder, conversations, myId]);
+  }, [chatSearch, chatFolder, conversations, myId, getOther]);
 
   const handleArchiveChat = async (chatId, e) => {
     e?.stopPropagation?.();

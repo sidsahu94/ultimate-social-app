@@ -1,7 +1,6 @@
 // frontend/src/components/common/UpdateNotificationBanner.jsx
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FaSyncAlt, FaTimes, FaRocket } from 'react-icons/fa';
+import { FaSyncAlt, FaTimes } from 'react-icons/fa';
 
 const APP_CURRENT_VERSION = 'v5.1.0-socialverse';
 
@@ -103,69 +102,60 @@ export default function UpdateNotificationBanner() {
   if (!showUpdate) return null;
 
   return (
-    <AnimatePresence>
-      <motion.aside
-        aria-label="App update announcement"
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: -80, opacity: 0 }}
-        transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-        className="fixed top-4 left-4 right-4 md:left-auto md:right-8 md:top-6 z-[9999] max-w-md pointer-events-auto"
-      >
-        <div className="relative overflow-hidden rounded-2xl border border-[rgba(0,242,254,0.3)] bg-[#2563EB]/95 via-[#0A111E]/95 to-[#04070D]/95 p-4 ring-1 ring-white/10">
-          {/* Subtle Ambient Orbs */}
-          <div className="pointer-events-none absolute -top-8 -right-8 h-24 w-24 rounded-full bg-[#2563EB]/20 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-[#D4AF37]/20 blur-2xl" />
-
-          <div className="relative z-10 flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2563EB] text-[#04070D] shadow-[#2563EB]/30">
-                <FaRocket className="text-white text-lg animate-pulse" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-black uppercase tracking-wider text-[#F8FAFC]">
-                    SocialVerse ∞ Update Ready
-                  </span>
-                  <span className="rounded-full bg-[#10B981]/20 border border-[#10B981]/40 px-2 py-0.5 text-[9px] font-bold text-[#10B981]">
-                    LIVE
-                  </span>
-                </div>
-                <p className="mt-0.5 text-xs text-[#CBD5E1]/80 leading-snug">
-                  8 luxury themes, 3D Social AI assistant, dynamic stories &amp; cinematic backdrop are ready.
-                </p>
-              </div>
+    <aside
+      aria-label="App update announcement"
+      className="fixed top-4 left-4 right-4 md:left-auto md:right-8 md:top-6 z-[9999] max-w-md pointer-events-auto"
+    >
+      <div className="rounded-xl border border-white/15 bg-[#12151C] p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#2563EB] text-[#F8FAFC]">
+              <FaSyncAlt size={14} />
             </div>
-
-            <button
-              onClick={handleDismiss}
-              className="text-[#CBD5E1]/50 hover:text-white p-1 rounded-lg transition"
-              title="Dismiss"
-            >
-              <FaTimes size={13} />
-            </button>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#ECEDF0]">
+                  SocialVerse Update Ready
+                </span>
+                <span className="rounded bg-[#0F766E]/20 border border-[#0F766E]/40 px-2 py-0.5 text-[10px] font-semibold text-[#14B8A6]">
+                  NEW
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-[#A1A7B3] leading-snug">
+                A newer application build is ready to activate.
+              </p>
+            </div>
           </div>
 
-          <div className="relative z-10 mt-3.5 flex items-center justify-end gap-2 pt-2 border-t border-white/10">
-            <button
-              type="button"
-              onClick={handleDismiss}
-              className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#CBD5E1]/70 hover:text-white transition cursor-pointer"
-            >
-              Later
-            </button>
-            <button
-              type="button"
-              disabled={isUpdating}
-              onClick={handleApplyUpdate}
-              className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#2563EB] text-xs font-black text-white shadow-md shadow-[#2563EB]/25 active:scale-95 transition cursor-pointer"
-            >
-              <FaSyncAlt className={`text-[11px] ${isUpdating ? 'animate-spin' : ''}`} />
-              <span>{isUpdating ? 'Updating...' : 'Update & Reload'}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleDismiss}
+            className="text-[#8B92A3] hover:text-[#ECEDF0] p-1 rounded-lg transition cursor-pointer"
+            aria-label="Dismiss update notification"
+          >
+            <FaTimes size={13} />
+          </button>
         </div>
-      </motion.aside>
-    </AnimatePresence>
+
+        <div className="mt-3.5 flex items-center justify-end gap-2 pt-2.5 border-t border-white/[0.08]">
+          <button
+            type="button"
+            onClick={handleDismiss}
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#A1A7B3] hover:text-[#ECEDF0] transition cursor-pointer"
+          >
+            Later
+          </button>
+          <button
+            type="button"
+            disabled={isUpdating}
+            onClick={handleApplyUpdate}
+            className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#2563EB] text-xs font-semibold text-[#F8FAFC] hover:bg-[#1D4ED8] transition cursor-pointer"
+          >
+            <FaSyncAlt className={`text-[11px] ${isUpdating ? 'animate-spin' : ''}`} />
+            <span>{isUpdating ? 'Updating...' : 'Update & Reload'}</span>
+          </button>
+        </div>
+      </div>
+    </aside>
   );
 }

@@ -26,19 +26,22 @@ export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted
   }, [recording]);
 
   useEffect(() => {
+    const audioEl = audioRef.current;
+    const recorder = mediaRecorder.current;
+    const stream = streamRef.current;
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       try {
-        audioRef.current.pause();
+        audioEl.pause();
       } catch (_) {}
       try {
-        if (mediaRecorder.current && mediaRecorder.current.state !== 'inactive') {
-          mediaRecorder.current.onstop = null;
-          mediaRecorder.current.stop();
+        if (recorder && recorder.state !== 'inactive') {
+          recorder.onstop = null;
+          recorder.stop();
         }
       } catch (_) {}
       try {
-        streamRef.current?.getTracks().forEach((t) => t.stop());
+        stream?.getTracks().forEach((t) => t.stop());
       } catch (_) {}
     };
   }, [previewUrl]);

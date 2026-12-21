@@ -304,9 +304,12 @@ export default function Feed() {
     }
   }, [cursorDate, cursorId, feedType]);
 
+  const initialLoadRef = useRef(load);
+  initialLoadRef.current = load;
+
   useEffect(() => {
-    load(true);
-  }, []);
+    initialLoadRef.current(true);
+  }, [feedType]);
 
   // --- REAL-TIME POST SOCKET & LOCAL EVENT LISTENER ---
   useEffect(() => {

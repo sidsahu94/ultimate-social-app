@@ -223,7 +223,7 @@ export default function ProfilePage() {
     };
 
     loadProfile();
-  }, [id, isMe, loggedInUser]);
+  }, [id, isMe, loggedInUser, effectiveId]);
 
   useEffect(() => {
     const onPinnedUpdated = (e) => {

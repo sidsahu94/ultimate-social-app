@@ -1,5 +1,5 @@
 // frontend/src/pages/events/EventsPage.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { FaCalendarPlus, FaMapMarkerAlt, FaUsers, FaClock, FaCalendarAlt, FaTrash } from 'react-icons/fa';
 import API from '../../services/api';
@@ -58,11 +58,7 @@ export default function EventsPage() {
   const [showModal, setShowModal] = useState(false);
   const { add: addToast } = useToast();
 
-  useEffect(() => {
-    loadEvents();
-  }, []);
-
-  const loadEvents = async () => {
+  const loadEvents = useCallback(async () => {
     try {
       setLoading(true);
       const res = await API.get('/apps/events');
@@ -71,7 +67,7 @@ export default function EventsPage() {
         ? res.data 
         : (Array.isArray(res.data?.data) ? res.data.data : []);
 
-      setEvents(eventData && eventData.length > 0 ? eventData : DEMO_EVENTS);
+      setEvents(eventData && eventData.length > 0 ? eventData : (import.meta.env.DEV ? DEMO_EVENTS : []));
 
     } catch (e) {
       console.error("Events error", e);
@@ -80,7 +76,11 @@ export default function EventsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [addToast]);
+
+  useEffect(() => {
+    loadEvents();
+  }, [loadEvents]);
 
   const handleJoin = async (id) => {
     try {

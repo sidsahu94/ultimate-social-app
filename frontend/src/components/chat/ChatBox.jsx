@@ -123,6 +123,7 @@ export default function ChatBox({ chatId, onBack }) {
   const fileInputRef = useRef(null);
   const atBottomRef = useRef(true);
   const mountedRef = useRef(false);
+  const loadDataRef = useRef(null);
 
   const scrollToBottom = (behavior = 'smooth') => {
     bottomRef.current?.scrollIntoView({ behavior, block: 'end' });
@@ -177,6 +178,7 @@ export default function ChatBox({ chatId, onBack }) {
       setLoading(false);
     }
   };
+  loadDataRef.current = loadData;
 
   const getTimerLabel = (secs) => {
     if (!secs) return 'Off';
@@ -269,7 +271,7 @@ export default function ChatBox({ chatId, onBack }) {
     setSearchResults([]);
     setShowNewMsgBtn(false);
 
-    loadData();
+    loadDataRef.current?.();
 
     return () => {
       mountedRef.current = false;

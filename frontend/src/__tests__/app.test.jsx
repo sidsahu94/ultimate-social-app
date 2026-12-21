@@ -1,24 +1,57 @@
 import React from 'react';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
 import { ThemeProvider } from '../contexts/ThemeProvider';
 import { ToastProvider } from '../components/ui/ToastProvider';
 import CookieConsentBanner from '../components/common/CookieConsentBanner';
 import LegalPages from '../pages/legal/LegalPages';
 import Onboarding from '../pages/intro/Onboarding';
+import ProtectedRoute from '../components/common/ProtectedRoute';
+import ErrorBoundary from '../components/common/ErrorBoundary';
 import { PageSkeleton } from '../components/common/Skeleton';
+import authReducer, { logout } from '../redux/slices/authSlice';
+import notificationReducer, {
+  setUnreadCount,
+  incrementUnread,
+  decrementUnread,
+  clearUnread,
+} from '../redux/slices/notificationSlice';
 
-describe('SocialVerse UI & Compliance Components', () => {
+vi.hoisted(() => {
+  if (!globalThis.localStorage || typeof globalThis.localStorage.getItem !== 'function') {
+    const store = new Map();
+    const memStorage = {
+      getItem: (k) => (store.has(String(k)) ? store.get(String(k)) : null),
+      setItem: (k, v) => { store.set(String(k), String(v)); },
+      removeItem: (k) => { store.delete(String(k)); },
+      clear: () => { store.clear(); },
+    };
+    Object.defineProperty(globalThis, 'localStorage', { value: memStorage, configurable: true, writable: true });
+    if (typeof window !== 'undefined') {
+      Object.defineProperty(window, 'localStorage', { value: memStorage, configurable: true, writable: true });
+    }
+  }
+});
+
+describe('SocialVerse UI, Compliance & State Management', () => {
   beforeEach(() => {
     if (!globalThis.localStorage || typeof globalThis.localStorage.clear !== 'function') {
       const store = new Map();
       const memStorage = {
         getItem: (k) => (store.has(String(k)) ? store.get(String(k)) : null),
-        setItem: (k, v) => { store.set(String(k), String(v)); },
-        removeItem: (k) => { store.delete(String(k)); },
-        clear: () => { store.clear(); },
+        setItem: (k, v) => {
+          store.set(String(k), String(v));
+        },
+        removeItem: (k) => {
+          store.delete(String(k));
+        },
+        clear: () => {
+          store.clear();
+        },
       };
       Object.defineProperty(globalThis, 'localStorage', { value: memStorage, configurable: true, writable: true });
       if (typeof window !== 'undefined') {
@@ -30,6 +63,7 @@ describe('SocialVerse UI & Compliance Components', () => {
 
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
   });
 
   it('renders CookieConsentBanner until choice is saved', () => {
@@ -77,5 +111,98 @@ describe('SocialVerse UI & Compliance Components', () => {
   it('renders PageSkeleton loading blocks', () => {
     const { container } = render(<PageSkeleton count={2} />);
     expect(container.querySelectorAll('.animate-pulse').length).toBe(2);
+  });
+
+  it('redirects unauthenticated users from ProtectedRoute to /login and renders when authenticated', () => {
+    const unauthStore = configureStore({
+      reducer: { auth: authReducer },
+      preloadedState: { auth: { user: null, loading: false, checkingAuth: false, isLoading: false, error: null } },
+    });
+
+    const { unmount } = render(
+      <Provider store={unauthStore}>
+        <MemoryRouter initialEntries={['/saved']}>
+          <Routes>
+            <Route path="/login" element={<div>Login Screen</div>} />
+            <Route
+              path="/saved"
+              element={
+                <ProtectedRoute>
+                  <div>Protected Content</div>
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      </Provider>
+    );
+    expect(screen.getByText('Login Screen')).toBeInTheDocument();
+    unmount();
+
+    const authStore = configureStore({
+      reducer: { auth: authReducer },
+      preloadedState: { auth: { user: { _id: 'u1', name: 'Ada' }, loading: false, checkingAuth: false, isLoading: false, error: null } },
+    });
+
+    render(
+      <Provider store={authStore}>
+        <MemoryRouter initialEntries={['/saved']}>
+          <Routes>
+            <Route
+              path="/saved"
+              element={
+                <ProtectedRoute>
+                  <div>Protected Content</div>
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      </Provider>
+    );
+    expect(screen.getByText('Protected Content')).toBeInTheDocument();
+  });
+
+  it('captures component errors inside ErrorBoundary fallback UI', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const Broken = () => {
+      throw new Error('Render test boom');
+    };
+    render(
+      <ErrorBoundary>
+        <Broken />
+      </ErrorBoundary>
+    );
+    expect(screen.getByText(/Something went wrong/i)).toBeInTheDocument();
+    expect(screen.getByText(/Render test boom/i)).toBeInTheDocument();
+  });
+
+  it('tracks notification unread count transitions consistently in notificationSlice', () => {
+    let state = notificationReducer(undefined, { type: '@@INIT' });
+    expect(state.unreadCount).toBe(0);
+    state = notificationReducer(state, setUnreadCount(4));
+    expect(state.unreadCount).toBe(4);
+    state = notificationReducer(state, incrementUnread());
+    expect(state.unreadCount).toBe(5);
+    state = notificationReducer(state, decrementUnread());
+    expect(state.unreadCount).toBe(4);
+    state = notificationReducer(state, clearUnread());
+    expect(state.unreadCount).toBe(0);
+    state = notificationReducer(state, decrementUnread());
+    expect(state.unreadCount).toBe(0);
+  });
+
+  it('preserves UI preferences while clearing auth keys on logout', () => {
+    localStorage.setItem('token', 'jwt_tok');
+    localStorage.setItem('meId', 'u_123');
+    localStorage.setItem('socialverse_theme_mode', 'dark');
+    localStorage.setItem('hasSeenOnboarding', 'true');
+
+    const next = authReducer({ user: { _id: 'u_123' }, loading: false, isLoading: false, checkingAuth: false, error: null }, logout());
+    expect(next.user).toBeNull();
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(localStorage.getItem('meId')).toBeNull();
+    expect(localStorage.getItem('socialverse_theme_mode')).toBe('dark');
+    expect(localStorage.getItem('hasSeenOnboarding')).toBe('true');
   });
 });

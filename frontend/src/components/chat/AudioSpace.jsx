@@ -1,5 +1,5 @@
 // src/components/chat/AudioSpace.jsx
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
 import Peer from 'simple-peer';
@@ -42,7 +42,7 @@ export default function AudioSpace() {
     }
   };
 
-  const bindPeerStream = (peerKey, peer) => {
+  const bindPeerStream = useCallback((peerKey, peer) => {
     peer.on('stream', (remoteStream) => {
       setRemoteStreams((prev) => ({ ...prev, [peerKey]: remoteStream }));
     });
@@ -57,9 +57,9 @@ export default function AudioSpace() {
     peer.on('error', () => {
       peersRef.current.delete(peerKey);
     });
-  };
+  }, []);
 
-  const connectPeer = (targetSocketId, initiator) => {
+  const connectPeer = useCallback((targetSocketId, initiator) => {
     if (!targetSocketId || targetSocketId === socket?.id || peersRef.current.has(targetSocketId)) return null;
     const peer = new Peer({
       initiator,
@@ -73,7 +73,7 @@ export default function AudioSpace() {
     bindPeerStream(targetSocketId, peer);
     peersRef.current.set(targetSocketId, peer);
     return peer;
-  };
+  }, [socket, bindPeerStream]);
 
   // Handle Join/Leave & WebRTC audio lounge signaling
   useEffect(() => {
@@ -155,7 +155,7 @@ export default function AudioSpace() {
       };
     }
     return undefined;
-  }, [isOpen, socket, user]);
+  }, [isOpen, socket, user, connectPeer]);
 
   // Handle Mute Toggle with live microphone capture + peer broadcast
   const toggleMute = async () => {

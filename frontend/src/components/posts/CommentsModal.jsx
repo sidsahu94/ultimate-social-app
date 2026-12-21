@@ -33,7 +33,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
 
     // Socket Logic
     useEffect(() => {
-        if (!postId) return;
+        if (!cleanPostId) return;
         socket.emit('joinRoom', { room: `post:${cleanPostId}` });
         
         const onNewComment = (newComment) => {

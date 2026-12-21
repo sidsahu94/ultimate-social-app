@@ -108,19 +108,24 @@ export default function CreatePostModal({
     };
   }, [showEmojiPicker]);
 
+  const modalStateRef = useRef({});
+  modalStateRef.current = { initialData, text, loading, onClose, handleSubmit: () => handleSubmit(false) };
+
   // Auto-restore saved draft & Escape key listener
   useEffect(() => {
-    if (!initialData && isOpen && !text) {
+    const cur = modalStateRef.current;
+    if (!cur.initialData && isOpen && !cur.text) {
       const savedDraft = localStorage.getItem(draftKey);
       if (savedDraft) setText(savedDraft);
     }
 
     const handleKeyDown = (e) => {
+      const latest = modalStateRef.current;
       if (e.key === 'Escape' && isOpen) {
-        onClose();
+        latest.onClose?.();
       }
-      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && isOpen && !loading) {
-        handleSubmit(false);
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && isOpen && !latest.loading) {
+        latest.handleSubmit?.();
       }
     };
     window.addEventListener('keydown', handleKeyDown);

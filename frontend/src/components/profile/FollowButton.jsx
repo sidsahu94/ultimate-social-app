@@ -11,19 +11,18 @@ const FollowButton = ({ userId, initialStatus, onChange }) => {
   useEffect(() => {
     if (initialStatus !== undefined) {
       setIsFollowing(initialStatus);
-    } else {
-      checkStatus();
+      return undefined;
     }
+    let cancelled = false;
+    API.get(`/users/${userId}`)
+      .then((res) => {
+        if (!cancelled) setIsFollowing(res.data.isFollowing);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, [userId, initialStatus]);
-
-  const checkStatus = async () => {
-    try {
-      const res = await API.get(`/users/${userId}`);
-      setIsFollowing(res.data.isFollowing);
-    } catch (e) {
-      // quiet fail
-    }
-  };
 
   const toggle = async (e) => {
     e.preventDefault();

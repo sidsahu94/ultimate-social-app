@@ -8,9 +8,9 @@ import { useSocket } from './contexts/SocketContext';
 import { useToast } from './components/ui/ToastProvider';
 import API from './services/api';
 
-import Navbar from './components/layouts/Navbar';
-import MainLayout from './components/layouts/MainLayout';
-import UpdateNotificationBanner from './components/common/UpdateNotificationBanner';
+const Navbar = lazy(() => import('./components/layouts/Navbar'));
+const MainLayout = lazy(() => import('./components/layouts/MainLayout'));
+const UpdateNotificationBanner = lazy(() => import('./components/common/UpdateNotificationBanner'));
 import CinematicEnvironmentalBackdrop from './components/common/CinematicEnvironmentalBackdrop';
 import CookieConsentBanner from './components/common/CookieConsentBanner';
 
@@ -25,7 +25,8 @@ const AdminCyberGateway = lazy(() => import('./components/common/AdminCyberGatew
 import ProtectedRoute from './components/common/ProtectedRoute';
 import AdminRoute from './components/common/AdminRoute';
 import ErrorBoundary from './components/common/ErrorBoundary';
-import NotFound from './pages/misc/NotFound';
+const NotFound = lazy(() => import('./pages/misc/NotFound'));
+import Onboarding from './pages/intro/Onboarding';
 import { PageTransition } from './components/PageTransition';
 
 import './index.css';
@@ -86,7 +87,6 @@ const LegalPages = lazy(() => import('./pages/legal/LegalPages'));
 const NewsPage = lazy(() => import('./pages/apps/NewsPage'));
 const GroupsPage = lazy(() => import('./pages/groups/GroupsPage'));
 const MarketPage = lazy(() => import('./pages/apps/MarketPage'));
-const Onboarding = lazy(() => import('./pages/intro/Onboarding'));
 
 function LoadingShell() {
   return (
@@ -288,7 +288,11 @@ function AppContent() {
         </div>
       )}
 
-      {!isAuthRoute && <Navbar />}
+      {!isAuthRoute && (
+        <Suspense fallback={null}>
+          <Navbar />
+        </Suspense>
+      )}
 
       <main
         id="main-scroll-container"
@@ -410,8 +414,8 @@ function AppContent() {
         )}
         <Suspense fallback={null}>
           <IncomingCallModal />
+          <UpdateNotificationBanner />
         </Suspense>
-        <UpdateNotificationBanner />
         <CookieConsentBanner />
         <Suspense fallback={null}>
           <CommandPalette onOpenAdminPortal={() => setShowAdminPortal(true)} />

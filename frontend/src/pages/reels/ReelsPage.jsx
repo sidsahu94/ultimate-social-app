@@ -182,11 +182,12 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
 
   
 
-  return () => {
+    const videoEl = videoRef.current;
+    return () => {
       clearTimeout(viewTimer);
-      if (videoRef.current) {
+      if (videoEl) {
         try {
-          videoRef.current.pause();
+          videoEl.pause();
           setIsPlaying(false);
         } catch (_) {}
       }
@@ -655,8 +656,10 @@ export default function ReelsPage() {
   const { add: addToast } = useToast();
   const { currentTheme } = useTheme();
 
+  const loadReelsRef = useRef(null);
+
   useEffect(() => {
-    loadReels();
+    loadReelsRef.current?.();
     const onUseAudio = (e) => {
       if (e?.detail?.audioName) {
         setPrefillAudio(e.detail.audioName);
@@ -665,7 +668,7 @@ export default function ReelsPage() {
     };
     window.addEventListener("reels:useAudio", onUseAudio);
     return () => window.removeEventListener("reels:useAudio", onUseAudio);
-  }, []);
+  }, [addToast]);
 
   const loadReels = async () => {
     try {
@@ -681,6 +684,7 @@ export default function ReelsPage() {
       setReels(fallback);
     }
   };
+  loadReelsRef.current = loadReels;
 
   const onFileSelect = (e) => {
     const file = e.target.files?.[0];

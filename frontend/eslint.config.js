@@ -33,4 +33,10 @@ export default [
       'no-useless-catch': 'warn',
     },
   },
+  {
+    files: ['src/contexts/**/*.jsx', 'src/components/ui/ToastProvider.jsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
 ];

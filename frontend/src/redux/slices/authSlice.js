@@ -74,7 +74,15 @@ export const updateAuthUser = createAsyncThunk(
 
 // --- SLICE ---
 
-const hasToken = typeof window !== 'undefined' && !!localStorage.getItem("token");
+const hasToken = (() => {
+  try {
+    return typeof window !== 'undefined' && typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function'
+      ? Boolean(localStorage.getItem('token'))
+      : false;
+  } catch (_) {
+    return false;
+  }
+})();
 
 const authSlice = createSlice({
   name: "auth",

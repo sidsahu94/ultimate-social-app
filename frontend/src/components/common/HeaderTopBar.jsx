@@ -1,9 +1,7 @@
 // frontend/src/components/common/HeaderTopBar.jsx
-import React, { useState, useEffect } from 'react';
-import { useSelector } from 'react-redux';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import API from '../../services/api';
-import { useSocket } from '../../contexts/SocketContext';
 import {
   IoSearch,
   IoCreateOutline,
@@ -13,52 +11,26 @@ import {
 } from 'react-icons/io5';
 import UserAvatar from '../ui/UserAvatar';
 import { useTheme } from '../../contexts/ThemeProvider';
+import { fetchUnreadCount, clearUnread } from '../../redux/slices/notificationSlice';
 
 export default function HeaderTopBar({ onOpenCreate, onOpenAiStudio }) {
   const { user } = useSelector((s) => s.auth);
+  const unreadCount = useSelector((s) => s.notifications?.unreadCount || 0);
   const { currentTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
-  const { socket } = useSocket();
-  const [unreadCount, setUnreadCount] = useState(0);
+  const dispatch = useDispatch();
 
   useEffect(() => {
     if (location.pathname.startsWith('/notifications')) {
-      setUnreadCount(0);
+      dispatch(clearUnread());
     }
-  }, [location.pathname]);
+  }, [location.pathname, dispatch]);
 
   useEffect(() => {
     if (!user?._id) return;
-    API.get('/notifications/unread-count')
-      .then((res) => {
-        const count = res.data?.count ?? res.data?.unreadCount ?? res.data?.data?.unreadCount ?? 0;
-        setUnreadCount(Number(count) || 0);
-      })
-      .catch(() => {});
-  }, [user?._id]);
-
-  useEffect(() => {
-    const onRead = () => setUnreadCount(0);
-    const onDec = () => setUnreadCount((c) => Math.max(0, c - 1));
-    window.addEventListener('notificationsRead', onRead);
-    window.addEventListener('notificationDecremented', onDec);
-    return () => {
-      window.removeEventListener('notificationsRead', onRead);
-      window.removeEventListener('notificationDecremented', onDec);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!socket) return undefined;
-    const onNotif = () => {
-      if (!location.pathname.startsWith('/notifications')) {
-        setUnreadCount((c) => c + 1);
-      }
-    };
-    socket.on('notification', onNotif);
-    return () => socket.off('notification', onNotif);
-  }, [socket, location.pathname]);
+    dispatch(fetchUnreadCount());
+  }, [user?._id, dispatch]);
 
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '');
 

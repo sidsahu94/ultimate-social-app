@@ -1,5 +1,5 @@
 // src/pages/admin/AdminDashboard.jsx
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import API from '../../services/api';
 import { FaUsers, FaFlag, FaChartBar, FaBan, FaTrash, FaCheck, FaSearch, FaShieldAlt, FaBroadcastTower, FaMicrochip, FaServer, FaPaperPlane } from 'react-icons/fa';
@@ -31,22 +31,9 @@ export default function AdminDashboard() {
   const [platformAnalytics, setPlatformAnalytics] = useState(null);
   const { add } = useToast();
 
-  useEffect(() => {
-    loadStats();
-    if (activeTab === 'users') loadUsers();
-    if (activeTab === 'audit') API.get('/admin/audit-logs').then((r) => setAuditLogs(r.data?.data || [])).catch(() => {});
-    if (activeTab === 'flags') API.get('/admin/feature-flags').then((r) => setFeatureFlags(r.data?.data || [])).catch(() => {});
-    if (activeTab === 'appeals') API.get('/admin/appeals').then((r) => setAppeals(r.data?.data || [])).catch(() => {});
-    if (activeTab === 'analytics') API.get('/admin/analytics').then((r) => setPlatformAnalytics(r.data?.data || null)).catch(() => {});
-  }, [activeTab]);
-
-  useEffect(() => {
-    if (activeTab === 'reports') loadReports();
-  }, [activeTab, reportFilter]);
-
-  const loadStats = () => API.get('/admin/stats').then(r => setStats(r.data?.data || r.data)).catch(() => {});
+  const loadStats = useCallback(() => API.get('/admin/stats').then(r => setStats(r.data?.data || r.data)).catch(() => {}), []);
   
-  const loadUsers = async () => {
+  const loadUsers = useCallback(async () => {
     setLoading(true);
     try { 
         const r = await API.get('/admin/users'); 
@@ -57,9 +44,9 @@ export default function AdminDashboard() {
     } finally { 
         setLoading(false); 
     }
-  };
+  }, [add]);
 
-  const loadReports = async () => {
+  const loadReports = useCallback(async () => {
     setLoading(true);
     try { 
         const r = await API.get(`/admin/reports?status=${reportFilter}`); 
@@ -70,7 +57,20 @@ export default function AdminDashboard() {
     } finally { 
         setLoading(false); 
     }
-  };
+  }, [reportFilter, add]);
+
+  useEffect(() => {
+    loadStats();
+    if (activeTab === 'users') loadUsers();
+    if (activeTab === 'audit') API.get('/admin/audit-logs').then((r) => setAuditLogs(r.data?.data || [])).catch(() => {});
+    if (activeTab === 'flags') API.get('/admin/feature-flags').then((r) => setFeatureFlags(r.data?.data || [])).catch(() => {});
+    if (activeTab === 'appeals') API.get('/admin/appeals').then((r) => setAppeals(r.data?.data || [])).catch(() => {});
+    if (activeTab === 'analytics') API.get('/admin/analytics').then((r) => setPlatformAnalytics(r.data?.data || null)).catch(() => {});
+  }, [activeTab, loadStats, loadUsers]);
+
+  useEffect(() => {
+    if (activeTab === 'reports') loadReports();
+  }, [activeTab, loadReports]);
 
   const handleToggleVerify = async (userId) => {
     try {

@@ -1,5 +1,5 @@
 // frontend/src/pages/games/Game2048.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FaUndo, FaSave, FaTimes } from 'react-icons/fa';
 import API from '../../services/api';
 import { useToast } from '../../components/ui/ToastProvider';
@@ -10,6 +10,9 @@ export default function Game2048({ onClose, onScoreSaved }) {
   const [gameOver, setGameOver] = useState(false);
   const { add } = useToast();
 
+  const initRef = useRef(null);
+  const moveRef = useRef(null);
+
   const initGame = () => {
     const newBoard = Array(4).fill().map(() => Array(4).fill(0));
     addTile(newBoard);
@@ -18,21 +21,22 @@ export default function Game2048({ onClose, onScoreSaved }) {
     setScore(0);
     setGameOver(false);
   };
+  initRef.current = initGame;
 
-  useEffect(() => { initGame(); }, []);
+  useEffect(() => { initRef.current?.(); }, []);
 
   // Handle Keyboard Input
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if(gameOver) return;
-      if (e.key === 'ArrowUp') move('up');
-      else if (e.key === 'ArrowDown') move('down');
-      else if (e.key === 'ArrowLeft') move('left');
-      else if (e.key === 'ArrowRight') move('right');
+      if (gameOver) return;
+      if (e.key === 'ArrowUp') moveRef.current?.('up');
+      else if (e.key === 'ArrowDown') moveRef.current?.('down');
+      else if (e.key === 'ArrowLeft') moveRef.current?.('left');
+      else if (e.key === 'ArrowRight') moveRef.current?.('right');
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [board, gameOver]);
+  }, [gameOver]);
 
   const addTile = (b) => {
     const empty = [];
@@ -122,6 +126,7 @@ export default function Game2048({ onClose, onScoreSaved }) {
        }
     }
   };
+  moveRef.current = move;
 
   const handleSave = async () => {
     try {

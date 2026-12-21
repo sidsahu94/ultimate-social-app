@@ -26,8 +26,8 @@ export default class ErrorBoundary extends React.Component {
               An unexpected error occurred. Please try refreshing the page.
             </p>
             
-            <details className="text-left text-xs text-[#CBD5E1]/60 bg-[#0A111E] p-4 rounded-2xl overflow-auto max-h-48 mb-6 border border-white/5">
-              <summary className="cursor-pointer font-bold mb-2 hover:text-[#2563EB] transition">View Technical Details</summary>
+            <details className="text-left text-xs text-[#CBD5E1]/60 bg-[#0A111E] p-4 rounded-lg overflow-auto max-h-48 mb-6 border border-white/5">
+              <summary className="cursor-pointer font-bold mb-2 hover:text-[#60A5FA] transition">View Technical Details</summary>
               <pre className="whitespace-pre-wrap font-mono">
                 {this.state.error && this.state.error.toString()}
                 <br />
@@ -38,19 +38,19 @@ export default class ErrorBoundary extends React.Component {
             <div className="flex flex-wrap gap-3 justify-center">
               <button
                 onClick={() => this.setState({ hasError: false, error: null, info: null })}
-                className="px-6 py-2.5 rounded-2xl bg-[#2563EB]/20 border border-[#2563EB]/40 text-[#2563EB] font-bold hover:bg-[#2563EB]/30 transition"
+                className="px-6 py-2.5 rounded-lg bg-[#2563EB]/20 border border-[#2563EB]/40 text-[#60A5FA] font-bold hover:bg-[#2563EB]/30 transition cursor-pointer"
               >
                 Try Again
               </button>
               <button 
                 onClick={() => window.location.reload()} 
-                className="px-6 py-2.5 rounded-2xl bg-[#2563EB] text-white font-bold hover:opacity-90 transition shadow-blue-900/30 border border-white/10"
+                className="px-6 py-2.5 rounded-lg bg-[#2563EB] text-[#F8FAFC] font-bold hover:opacity-90 transition border border-white/10 cursor-pointer"
               >
                 Reload Page
               </button>
               <button 
                 onClick={() => window.location.href = '/'} 
-                className="px-6 py-2.5 rounded-2xl border border-white/10 text-[#CBD5E1] hover:bg-white/5 transition"
+                className="px-6 py-2.5 rounded-lg border border-white/10 text-[#CBD5E1] hover:bg-white/5 transition cursor-pointer"
               >
                 Go Home
               </button>

@@ -73,15 +73,17 @@ export default function LiveWatch() {
       triggerHeart();
     });
 
+    const activePeer = peerRef.current;
+    const remoteEl = remoteRef.current;
     return () => {
-      if (peerRef.current) {
-        try { peerRef.current.destroy(); } catch (_) {}
+      if (activePeer) {
+        try { activePeer.destroy(); } catch (_) {}
         peerRef.current = null;
       }
-      if (remoteRef.current?.srcObject) {
+      if (remoteEl?.srcObject) {
         try {
-          remoteRef.current.srcObject.getTracks().forEach((track) => track.stop());
-          remoteRef.current.srcObject = null;
+          remoteEl.srcObject.getTracks().forEach((track) => track.stop());
+          remoteEl.srcObject = null;
         } catch (_) {}
       }
       socket.off('live:signal');

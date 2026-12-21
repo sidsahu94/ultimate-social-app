@@ -42,7 +42,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   // 1-Click Desktop Shortcut Generator & Downloader (Cross-Platform)
   const handleDownloadDesktopShortcut = () => {

@@ -12,6 +12,8 @@ export default function ScanQR({ onClose }) {
     typeof window !== 'undefined' && 'BarcodeDetector' in window
   );
 
+  const scannedHandlerRef = useRef(null);
+
   const handleScannedText = (rawText) => {
     const val = String(rawText || '').trim();
     if (!val) return;
@@ -35,6 +37,7 @@ export default function ScanQR({ onClose }) {
       if (onClose) onClose();
     }
   };
+  scannedHandlerRef.current = handleScannedText;
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -76,7 +79,7 @@ export default function ScanQR({ onClose }) {
             try {
               const codes = await detector.detect(videoRef.current);
               if (codes.length > 0 && codes[0]?.rawValue) {
-                handleScannedText(codes[0].rawValue);
+                scannedHandlerRef.current?.(codes[0].rawValue);
                 return;
               }
             } catch (_) {}

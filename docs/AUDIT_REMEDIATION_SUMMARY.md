@@ -63,18 +63,24 @@ This document summarizes the verified security, correctness, economy, reliabilit
   - Replaced `Inter` with `Plus Jakarta Sans`, `Sora`, and `JetBrains Mono` (`display=optional` to eliminate font-swap CLS) and shifted surfaces to calibrated dark slate (`#0B0D11` / `#12151C`) and Stone (`#F3F2EE`).
   - Removed all `lucide-react` usages, emojis, em dashes, sparkle/glow icons, `backdrop-blur`, `border-l-*` stripes, fake terminal theater, hover scaling (`motionPresets.js`), neon `#00F2FE`/`#38BDF8`/`#FF6B8A` accents, and multi-stop rainbow gradients.
   - Added [Skeleton.jsx](../frontend/src/components/common/Skeleton.jsx) async loaders (`Explore`, `Saved`, `NotificationsPage`), [robots.txt](../frontend/public/robots.txt), lightweight `/logo.svg` replacing 324 KiB JPEG in header logo, WCAG AA `>= 4.5:1` Cobalt/muted text contrast fixes, and deferred PWA SW registration.
+- **Boot Optimization, Redux Badge Sync & Lint Hardening**:
+  - Scoped `GoogleOAuthProvider` inside [GoogleLoginButton.jsx](../frontend/src/components/auth/GoogleLoginButton.jsx), split `MainLayout` / `Navbar` / `NotFound` / `UpdateNotificationBanner` into lazy chunks, and removed `framer-motion` from [ProtectedRoute.jsx](../frontend/src/components/common/ProtectedRoute.jsx), [VideoContext.jsx](../frontend/src/contexts/VideoContext.jsx), and [UpdateNotificationBanner.jsx](../frontend/src/components/common/UpdateNotificationBanner.jsx), shrinking the main entrypoint chunk from `207.07 kB` to `93.91 kB` (with `index` shell `55.96 kB`).
+  - Synchronized notification unread counts via [notificationSlice.js](../frontend/src/redux/slices/notificationSlice.js) across [Navbar.jsx](../frontend/src/components/layouts/Navbar.jsx), [HeaderTopBar.jsx](../frontend/src/components/common/HeaderTopBar.jsx), and [NotificationsPage.jsx](../frontend/src/pages/notifications/NotificationsPage.jsx).
+  - Resolved all `34` ESLint warnings (stale closures in `Feed`, `CommentsModal`, `ProfilePage`, `ReelsPage`, `ChatBox`, `ChatPage`, `AdminDashboard`, `Saved`, `Game2048`, `VerifyAccount`, `CreatePostModal`, etc.) and added `localStorage` availability guarding in [authSlice.js](../frontend/src/redux/slices/authSlice.js).
+  - Gated demo fallbacks in [StoriesPage.jsx](../frontend/src/pages/stories/StoriesPage.jsx) and [EventsPage.jsx](../frontend/src/pages/events/EventsPage.jsx) behind `import.meta.env.DEV`.
 - **CI/CD & Test Coverage**: Added [.github/workflows/ci.yml](../.github/workflows/ci.yml), [verify_blueprint_suite.js](../backend/scripts/verify_blueprint_suite.js), and Vitest + React Testing Library suite ([app.test.jsx](../frontend/src/__tests__/app.test.jsx)).
 
 ## 6. Verification Results (Latest Post-Edit Run)
-- `node -c` across all `backend/**/*.js`: `ALL_BACKEND_SYNTAX_OK`
+- `node -c` across all non-`node_modules` `backend/**/*.js`: `ALL_BACKEND_SYNTAX_OK`
 - `node backend/scripts/verify_remediation_suite.js`: `9/9` passed
 - `node backend/scripts/verify_blueprint_suite.js`: `8/8` passed
-- `npm run lint --prefix frontend`: `0 errors, 34 warnings`
-- `npx vitest run --prefix frontend`: `1` test file, `4/4` tests passed
-- `npm run build --prefix frontend`: built cleanly in `9.51s` (`dist/`, `91 entries` precache)
+- `npm test --prefix backend` (`run_full_system_test.js`): `15/15 PASSED`
+- `npm run lint --prefix frontend`: `0 errors, 0 warnings`
+- `npx vitest run --prefix frontend`: `1` test file, `8/8` tests passed
+- `npm run build --prefix frontend`: built cleanly in `13.13s` (`dist/`, `99 entries` precache)
 - `autocannon` (`20` concurrent connections, `5s` per route against in-memory Express/Mongo):
-  - `/api/v1/health`: `3920.4 req/s`, `4.6 ms` mean (`36 ms` p99), `0` errors
-  - `/api/v1/docs.json`: `3848.6 req/s`, `4.68 ms` mean (`16 ms` p99), `0` errors
-  - `/api/v1/posts/feed`: `206.8 req/s`, `95.54 ms` mean (`201 ms` p99), `0` errors
-  - `/api/v1/search/global?q=bench`: `178 req/s`, `111.23 ms` mean (`184 ms` p99), `0` errors
-- `lighthouse` (`http://127.0.0.1:4173/welcome`): Performance `87`, Accessibility `100`, Best Practices `100`, SEO `100`.
+  - `/api/v1/health`: `5260.6 req/s`, `3.25 ms` mean (`25 ms` p99), `0` errors
+  - `/api/v1/docs.json`: `3826.6 req/s`, `4.72 ms` mean (`22 ms` p99), `0` errors
+  - `/api/v1/posts/feed`: `278.61 req/s`, `71.02 ms` mean (`243 ms` p99), `0` errors
+  - `/api/v1/search/global?q=bench`: `238.2 req/s`, `83.2 ms` mean (`216 ms` p99), `0` errors
+- `lighthouse` (`http://127.0.0.1:4175/welcome`): Performance `85`, Accessibility `100`, Best Practices `100`, SEO `100`.
