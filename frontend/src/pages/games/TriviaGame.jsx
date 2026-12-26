@@ -26,18 +26,18 @@ export default function TriviaGame({ onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-purple-900/90 p-4">
-      <div className="bg-[#ECEDF0] rounded-xl p-8 max-w-md w-full text-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D0A0C]/90 p-4">
+      <div className="bg-[#1A1518] border border-[#C9957A]/30 rounded p-8 max-w-md w-full text-center text-[#EFE7DC]">
         {!finished ? (
           <>
-            <h2 className="text-gray-500 font-bold mb-4 uppercase tracking-widest">Question {idx + 1}</h2>
-            <h3 className="text-2xl font-black mb-8 text-gray-800">{QUESTIONS[idx].q}</h3>
+            <h2 className="text-[#C9957A] font-mono text-xs font-bold mb-4 uppercase tracking-widest">Question {idx + 1}</h2>
+            <h3 className="text-2xl font-black mb-8 text-[#EFE7DC]">{QUESTIONS[idx].q}</h3>
             <div className="space-y-3">
               {QUESTIONS[idx].a.map((opt, i) => (
-                <button 
-                  key={i} 
+                <button
+                  key={i}
                   onClick={() => answer(i)}
-                  className="w-full py-4 rounded-xl border-2 border-gray-100 hover:border-blue-500 hover:bg-purple-50 font-bold transition text-lg"
+                  className="w-full py-4 rounded border border-[#C9CED6]/20 bg-[#141013] hover:border-[#C9957A] hover:bg-[#231C20] font-bold transition-colors text-lg text-[#EFE7DC]"
                 >
                   {opt}
                 </button>
@@ -46,9 +46,8 @@ export default function TriviaGame({ onClose }) {
           </>
         ) : (
           <div className="py-10">
-            <h2 className="text-4xl font-black text-blue-600 mb-4">Quiz Complete!</h2>
-            <div className="text-6xl mb-6"></div>
-            <p className="text-2xl font-bold text-gray-800 mb-8">Score: {score}</p>
+            <h2 className="text-4xl font-black text-[#C9957A] mb-4">Quiz Complete</h2>
+            <p className="text-2xl font-bold text-[#EFE7DC] mb-8 tabular-nums">Score: {score}</p>
             <button onClick={onClose} className="btn-primary w-full py-3">Close</button>
           </div>
         )}

@@ -48,12 +48,12 @@ export default function LevelProgress() {
       
       <div className="h-2 w-full bg-[#0A111E] border border-white/5 rounded-full overflow-hidden">
         <motion.div 
-            className="h-full bg-[#2563EB] relative"
+            className="h-full bg-[#1E3F66] relative"
             initial={{ width: 0 }}
             animate={{ width: `${progress}%` }}
             transition={{ duration: 1 }}
         >
-            <div className="absolute inset-0 bg-white/20 w-full animate-[shimmer_2s_infinite]" />
+            <div className="absolute inset-0 bg-[#EFE7DC]/20 w-full animate-[shimmer_2s_infinite]" />
         </motion.div>
       </div>
 
@@ -63,7 +63,7 @@ export default function LevelProgress() {
             initial={{ scale: 0, opacity: 0 }} 
             animate={{ scale: 1, opacity: 1 }} 
             exit={{ scale: 0 }}
-            className="absolute top-8 left-1/2 -translate-x-1/2 bg-[#2563EB] text-[#F8FAFC] text-xs font-black px-3 py-1 rounded-xl z-50 whitespace-nowrap flex items-center gap-1 border border-white/20"
+            className="absolute top-8 left-1/2 -translate-x-1/2 bg-[#1E3F66] text-[#F8FAFC] text-xs font-black px-3 py-1 rounded z-50 whitespace-nowrap flex items-center gap-1 border border-white/20"
         >
             <FaStar className="animate-spin" /> LEVEL UP!
         </motion.div>

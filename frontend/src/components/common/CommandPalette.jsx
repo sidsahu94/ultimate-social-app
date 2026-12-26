@@ -252,14 +252,11 @@ export default function CommandPalette({ onOpenAdminPortal }) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -16 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-2xl overflow-hidden rounded-xl border border-[rgba(226,232,240,0.18)] bg-[#070B14]/95 text-[#F8FAFC] ring-1 ring-white/10"
+            className="w-full max-w-2xl overflow-hidden rounded border border-[var(--border-subtle)] bg-[#1A1518] text-[#EFE7DC]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Holographic specular glow */}
-            <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-44 w-96 rounded-full bg-[#1D4ED8]/20 blur-3xl" />
-
-            <div className="flex items-center gap-3 border-b border-[rgba(226,232,240,0.1)] px-5 py-4 bg-[#04070D]/85">
-              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#04070D] border border-[rgba(226,232,240,0.12)] text-[#2563EB]">
+            <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] px-5 py-4 bg-[#141013]">
+              <div className="grid h-11 w-11 place-items-center rounded bg-[#1A1518] border border-[var(--border-subtle)] text-[#C9957A]">
                 <FaSearch />
               </div>
               <input
@@ -275,7 +272,7 @@ export default function CommandPalette({ onOpenAdminPortal }) {
                 }
                 className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-[#F8FAFC] outline-none placeholder:text-[#CBD5E1]/40"
               />
-              <div className="rounded-full border border-[rgba(226,232,240,0.15)] bg-white/[0.04] px-2.5 py-1 text-[11px] font-mono font-semibold tracking-wide text-[#CBD5E1]/70">
+              <div className="rounded-full border border-[rgba(226,232,240,0.15)] bg-[var(--bg-surface)]/[0.04] px-2.5 py-1 text-[11px] font-mono font-semibold tracking-wide text-[#CBD5E1]/70">
                 ESC
               </div>
             </div>
@@ -292,10 +289,10 @@ export default function CommandPalette({ onOpenAdminPortal }) {
                     window.dispatchEvent(new CustomEvent('openAdminGateway'));
                   }
                 }}
-                className="mx-3 mt-3 flex cursor-pointer items-center justify-between rounded-xl border border-[#052E24]/60 bg-[#2563EB]/30 via-[#1D4ED8]/20 to-[#2563EB]/10 p-3.5 transition hover:border-[#2563EB]"
+                className="mx-3 mt-3 flex cursor-pointer items-center justify-between rounded border border-[#052E24]/60 bg-[#1E3F66]/30 via-[#1D4ED8]/20 to-[#1E3F66]/10 p-3.5 transition hover:border-[#1E3F66]"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#181C26] text-[#2563EB]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#231C20] text-[#1E3F66]">
                     <FaShieldAlt />
                   </div>
                   <div>
@@ -310,7 +307,7 @@ export default function CommandPalette({ onOpenAdminPortal }) {
                     </p>
                   </div>
                 </div>
-                <span className="font-mono text-xs font-bold text-[#2563EB]">&gt;&gt;</span>
+                <span className="font-mono text-xs font-bold text-[#1E3F66]">&gt;&gt;</span>
               </div>
             )}
 
@@ -326,20 +323,20 @@ export default function CommandPalette({ onOpenAdminPortal }) {
                     ref={(el) => { itemRefs.current[index] = el; }}
                     onClick={() => execute(action.action)}
                     onMouseEnter={() => setActiveIndex(index)}
-                    className={`flex w-full items-center gap-4 rounded-[20px] px-4 py-3 text-left transition-all ${
+                    className={`flex w-full items-center gap-4 rounded px-4 py-3 text-left transition-all ${
                       index === activeIndex
-                        ? 'bg-[#2563EB]/20 via-[#052E24]/15 to-[#2563EB]/10 ring-1 ring-[rgba(226,232,240,0.18)] text-[#F8FAFC]'
-                        : 'hover:bg-white/[0.04]'
+                        ? 'bg-[#1E3F66]/20 via-[#052E24]/15 to-[#1E3F66]/10 ring-1 ring-[rgba(226,232,240,0.18)] text-[#F8FAFC]'
+                        : 'hover:bg-[var(--bg-surface)]/[0.04]'
                     }`}
                   >
-                    <div className="grid h-10 w-10 place-items-center rounded-2xl bg-[#04070D] border border-[rgba(226,232,240,0.12)] text-[#2563EB] shadow-sm">
+                    <div className="grid h-10 w-10 place-items-center rounded bg-[#0D0A0C] border border-[rgba(226,232,240,0.12)] text-[#1E3F66] ">
                       {action.icon}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-semibold text-[#F8FAFC] text-sm">{action.title}</div>
                       <div className="truncate text-xs text-[#CBD5E1]/60">{action.hint}</div>
                     </div>
-                    <div className="rounded-full border border-[rgba(226,232,240,0.15)] bg-white/[0.04] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#CBD5E1]/70 font-mono">
+                    <div className="rounded-full border border-[rgba(226,232,240,0.15)] bg-[var(--bg-surface)]/[0.04] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#CBD5E1]/70 font-mono">
                       Enter
                     </div>
                   </button>
@@ -347,7 +344,7 @@ export default function CommandPalette({ onOpenAdminPortal }) {
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-white/[0.08] px-5 py-3 text-xs text-[#6E7482] bg-[#0B0D11] font-mono">
+            <div className="flex items-center justify-between border-t border-white/[0.08] px-5 py-3 text-xs text-[#6E7482] bg-[#0D0A0C] font-mono">
               <span className="flex items-center gap-1.5 text-[10px]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#15803D]" />
                 <span>CONNECTED</span>

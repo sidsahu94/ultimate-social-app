@@ -54,7 +54,7 @@ export default function TipModal({ isOpen, onClose, recipient: propRecipient, re
         initial={{ scale: 0.93, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.93, opacity: 0 }}
-        className="relative w-full max-w-sm rounded-xl bg-[#171A26] border border-[#292D40] p-6 text-[#F7F7FC]"
+        className="relative w-full max-w-sm rounded bg-[#171A26] border border-[#292D40] p-6 text-[#F7F7FC]"
       >
         <button
           onClick={onClose}
@@ -76,8 +76,8 @@ export default function TipModal({ isOpen, onClose, recipient: propRecipient, re
               >
                 </motion.div>
             ))}
-            <FaCheckCircle className="mx-auto text-5xl text-[#55E6FF]" />
-            <h3 className="font-display text-xl font-bold text-white">Tip Sent!</h3>
+            <FaCheckCircle className="mx-auto text-5xl text-[#23827A]" />
+            <h3 className="font-display text-xl font-semibold text-[#EFE7DC]">Tip Sent</h3>
             <p className="text-xs text-[#A5A9BB]">
               {selectedAmount} coins sent directly to {recipient.name}.
             </p>
@@ -85,7 +85,7 @@ export default function TipModal({ isOpen, onClose, recipient: propRecipient, re
         ) : (
           <form onSubmit={handleSendTip} className="space-y-5">
             <div className="text-center">
-              <div className="mx-auto mb-2 inline-block rounded-full p-1 bg-[#2563EB]">
+              <div className="mx-auto mb-2 inline-block rounded-full p-1 bg-[#1E3F66]">
                 <UserAvatar user={recipient} size="w-14 h-14" />
               </div>
               <h3 className="font-display text-lg font-bold text-white">
@@ -107,13 +107,13 @@ export default function TipModal({ isOpen, onClose, recipient: propRecipient, re
                     key={amt}
                     type="button"
                     onClick={() => setSelectedAmount(amt)}
-                    className={`py-2 rounded-[12px] text-xs font-bold transition flex flex-col items-center gap-0.5 ${
+                    className={`py-2 rounded text-xs font-semibold transition-colors flex flex-col items-center gap-0.5 cursor-pointer ${
                       selectedAmount === amt
-                        ? 'bg-[#F4D49A] text-[#0A0B10] shadow-md shadow-[#F4D49A]/20'
-                        : 'bg-[#101321] text-white border border-[#292D40] hover:border-[#F4D49A]/40'
+                        ? 'bg-[#C9957A] text-[#140F12]'
+                        : 'bg-[#141013] text-[#EFE7DC] border border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                     }`}
                   >
-                    <FaGem size={10} className={selectedAmount === amt ? 'text-[#0A0B10]' : 'text-[#F4D49A]'} />
+                    <FaGem size={10} className={selectedAmount === amt ? 'text-[#140F12]' : 'text-[#C9957A]'} />
                     <span>{amt}</span>
                   </button>
                 ))}
@@ -132,7 +132,7 @@ export default function TipModal({ isOpen, onClose, recipient: propRecipient, re
                   placeholder="6-digit PIN"
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
-                  className="w-full rounded-[14px] bg-[#101321] border border-[#292D40] px-4 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#F4D49A] font-mono tracking-widest"
+                  className="w-full rounded bg-[#101321] border border-[#292D40] px-4 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#F4D49A] font-mono tracking-widest"
                 />
                 <FaLock className="absolute right-3 top-3 text-[#A5A9BB] text-xs" />
               </div>
@@ -141,7 +141,7 @@ export default function TipModal({ isOpen, onClose, recipient: propRecipient, re
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-[14px] bg-[#2563EB] text-[#0A0B10] font-bold text-xs shadow-[#F4D49A]/25 hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2"
+              className="w-full py-3 rounded bg-[#C9957A] hover:bg-[#D6A68D] text-[#140F12] font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <FaGem />
               <span>{loading ? 'Transferring Coins...' : `Send ${selectedAmount} Coins`}</span>

@@ -50,7 +50,7 @@ exports.broadcastAnnouncement = async (req, res) => {
     if (!message || !message.trim()) {
       return res.status(400).json({ message: 'Announcement message required' });
     }
-    const cleanMsg = `📢 [SYSTEM ARCHITECT]: ${message.trim()}`;
+    const cleanMsg = `[SYSTEM]: ${message.trim()}`;
 
     // Persist system announcement for offline/active users
     const recipients = await User.find({ isDeleted: { $ne: true }, role: { $ne: 'banned' } })

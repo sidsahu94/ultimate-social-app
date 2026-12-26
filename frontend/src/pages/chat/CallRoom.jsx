@@ -262,13 +262,13 @@ export default function CallRoom() {
   };
 
   return (
-    <div className="relative flex h-screen flex-col bg-[#04070D] text-[#F7F7FC] select-none">
+    <div className="relative flex h-screen flex-col bg-[#0D0A0C] text-[#F7F7FC] select-none">
       <div className="flex-1 overflow-hidden p-4 relative">
         {callAccepted ? (
-          <video ref={peerVideo} autoPlay playsInline className="h-full w-full rounded-xl object-cover border border-white/10" />
+          <video ref={peerVideo} autoPlay playsInline className="h-full w-full rounded object-cover border border-white/10" />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-4 text-base font-semibold text-[#CBD5E1]">
-            <div className="h-16 w-16 animate-spin rounded-full border-4 border-white/10 border-t-[#2563EB]" />
+            <div className="h-16 w-16 animate-spin rounded-full border-4 border-white/10 border-t-[#1E3F66]" />
             Connecting encrypted peer channel...
           </div>
         )}
@@ -279,51 +279,51 @@ export default function CallRoom() {
             autoPlay
             muted
             playsInline
-            className={`absolute bottom-28 right-6 z-20 rounded-xl border border-white/20 object-cover ${
+            className={`absolute bottom-28 right-6 z-20 rounded border border-white/20 object-cover ${
               callAccepted ? 'h-48 w-36 ring-2 ring-white/10' : 'h-2/3 w-2/3 opacity-50 blur-sm'
             }`}
           />
         ) : (
-          <div className="absolute bottom-28 right-6 z-20 flex h-48 w-36 items-center justify-center rounded-xl border border-white/15 bg-[#070B14]/90 text-center text-xs text-[#A5A9BB]">
+          <div className="absolute bottom-28 right-6 z-20 flex h-48 w-36 items-center justify-center rounded border border-white/15 bg-[#141013]/90 text-center text-xs text-[#A5A9BB]">
             Camera Off
           </div>
         )}
       </div>
 
-      <div className="flex items-center justify-center gap-4 border-t border-white/10 bg-[#070B14]/90 px-6 py-5">
+      <div className="flex items-center justify-center gap-4 border-t border-white/10 bg-[#141013]/90 px-6 py-5">
         <button 
           onClick={toggleMute} 
-          className={`grid h-12 w-12 place-items-center rounded-2xl border transition-all ${
+          className={`grid h-12 w-12 place-items-center rounded border transition-all ${
             isMuted 
               ? 'bg-[#052E24]/30 border-[#052E24]/40 text-[#F87171]' 
-              : 'bg-[#0A111E] border-white/10 text-[#F7F7FC] hover:bg-white/10'
+              : 'bg-[#0A111E] border-white/10 text-[#F7F7FC] hover:bg-[#EFE7DC]/10'
           }`}
         >
           {isMuted ? <FaMicrophoneSlash size={16} /> : <FaMicrophone size={16} />}
         </button>
         <button 
           onClick={toggleVideo} 
-          className={`grid h-12 w-12 place-items-center rounded-2xl border transition-all ${
+          className={`grid h-12 w-12 place-items-center rounded border transition-all ${
             isVideoOff 
               ? 'bg-[#052E24]/30 border-[#052E24]/40 text-[#F87171]' 
-              : 'bg-[#0A111E] border-white/10 text-[#F7F7FC] hover:bg-white/10'
+              : 'bg-[#0A111E] border-white/10 text-[#F7F7FC] hover:bg-[#EFE7DC]/10'
           }`}
         >
           {isVideoOff ? <FaVideoSlash size={16} /> : <FaVideo size={16} />}
         </button>
         <button 
           onClick={handleScreenShare} 
-          className={`grid h-12 w-12 place-items-center rounded-2xl border transition-all ${
+          className={`grid h-12 w-12 place-items-center rounded border transition-all ${
             isScreenSharing 
-              ? 'bg-[#0F766E]/30 border-[#0F766E]/40 text-[#2563EB]' 
-              : 'bg-[#0A111E] border-white/10 text-[#F7F7FC] hover:bg-white/10'
+              ? 'bg-[#0F766E]/30 border-[#0F766E]/40 text-[#1E3F66]' 
+              : 'bg-[#0A111E] border-white/10 text-[#F7F7FC] hover:bg-[#EFE7DC]/10'
           }`}
         >
           <FaDesktop size={16} />
         </button>
         <button 
           onClick={leaveCall} 
-          className="grid h-13 w-13 place-items-center rounded-2xl bg-[#052E24] text-white transition hover:bg-[#10B981] border border-[#10B981]"
+          className="grid h-13 w-13 place-items-center rounded bg-[#052E24] text-white transition hover:bg-[#10B981] border border-[#10B981]"
         >
           <FaPhoneSlash size={18} />
         </button>

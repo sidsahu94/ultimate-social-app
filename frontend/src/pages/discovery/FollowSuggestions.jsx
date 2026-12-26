@@ -49,15 +49,15 @@ export default function FollowSuggestions() {
   }, [user]);
 
   if (!user || loading) return (
-      <div className="card p-5 bg-[#070B14]/85 border border-[rgba(226,232,240,0.14)] rounded-xl">
+      <div className="card p-5 bg-[#141013]/85 border border-[rgba(226,232,240,0.14)] rounded">
           <div className="animate-pulse flex flex-col gap-4">
-              <div className="h-5 bg-[#04070D] rounded w-1/2"></div>
+              <div className="h-5 bg-[#0D0A0C] rounded w-1/2"></div>
               <div className="space-y-3">
                   <div className="flex gap-3">
-                      <div className="rounded-full bg-[#04070D] h-10 w-10"></div>
+                      <div className="rounded-full bg-[#0D0A0C] h-10 w-10"></div>
                       <div className="flex-1 space-y-2 py-1">
-                          <div className="h-2 bg-[#04070D] rounded w-3/4"></div>
-                          <div className="h-2 bg-[#04070D] rounded w-1/2"></div>
+                          <div className="h-2 bg-[#0D0A0C] rounded w-3/4"></div>
+                          <div className="h-2 bg-[#0D0A0C] rounded w-1/2"></div>
                       </div>
                   </div>
               </div>
@@ -66,12 +66,12 @@ export default function FollowSuggestions() {
   );
 
   return (
-    <div className="card p-5 bg-[#070B14]/85 border border-[rgba(226,232,240,0.14)] rounded-xl">
+    <div className="card p-5 bg-[#141013]/85 border border-[rgba(226,232,240,0.14)] rounded">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-display font-bold text-base text-[#F8FAFC]">
           Who to follow
         </h3>
-        <Link to="/explore" className="text-[11px] font-semibold text-[#2563EB] hover:underline">
+        <Link to="/explore" className="text-[11px] font-semibold text-[#1E3F66] hover:underline">
           Explore
         </Link>
       </div>
@@ -85,7 +85,7 @@ export default function FollowSuggestions() {
                 <Link to={`/profile/${u._id}`} className="flex items-center gap-2.5 group min-w-0 flex-1">
                     <UserAvatar src={u.avatar} name={u.name} className="w-10 h-10 rounded-full shrink-0 border border-white/10" />
                     <div className="flex flex-col min-w-0 flex-1">
-                        <span className="font-bold text-xs text-[#F8FAFC] group-hover:text-[#2563EB] transition-colors truncate">{u.name}</span>
+                        <span className="font-bold text-xs text-[#F8FAFC] group-hover:text-[#1E3F66] transition-colors truncate">{u.name}</span>
                         <span className="text-[11px] text-[#CBD5E1]/60 truncate">@{u.username || 'creator'}</span>
                     </div>
                 </Link>

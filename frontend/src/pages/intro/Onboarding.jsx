@@ -31,24 +31,24 @@ export default function Onboarding() {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col justify-between overflow-y-auto bg-[#0B0D11] px-6 py-8 font-sans text-[#ECEDF0]">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between border-b border-white/[0.08] pb-5">
-        <Logo size={38} subtitle="Connected Publishing" />
+    <div className="min-h-screen w-full flex flex-col justify-between overflow-y-auto bg-[#0D0A0C] px-6 pt-8 pb-28 md:pb-16 font-sans text-[#EFE7DC]">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 border-b border-[#C9CED6]/15 pb-4">
+        <Logo size={34} subtitle="Editorial Network" />
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={() => completeOnboarding('/login')}
-            className="text-sm font-medium text-[#A1A7B3] hover:text-[#ECEDF0] transition-colors cursor-pointer"
+            className="whitespace-nowrap text-xs sm:text-sm font-medium text-[#C9CED6] hover:text-[#EFE7DC] transition-colors cursor-pointer"
           >
             Sign In
           </button>
           <button
             type="button"
             onClick={() => completeOnboarding('/explore')}
-            className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#12151C] px-3.5 py-2 text-xs font-semibold text-[#ECEDF0] hover:border-white/25 transition-colors cursor-pointer"
+            className="whitespace-nowrap flex items-center gap-1.5 rounded border border-[#C9CED6]/20 bg-[#1A1518] px-3 py-2 text-xs font-semibold text-[#EFE7DC] hover:border-[#C9957A] transition-colors cursor-pointer"
           >
-            <FaCompass size={13} /> Explore as Guest
+            <FaCompass size={13} /> Guest
           </button>
         </div>
       </header>
@@ -56,23 +56,23 @@ export default function Onboarding() {
       <main className="mx-auto flex-1 grid w-full max-w-6xl grid-cols-1 lg:grid-cols-12 items-center gap-10 py-10">
         {/* Left: Product Copy & Direct Actions */}
         <div className="lg:col-span-5 text-left space-y-5">
-          <div className="inline-block rounded-md border border-white/10 bg-[#12151C] px-2.5 py-1 text-[11px] font-medium text-[#A1A7B3]">
-            SocialVerse Publishing Platform
+          <div className="inline-block rounded border border-[#C9957A]/40 bg-[#1A1518] px-2.5 py-1 text-[11px] font-mono text-[#C9957A]">
+            SocialVerse Editorial Network
           </div>
 
-          <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-[#ECEDF0] leading-[1.12]">
-            Publish, message, and host live conversations in one place
+          <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-[#EFE7DC] leading-[1.12]">
+            Publish, message, and host live salons in one place
           </h1>
 
-          <p className="text-sm sm:text-base text-[#A1A7B3] leading-relaxed">
-            SocialVerse brings chronological and ranked feeds, short vertical video reels, encrypted direct messaging, audio rooms, and coin-based creator tipping into a single web workspace.
+          <p className="text-sm sm:text-base text-[#C9CED6] leading-relaxed">
+            SocialVerse unites curated feeds, vertical video reels, encrypted direct messaging, live AudioSpaces, and creator patron ledgers inside one cohesive studio environment.
           </p>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
             <button
               type="button"
               onClick={() => completeOnboarding('/register')}
-              className="flex items-center justify-center gap-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] px-6 py-3 text-sm font-semibold text-[#F8FAFC] transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-2 rounded bg-[#C9957A] hover:bg-[#D6A68D] px-6 py-3 text-sm font-semibold text-[#140F12] transition-colors cursor-pointer"
             >
               Create Account <FaArrowRight size={12} />
             </button>
@@ -80,7 +80,7 @@ export default function Onboarding() {
             <button
               type="button"
               onClick={() => completeOnboarding('/login')}
-              className="flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#12151C] hover:border-white/25 px-6 py-3 text-sm font-medium text-[#ECEDF0] transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-2 rounded border border-[#C9CED6]/20 bg-[#1A1518] hover:border-[#C9957A] px-6 py-3 text-sm font-medium text-[#EFE7DC] transition-colors cursor-pointer"
             >
               <FaUserCheck size={13} /> Sign In
             </button>
@@ -89,63 +89,68 @@ export default function Onboarding() {
 
         {/* Right: Real Product UI Preview Frame */}
         <div className="lg:col-span-7">
-          <div className="rounded-xl border border-white/10 bg-[#12151C] overflow-hidden">
-            <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0F1218] px-4 py-3">
-              <div className="flex items-center gap-2">
+          <div className="rounded border border-[#C9CED6]/15 bg-[#1A1518] overflow-hidden">
+            <div className="flex items-center justify-between gap-2 border-b border-[#C9CED6]/12 bg-[#141013] px-3 sm:px-4 py-3">
+              <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
                 {PREVIEW_TABS.map((tab) => (
                   <button
                     key={tab.id}
                     type="button"
                     onClick={() => setPreviewTab(tab.id)}
-                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                    className={`whitespace-nowrap rounded px-2.5 sm:px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                       previewTab === tab.id
-                        ? 'bg-[#181C26] text-[#ECEDF0] border border-white/10'
-                        : 'text-[#8B92A3] hover:text-[#A1A7B3]'
+                        ? 'bg-[#231C20] text-[#EFE7DC] border border-[#C9957A]/45'
+                        : 'text-[#9E968E] hover:text-[#C9CED6]'
                     }`}
                   >
                     {tab.label}
                   </button>
                 ))}
               </div>
-              <span className="text-[11px] font-mono text-[#8B92A3]">Live App Preview</span>
+              <span className="hidden sm:inline whitespace-nowrap text-[11px] font-mono text-[#C9957A]">Live App Preview</span>
             </div>
 
-            <div className="p-5 min-h-[300px] bg-[#0B0D11]">
+            <div className="p-5 min-h-[300px] bg-[#0D0A0C]">
               {previewTab === 'feed' && (
-                <div className="rounded-xl border border-white/[0.08] bg-[#12151C] p-4 space-y-3 text-left">
+                <div className="rounded border border-[#C9CED6]/15 bg-[#1A1518] p-4 space-y-3 text-left">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <img
-                        src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&fm=webp&fit=crop&q=75"
-                        alt="Elena Vance"
+                        src="/socialo-emblem.png"
+                        alt="SocialVerse Editorial"
                         width={36}
                         height={36}
-                        className="h-9 w-9 rounded-full object-cover border border-white/10"
+                        className="h-9 w-9 rounded-full object-cover border border-[#C9957A]/40 bg-[#141013]"
                       />
                       <div>
-                        <div className="text-sm font-semibold text-[#ECEDF0]">Elena Vance</div>
-                        <div className="text-xs text-[#8B92A3]">@elena · Mumbai, India</div>
+                        <div className="text-sm font-semibold text-[#EFE7DC]">Elena Vance</div>
+                        <div className="text-xs text-[#9E968E]">@elena · Mumbai, India</div>
                       </div>
                     </div>
-                    <span className="text-xs font-mono text-[#8B92A3] tabular-nums">14m ago</span>
+                    <span className="text-xs font-mono text-[#9E968E] tabular-nums">14m ago</span>
                   </div>
 
-                  <p className="text-sm text-[#ECEDF0] leading-relaxed">
+                  <p className="text-sm text-[#EFE7DC] leading-relaxed">
                     Morning architectural light along the sea link. Shot on 35mm, uploaded straight to our community photography collection.
                   </p>
 
-                  <div className="overflow-hidden rounded-lg border border-white/[0.08]">
-                    <img
-                      src="https://images.unsplash.com/photo-1514565131-fce0801e5785?w=520&fm=webp&fit=crop&q=75"
-                      alt="Architecture city dusk"
-                      width={520}
-                      height={176}
-                      className="h-44 w-full object-cover"
-                    />
+                  <div className="rounded border border-[#C9CED6]/12 bg-[#141013] p-4 grid grid-cols-3 gap-3 text-xs font-mono">
+                    <div className="border-r border-[#C9CED6]/10 pr-2">
+                      <div className="text-[#9E968E]">Collection</div>
+                      <div className="text-[#C9957A] font-semibold mt-0.5">35mm Series</div>
+                    </div>
+                    <div className="border-r border-[#C9CED6]/10 pr-2">
+                      <div className="text-[#9E968E]">Circle</div>
+                      <div className="text-[#EFE7DC] font-semibold mt-0.5">Design Salon</div>
+                    </div>
+                    <div>
+                      <div className="text-[#9E968E]">Status</div>
+                      <div className="text-[#23827A] font-semibold mt-0.5">Verified</div>
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-6 pt-1 text-xs text-[#A1A7B3] tabular-nums">
-                    <span className="flex items-center gap-1.5"><FaHeart size={12} /> 184</span>
+                  <div className="flex items-center gap-6 pt-1 text-xs text-[#C9CED6] tabular-nums">
+                    <span className="flex items-center gap-1.5 text-[#C9957A]"><FaHeart size={12} /> 184</span>
                     <span className="flex items-center gap-1.5"><FaCommentAlt size={12} /> 24</span>
                     <span className="flex items-center gap-1.5"><FaShare size={12} /> 12</span>
                   </div>
@@ -153,15 +158,15 @@ export default function Onboarding() {
               )}
 
               {previewTab === 'chat' && (
-                <div className="rounded-xl border border-white/[0.08] bg-[#12151C] p-4 space-y-3 text-left">
-                  <div className="flex items-center gap-2 border-b border-white/[0.08] pb-3 text-sm font-semibold">
-                    <FaComments className="text-[#2563EB]" /> Design Editors Group
+                <div className="rounded border border-[#C9CED6]/15 bg-[#1A1518] p-4 space-y-3 text-left">
+                  <div className="flex items-center gap-2 border-b border-[#C9CED6]/12 pb-3 text-sm font-semibold text-[#EFE7DC]">
+                    <FaComments className="text-[#C9957A]" /> Design Editors Group
                   </div>
                   <div className="space-y-2.5 text-xs">
-                    <div className="max-w-xs rounded-lg bg-[#181C26] p-3 text-[#ECEDF0]">
+                    <div className="max-w-xs rounded bg-[#231C20] border border-[#C9CED6]/10 p-3 text-[#EFE7DC]">
                       Shared the updated audio cut for tonight&apos;s community premiere.
                     </div>
-                    <div className="ml-auto max-w-xs rounded-lg bg-[#2563EB] p-3 text-[#F8FAFC]">
+                    <div className="ml-auto max-w-xs rounded bg-[#1E3F66] border border-[#3B6EA8]/40 p-3 text-[#EFE7DC]">
                       Synced to the schedule queue for 7:00 PM IST.
                     </div>
                   </div>
@@ -169,16 +174,16 @@ export default function Onboarding() {
               )}
 
               {previewTab === 'spaces' && (
-                <div className="rounded-xl border border-white/[0.08] bg-[#12151C] p-5 space-y-4 text-left">
+                <div className="rounded border border-[#C9CED6]/15 bg-[#1A1518] p-5 space-y-4 text-left">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-[#ECEDF0]">
-                      <FaBroadcastTower className="text-[#B8914B]" /> Weekly Creator Roundtable
+                    <div className="flex items-center gap-2 text-sm font-semibold text-[#EFE7DC]">
+                      <FaBroadcastTower className="text-[#C9957A]" /> Night Lounge Roundtable
                     </div>
-                    <span className="rounded-md bg-[#181C26] border border-white/10 px-2.5 py-1 text-[11px] font-mono text-[#A1A7B3] tabular-nums">
+                    <span className="rounded bg-[#134E4A] border border-[#23827A]/50 px-2.5 py-1 text-[11px] font-mono text-[#EFE7DC] tabular-nums">
                       42 listening
                     </span>
                   </div>
-                  <p className="text-xs text-[#A1A7B3] leading-relaxed">
+                  <p className="text-xs text-[#C9CED6] leading-relaxed">
                     Hosts can promote raised hands to the speaker stage, mute individual tracks, and publish recordings with participant consent.
                   </p>
                 </div>
@@ -188,13 +193,13 @@ export default function Onboarding() {
         </div>
       </main>
 
-      <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-5 text-xs text-[#8B92A3]">
+      <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-[#C9CED6]/12 pt-5 text-xs text-[#9E968E]">
         <span>SocialVerse &copy; {new Date().getFullYear()} All Rights Reserved</span>
         <div className="flex items-center gap-4">
-          <Link to="/terms" className="hover:text-[#ECEDF0] underline">Terms of Service</Link>
-          <Link to="/privacy" className="hover:text-[#ECEDF0] underline">Privacy Policy</Link>
-          <Link to="/guidelines" className="hover:text-[#ECEDF0] underline">Community Guidelines</Link>
-          <Link to="/grievance" className="hover:text-[#ECEDF0] underline">Grievance Officer</Link>
+          <Link to="/terms" className="hover:text-[#EFE7DC] underline">Terms of Service</Link>
+          <Link to="/privacy" className="hover:text-[#EFE7DC] underline">Privacy Policy</Link>
+          <Link to="/guidelines" className="hover:text-[#EFE7DC] underline">Community Guidelines</Link>
+          <Link to="/grievance" className="hover:text-[#EFE7DC] underline">Grievance Officer</Link>
         </div>
       </footer>
     </div>

@@ -136,7 +136,7 @@ export default function LiveWatch() {
       <div className="flex items-center gap-3">
         <Link
           to="/live/list"
-          className="flex items-center gap-2 rounded-xl bg-[#070B14]/80 border border-white/10 px-3.5 py-2 text-xs font-bold text-[#CBD5E1] transition hover:text-white hover:bg-white/10"
+          className="flex items-center gap-2 rounded bg-[#141013]/80 border border-white/10 px-3.5 py-2 text-xs font-bold text-[#CBD5E1] transition hover:text-white hover:bg-[#EFE7DC]/10"
         >
           <FaArrowLeft /> All Streams
         </Link>
@@ -148,7 +148,7 @@ export default function LiveWatch() {
       <div className="grid gap-6 lg:grid-cols-3 flex-1">
         {/* Stream Cinema Player */}
         <div className="lg:col-span-2 flex flex-col gap-4">
-          <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black">
+          <div className="relative aspect-video w-full overflow-hidden rounded border border-white/10 bg-black">
             <video
               ref={remoteRef}
               autoPlay
@@ -176,13 +176,13 @@ export default function LiveWatch() {
             <div className="absolute bottom-4 right-4 flex items-center gap-3">
               <button
                 onClick={() => setShowSuperchatModal(true)}
-                className="flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-black text-slate-900 transition-transform active:scale-95"
+                className="flex items-center gap-1.5 rounded-full bg-[#1E3F66] px-4 py-2 text-xs font-black text-slate-900  "
               >
                 <FaCoins /> Superchat
               </button>
               <button
                 onClick={sendReaction}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-[#052E24]/90 text-white border border-[#10B981] transition-transform active:scale-95"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-[#052E24]/90 text-white border border-[#10B981]  "
               >
                 <FaHeart size={18} />
               </button>
@@ -190,7 +190,7 @@ export default function LiveWatch() {
           </div>
 
           {/* Host Info Bar */}
-          <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#070B14]/90 p-4">
+          <div className="flex items-center justify-between rounded border border-white/10 bg-[#141013]/90 p-4">
             <div className="flex items-center gap-3">
               <UserAvatar src={live?.host?.avatar} name={live?.host?.name} className="h-11 w-11 border border-white/10" />
               <div>
@@ -206,10 +206,10 @@ export default function LiveWatch() {
         </div>
 
         {/* Live Chat Panel */}
-        <div className="flex flex-col h-[520px] rounded-xl border border-white/10 bg-[#070B14]/90 overflow-hidden">
-          <div className="flex items-center justify-between border-b border-white/10 p-4 bg-[#04070D]/60">
+        <div className="flex flex-col h-[520px] rounded border border-white/10 bg-[#141013]/90 overflow-hidden">
+          <div className="flex items-center justify-between border-b border-white/10 p-4 bg-[#0D0A0C]/60">
             <div className="flex items-center gap-2 font-bold text-[#F7F7FC] text-sm">
-              <FaComments className="text-[#2563EB]" /> Live Chat
+              <FaComments className="text-[#1E3F66]" /> Live Chat
             </div>
           </div>
 
@@ -222,7 +222,7 @@ export default function LiveWatch() {
               comments.map((c, i) => (
                 <div
                   key={i}
-                  className={`rounded-2xl p-2.5 text-xs border ${
+                  className={`rounded p-2.5 text-xs border ${
                     c.isSuperchat
                       ? 'border-[#D4AF37]/40 bg-[#D4AF37]/15 text-[#F4D49A]'
                       : 'border-white/5 bg-[#0A111E]/80 text-[#CBD5E1]'
@@ -247,11 +247,11 @@ export default function LiveWatch() {
               value={commentInput}
               onChange={(e) => setCommentInput(e.target.value)}
               placeholder="Chat with everyone..."
-              className="flex-1 rounded-xl border border-white/10 bg-[#0A111E] px-3.5 py-2.5 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#2563EB]/50"
+              className="flex-1 rounded border border-white/10 bg-[#0A111E] px-3.5 py-2.5 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#1E3F66]/50"
             />
             <button
               type="submit"
-              className="rounded-xl bg-[#2563EB] px-4 py-2.5 text-xs font-bold text-white transition hover:opacity-90"
+              className="rounded bg-[#1E3F66] px-4 py-2.5 text-xs font-bold text-white transition hover:opacity-90"
             >
               <FaPaperPlane />
             </button>
@@ -267,7 +267,7 @@ export default function LiveWatch() {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="w-full max-w-sm rounded-xl border border-white/15 bg-[#070B14]/95 p-6"
+              className="w-full max-w-sm rounded border border-white/15 bg-[#141013]/95 p-6"
             >
               <h3 className="text-lg font-black text-[#F7F7FC] flex items-center gap-2">
                 <FaCoins className="text-[#F4D49A]" /> Send Superchat
@@ -284,10 +284,10 @@ export default function LiveWatch() {
                       key={amt}
                       type="button"
                       onClick={() => setDonationAmount(amt)}
-                      className={`flex-1 rounded-xl py-2 text-xs font-bold transition ${
+                      className={`flex-1 rounded py-2 text-xs font-bold transition ${
                         donationAmount === amt
-                          ? 'bg-[#2563EB] text-slate-900 shadow-md font-black'
-                          : 'bg-[#171A26] border border-white/10 text-[#CBD5E1] hover:bg-white/10'
+                          ? 'bg-[#1E3F66] text-slate-900  font-black'
+                          : 'bg-[#171A26] border border-white/10 text-[#CBD5E1] hover:bg-[#EFE7DC]/10'
                       }`}
                     >
                       {amt}
@@ -302,7 +302,7 @@ export default function LiveWatch() {
                   value={superchatMsg}
                   onChange={(e) => setSuperchatMsg(e.target.value)}
                   placeholder="Say something awesome..."
-                  className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0A111E] p-3 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#2563EB]/50"
+                  className="mt-1.5 w-full rounded border border-white/10 bg-[#0A111E] p-3 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#1E3F66]/50"
                 />
               </div>
 
@@ -310,14 +310,14 @@ export default function LiveWatch() {
                 <button
                   type="button"
                   onClick={() => setShowSuperchatModal(false)}
-                  className="flex-1 rounded-xl border border-white/10 py-2.5 text-xs font-bold text-[#A5A9BB] hover:text-white transition"
+                  className="flex-1 rounded border border-white/10 py-2.5 text-xs font-bold text-[#A5A9BB] hover:text-white transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={sendSuperchat}
-                  className="flex-1 rounded-xl bg-[#2563EB] py-2.5 text-xs font-bold text-slate-900 hover:opacity-90 transition font-black"
+                  className="flex-1 rounded bg-[#1E3F66] py-2.5 text-xs font-bold text-slate-900 hover:opacity-90 transition font-black"
                 >
                   Send {donationAmount} Coins
                 </button>

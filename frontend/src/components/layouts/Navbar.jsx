@@ -62,10 +62,10 @@ const NavItem = ({ to, iconActive, iconInactive, label, active, badge = 0, curre
   <Link
     to={to}
     onClick={onClick}
-    className={`relative my-0.5 flex items-center justify-between rounded-2xl px-4 py-2.5 transition-all duration-200 group cursor-pointer ${
+    className={`relative my-0.5 flex items-center justify-between rounded px-4 py-2.5 transition-colors duration-150 cursor-pointer ${
       active
-        ? 'font-bold text-white'
-        : 'text-[#CBD5E1]/75 hover:bg-white/[0.05] hover:text-white'
+        ? 'font-bold text-[#EFE7DC]'
+        : 'text-[#C9CED6]/80 hover:bg-[#EFE7DC]/[0.05] hover:text-[#EFE7DC]'
     }`}
     style={
       active
@@ -78,9 +78,7 @@ const NavItem = ({ to, iconActive, iconInactive, label, active, badge = 0, curre
   >
     <div className="flex items-center gap-3.5">
       <div
-        className={`text-xl transition-all duration-200 ${
-          active ? 'scale-110' : 'group-'
-        }`}
+        className="text-xl transition-colors duration-150"
         style={active ? { color: currentTheme.accent } : {}}
       >
         {active ? iconActive : iconInactive}
@@ -90,10 +88,8 @@ const NavItem = ({ to, iconActive, iconInactive, label, active, badge = 0, curre
 
     {badge > 0 && (
       <span
-        className="rounded-full px-2 py-0.5 text-[10px] font-black text-white shadow-md"
-        style={{
-          background: `linear-gradient(135deg, #EF4444, ${currentTheme.color})`,
-        }}
+        className="rounded-full px-2 py-0.5 text-[10px] font-black text-[#EFE7DC]"
+        style={{ backgroundColor: '#8B1E2B' }}
       >
         {badge > 99 ? '99+' : badge}
       </span>
@@ -103,10 +99,7 @@ const NavItem = ({ to, iconActive, iconInactive, label, active, badge = 0, curre
       <motion.div
         layoutId="activeNavPip"
         className="absolute right-2.5 h-1.5 w-1.5 rounded-full"
-        style={{
-          backgroundColor: currentTheme.accent,
-          boxShadow: `0 0 8px ${currentTheme.accent}`,
-        }}
+        style={{ backgroundColor: currentTheme.accent }}
       />
     )}
   </Link>
@@ -276,9 +269,9 @@ export default function Navbar() {
           DESKTOP LEFT SIDEBAR (Images 1 & 2)
           ========================================================================= */}
       <aside
-        className="hidden md:flex h-screen w-[275px] flex-col border-r border-[rgba(255,255,255,0.12)] bg-[#070B14]/94 fixed left-0 top-0 z-40 transition-colors duration-300 shadow-[4px_0_40px_rgba(0,0,0,0.7)]"
+        className="hidden md:flex h-screen w-[275px] flex-col border-r border-[var(--border-subtle)] bg-[#141013] fixed left-0 top-0 z-40 transition-colors duration-150"
         style={{
-          borderColor: currentTheme.border || 'rgba(255,255,255,0.12)',
+          borderColor: currentTheme.border || 'rgba(201, 206, 214, 0.12)',
         }}
       >
         {/* Brand & Mini Profile Header */}
@@ -291,19 +284,19 @@ export default function Navbar() {
           {user && (
             <Link
               to={`/profile/${user._id}`}
-              className="mt-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-2.5 transition-all hover:bg-white/[0.07] hover:border-white/20 group cursor-pointer"
+              className="mt-4 flex items-center gap-3 rounded border border-white/10 bg-[var(--bg-surface)]/[0.03] p-2.5 transition-all hover:bg-[var(--bg-surface)]/[0.07] hover:border-white/20 group cursor-pointer"
             >
               <div
-                className="rounded-full p-[2px] transition-transform duration-500 group-"
+                className="rounded-full p-[2px]"
                 style={{
-                  background: `linear-gradient(135deg, ${currentTheme.color}, ${currentTheme.accent}, #F4D49A)`,
+                  backgroundColor: currentTheme.accent,
                 }}
               >
                 <UserAvatar
                   src={user.avatar}
                   name={user.name}
                   userId={user._id}
-                  className="h-10 w-10 border border-[#04070D]"
+                  className="h-10 w-10 border border-[#0D0A0C]"
                   showStatus={false}
                 />
               </div>
@@ -327,7 +320,7 @@ export default function Navbar() {
             const progressPct = Math.min(100, Math.max(8, Math.round((currentLevelProgress / 1000) * 100)));
 
             return (
-              <div className="mt-3 rounded-2xl border border-white/10 bg-black/40 p-3 shadow-inner">
+              <div className="mt-3 rounded border border-white/10 bg-black/40 p-3 ">
                 <div className="flex items-center justify-between text-xs font-bold text-white">
                   <span className="flex items-center gap-1.5 text-[#F59E0B]">
                     <FaCrown size={12} className="text-[#F59E0B]" /> Level {level}
@@ -338,21 +331,20 @@ export default function Navbar() {
                 </div>
 
                 {/* Glowing XP Progress Bar */}
-                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
+                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#EFE7DC]/10">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${progressPct}%` }}
                     transition={{ duration: 1.2, ease: 'easeOut' }}
-                    className="relative h-full rounded-full shadow-md overflow-hidden"
+                    className="relative h-full rounded-full overflow-hidden"
                     style={{
-                      background: `linear-gradient(90deg, ${currentTheme.color}, ${currentTheme.accent})`,
-                      boxShadow: `0 0 12px ${currentTheme.accent}`,
+                      backgroundColor: currentTheme.accent,
                     }}
                   >
                     <motion.div
                       animate={{ x: ['-100%', '200%'] }}
                       transition={{ repeat: Infinity, duration: 2.2, ease: 'linear' }}
-                      className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-12"
+                      className="absolute inset-0 w-1/2 bg-[#1E181B] from-transparent via-white/40 to-transparent skew-x-12"
                     />
                   </motion.div>
                 </div>
@@ -379,7 +371,7 @@ export default function Navbar() {
                 type="button"
                 aria-expanded={showMoreFeatures}
                 onClick={() => setShowMoreFeatures((p) => !p)}
-                className="w-full flex items-center justify-between px-4 py-2 rounded-xl text-xs font-bold text-[#CBD5E1]/80 hover:text-white hover:bg-white/[0.04] transition-all cursor-pointer"
+                className="w-full flex items-center justify-between px-4 py-2 rounded text-xs font-bold text-[#CBD5E1]/80 hover:text-white hover:bg-[var(--bg-surface)]/[0.04] transition-all cursor-pointer"
               >
                 <span>Studio &amp; More Features</span>
                 {showMoreFeatures ? <IoChevronUp size={14} /> : <IoChevronDown size={14} />}
@@ -397,10 +389,10 @@ export default function Navbar() {
                       <Link
                         key={feat.label}
                         to={feat.to}
-                        className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                        className={`flex items-center gap-3 px-3 py-2 rounded text-xs font-semibold transition-all ${
                           isActive(feat.to)
-                            ? 'text-white bg-white/10 font-bold'
-                            : 'text-[#CBD5E1]/70 hover:text-white hover:bg-white/[0.04]'
+                            ? 'text-white bg-[#EFE7DC]/10 font-bold'
+                            : 'text-[#CBD5E1]/70 hover:text-white hover:bg-[var(--bg-surface)]/[0.04]'
                         }`}
                         style={isActive(feat.to) ? { color: currentTheme.accent } : {}}
                       >
@@ -421,10 +413,9 @@ export default function Navbar() {
               if (isReady) installApp();
               else window.dispatchEvent(new CustomEvent('openInstallApp'));
             }}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold text-white shadow-md transition-all active:scale-95 cursor-pointer"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded py-2.5 text-xs font-bold text-[#EFE7DC] transition-colors cursor-pointer"
             style={{
-              background: `linear-gradient(135deg, ${currentTheme.color}, ${currentTheme.accent})`,
-              boxShadow: `0 0 15px ${currentTheme.glow}`,
+              backgroundColor: currentTheme.color,
             }}
           >
             <IoDownloadOutline size={16} /> Install SocialVerse App
@@ -438,7 +429,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 py-2 text-xs font-bold text-[#B91C1C] hover:bg-rose-500/20 hover:text-rose-200 transition cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded border border-rose-500/30 bg-rose-500/10 py-2 text-xs font-bold text-[#B91C1C] hover:bg-rose-500/20 hover:text-rose-200 transition cursor-pointer"
             >
               <IoLogOutOutline size={15} /> Sign Out
             </button>
@@ -449,7 +440,7 @@ export default function Navbar() {
       {/* =========================================================================
           MOBILE TOP BAR (Image 3, Screen 1)
           ========================================================================= */}
-      <header className="fixed left-0 right-0 top-0 z-40 flex h-14 items-center justify-between border-b border-[rgba(255,255,255,0.12)] bg-[#070B14]/92 px-4 md:hidden">
+      <header className="fixed left-0 right-0 top-0 z-40 flex h-14 items-center justify-between border-b border-[rgba(255,255,255,0.12)] bg-[#141013]/92 px-4 md:hidden">
         {/* Left Menu / User Avatar */}
         <div className="flex items-center gap-2.5">
           <button
@@ -525,7 +516,7 @@ export default function Navbar() {
                 }
               }}
               onClick={(e) => e.stopPropagation()}
-              className="w-4/5 max-w-xs h-full bg-[#070B14] border-r border-white/15 p-5 flex flex-col overflow-y-auto relative touch-pan-y"
+              className="w-4/5 max-w-xs h-full bg-[#141013] border-r border-white/15 p-5 flex flex-col overflow-y-auto relative touch-pan-y"
             >
               <div className="flex items-center justify-between pb-4 border-b border-white/10">
                 <Logo size={34} subtitle="Beyond Social" />
@@ -533,7 +524,7 @@ export default function Navbar() {
                   <span className="text-[10px] text-white/40 font-mono tracking-wider">Slide ←</span>
                   <button
                     onClick={() => setShowMobileDrawer(false)}
-                    className="p-1.5 text-white/70 hover:text-white rounded-full bg-white/5 hover:bg-white/10 transition-colors cursor-pointer"
+                    className="p-1.5 text-white/70 hover:text-white rounded-full bg-[#EFE7DC]/5 hover:bg-[#EFE7DC]/10 transition-colors cursor-pointer"
                     title="Close navigation"
                   >
                     <IoClose size={20} />
@@ -551,7 +542,7 @@ export default function Navbar() {
                     key={item.label}
                     to={item.to}
                     onClick={() => setShowMobileDrawer(false)}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-[#CBD5E1] hover:text-white hover:bg-white/[0.05]"
+                    className="flex items-center gap-3 px-3 py-2.5 rounded text-sm font-semibold text-[#CBD5E1] hover:text-white hover:bg-[var(--bg-surface)]/[0.05]"
                   >
                     <span className="text-lg">{item.iconActive}</span>
                     <span>{item.label}</span>
@@ -566,7 +557,7 @@ export default function Navbar() {
                     key={feat.label}
                     to={feat.to}
                     onClick={() => setShowMobileDrawer(false)}
-                    className="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-[#CBD5E1] hover:text-white hover:bg-white/[0.05]"
+                    className="flex items-center gap-3 px-3 py-2 rounded text-xs font-semibold text-[#CBD5E1] hover:text-white hover:bg-[var(--bg-surface)]/[0.05]"
                   >
                     <span className="text-base">{feat.icon}</span>
                     <span>{feat.label}</span>
@@ -584,10 +575,9 @@ export default function Navbar() {
                     if (isReady) installApp();
                     else window.dispatchEvent(new CustomEvent('openInstallApp'));
                   }}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold text-white shadow-md transition-all active:scale-95 cursor-pointer"
+                  className="flex w-full items-center justify-center gap-2 rounded py-2.5 text-xs font-bold text-[#EFE7DC] transition-colors cursor-pointer"
                   style={{
-                    background: `linear-gradient(135deg, ${currentTheme.color}, ${currentTheme.accent})`,
-                    boxShadow: `0 0 15px ${currentTheme.glow}`,
+                    backgroundColor: currentTheme.color,
                   }}
                 >
                   <IoDownloadOutline size={16} /> Install App to Device
@@ -601,7 +591,7 @@ export default function Navbar() {
                   <button
                     type="button"
                     onClick={handleSignOut}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 py-2 text-xs font-bold text-[#B91C1C] hover:bg-rose-500/20 hover:text-rose-200 transition cursor-pointer"
+                    className="flex w-full items-center justify-center gap-2 rounded border border-rose-500/30 bg-rose-500/10 py-2 text-xs font-bold text-[#B91C1C] hover:bg-rose-500/20 hover:text-rose-200 transition cursor-pointer"
                   >
                     <IoLogOutOutline size={15} /> Sign Out
                   </button>
@@ -616,7 +606,7 @@ export default function Navbar() {
           MOBILE FLOATING BOTTOM DOCK (Image 3, Screens 1-4)
           ========================================================================= */}
       <nav className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none md:hidden">
-        <div className="mx-3 mb-[max(0.75rem,env(safe-area-inset-bottom))] relative overflow-hidden rounded-xl border border-[rgba(255,255,255,0.18)] bg-[#070B14]/95 px-3 py-2 pointer-events-auto">
+        <div className="mx-3 mb-[max(0.75rem,env(safe-area-inset-bottom))] relative overflow-hidden rounded border border-[rgba(255,255,255,0.18)] bg-[#141013]/95 px-3 py-2 pointer-events-auto">
           <div className="flex items-center justify-between">
             {/* 1. Home */}
             <Link

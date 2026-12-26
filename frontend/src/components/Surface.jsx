@@ -12,9 +12,9 @@ export const Surface = ({ children, className, ...props }) => {
       className={twMerge(
         clsx(
           // Base luxury glassmorphism styles
-          "relative overflow-hidden rounded-2xl border",
+          "relative overflow-hidden rounded border",
           " transition-all duration-300",
-          "bg-[#070B14]/80 border-white/10 hover: hover:border-white/20",
+          "bg-[#141013]/80 border-white/10 hover: hover:border-white/20",
           className
         )
       )}

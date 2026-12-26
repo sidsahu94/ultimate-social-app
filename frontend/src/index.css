@@ -3,39 +3,47 @@
 @tailwind utilities;
 
 :root {
-  --bg-primary: #0B0D11;
-  --bg-secondary: #0F1218;
-  --bg-surface: #12151C;
-  --bg-elevated: #181C26;
+  color-scheme: dark;
+  --bg-primary: #0D0A0C;
+  --bg-secondary: #141013;
+  --bg-surface: #1A1518;
+  --bg-elevated: #231C20;
 
-  --text-primary: #ECEDF0;
-  --text-secondary: #A1A7B3;
-  --text-muted: #8B92A3;
-  --text-gold: #B8914B;
-  --text-accent: #2563EB;
+  --text-primary: #EFE7DC;
+  --text-secondary: #C9CED6;
+  --text-muted: #9E968E;
+  --text-gold: #C9957A;
+  --text-accent: #C9957A;
+  --accent-garnet: #8B1E2B;
+  --accent-sapphire: #1E3F66;
+  --accent-teal: #134E4A;
+  --accent-silver: #C9CED6;
+  --accent-sand: #EFE7DC;
 
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(201, 206, 214, 0.12);
+  --border-strong: rgba(201, 149, 122, 0.32);
 
-  --radius-card: 12px;
-  --radius-button: 8px;
+  --radius-card: 4px;
+  --radius-button: 3px;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --transition-ui: 180ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  --transition-ui: 150ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
 html.light {
-  --bg-primary: #F3F2EE;
-  --bg-secondary: #EAE8E1;
-  --bg-surface: #E4E2DA;
-  --bg-elevated: #DDDAD0;
+  color-scheme: light;
+  --bg-primary: #EFE8DD;
+  --bg-secondary: #E5DDD0;
+  --bg-surface: #F5F0E7;
+  --bg-elevated: #DDD3C4;
 
-  --text-primary: #14171F;
-  --text-secondary: #434856;
-  --text-muted: #6B707D;
+  --text-primary: #181214;
+  --text-secondary: #473D40;
+  --text-muted: #695F62;
+  --text-gold: #8E563B;
+  --text-accent: #8B1E2B;
 
-  --border-subtle: rgba(20, 23, 31, 0.1);
-  --border-strong: rgba(20, 23, 31, 0.18);
+  --border-subtle: rgba(24, 18, 20, 0.12);
+  --border-strong: rgba(139, 30, 43, 0.28);
 }
 
 @layer base {
@@ -115,7 +123,7 @@ html.light {
 .glass-dropdown {
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
-  border-radius: 10px;
+  border-radius: 4px;
 }
 
 .interactive-card {
@@ -131,39 +139,39 @@ html.light {
 
 @layer components {
   .card {
-    @apply rounded-xl transition-colors duration-150 border;
+    @apply rounded transition-colors duration-150 border;
     background-color: var(--bg-surface);
     border-color: var(--border-subtle);
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center font-semibold px-4 py-2 rounded-lg text-[#F8FAFC] transition-colors duration-150 cursor-pointer;
-    background-color: #2563EB;
+    @apply inline-flex items-center justify-center font-semibold px-4 py-2 rounded text-[#140F12] transition-colors duration-150 cursor-pointer;
+    background-color: #C9957A;
   }
   .btn-primary:hover {
-    background-color: #1D4ED8;
+    background-color: #D6A68D;
   }
 
   .btn-rosegold,
   .btn-gold {
-    @apply inline-flex items-center justify-center font-semibold px-4 py-2 rounded-lg text-[#0B0D11] transition-colors duration-150 cursor-pointer;
-    background-color: #C29B61;
+    @apply inline-flex items-center justify-center font-semibold px-4 py-2 rounded text-[#140F12] transition-colors duration-150 cursor-pointer;
+    background-color: #C9957A;
   }
   .btn-rosegold:hover,
   .btn-gold:hover {
-    background-color: #B0884E;
+    background-color: #D6A68D;
   }
 
   .btn-emerald {
-    @apply inline-flex items-center justify-center font-semibold px-4 py-2 rounded-lg text-[#F8FAFC] transition-colors duration-150 cursor-pointer;
-    background-color: #15803D;
+    @apply inline-flex items-center justify-center font-semibold px-4 py-2 rounded text-[#EFE7DC] transition-colors duration-150 cursor-pointer;
+    background-color: #134E4A;
   }
   .btn-emerald:hover {
-    background-color: #166534;
+    background-color: #1B6B64;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center font-medium px-4 py-2 rounded-lg transition-colors duration-150 border;
+    @apply inline-flex items-center justify-center font-medium px-4 py-2 rounded transition-colors duration-150 border;
     background-color: var(--bg-elevated);
     border-color: var(--border-subtle);
     color: var(--text-primary);
@@ -173,17 +181,17 @@ html.light {
   }
 
   .btn-error {
-    @apply inline-flex items-center justify-center font-semibold px-4 py-2 rounded-lg bg-[#991B1B] text-[#F8FAFC] hover:bg-[#B91C1C] transition-colors duration-150 cursor-pointer;
+    @apply inline-flex items-center justify-center font-semibold px-4 py-2 rounded bg-[#8B1E2B] text-[#EFE7DC] hover:bg-[#A82838] transition-colors duration-150 cursor-pointer;
   }
 
   .story-ring {
     @apply rounded-full p-[2px];
-    border: 2px solid #B8914B;
+    border: 2px solid #C9957A;
   }
 
   .story-ring-viewed {
     @apply rounded-full p-[2px];
-    border: 2px solid rgba(255, 255, 255, 0.16);
+    border: 2px solid rgba(201, 206, 214, 0.22);
   }
 
   .gradient-text-aetheria,

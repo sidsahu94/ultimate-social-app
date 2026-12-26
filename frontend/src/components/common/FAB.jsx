@@ -27,8 +27,8 @@ const FAB = () => {
       initial={{ scale: 0 }}
       animate={{ scale: 1 }}
     >
-      <div className="relative w-11 h-11 rounded-full bg-[#070B14]/90 border border-white/20 flex items-center justify-center">
-        <FaArrowUp className="relative z-10 text-[#2563EB] text-sm" />
+      <div className="relative w-11 h-11 rounded-full bg-[#141013]/90 border border-white/20 flex items-center justify-center">
+        <FaArrowUp className="relative z-10 text-[#1E3F66] text-sm" />
       </div>
     </motion.button>
   );

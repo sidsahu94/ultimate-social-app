@@ -33,7 +33,7 @@ export default function LikesModal({ isOpen, onClose, postId }) {
       <motion.div 
         initial={{ scale: 0.95, opacity: 0 }} 
         animate={{ scale: 1, opacity: 1 }} 
-        className="bg-[#070B14]/95 border border-white/15 w-full max-w-sm rounded-xl flex flex-col max-h-[60vh] overflow-hidden"
+        className="bg-[#141013]/95 border border-white/15 w-full max-w-sm rounded flex flex-col max-h-[60vh] overflow-hidden"
       >
         <div className="p-4 border-b border-white/10 flex justify-between items-center bg-[#171A26]/50">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#F7F7FC] flex items-center gap-2">
@@ -51,7 +51,7 @@ export default function LikesModal({ isOpen, onClose, postId }) {
             <div className="p-8 text-center text-xs text-[#A5A9BB]">No likes recorded yet.</div>
           ) : (
             users.map(u => (
-              <div key={u._id} className="flex items-center justify-between p-2.5 hover:bg-white/5 rounded-2xl transition">
+              <div key={u._id} className="flex items-center justify-between p-2.5 hover:bg-[#EFE7DC]/5 rounded transition">
                 <Link to={`/profile/${u._id}`} onClick={onClose} className="flex items-center gap-3 min-w-0 flex-1">
                   <UserAvatar src={u.avatar} name={u.name} className="w-9 h-9 border border-white/10" />
                   <span className="font-semibold text-xs text-[#F7F7FC] truncate">{u.name}</span>

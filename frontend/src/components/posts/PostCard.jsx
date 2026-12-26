@@ -455,30 +455,28 @@ const PostCard = forwardRef(({ post }, ref) => {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -16 }}
         transition={{ duration: 0.3 }}
-        className="relative group overflow-hidden rounded-xl border border-[rgba(226,232,240,0.15)] bg-[#0A111E]/85 p-5 md:p-6 mb-6 transition-all duration-240 hover:-translate-y-1 hover:border-[rgba(226,232,240,0.32)] hover: group/card"
+        className="relative group overflow-hidden rounded border border-[rgba(226,232,240,0.15)] bg-[#0A111E]/85 p-5 md:p-6 mb-6 transition-all duration-240  hover:border-[rgba(226,232,240,0.32)] hover: group/card"
       >
         {/* === HEADER === */}
         <div className="flex justify-between items-center pb-4 relative z-10">
           <div className="flex items-center gap-3 min-w-0">
             <Link to={post.user?._id ? `/profile/${post.user._id}` : "#"} className="flex items-center gap-3 group/user min-w-0">
               <div className="relative flex-shrink-0">
-                {/* Masterpiece Signature Avatar Ring on Hover */}
-                <div className="absolute -inset-0.5 bg-[#2563EB] rounded-full blur-[2px] opacity-0 group-hover/user:opacity-100 transition-opacity duration-300"/>
-                <UserAvatar 
-                  src={post.user?.avatar} 
-                  name={post.user?.name || "Deleted User"} 
+                <UserAvatar
+                  src={post.user?.avatar}
+                  name={post.user?.name || "Deleted User"}
                   userId={post.user?._id}
                   disableLink
-                  className="relative w-10 h-10 border border-[rgba(226,232,240,0.2)]" 
+                  className="relative w-10 h-10 border border-[var(--border-subtle)]"
                 />
               </div>
               <div className="leading-tight min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <p className="font-display font-semibold text-[15px] text-[#F8FAFC] group-hover/user:text-[#2563EB] transition-colors truncate">
+                  <p className="font-display font-semibold text-[15px] text-[#F8FAFC] group-hover/user:text-[#1E3F66] transition-colors truncate">
                     {post.user?.name || "Deleted User"}
                   </p>
                   {localPost.metadata?.mood && (
-                    <span className="inline-flex items-center rounded-full border border-[#2563EB]/30 bg-[#2563EB]/10 px-2 py-0.5 text-[10px] font-semibold text-[#2563EB]">
+                    <span className="inline-flex items-center rounded-full border border-[#1E3F66]/30 bg-[#1E3F66]/10 px-2 py-0.5 text-[10px] font-semibold text-[#1E3F66]">
                       feeling {localPost.metadata.mood}
                     </span>
                   )}
@@ -486,7 +484,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                 <div className="flex items-center gap-2 text-xs text-[#CBD5E1]/75 font-medium mt-0.5">
                   <span>{formatDistanceToNow(new Date(post.createdAt || Date.now()), { addSuffix: true })}</span>
                   {post.views > 0 && isMine && (
-                    <span className="flex items-center gap-1 bg-[#070B14] border border-[rgba(226,232,240,0.12)] px-1.5 py-0.5 rounded-md text-[#CBD5E1]">
+                    <span className="flex items-center gap-1 bg-[#141013] border border-[rgba(226,232,240,0.12)] px-1.5 py-0.5 rounded-md text-[#CBD5E1]">
                       <IoEyeOutline /> {post.views}
                     </span>
                   )}
@@ -502,7 +500,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                       src={collab.avatar}
                       name={collab.name || "Collaborator"}
                       disableLink
-                      className="w-6 h-6 border border-[#2563EB]/60"
+                      className="w-6 h-6 border border-[#1E3F66]/60"
                     />
                   </Link>
                 ))}
@@ -512,7 +510,7 @@ const PostCard = forwardRef(({ post }, ref) => {
 
           <button 
             onClick={() => setShowActions(true)} 
-            className="p-2 rounded-full text-[#CBD5E1] hover:text-[#F8FAFC] hover:bg-[#070B14] border border-transparent hover:border-[rgba(226,232,240,0.14)] transition-all cursor-pointer"
+            className="p-2 rounded-full text-[#CBD5E1] hover:text-[#F8FAFC] hover:bg-[#141013] border border-transparent hover:border-[rgba(226,232,240,0.14)] transition-all cursor-pointer"
           >
             <IoEllipsisHorizontal size={20} />
           </button>
@@ -530,7 +528,7 @@ const PostCard = forwardRef(({ post }, ref) => {
             <button
               type="button"
               onClick={handleToggleTranslate}
-              className="text-[11px] font-semibold text-[#2563EB]/80 hover:text-[#2563EB] flex items-center gap-1.5 transition cursor-pointer hover:underline"
+              className="text-[11px] font-semibold text-[#1E3F66]/80 hover:text-[#1E3F66] flex items-center gap-1.5 transition cursor-pointer hover:underline"
             >
               <IoLanguageOutline size={14} />
               <span>{isTranslated ? 'Show Original' : 'Translate'}</span>
@@ -539,7 +537,7 @@ const PostCard = forwardRef(({ post }, ref) => {
         )}
         
         {localPost.location && (
-          <div className="pb-2 relative z-10 text-[11px] font-medium text-[#2563EB]/80">
+          <div className="pb-2 relative z-10 text-[11px] font-medium text-[#1E3F66]/80">
             {localPost.location}
           </div>
         )}
@@ -553,7 +551,7 @@ const PostCard = forwardRef(({ post }, ref) => {
         {/* === PREMIUM MEDIA SECTION === */}
         {((localPost.images && localPost.images.some(Boolean)) || localPost.mediaUrl || localPost.image || (localPost.videos && localPost.videos.some(Boolean)) || isDropLocked) && (
           <div
-            className={`relative overflow-hidden rounded-[20px] border border-[rgba(226,232,240,0.15)] my-4 bg-black/40 z-10 cursor-pointer group/media select-none ${
+            className={`relative overflow-hidden rounded border border-[rgba(226,232,240,0.15)] my-4 bg-black/40 z-10 cursor-pointer group/media select-none ${
               localPost.metadata?.aspectRatio === '4:5'
                 ? 'aspect-[4/5] max-h-[540px]'
                 : localPost.metadata?.aspectRatio === '1:1'
@@ -604,7 +602,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                     onContextMenu={(e) => {
                       if (localPost.allowDownload === false) e.preventDefault();
                     }}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover/media:scale-[1.01]"
+                    className="w-full h-full object-cover  duration-700 "
                     loading="lazy"
                     decoding="async"
                     onError={(e) => {
@@ -628,7 +626,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                           e.stopPropagation();
                           setActiveImgIdx((prev) => (prev === 0 ? imgList.length - 1 : prev - 1));
                         }}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white transition-all hover:bg-black/80 active:scale-95"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white transition-all hover:bg-black/80 "
                       >
                         <IoChevronBack size={18} />
                       </button>
@@ -640,7 +638,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                           e.stopPropagation();
                           setActiveImgIdx((prev) => (prev === imgList.length - 1 ? 0 : prev + 1));
                         }}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white transition-all hover:bg-black/80 active:scale-95"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white transition-all hover:bg-black/80 "
                       >
                         <IoChevronForward size={18} />
                       </button>
@@ -651,7 +649,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                           <div
                             key={dotIdx}
                             className={`h-1.5 rounded-full transition-all duration-300 ${
-                              dotIdx === activeImgIdx ? 'w-4 bg-[#ECEDF0]' : 'w-1.5 bg-white/50'
+                              dotIdx === activeImgIdx ? 'w-4 bg-[#ECEDF0]' : 'w-1.5 bg-[#EFE7DC]/50'
                             }`}
                           />
                         ))}
@@ -666,28 +664,28 @@ const PostCard = forwardRef(({ post }, ref) => {
             {isPaywalledLocked && (
               <div 
                 onClick={(e) => e.stopPropagation()} 
-                className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#04070D]/85 p-6 text-center select-none"
+                className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#0D0A0C]/85 p-6 text-center select-none"
               >
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D4AF37]/20 border border-[#D4AF37]/40 text-[#F4D49A] mb-3">
-                  <FaLock size={22} className="animate-pulse" />
+                <div className="flex h-14 w-14 items-center justify-center rounded bg-[#1A1518] border border-[#C9957A]/40 text-[#C9957A] mb-3">
+                  <FaLock size={22} />
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#D4AF37]">
-                  VIP EXCLUSIVE CONTENT
+                <span className="text-[11px] font-semibold text-[#C9957A]">
+                  Exclusive Content
                 </span>
-                <h4 className="text-base font-bold text-[#F7F7FC] mt-1 mb-1.5 font-display">
+                <h4 className="text-base font-semibold text-[#EFE7DC] mt-1 mb-1.5 font-display">
                   Curated Creator Paywall
                 </h4>
-                <p className="text-xs text-[#CBD5E1]/70 max-w-xs mb-4">
+                <p className="text-xs text-[#C9CED6] max-w-xs mb-4">
                   Unlock this exclusive media directly and support @{post.user?.username || 'creator'}.
                 </p>
                 <button
                   type="button"
                   onClick={handleUnlockPost}
                   disabled={isUnlocking}
-                  className="flex items-center gap-2 rounded-xl bg-[#2563EB] px-5 py-2.5 text-xs font-black text-[#04070D] shadow-[#D4AF37]/25 active:scale-95 transition cursor-pointer disabled:opacity-50"
+                  className="flex items-center gap-2 rounded bg-[#C9957A] hover:bg-[#D6A68D] px-5 py-2.5 text-xs font-semibold text-[#140F12] transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  <FaCoins className="text-[#F4D49A]" />
-                  <span>{isUnlocking ? 'Decrypting Access...' : 'Unlock for ' + (localPost.unlockPrice || 10) + ' Coins'}</span>
+                  <FaCoins className="text-[#140F12]" />
+                  <span>{isUnlocking ? 'Unlocking Access...' : 'Unlock for ' + (localPost.unlockPrice || 10) + ' Coins'}</span>
                 </button>
               </div>
             )}
@@ -696,16 +694,16 @@ const PostCard = forwardRef(({ post }, ref) => {
             {isDropLocked && (
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#04070D]/85 p-6 text-center select-none"
+                className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#0D0A0C]/85 p-6 text-center select-none"
               >
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#2563EB] mb-1">
+                <span className="text-[10px] font-black uppercase tracking-widest text-[#1E3F66] mb-1">
                   SCHEDULED CREATOR DROP
                 </span>
                 <h4 className="text-base font-bold text-[#F7F7FC] font-display mb-2">
                   {localPost.teaserText || "Upcoming Exclusive Release"}
                 </h4>
                 {localPost.scheduledAt && (
-                  <div className="mb-3 rounded-xl border border-[#2563EB]/30 bg-[#070B14]/90 px-4 py-1.5 font-mono text-sm font-black tracking-wider text-[#2563EB]">
+                  <div className="mb-3 rounded border border-[#1E3F66]/30 bg-[#141013]/90 px-4 py-1.5 font-mono text-sm font-black tracking-wider text-[#1E3F66]">
                     {formatCountdown(localPost.scheduledAt, nowMs)}
                   </div>
                 )}
@@ -715,10 +713,10 @@ const PostCard = forwardRef(({ post }, ref) => {
                 <button
                   type="button"
                   onClick={handleRemindDrop}
-                  className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-black transition cursor-pointer ${
+                  className={`flex items-center gap-2 rounded px-5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                     isReminded
-                      ? "bg-[#10B981]/25 border border-[#10B981]/50 text-[#10B981]"
-                      : "bg-[#2563EB] text-white shadow-[#2563EB]/25"
+                      ? "bg-[#134E4A] border border-[#23827A]/50 text-[#EFE7DC]"
+                      : "bg-[#C9957A] hover:bg-[#D6A68D] text-[#140F12]"
                   }`}
                 >
                   <span>{isReminded ? "Reminder Active" : "Notify Me on Drop"}</span>
@@ -757,7 +755,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                 {/* Play Button Overlay (Only when paused) */}
                 {!isPlaying && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/20-[1px] pointer-events-none transition-opacity duration-300">
-                    <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center border border-white/30 shadow-glow-lg group-hover/media:scale-110 transition-transform">
+                    <div className="w-16 h-16 rounded-full bg-[#EFE7DC]/10 flex items-center justify-center border border-white/30   ">
                       <IoPlay className="text-white ml-1 text-3xl" />
                     </div>
                   </div>
@@ -778,7 +776,7 @@ const PostCard = forwardRef(({ post }, ref) => {
         {/* === POLL SECTION === */}
         {Boolean(localPost.poll?.question?.trim() && localPost.poll?.options?.some(o => o?.text?.trim())) && (
           <div className="pt-2 pb-2 relative z-10">
-            <div className="p-4 bg-[#070B14] rounded-[20px] border border-[rgba(226,232,240,0.14)]">
+            <div className="p-4 bg-[#141013] rounded border border-[rgba(226,232,240,0.14)]">
               <p className="font-display font-semibold text-[#F8FAFC] mb-3 text-sm">
                 {localPost.poll.question}
               </p>
@@ -795,9 +793,9 @@ const PostCard = forwardRef(({ post }, ref) => {
                       key={i}
                       disabled={hasVoted || isClosed}
                       onClick={() => handleVote(i)}
-                      className="relative w-full h-11 rounded-[14px] overflow-hidden group/poll focus:outline-none focus:ring-1 focus:ring-[#1D4ED8] transition-all cursor-pointer"
+                      className="relative w-full h-11 rounded overflow-hidden group/poll focus:outline-none focus:ring-1 focus:ring-[#1D4ED8] transition-all cursor-pointer"
                     >
-                      <div className="absolute inset-0 bg-[#0A111E] border border-[rgba(226,232,240,0.1)] rounded-[14px]" />
+                      <div className="absolute inset-0 bg-[#0A111E] border border-[rgba(226,232,240,0.1)] rounded" />
                       
                       <motion.div 
                         initial={{ width: 0 }}
@@ -805,7 +803,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                         transition={{ duration: 0.8, ease: "easeOut" }}
                         className={`absolute inset-y-0 left-0 ${
                           hasVoted 
-                            ? "bg-[#2563EB]" 
+                            ? "bg-[#1E3F66]" 
                             : "bg-[#0F1A2C] group-hover/poll:bg-[#16233B]"
                         }`}
                       />
@@ -830,9 +828,9 @@ const PostCard = forwardRef(({ post }, ref) => {
         <div className="flex items-center justify-between text-xs text-[#CBD5E1]/70 font-medium pb-2.5 pt-2 px-1 relative z-10 border-t border-[rgba(226,232,240,0.08)]">
           <div className="flex items-center gap-2 cursor-pointer hover:opacity-90">
             <div className="flex items-center -space-x-1">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EF4444] text-[11px] text-white shadow ring-2 ring-[#070B14]"></span>
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1D4ED8] text-[11px] text-white shadow ring-2 ring-[#070B14]"></span>
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#F59E0B] text-[11px] text-white shadow ring-2 ring-[#070B14]"></span>
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EF4444] text-[11px] text-white  ring-2 ring-[#141013]"></span>
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1D4ED8] text-[11px] text-white  ring-2 ring-[#141013]"></span>
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#F59E0B] text-[11px] text-white  ring-2 ring-[#141013]"></span>
             </div>
             <span className="font-bold text-white/90 font-display">
               {likeCount > 0 ? (likeCount >= 1000 ? (likeCount / 1000).toFixed(1) + 'K' : likeCount) : 0}
@@ -846,7 +844,7 @@ const PostCard = forwardRef(({ post }, ref) => {
             <button
               type="button"
               onClick={toggleCommunityNotes}
-              className="text-[#2563EB]/80 hover:text-[#2563EB] hover:underline cursor-pointer"
+              className="text-[#1E3F66]/80 hover:text-[#1E3F66] hover:underline cursor-pointer"
             >
               {noteCount} Community Notes
             </button>
@@ -854,9 +852,9 @@ const PostCard = forwardRef(({ post }, ref) => {
         </div>
 
         {showCommunityNotes && (
-          <div className="mb-3 rounded-2xl border border-[#2563EB]/20 bg-[#04070D]/90 p-3 space-y-2.5 text-xs relative z-10">
+          <div className="mb-3 rounded border border-[#1E3F66]/20 bg-[#0D0A0C]/90 p-3 space-y-2.5 text-xs relative z-10">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-[#2563EB]">Readers added context (Community Notes)</span>
+              <span className="font-bold text-[#1E3F66]">Readers added context (Community Notes)</span>
               <button type="button" onClick={() => setShowCommunityNotes(false)} className="text-white/50 hover:text-white">Hide</button>
             </div>
             {loadingNotes ? (
@@ -866,7 +864,7 @@ const PostCard = forwardRef(({ post }, ref) => {
             ) : (
               <div className="space-y-2">
                 {communityNotes.map((n) => (
-                  <div key={n._id} className="rounded-xl bg-white/5 border border-white/10 p-2.5 space-y-1.5">
+                  <div key={n._id} className="rounded bg-[#EFE7DC]/5 border border-white/10 p-2.5 space-y-1.5">
                     <p className="text-white/90 leading-relaxed">{n.summary || n.text}</p>
                     <div className="flex items-center justify-between text-[11px] text-white/50">
                       <span>By {n.author?.name || 'Member'} • {n.status}</span>
@@ -889,9 +887,9 @@ const PostCard = forwardRef(({ post }, ref) => {
                 value={newNoteText}
                 onChange={(e) => setNewNoteText(e.target.value)}
                 placeholder="Write a helpful context note..."
-                className="flex-1 rounded-xl bg-black/60 border border-white/15 px-3 py-1.5 text-xs text-white"
+                className="flex-1 rounded bg-black/60 border border-white/15 px-3 py-1.5 text-xs text-white"
               />
-              <button type="submit" className="px-3 py-1.5 rounded-xl bg-[#2563EB] text-[#F8FAFC] font-bold">Submit</button>
+              <button type="submit" className="px-3 py-1.5 rounded bg-[#1E3F66] text-[#F8FAFC] font-bold">Submit</button>
             </form>
           </div>
         )}
@@ -907,7 +905,7 @@ const PostCard = forwardRef(({ post }, ref) => {
             >
               <button 
                 onClick={handleLike} 
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 hover:bg-[#052E24]/15 hover:text-[#EF4444] group/btn active:scale-95 cursor-pointer"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 hover:bg-[#052E24]/15 hover:text-[#EF4444] group/btn  cursor-pointer"
               >
                 <div className={`text-2xl transition-all duration-200 group-hover/btn:scale-110 ${isLiked ? "text-[#EF4444]-[0_0_12px_rgba(239,68,68,0.8)]" : "text-[#CBD5E1] group-hover/btn:text-[#EF4444]"}`}>
                   {reactionEmoji ? (
@@ -933,7 +931,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                     animate={{ opacity: 1, y: -45, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.9 }}
                     transition={{ duration: 0.18 }}
-                    className="absolute bottom-full left-0 z-50 flex items-center gap-1.5 rounded-full border border-white/20 bg-[#070B14]/95 px-3 py-1.5"
+                    className="absolute bottom-full left-0 z-50 flex items-center gap-1.5 rounded-full border border-white/20 bg-[#141013]/95 px-3 py-1.5"
                   >
                     {[
                       { emoji: '', label: 'Love' },
@@ -959,7 +957,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                             await API.post(`/posts/${cleanPostId}/react`, { emoji: rx.emoji });
                           } catch (_) {}
                         }}
-                        className="text-lg transition-transform active:scale-95 cursor-pointer p-0.5"
+                        className="text-lg   cursor-pointer p-0.5"
                         title={rx.label}
                       >
                         {rx.emoji}
@@ -973,7 +971,7 @@ const PostCard = forwardRef(({ post }, ref) => {
             {/* Sapphire Elite Comment Button */}
             <button 
               onClick={() => window.dispatchEvent(new CustomEvent("openComments", { detail: cleanPostId }))}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 hover:bg-[#1D4ED8]/15 hover:text-[#3B82F6] group/btn active:scale-95 cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 hover:bg-[#1D4ED8]/15 hover:text-[#3B82F6] group/btn  cursor-pointer"
             >
               <div className="transition-all duration-200 group-hover/btn:scale-110">
                 <IoChatbubbleOutline className="text-2xl text-[#CBD5E1] group-hover/btn:text-[#3B82F6] transition-colors" />
@@ -988,10 +986,10 @@ const PostCard = forwardRef(({ post }, ref) => {
             {/* Ocean Mist Share Button */}
             <button 
               onClick={handleShare}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 hover:bg-[#2563EB]/15 hover:text-[#2563EB] group/btn active:scale-95 text-[#CBD5E1] cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 hover:bg-[#1E3F66]/15 hover:text-[#1E3F66] group/btn  text-[#CBD5E1] cursor-pointer"
             >
               <div className="transition-all duration-200 group-hover/btn:scale-110">
-                <IoShareSocialOutline size={22} className="group-hover/btn:text-[#2563EB] transition-colors" />
+                <IoShareSocialOutline size={22} className="group-hover/btn:text-[#1E3F66] transition-colors" />
               </div>
             </button>
 
@@ -1000,7 +998,7 @@ const PostCard = forwardRef(({ post }, ref) => {
               <button 
                 onClick={() => setShowTipModal(true)}
                 title="Tip Creator in Rose Gold Coins"
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-[#D4AF37] hover:text-[#F4D49A] border border-[#D4AF37]/25 hover:border-[#D4AF37]/50 group/btn active:scale-95 cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-200 bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-[#D4AF37] hover:text-[#F4D49A] border border-[#D4AF37]/25 hover:border-[#D4AF37]/50 group/btn  cursor-pointer"
               >
                 <div className="transition-all duration-200 group-hover/btn:scale-110">
                   <FaGem size={14} />
@@ -1013,7 +1011,7 @@ const PostCard = forwardRef(({ post }, ref) => {
           {/* Sand Beige / Rose Gold Bookmark Button */}
           <button 
             onClick={handleSave} 
-            className="p-2.5 rounded-full transition-all active:scale-95 hover:bg-[#D4AF37]/10 cursor-pointer"
+            className="p-2.5 rounded-full transition-all  hover:bg-[#D4AF37]/10 cursor-pointer"
           >
             <div className={`text-2xl transition-colors ${isSaved ? "text-[#D4AF37]-[0_0_10px_rgba(212,140,123,0.5)]" : "text-[#CBD5E1] hover:text-[#D4AF37]"}`}>
               {isSaved ? <IoBookmark /> : <IoBookmarkOutline />}

@@ -15,7 +15,7 @@ export default function MemoriesWidget() {
   if(!memory) return null;
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card p-0 overflow-hidden mb-6 bg-[#070B14] border border-white/10 rounded-xl">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card p-0 overflow-hidden mb-6 bg-[#141013] border border-white/10 rounded">
       <div className="bg-[#0A111E] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#D4AF37]">
         On This Day
       </div>
@@ -25,7 +25,7 @@ export default function MemoriesWidget() {
         </div>
         <p className="text-sm italic text-[#CBD5E1]">"{memory.content}"</p>
         {memory.images?.[0] && (
-            <img src={memory.images[0]} alt="Memory" className="mt-3 rounded-2xl h-32 w-full object-cover border border-white/10" />
+            <img src={memory.images[0]} alt="Memory" className="mt-3 rounded h-32 w-full object-cover border border-white/10" />
         )}
       </div>
     </motion.div>

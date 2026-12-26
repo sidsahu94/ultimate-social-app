@@ -87,3 +87,15 @@ exports.aiLimiter = createLimiter({
   max: 15,
   message: 'AI Studio rate limit reached. Please wait 15 minutes before composing again.',
 });
+
+exports.reportLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Too many reports submitted. Please wait before submitting again.',
+});
+
+exports.grievanceLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: 'Too many grievance requests submitted. Please wait 15 minutes.',
+});

@@ -30,18 +30,18 @@ export default function ReportsPanel() {
           <FaFlag /> Incident Logs
         </div>
         <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
-          Community Incident Reports<span className="text-[#2563EB]">.</span>
+          Community Incident Reports<span className="text-[#1E3F66]">.</span>
         </h1>
       </div>
 
       <div className="space-y-3">
         {data.length === 0 ? (
-          <div className="text-center py-16 text-xs text-[#A5A9BB] bg-[#070B14]/40 border border-white/10 rounded-xl">
+          <div className="text-center py-16 text-xs text-[#A5A9BB] bg-[#141013]/40 border border-white/10 rounded">
             No incident reports logged.
           </div>
         ) : (
           data.map(rep => (
-            <div key={rep._id} className="p-5 rounded-xl border border-white/10 bg-[#070B14]/90 flex items-center justify-between">
+            <div key={rep._id} className="p-5 rounded border border-white/10 bg-[#141013]/90 flex items-center justify-between">
               <div>
                 <div className="font-bold text-sm text-[#F7F7FC]">Reporter: {rep.reporter?.name || 'Anonymous'}</div>
                 <div className="text-xs text-[#CBD5E1] mt-1 capitalize">{rep.reason}</div>
@@ -49,13 +49,13 @@ export default function ReportsPanel() {
               <div className="flex gap-2">
                 <button 
                   onClick={() => handle(rep._id, 'dismiss')}
-                  className="px-3.5 py-1.5 rounded-xl border border-white/10 text-xs font-semibold text-[#A5A9BB] hover:text-[#F7F7FC] transition"
+                  className="px-3.5 py-1.5 rounded border border-white/10 text-xs font-semibold text-[#A5A9BB] hover:text-[#F7F7FC] transition"
                 >
                   Dismiss
                 </button>
                 <button 
                   onClick={() => handle(rep._id, 'close')}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#2563EB] text-white text-xs font-bold shadow-md hover:opacity-95 transition"
+                  className="px-3.5 py-1.5 rounded bg-[#1E3F66] text-white text-xs font-bold  hover:opacity-95 transition"
                 >
                   Close
                 </button>

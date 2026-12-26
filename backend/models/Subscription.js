@@ -15,7 +15,10 @@ const SubscriptionSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-SubscriptionSchema.index({ subscriber: 1, creator: 1 });
+SubscriptionSchema.index(
+  { subscriber: 1, creator: 1 },
+  { unique: true, partialFilterExpression: { status: 'active' } }
+);
 SubscriptionSchema.index({ creator: 1, status: 1 });
 
 module.exports = mongoose.model('Subscription', SubscriptionSchema);

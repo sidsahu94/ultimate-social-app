@@ -166,12 +166,12 @@ export default function LiveStudio() {
 
         {isLive && (
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 rounded-full bg-[#052E24] px-3.5 py-1.5 text-xs font-black uppercase tracking-wider text-white border border-[#10B981]">
-              <span className="h-2 w-2 rounded-full bg-[#ECEDF0] animate-pulse" /> LIVE • {viewersCount} Viewers
+            <div className="flex items-center gap-2 rounded bg-[#8B1E2B] px-3.5 py-1.5 text-xs font-semibold text-[#EFE7DC] border border-[#C9957A]/40">
+              <span className="h-2 w-2 rounded-full bg-[#EFE7DC]" /> LIVE &bull; {viewersCount} Viewers
             </div>
             <button
               onClick={endBroadcast}
-              className="flex items-center gap-2 rounded-2xl bg-[#052E24]/90 hover:bg-[#10B981] px-4 py-2 text-xs font-bold text-white transition"
+              className="flex items-center gap-2 rounded bg-[#052E24]/90 hover:bg-[#10B981] px-4 py-2 text-xs font-bold text-white transition"
             >
               <FaStopCircle /> End Stream
             </button>
@@ -182,7 +182,7 @@ export default function LiveStudio() {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Main Monitor */}
         <div className="lg:col-span-2 flex flex-col gap-4">
-          <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black">
+          <div className="relative aspect-video w-full overflow-hidden rounded border border-white/10 bg-black">
             <video
               ref={localRef}
               autoPlay
@@ -198,28 +198,28 @@ export default function LiveStudio() {
             )}
 
             {!isLive && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/75 p-6 text-center text-[#F7F7FC]-[4px]">
+              <div className="absolute inset-0 flex items-center justify-center bg-[#0D0A0C]/85 p-6 text-center text-[#EFE7DC]">
                 <div>
-                  <FaBroadcastTower size={48} className="mx-auto mb-3 text-[#10B981] animate-pulse-[0_0_20px_rgba(185,28,28,0.7)]" />
-                  <h3 className="text-xl font-bold font-display">Ready to broadcast?</h3>
-                  <p className="mt-1 text-sm text-[#CBD5E1]">Set your title below and click Go Live to begin</p>
+                  <FaBroadcastTower size={48} className="mx-auto mb-3 text-[#C9957A]" />
+                  <h3 className="text-xl font-semibold font-display">Ready to broadcast?</h3>
+                  <p className="mt-1 text-sm text-[#C9CED6]">Set your title below and click Go Live to begin</p>
                 </div>
               </div>
             )}
 
             {/* Media controls bar */}
             {isLive && (
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-2xl bg-[#070B14]/80 border border-white/15 p-3">
+              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded bg-[#141013]/80 border border-white/15 p-3">
                 <div className="flex gap-2">
                   <button
                     onClick={toggleMute}
-                    className={`rounded-xl p-2.5 text-white transition ${isMuted ? 'bg-[#052E24]' : 'bg-white/10 hover:bg-white/20'}`}
+                    className={`rounded p-2.5 text-white transition ${isMuted ? 'bg-[#052E24]' : 'bg-[#EFE7DC]/10 hover:bg-[#EFE7DC]/20'}`}
                   >
                     {isMuted ? <FaMicrophoneSlash size={18} /> : <FaMicrophone size={18} />}
                   </button>
                   <button
                     onClick={toggleVideo}
-                    className={`rounded-xl p-2.5 text-white transition ${isVideoOff ? 'bg-[#052E24]' : 'bg-white/10 hover:bg-white/20'}`}
+                    className={`rounded p-2.5 text-white transition ${isVideoOff ? 'bg-[#052E24]' : 'bg-[#EFE7DC]/10 hover:bg-[#EFE7DC]/20'}`}
                   >
                     {isVideoOff ? <FaVideoSlash size={18} /> : <FaVideo size={18} />}
                   </button>
@@ -229,17 +229,17 @@ export default function LiveStudio() {
           </div>
 
           {!isLive && (
-            <div className="rounded-xl border border-white/10 bg-[#070B14]/90 p-6">
+            <div className="rounded border border-white/10 bg-[#141013]/90 p-6">
               <label className="block text-xs font-bold uppercase text-[#A5A9BB] mb-2 tracking-wider">Stream Title</label>
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Give your broadcast a title..."
-                className="w-full rounded-2xl border border-white/10 bg-[#0A111E] p-3.5 text-sm text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#2563EB]/60 transition"
+                className="w-full rounded border border-white/10 bg-[#0A111E] p-3.5 text-sm text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#1E3F66]/60 transition"
               />
               <button
                 onClick={startBroadcast}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2563EB] py-3.5 font-bold text-white transition hover:opacity-95 active:scale-95"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded bg-[#1E3F66] py-3.5 font-bold text-white transition hover:opacity-95 "
               >
                 <FaBroadcastTower /> Go Live Now
               </button>
@@ -248,9 +248,9 @@ export default function LiveStudio() {
         </div>
 
         {/* Live Chat Panel */}
-        <div className="flex flex-col h-[520px] rounded-xl border border-white/10 bg-[#070B14]/90 overflow-hidden">
-          <div className="flex items-center gap-2 border-b border-white/10 p-4 bg-[#04070D]/60">
-            <FaComments className="text-[#2563EB]" />
+        <div className="flex flex-col h-[520px] rounded border border-white/10 bg-[#141013]/90 overflow-hidden">
+          <div className="flex items-center gap-2 border-b border-white/10 p-4 bg-[#0D0A0C]/60">
+            <FaComments className="text-[#1E3F66]" />
             <h3 className="font-bold text-[#F7F7FC] text-sm">Live Discussion</h3>
           </div>
 
@@ -263,7 +263,7 @@ export default function LiveStudio() {
               comments.map((c, i) => (
                 <div
                   key={i}
-                  className={`rounded-2xl p-3 text-xs border ${
+                  className={`rounded p-3 text-xs border ${
                     c.isSuperchat
                       ? 'border-[#D4AF37]/40 bg-[#D4AF37]/15 text-[#F4D49A]'
                       : 'border-white/5 bg-[#0A111E]/80 text-[#CBD5E1]'
@@ -282,16 +282,16 @@ export default function LiveStudio() {
           </div>
 
           {isLive && (
-            <form onSubmit={sendHostComment} className="border-t border-white/10 p-3 bg-[#04070D]/60 flex gap-2">
+            <form onSubmit={sendHostComment} className="border-t border-white/10 p-3 bg-[#0D0A0C]/60 flex gap-2">
               <input
                 value={commentInput}
                 onChange={(e) => setCommentInput(e.target.value)}
                 placeholder="Message your audience..."
-                className="flex-1 rounded-xl border border-white/10 bg-[#0A111E] px-3.5 py-2.5 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#2563EB]/50"
+                className="flex-1 rounded border border-white/10 bg-[#0A111E] px-3.5 py-2.5 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#1E3F66]/50"
               />
               <button
                 type="submit"
-                className="rounded-xl bg-[#2563EB] px-4 py-2.5 text-xs font-bold text-white shadow hover:opacity-90 transition"
+                className="rounded bg-[#1E3F66] px-4 py-2.5 text-xs font-bold text-white  hover:opacity-90 transition"
               >
                 Send
               </button>

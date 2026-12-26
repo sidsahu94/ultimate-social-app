@@ -12,7 +12,7 @@ export default function ActiveCallOverlay({ peerName, isMuted, isVideoOn, onEndC
         transition={{ type: "spring", stiffness: 300, damping: 25 }}
         className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100]"
       >
-        <div className="relative flex items-center gap-6 px-6 py-4 rounded-full bg-[#070B14]/95 border border-white/15">
+        <div className="relative flex items-center gap-6 px-6 py-4 rounded-full bg-[#141013]/95 border border-white/15">
           
           {!isMuted && (
             <motion.div
@@ -23,14 +23,14 @@ export default function ActiveCallOverlay({ peerName, isMuted, isVideoOn, onEndC
           )}
 
           <div className="flex items-center gap-3">
-            <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-[#2563EB]">
+            <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-[#1E3F66]">
               <img src="/default-avatar.png" alt="Peer" className="w-full h-full object-cover" />
             </div>
             <div className="flex flex-col pr-4">
               <span className="text-[#F7F7FC] font-bold text-sm tracking-wide">{peerName}</span>
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#052E24] animate-pulse" />
-                <span className="text-[#2563EB] text-[10px] font-bold tracking-widest uppercase">Live</span>
+                <span className="text-[#1E3F66] text-[10px] font-bold tracking-widest uppercase">Live</span>
               </div>
             </div>
           </div>
@@ -42,7 +42,7 @@ export default function ActiveCallOverlay({ peerName, isMuted, isVideoOn, onEndC
               className={`p-3.5 rounded-full transition-all duration-300 ${
                 isMuted 
                   ? 'bg-[#052E24] text-white' 
-                  : 'bg-[#0A111E] hover:bg-white/10 text-[#F7F7FC] border border-white/10'
+                  : 'bg-[#0A111E] hover:bg-[#EFE7DC]/10 text-[#F7F7FC] border border-white/10'
               }`}
             >
               <FaMicrophoneSlash className="text-lg" />
@@ -54,7 +54,7 @@ export default function ActiveCallOverlay({ peerName, isMuted, isVideoOn, onEndC
               className={`p-3.5 rounded-full transition-all duration-300 ${
                 !isVideoOn 
                   ? 'bg-[#052E24] text-white' 
-                  : 'bg-[#0A111E] hover:bg-white/10 text-[#F7F7FC] border border-white/10'
+                  : 'bg-[#0A111E] hover:bg-[#EFE7DC]/10 text-[#F7F7FC] border border-white/10'
               }`}
             >
               <FaVideo className="text-lg" />

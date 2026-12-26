@@ -69,12 +69,12 @@ export default function CreateGroupModal({ isOpen, onClose, onCreated }) {
       onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
     >
-      <motion.div initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-md rounded-xl border border-[rgba(226,232,240,0.16)] bg-[#070B14] p-6 text-[#F8FAFC]">
+      <motion.div initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-md rounded border border-[rgba(226,232,240,0.16)] bg-[#141013] p-6 text-[#F8FAFC]">
         <div className="mb-5 flex items-center justify-between border-b border-[rgba(226,232,240,0.1)] pb-3">
           <h2 className="flex items-center gap-2 text-xl font-black text-[#F8FAFC]">
-            <FaUsers className="text-[#2563EB]" /> Create Group
+            <FaUsers className="text-[#1E3F66]" /> Create Group
           </h2>
-          <button onClick={onClose} className="rounded-full p-2 text-[#CBD5E1]/60 hover:text-white hover:bg-white/[0.08] transition-colors">
+          <button onClick={onClose} className="rounded-full p-2 text-[#CBD5E1]/60 hover:text-white hover:bg-[var(--bg-surface)]/[0.08] transition-colors">
             <FaTimes />
           </button>
         </div>
@@ -83,7 +83,7 @@ export default function CreateGroupModal({ isOpen, onClose, onCreated }) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Group name"
-          className="mb-4 w-full rounded-2xl border border-[rgba(226,232,240,0.14)] bg-[#04070D] px-4 py-3 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#2563EB] transition-all"
+          className="mb-4 w-full rounded border border-[rgba(226,232,240,0.14)] bg-[#0D0A0C] px-4 py-3 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#1E3F66] transition-all"
         />
 
         <div className="mb-2 text-sm font-semibold text-[#CBD5E1]/80">Add members</div>
@@ -105,7 +105,7 @@ export default function CreateGroupModal({ isOpen, onClose, onCreated }) {
             value={query}
             onChange={(e) => search(e.target.value)}
             placeholder="Search users..."
-            className="w-full rounded-2xl border border-[rgba(226,232,240,0.14)] bg-[#04070D] px-4 py-3 pl-10 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#2563EB] transition-all"
+            className="w-full rounded border border-[rgba(226,232,240,0.14)] bg-[#0D0A0C] px-4 py-3 pl-10 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#1E3F66] transition-all"
           />
         </div>
 
@@ -117,8 +117,8 @@ export default function CreateGroupModal({ isOpen, onClose, onCreated }) {
                 key={u._id}
                 type="button"
                 onClick={() => toggleUser(u)}
-                className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition ${
-                  active ? 'bg-[#1D4ED8]/25 border border-[rgba(226,232,240,0.15)]' : 'hover:bg-white/[0.06]'
+                className={`flex w-full items-center gap-3 rounded px-3 py-2 text-left transition ${
+                  active ? 'bg-[#1D4ED8]/25 border border-[rgba(226,232,240,0.15)]' : 'hover:bg-[var(--bg-surface)]/[0.06]'
                 }`}
               >
                 <UserAvatar src={u.avatar} name={u.name} className="h-8 w-8" showStatus={false} />
@@ -126,20 +126,20 @@ export default function CreateGroupModal({ isOpen, onClose, onCreated }) {
                   <div className="truncate text-sm font-semibold text-[#F8FAFC]">{u.name}</div>
                   <div className="truncate text-xs text-[#CBD5E1]/60">@{u.username || u.email?.split('@')[0] || 'member'}</div>
                 </div>
-                {active && <FaCheck className="text-[#2563EB]" />}
+                {active && <FaCheck className="text-[#1E3F66]" />}
               </button>
             );
           })}
         </div>
 
         <div className="flex justify-end gap-2 border-t border-[rgba(226,232,240,0.1)] pt-4">
-          <button onClick={onClose} className="rounded-2xl px-4 py-2.5 text-sm font-semibold text-[#CBD5E1]/70 hover:bg-white/[0.06] hover:text-white transition-colors">
+          <button onClick={onClose} className="rounded px-4 py-2.5 text-sm font-semibold text-[#CBD5E1]/70 hover:bg-[var(--bg-surface)]/[0.06] hover:text-white transition-colors">
             Cancel
           </button>
           <button
             onClick={create}
             disabled={!name.trim() || selected.length === 0}
-            className="rounded-2xl bg-[#2563EB] px-6 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40 hover:opacity-95 transition-all"
+            className="rounded bg-[#1E3F66] px-6 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40 hover:opacity-95 transition-all"
           >
             Create Group
           </button>

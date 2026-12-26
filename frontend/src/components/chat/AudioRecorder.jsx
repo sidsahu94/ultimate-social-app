@@ -136,7 +136,7 @@ export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted
         onClick={recording ? stopRecording : startRecording}
         title={recording ? `Recording ${mins}:${secs} - click to stop` : 'Record Voice Note'}
         className={`flex items-center gap-1.5 rounded-full p-2 transition-all ${
-          recording ? 'bg-[#052E24] px-3 text-white animate-pulse' : 'text-[#CBD5E1]/60 hover:text-[#2563EB]'
+          recording ? 'bg-[#052E24] px-3 text-white animate-pulse' : 'text-[#CBD5E1]/60 hover:text-[#1E3F66]'
         }`}
       >
         {recording ? (
@@ -154,7 +154,7 @@ export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted
   return (
     <div className="flex items-center gap-2">
       {audioBlob ? (
-        <div className="flex items-center gap-2 rounded-full border border-[rgba(226,232,240,0.14)] bg-[#04070D] p-1.5 pr-3 transition-all">
+        <div className="flex items-center gap-2 rounded-full border border-[rgba(226,232,240,0.14)] bg-[#0D0A0C] p-1.5 pr-3 transition-all">
           <button onClick={discard} className="rounded-full p-1.5 text-[#10B981] hover:bg-[#052E24]/15 transition-colors">
             <FaTrash size={10} />
           </button>
@@ -167,7 +167,7 @@ export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted
           <button
             onClick={sendAudioToChat}
             disabled={uploading}
-            className="rounded-full bg-[#2563EB] p-1.5 text-white transition hover:opacity-90 disabled:opacity-50"
+            className="rounded-full bg-[#1E3F66] p-1.5 text-white transition hover:opacity-90 disabled:opacity-50"
           >
             {uploading ? (
               <div className="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white" />
@@ -180,7 +180,7 @@ export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted
         <button
           onClick={recording ? stopRecording : startRecording}
           className={`rounded-full p-2 transition-all ${
-            recording ? 'bg-[#052E24] text-white animate-pulse' : 'text-[#CBD5E1]/60 hover:text-[#2563EB]'
+            recording ? 'bg-[#052E24] text-white animate-pulse' : 'text-[#CBD5E1]/60 hover:text-[#1E3F66]'
           }`}
         >
           {recording ? <FaStop /> : <FaMicrophone size={20} />}

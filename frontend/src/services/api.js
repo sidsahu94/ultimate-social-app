@@ -128,7 +128,9 @@ API.interceptors.response.use(
     // Prevent infinite loops on auth routes
     if (
       originalRequest.url.includes('/auth/login') ||
-      originalRequest.url.includes('/auth/refresh')
+      originalRequest.url.includes('/auth/refresh') ||
+      originalRequest.url.includes('/auth/2fa/totp/challenge') ||
+      originalRequest.url.includes('/auth/verify-otp')
     ) {
       return Promise.reject(error);
     }

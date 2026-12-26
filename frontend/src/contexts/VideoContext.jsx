@@ -30,7 +30,7 @@ export const VideoProvider = ({ children }) => {
         <div
           className={`fixed z-[70] overflow-hidden bg-black transition-all duration-200 ${
             isMinimized
-              ? 'bottom-20 right-5 h-[120px] w-[200px] rounded-xl border border-white/15'
+              ? 'bottom-20 right-5 h-[120px] w-[200px] rounded border border-white/15'
               : 'inset-0 h-full w-full'
           }`}
         >

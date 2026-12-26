@@ -14,8 +14,17 @@ exports.aiAvatar = async (req, res) => {
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'Avatar image file is required' });
     }
+    const { verifyImageMagicBytes } = require('../utils/multer');
+    if (typeof verifyImageMagicBytes === 'function' && !verifyImageMagicBytes(req.file.path)) {
+      if (fs.existsSync(req.file.path)) {
+        try { fs.unlinkSync(req.file.path); } catch (_) {}
+      }
+      return res.status(400).json({ success: false, message: 'Invalid image file signature' });
+    }
     const oldAvatar = req.user.avatar;
-    const up = await cloud.uploads(req.file.path, 'avatars');
+    const up = await cloud.uploads(req.file.path, 'avatars', {
+      transformation: [{ width: 512, height: 512, crop: 'fill', gravity: 'face', effect: 'improve' }],
+    });
     req.user.avatar = up.secure_url;
     await req.user.save();
     if (oldAvatar && String(oldAvatar).includes('cloudinary')) {

@@ -99,18 +99,18 @@ const DEMO_REELS = [
 const ActionBtn = ({ icon, label, onClick, active, color = "text-white" }) => (
   <button
     onClick={onClick}
-    className="flex flex-col items-center gap-1 group cursor-pointer transition-transform active:scale-90"
+    className="flex flex-col items-center gap-1 group cursor-pointer  "
   >
     <div
       className={`p-3 rounded-full transition-all duration-300 ${
         active
-          ? "bg-white/20 border border-white/40"
+          ? "bg-[#EFE7DC]/20 border border-white/40"
           : "bg-black/40 border border-white/15 group-hover:bg-black/60 group-hover:border-white/30"
       }`}
     >
       {React.cloneElement(icon, {
         size: 22,
-        className: `drop- transition-transform group-active:scale-75 ${
+        className: `drop-  group- ${
           active ? color : "text-white"
         }`,
       })}
@@ -296,7 +296,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
         )}
 
         {/* Dark Vignette Gradients (top and bottom for readable text) */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80 pointer-events-none" />
+        <div className="absolute inset-0 bg-[#1E181B] from-black/60 via-transparent to-black/80 pointer-events-none" />
 
         {/* Center Double-Tap Animated Heart Overlay */}
         <AnimatePresence>
@@ -364,9 +364,9 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
           {/* Creator Avatar with Pink + Follow Badge */}
           <div className="relative mb-2">
             <div
-              className="w-12 h-12 rounded-full p-[2px] transition-transform cursor-pointer"
+              className="w-12 h-12 rounded-full p-[2px]  cursor-pointer"
               style={{
-                background: `linear-gradient(135deg, ${currentTheme.color}, ${currentTheme.accent})`,
+                backgroundColor: currentTheme.accent,
               }}
               onClick={(e) => {
                 e.stopPropagation();
@@ -391,7 +391,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
                   playSound("pop");
                   addToast(`Following ${creatorName}`, { type: "success" });
                 }}
-                className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-[#B8914B] text-white flex items-center justify-center border-2 border-black active:scale-95 transition shadow-md cursor-pointer"
+                className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-[#B8914B] text-white flex items-center justify-center border-2 border-black  transition  cursor-pointer"
               >
                 <IoAdd size={14} />
               </button>
@@ -481,10 +481,10 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
                 setIsFollowing((f) => !f);
                 playSound("pop");
               }}
-              className={`px-3 py-0.5 rounded-full text-xs font-bold transition-all border shadow-sm cursor-pointer ${
+              className={`px-3 py-0.5 rounded-full text-xs font-bold transition-all border  cursor-pointer ${
                 isFollowing
-                  ? "bg-white/15 border-white/30 text-white/80"
-                  : "bg-white/20 border-white/40 text-white hover:bg-white/30"
+                  ? "bg-[#EFE7DC]/15 border-white/30 text-white/80"
+                  : "bg-[#EFE7DC]/20 border-white/40 text-white hover:bg-[#EFE7DC]/30"
               }`}
             >
               {isFollowing ? "Following" : "Follow"}
@@ -528,7 +528,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
               }
             }}
           >
-            <IoMusicalNotes className="text-[#2563EB] text-xs shrink-0" />
+            <IoMusicalNotes className="text-[#1E3F66] text-xs shrink-0" />
             <span className="text-[11px] font-medium text-white/90 truncate max-w-[170px] sm:max-w-[220px]">
               {audioTitle}
             </span>
@@ -536,7 +536,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
             {/* 4 Animated Soundwave Equalizer Bars */}
             <div className="flex items-end gap-[2px] h-3 ml-1 shrink-0">
               <span
-                className={`w-[2.5px] rounded-full bg-[#2563EB] transition-all duration-300 ${
+                className={`w-[2.5px] rounded-full bg-[#1E3F66] transition-all duration-300 ${
                   isPlaying ? "h-3 animate-pulse" : "h-1"
                 }`}
               />
@@ -561,7 +561,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
 
         {/* Interactive Video Progress Scrubber Bar */}
         <div
-          className="absolute bottom-0 left-0 right-0 z-30 h-1.5 bg-white/20 hover:h-2.5 transition-all cursor-pointer pointer-events-auto"
+          className="absolute bottom-0 left-0 right-0 z-30 h-1.5 bg-[#EFE7DC]/20 hover:h-2.5 transition-all cursor-pointer pointer-events-auto"
           onClick={(e) => {
             e.stopPropagation();
             const rect = e.currentTarget.getBoundingClientRect();
@@ -573,7 +573,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
           }}
         >
           <div
-            className="h-full bg-[#2563EB] transition-all"
+            className="h-full bg-[#1E3F66] transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -592,12 +592,12 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
           onClick={() => setShowAudioDrawer(false)}
         >
           <div
-            className="w-full max-w-md rounded-xl border border-white/15 bg-[#070B14] p-5 text-white space-y-4"
+            className="w-full max-w-md rounded border border-white/15 bg-[#141013] p-5 text-white space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="p-2.5 rounded-2xl bg-[#2563EB]/15 text-[#2563EB]">
+                <div className="p-2.5 rounded bg-[#1E3F66]/15 text-[#1E3F66]">
                   <IoMusicalNotes size={18} />
                 </div>
                 <div>
@@ -613,7 +613,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
             ) : audioReels.length > 0 && (
               <div className="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto">
                 {audioReels.slice(0, 6).map((ar) => (
-                  <div key={ar._id} className="aspect-[9/16] rounded-xl overflow-hidden bg-black/60 border border-white/10 relative">
+                  <div key={ar._id} className="aspect-[9/16] rounded overflow-hidden bg-black/60 border border-white/10 relative">
                     <img src={ar.posterUrl || getImageUrl(ar.user?.avatar, "avatar")} alt={ar.caption || audioTitle} className="w-full h-full object-cover" />
                     <span className="absolute bottom-1 left-1 right-1 truncate text-[10px] font-semibold bg-black/60 px-1 rounded">{ar.user?.name || "Creator"}</span>
                   </div>
@@ -627,7 +627,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
                 setShowAudioDrawer(false);
                 window.dispatchEvent(new CustomEvent("reels:useAudio", { detail: { audioName: audioTitle } }));
               }}
-              className="w-full py-2.5 rounded-2xl bg-[#2563EB] text-xs font-bold text-white"
+              className="w-full py-2.5 rounded bg-[#1E3F66] text-xs font-bold text-white"
             >
               Use This Audio
             </button>
@@ -878,7 +878,7 @@ export default function ReelsPage() {
       {/* =====================================================================
           TOP HEADER BAR (Matching Screen 3: For You | Following | Trending + Camera)
           ===================================================================== */}
-      <div className="absolute top-0 left-0 right-0 z-40 flex items-center justify-between px-5 pt-3 pb-2 bg-gradient-to-b from-black/80 via-black/40 to-transparent">
+      <div className="absolute top-0 left-0 right-0 z-40 flex items-center justify-between px-5 pt-3 pb-2 bg-[#1E181B] from-black/80 via-black/40 to-transparent">
         {/* Title for desktop / left branding */}
         <div className="hidden md:flex items-center gap-2">
           <span className="font-display font-black text-white text-lg tracking-tight">
@@ -906,8 +906,7 @@ export default function ReelsPage() {
                   layoutId="reels-active-tab-line"
                   className="absolute -bottom-1 left-0 right-0 h-[2.5px] rounded-full"
                   style={{
-                    background: `linear-gradient(90deg, ${currentTheme.color}, ${currentTheme.accent})`,
-                    boxShadow: `0 0 10px ${currentTheme.glow}`,
+                    backgroundColor: currentTheme.accent,
                   }}
                   transition={{ type: "spring", stiffness: 450, damping: 30 }}
                 />
@@ -918,7 +917,7 @@ export default function ReelsPage() {
 
         {/* Top Right Camera Icon (Screen 3) */}
         <label
-          className="p-2 -mr-1 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition cursor-pointer"
+          className="p-2 -mr-1 rounded-full text-white/90 hover:text-white hover:bg-[#EFE7DC]/10 transition cursor-pointer"
           title="Create Reel"
         >
           <IoCameraOutline size={26} />
@@ -943,7 +942,7 @@ export default function ReelsPage() {
       >
         {reels.length === 0 ? (
           <div className="flex h-full w-full flex-col items-center justify-center px-6 text-center text-white/80">
-            <IoCameraOutline size={44} className="mb-3 text-[#2563EB]" />
+            <IoCameraOutline size={44} className="mb-3 text-[#1E3F66]" />
             <h2 className="text-lg font-bold text-white">No Reels Published Yet</h2>
             <p className="mt-1 max-w-xs text-xs text-white/60">
               Be the first creator to share a short video on SocialVerse Reels.

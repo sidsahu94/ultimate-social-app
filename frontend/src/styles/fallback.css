@@ -1,6 +1,6 @@
 /* quick fallback so UI is readable while Tailwind loads */
-body { background:#0B0D11; color:#ECEDF0; font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-header { background: #12151C; color:#ECEDF0; padding:12px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-.card { background:#12151C; border-radius:12px; border: 1px solid rgba(255,255,255,0.08); padding:16px; margin-bottom:16px; }
+body { background:#0D0A0C; color:#EFE7DC; font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; margin:0; }
+header { background: #1A1518; color:#EFE7DC; padding:12px 16px; border-bottom: 1px solid rgba(201,206,214,0.12); }
+.card { background:#1A1518; border-radius:4px; border: 1px solid rgba(201,206,214,0.12); padding:16px; margin-bottom:16px; }
 button { cursor:pointer; }
-.fab { position:fixed; right:24px; bottom:24px; width:48px; height:48px; border-radius:9999px; background:#2563EB; color:#F8FAFC; display:flex; align-items:center; justify-content:center; }
+.fab { position:fixed; right:24px; bottom:24px; width:44px; height:44px; border-radius:4px; background:#C9957A; color:#140F12; display:flex; align-items:center; justify-content:center; }

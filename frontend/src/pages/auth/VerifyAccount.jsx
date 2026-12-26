@@ -100,61 +100,54 @@ export default function VerifyAccount() {
 
   if (!email) {
       return (
-          <div className="min-h-screen flex items-center justify-center bg-[#0A0B10] text-center p-4">
-              <div className="bg-[#171A26] border border-[#292D40] rounded-xl p-8 max-w-sm">
-                  <p className="text-[#A5A9BB] mb-4">No email provided. Session expired.</p>
-                  <Link to="/login" className="btn-primary">Go to Login</Link>
+          <div className="min-h-screen flex items-center justify-center bg-[#0D0A0C] text-center p-4">
+              <div className="bg-[#1A1518] border border-[#C9CED6]/15 rounded p-8 max-w-sm">
+                  <p className="text-[#C9CED6] mb-4">No email provided. Session expired.</p>
+                  <Link to="/login" className="btn-primary">Go to Sign In</Link>
               </div>
           </div>
       );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0A0B10] p-4 font-sans text-[#F7F7FC] relative overflow-hidden">
-      <div className="absolute top-[-10%] left-[-10%] w-[450px] h-[450px] rounded-full bg-[#6558F5]/15 blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[450px] h-[450px] rounded-full bg-[#55E6FF]/10 blur-[140px] pointer-events-none" />
-
-      <motion.div 
-        initial={{ scale: 0.95, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-md bg-[#171A26]/90 border border-[#292D40] rounded-xl p-8 md:p-10 text-center"
-      >
+    <div className="min-h-screen flex items-center justify-center bg-[#0D0A0C] p-4 font-sans text-[#EFE7DC]">
+      <div className="relative z-10 w-full max-w-md bg-[#1A1518] border border-[#C9CED6]/15 rounded p-8 md:p-10 text-center">
         <div className="mb-8">
-            <div className="inline-flex p-4 rounded-2xl bg-[#101321] border border-[#292D40] text-[#55E6FF] mb-4">
+            <div className="inline-flex p-4 rounded bg-[#141013] border border-[#C9957A]/30 text-[#C9957A] mb-4">
                 <FaShieldAlt size={32} />
             </div>
-            <h2 className="text-3xl font-bold font-display tracking-tight text-[#F7F7FC]">
+            <h1 className="text-3xl font-semibold font-display tracking-tight text-[#EFE7DC]">
                 {isLogin ? "Two-Factor Auth" : "Verify Account"}
-            </h2>
-            <p className="text-[#A5A9BB] text-sm mt-2">
-                Enter the 6-digit code sent to <br/> 
-                <span className="font-semibold text-[#55E6FF]">{email}</span>
+            </h1>
+            <p className="text-[#9E968E] text-sm mt-2">
+                Enter the 6-digit code sent to <br/>
+                <span className="font-semibold text-[#C9957A]">{email}</span>
             </p>
         </div>
 
         <form onSubmit={(e) => handleVerify(e)} className="space-y-6">
           <div className="relative group">
-            <FaKey className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A5A9BB] group-focus-within:text-[#55E6FF] transition-colors" />
-            <input 
-              type="text" 
+            <FaKey className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9E968E] group-focus-within:text-[#C9957A] transition-colors" />
+            <input
+              type="text"
               inputMode="numeric"
               required
               value={otp}
-              onChange={e => setOtp(e.target.value.replace(/[^0-9]/g, ''))}
+              onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ''))}
               placeholder="000000"
-              className="w-full bg-[#101321] border border-[#292D40] rounded-[16px] pl-12 pr-4 py-4 text-center font-mono text-2xl tracking-[0.45em] font-bold text-[#F7F7FC] focus:outline-none focus:border-[#6558F5] focus:ring-1 focus:ring-[#6558F5] transition"
+              className="w-full bg-[#141013] border border-[#C9CED6]/15 rounded pl-12 pr-4 py-4 text-center font-mono text-2xl tracking-[0.35em] font-semibold text-[#EFE7DC] focus:outline-none focus:border-[#C9957A] focus:ring-1 focus:ring-[#C9957A] transition-colors"
               maxLength={6}
               autoFocus
               autoComplete="one-time-code"
             />
           </div>
-          
-          <button 
-            disabled={loading} 
-            className="w-full py-4 rounded-[14px] bg-[#6558F5] text-white font-semibold hover:bg-[#5548e6] transition shadow-[#6558F5]/35 hover: text-base flex justify-center items-center cursor-pointer disabled:opacity-70"
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3.5 rounded bg-[#C9957A] hover:bg-[#D6A68D] text-[#140F12] font-semibold transition-colors text-base flex justify-center items-center cursor-pointer disabled:opacity-70"
           >
-            {loading ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : 'Verify Code'}
+            {loading ? <div className="w-5 h-5 border-2 border-[#140F12]/30 border-t-[#140F12] rounded-full animate-spin" /> : 'Verify Code'}
           </button>
         </form>
 
@@ -163,7 +156,7 @@ export default function VerifyAccount() {
               type="button"
               onClick={handleResendOtp}
               disabled={resending || cooldown > 0}
-              className="text-xs font-bold text-[#55E6FF] hover:text-white disabled:text-[#A5A9BB]/50 transition cursor-pointer"
+              className="text-xs font-semibold text-[#C9957A] hover:text-[#EFE7DC] disabled:text-[#9E968E]/50 transition-colors cursor-pointer"
             >
               {resending
                 ? 'Sending new code...'
@@ -171,11 +164,11 @@ export default function VerifyAccount() {
                   ? `Resend Code in ${cooldown}s`
                   : "Didn't receive the code? Resend OTP"}
             </button>
-            <Link to="/login" className="text-xs font-semibold text-[#A5A9BB] hover:text-[#55E6FF] transition">
-                Back to Login
+            <Link to="/login" className="text-xs font-semibold text-[#9E968E] hover:text-[#EFE7DC] transition-colors">
+                Back to Sign In
             </Link>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

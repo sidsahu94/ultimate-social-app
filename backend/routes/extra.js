@@ -8,7 +8,7 @@ const upload = require('../utils/multer');
 
 const extraController = require('../controllers/extraController');
 const searchSuggestController = require('../controllers/searchSuggestController');
-const { chatLimiter } = require('../middleware/rateLimit');
+const { chatLimiter, reportLimiter, grievanceLimiter } = require('../middleware/rateLimit');
 
 // AI Avatar Generation
 router.post('/ai/avatar', protect, upload.single('avatar'), extraController.aiAvatar);
@@ -36,13 +36,21 @@ router.get('/reels', extraController.getReels);
 // Shop Items (Public)
 router.get('/shop/items', extraController.getShopItems);
 
-// Submit Support / Incident Report
-router.post('/report', protect, async (req, res) => {
+// Submit Support / Incident Report (Authenticated + Rate Limited)
+router.post('/report', protect, reportLimiter, async (req, res) => {
   try {
+    const mongoose = require('mongoose');
     const Report = require('../models/Report');
-    const { reason, details, targetUser, targetPost } = req.body;
-    if (!reason) {
+    const { reason, details, targetUser, targetPost } = req.body || {};
+    const cleanReason = String(reason || '').trim().slice(0, 300);
+    if (!cleanReason) {
       return res.status(400).json({ success: false, message: 'Reason is required' });
+    }
+    if (targetUser && !mongoose.Types.ObjectId.isValid(String(targetUser))) {
+      return res.status(400).json({ success: false, message: 'Invalid targetUser ID' });
+    }
+    if (targetPost && !mongoose.Types.ObjectId.isValid(String(targetPost))) {
+      return res.status(400).json({ success: false, message: 'Invalid targetPost ID' });
     }
 
     const reporterId = req.user._id;
@@ -51,14 +59,19 @@ router.post('/report', protect, async (req, res) => {
       reporter: reporterId,
       targetUser: targetUser || undefined,
       targetPost: targetPost || undefined,
-      reason: String(reason).slice(0, 300),
+      reason: cleanReason,
       details: String(details || '').slice(0, 2000),
       status: 'open'
     });
 
     const io = req.app.get('io') || global.io;
     if (io) {
-      io.emit('mod:new-report', report);
+      io.to('admins').emit('mod:new-report', {
+        _id: report._id,
+        reason: report.reason,
+        status: report.status,
+        createdAt: report.createdAt,
+      });
     }
 
     return res.status(201).json({
@@ -67,7 +80,54 @@ router.post('/report', protect, async (req, res) => {
       ticketId: report._id
     });
   } catch (err) {
-    return res.status(500).json({ success: false, message: 'Failed to create report', error: err.message });
+    return res.status(500).json({ success: false, message: 'Failed to create report' });
+  }
+});
+
+// Public Statutory Grievance / Takedown / DPDPA Request (Unauthenticated allowed, strictly rate-limited)
+router.post('/grievance', optionalAuth, grievanceLimiter, async (req, res) => {
+  try {
+    const Report = require('../models/Report');
+    const { subject, details, contactEmail } = req.body || {};
+    const cleanSubject = String(subject || '').trim().slice(0, 200);
+    const cleanDetails = String(details || '').trim().slice(0, 3000);
+    const cleanEmail = String(contactEmail || req.user?.email || '').trim().toLowerCase().slice(0, 160);
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!cleanSubject || !cleanDetails) {
+      return res.status(400).json({ success: false, message: 'Subject and details are required' });
+    }
+    if (!emailRe.test(cleanEmail)) {
+      return res.status(400).json({ success: false, message: 'Valid contact email is required' });
+    }
+
+    const report = await Report.create({
+      reporter: req.user?._id || undefined,
+      contactEmail: cleanEmail,
+      isPublicGrievance: true,
+      reason: `[DPDPA/Grievance] ${cleanSubject}`,
+      details: cleanDetails,
+      status: 'open',
+    });
+
+    const io = req.app.get('io') || global.io;
+    if (io) {
+      io.to('admins').emit('mod:new-report', {
+        _id: report._id,
+        reason: report.reason,
+        isPublicGrievance: true,
+        status: report.status,
+        createdAt: report.createdAt,
+      });
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: 'Statutory grievance logged. Acknowledgment target: 24 hours.',
+      ticketId: report._id,
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to submit grievance' });
   }
 });
 
@@ -75,42 +135,40 @@ router.post('/report', protect, async (req, res) => {
 router.get('/reports', protect, restrictTo('admin'), async (req, res) => {
   try {
     const Report = require('../models/Report');
-    let reports = await Report.find()
+    const reports = await Report.find()
       .populate('reporter', 'name email avatar')
       .sort({ createdAt: -1 })
+      .limit(100)
       .lean();
-    if (!reports || reports.length === 0) {
-      reports = [
-        {
-          _id: 'rep_showcase_1',
-          reporter: { name: 'Aarav Deshmukh', email: 'aarav@socialverse.ai' },
-          reason: 'Spam / Automated bot behavior',
-          createdAt: new Date()
-        },
-        {
-          _id: 'rep_showcase_2',
-          reporter: { name: 'Riya Sharma', email: 'riya@socialverse.ai' },
-          reason: 'Duplicate unverified content',
-          createdAt: new Date(Date.now() - 3600000 * 4)
-        }
-      ];
-    }
-    res.json({ success: true, data: reports });
+    return res.json({ success: true, data: reports });
   } catch (err) {
-    res.json({ success: true, data: [] });
+    return res.status(500).json({ success: false, message: 'Failed to load reports' });
   }
 });
 
 router.post('/reports/:id/handle', protect, restrictTo('admin'), async (req, res) => {
   try {
+    const mongoose = require('mongoose');
     const Report = require('../models/Report');
-    const { action } = req.body;
-    if (req.params.id && !req.params.id.startsWith('rep_showcase_')) {
-      await Report.findByIdAndUpdate(req.params.id, { status: action || 'resolved' });
+    const ALLOWED_STATUSES = new Set(['open', 'investigating', 'resolved', 'dismissed']);
+    const action = String(req.body?.action || 'resolved').trim().toLowerCase();
+    if (!ALLOWED_STATUSES.has(action)) {
+      return res.status(400).json({ success: false, message: 'Invalid report status action' });
     }
-    res.json({ success: true, message: `Report handled with action: ${action}` });
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+      return res.status(400).json({ success: false, message: 'Invalid report ID' });
+    }
+    const updated = await Report.findByIdAndUpdate(
+      req.params.id,
+      { $set: { status: action, handledBy: req.user._id } },
+      { new: true }
+    );
+    if (!updated) {
+      return res.status(404).json({ success: false, message: 'Report not found' });
+    }
+    return res.json({ success: true, message: `Report marked as ${action}`, data: updated });
   } catch (err) {
-    res.json({ success: true, message: 'Report handled' });
+    return res.status(500).json({ success: false, message: 'Failed to update report' });
   }
 }); 
 

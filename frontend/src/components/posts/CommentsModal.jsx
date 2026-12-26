@@ -251,17 +251,17 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
               animate={{ y: 0, opacity: 1, scale: 1 }} 
               exit={{ y: 25, opacity: 0, scale: 0.98 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg bg-[#070B14]/95 border border-white/15 rounded-xl flex flex-col max-h-[85vh] overflow-hidden"
+              className="w-full max-w-lg bg-[#141013]/95 border border-white/15 rounded flex flex-col max-h-[85vh] overflow-hidden"
             >
                 {/* Header */}
                 <div className="px-5 py-4 border-b border-white/10 flex justify-between items-center bg-[#0A111E]/80">
                     <div className="flex items-center gap-2">
-                        <span className="h-2 w-2 rounded-full bg-[#2563EB] animate-pulse" />
+                        <span className="h-2 w-2 rounded-full bg-[#1E3F66] animate-pulse" />
                         <h3 className="font-bold text-sm text-[#F7F7FC] tracking-wide font-display">Community Dialogue</h3>
                     </div>
                     <button 
                       onClick={onClose} 
-                      className="p-1.5 rounded-full text-[#A5A9BB] hover:text-[#F7F7FC] hover:bg-white/10 transition"
+                      className="p-1.5 rounded-full text-[#A5A9BB] hover:text-[#F7F7FC] hover:bg-[#EFE7DC]/10 transition"
                     >
                       <FaTimes size={15} />
                     </button>
@@ -291,12 +291,12 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                                   className="w-8 h-8 flex-shrink-0 border border-white/15" 
                                 />
                                 <div className="flex-1">
-                                    <div className="bg-[#0A111E]/90 border border-white/10 p-3.5 rounded-2xl rounded-tl-none relative pr-8 transition-colors hover:border-white/20">
+                                    <div className="bg-[#0A111E]/90 border border-white/10 p-3.5 rounded rounded-tl-none relative pr-8 transition-colors hover:border-white/20">
                                         <div className="flex items-center justify-between gap-2 mb-1">
                                             <span className="font-bold text-xs text-[#F7F7FC]">{c.user?.name}</span>
                                             <button
                                                 onClick={() => handleReplyTo(c.user?.username || c.user?.name, c._id)}
-                                                className="text-[10px] text-[#2563EB] hover:underline flex items-center gap-1 opacity-0 group-hover:opacity-100 transition"
+                                                className="text-[10px] text-[#1E3F66] hover:underline flex items-center gap-1 opacity-0 group-hover:opacity-100 transition"
                                             >
                                                 <FaReply size={9} /> Reply
                                             </button>
@@ -315,7 +315,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                                         {/* Like Button */}
                                         <button 
                                             onClick={() => toggleCommentLike(c._id, c.likes)}
-                                            className="absolute bottom-2.5 right-3 text-xs flex items-center gap-1 transition active:scale-125"
+                                            className="absolute bottom-2.5 right-3 text-xs flex items-center gap-1 transition "
                                         >
                                             {isLiked ? (
                                                 <FaHeart className="text-[#10B981]" />
@@ -348,7 +348,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                     {!loading && hasMore && (post?.comments?.length > 0) && (
                         <button 
                             onClick={() => loadComments(false)}
-                            className="w-full py-2.5 text-xs text-[#2563EB] font-semibold hover:bg-white/5 transition rounded-xl border border-white/5"
+                            className="w-full py-2.5 text-xs text-[#1E3F66] font-semibold hover:bg-[#EFE7DC]/5 transition rounded border border-white/5"
                         >
                             Load earlier comments
                         </button>
@@ -356,7 +356,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                 </div>
 
                 {/* Input & Quick Reactions Area */}
-                <div className="p-3.5 border-t border-white/10 bg-[#070B14]">
+                <div className="p-3.5 border-t border-white/10 bg-[#141013]">
                     {/* Quick Emojis Strip */}
                     <div className="flex items-center gap-1 mb-2 px-1 overflow-x-auto no-scrollbar">
                         {QUICK_EMOJIS.map((emoji) => (
@@ -364,7 +364,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                                 key={emoji}
                                 type="button"
                                 onClick={() => handleInsertEmoji(emoji)}
-                                className="text-sm px-1.5 py-1 rounded-lg hover:bg-white/10 transition active:scale-95"
+                                className="text-sm px-1.5 py-1 rounded-lg hover:bg-[#EFE7DC]/10 transition "
                             >
                                 {emoji}
                             </button>
@@ -373,7 +373,7 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
 
                     <div className="flex items-center gap-2">
                         {audioFile ? (
-                           <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0F766E]/20 text-[#2563EB] rounded-full border border-[#0F766E]/30 text-xs font-bold animate-pulse whitespace-nowrap">
+                           <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0F766E]/20 text-[#1E3F66] rounded-full border border-[#0F766E]/30 text-xs font-bold animate-pulse whitespace-nowrap">
                                <span>Audio Note Ready</span>
                                 <button 
                                    type="button"
@@ -396,12 +396,12 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                                 value={content} 
                                 onChange={(e) => setContent(e.target.value)} 
                                 placeholder={audioFile ? "Add caption (optional)..." : "Write a comment..."}
-                                className="flex-1 bg-[#0A111E] border border-white/15 rounded-full px-4 py-2.5 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] focus:outline-none focus:border-[#2563EB] transition" 
+                                className="flex-1 bg-[#0A111E] border border-white/15 rounded-full px-4 py-2.5 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] focus:outline-none focus:border-[#1E3F66] transition" 
                             />
                             <button 
                               type="submit"
                               disabled={sending || (!content.trim() && !audioFile)} 
-                              className="px-4 py-2 rounded-full bg-[#2563EB] text-white font-bold text-xs disabled:opacity-40 transition active:scale-95 shadow-md"
+                              className="px-4 py-2 rounded-full bg-[#1E3F66] text-white font-bold text-xs disabled:opacity-40 transition  "
                             >
                               Post
                             </button>

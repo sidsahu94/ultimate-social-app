@@ -48,7 +48,7 @@ function GoogleLoginInner() {
     <button
       type="button"
       onClick={() => login()}
-      className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-lg bg-[#12151C] hover:bg-[#181C26] text-[#ECEDF0] transition-colors border border-white/10 hover:border-white/25 cursor-pointer"
+      className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-lg bg-[#1A1518] hover:bg-[#231C20] text-[#ECEDF0] transition-colors border border-white/10 hover:border-white/25 cursor-pointer"
     >
       <FaGoogle className="text-[#B8914B]" />
       <span className="font-semibold text-sm tracking-wide text-[#CBD5E1]">Continue with Google</span>
@@ -65,7 +65,7 @@ export default function GoogleLoginButton() {
       <button
         type="button"
         onClick={() => addToast('Google Sign-In is not configured for this environment.', { type: 'info' })}
-        className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-lg bg-[#12151C] text-[#8B92A3] border border-white/10 cursor-not-allowed"
+        className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-lg bg-[#1A1518] text-[#8B92A3] border border-white/10 cursor-not-allowed"
       >
         <FaGoogle />
         <span className="font-semibold text-sm tracking-wide">Continue with Google</span>

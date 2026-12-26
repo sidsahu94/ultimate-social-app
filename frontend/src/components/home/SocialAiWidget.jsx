@@ -81,7 +81,7 @@ export default function SocialAiWidget({ onUseContent }) {
   };
 
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-[#12151C] p-4 space-y-3">
+    <div className="rounded border border-white/[0.08] bg-[#1A1518] p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div
@@ -104,7 +104,7 @@ export default function SocialAiWidget({ onUseContent }) {
             type="button"
             onClick={() => handleSendPrompt(chip.query)}
             disabled={loading}
-            className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#181C26] px-2.5 py-2 text-xs font-medium text-[#A1A7B3] transition-colors hover:border-white/20 hover:text-[#ECEDF0] cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#231C20] px-2.5 py-2 text-xs font-medium text-[#A1A7B3] transition-colors hover:border-white/20 hover:text-[#ECEDF0] cursor-pointer disabled:opacity-50"
           >
             <span className="text-[#6E7482]">{chip.icon}</span>
             <span className="truncate">{chip.label}</span>
@@ -125,7 +125,7 @@ export default function SocialAiWidget({ onUseContent }) {
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask for a draft or outline"
           disabled={loading}
-          className="w-full rounded-lg border border-white/10 bg-[#0B0D11] py-2 pl-3 pr-10 text-xs text-[#ECEDF0] placeholder-[#6E7482] outline-none focus:border-white/30 disabled:opacity-50"
+          className="w-full rounded-lg border border-white/10 bg-[#0D0A0C] py-2 pl-3 pr-10 text-xs text-[#ECEDF0] placeholder-[#6E7482] outline-none focus:border-white/30 disabled:opacity-50"
         />
 
         <button
@@ -144,7 +144,7 @@ export default function SocialAiWidget({ onUseContent }) {
       </form>
 
       {response && (
-        <div className="rounded-lg border border-white/10 bg-[#0B0D11] p-3 text-xs text-[#ECEDF0]">
+        <div className="rounded-lg border border-white/10 bg-[#0D0A0C] p-3 text-xs text-[#ECEDF0]">
           <div className="flex items-center justify-between pb-2 border-b border-white/[0.08]">
             <span className="font-semibold text-[11px] text-[#B8914B]">Draft Suggestion</span>
             <button
@@ -165,7 +165,7 @@ export default function SocialAiWidget({ onUseContent }) {
             <button
               type="button"
               onClick={handleCopy}
-              className="flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-medium text-[#A1A7B3] hover:text-[#ECEDF0] hover:bg-white/5 cursor-pointer"
+              className="flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-medium text-[#A1A7B3] hover:text-[#ECEDF0] hover:bg-[#EFE7DC]/5 cursor-pointer"
             >
               {copied ? <IoCheckmark className="text-[#15803D]" /> : <IoCopyOutline />}
               <span>{copied ? 'Copied' : 'Copy'}</span>

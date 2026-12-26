@@ -10,7 +10,7 @@ const PostGrid = ({ posts = [] }) => {
         {posts.map((p, i) => (
           <div key={p._id ? `${p._id}-${i}` : `post-${i}`} className="relative group overflow-hidden">
             {p.images && p.images[0] ? (
-              <img src={p.images[0]} alt="post" className="w-full h-32 md:h-44 object-cover transition-transform transform group-" />
+              <img src={p.images[0]} alt="post" className="w-full h-32 md:h-44 object-cover  transform group-" />
             ) : p.videos && p.videos[0] ? (
               <video src={p.videos[0]} className="w-full h-32 md:h-44 object-cover" />
             ) : (

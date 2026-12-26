@@ -8,7 +8,7 @@ export default function Logo({ size = 40, showText = true, className = '', subti
   return (
     <div className={`flex items-center gap-3 select-none ${className}`}>
       <div
-        className="relative shrink-0 rounded-lg border border-white/10 bg-[#12151C] overflow-hidden flex items-center justify-center"
+        className="relative shrink-0 rounded border border-white/10 bg-[#1A1518] overflow-hidden flex items-center justify-center"
         style={{ width: size, height: size }}
       >
         <img
@@ -32,7 +32,7 @@ export default function Logo({ size = 40, showText = true, className = '', subti
           </div>
 
           {subtitle && (
-            <span className="mt-1 text-[10px] font-medium tracking-wide text-[#8B92A3]">
+            <span className="mt-1 text-[11px] font-medium text-[#9E968E]">
               {subtitle}
             </span>
           )}

@@ -63,7 +63,7 @@ export default function ShareModal({ isOpen, onClose, post }) {
       <motion.div 
         initial={{ scale: 0.95, opacity: 0 }} 
         animate={{ scale: 1, opacity: 1 }} 
-        className="bg-[#070B14]/95 border border-white/15 w-full max-w-sm rounded-xl overflow-hidden flex flex-col max-h-[72vh]"
+        className="bg-[#141013]/95 border border-white/15 w-full max-w-sm rounded overflow-hidden flex flex-col max-h-[72vh]"
       >
         <div className="p-4 border-b border-white/10 flex justify-between items-center bg-[#171A26]/50">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#F7F7FC]">Share Broadcast</h3>
@@ -76,14 +76,14 @@ export default function ShareModal({ isOpen, onClose, post }) {
         <div className="p-4 border-b border-white/10 bg-[#171A26]/30">
             <button 
                 onClick={handleRepost}
-                className="w-full flex items-center justify-center gap-2 bg-[#0A111E] hover:bg-white/5 py-3 rounded-2xl transition font-bold text-xs text-[#2563EB] border border-white/10 shadow-sm"
+                className="w-full flex items-center justify-center gap-2 bg-[#0A111E] hover:bg-[#EFE7DC]/5 py-3 rounded transition font-bold text-xs text-[#1E3F66] border border-white/10 "
             >
                 <FaRetweet size={14} /> Repost to Global Feed
             </button>
         </div>
 
-        <div className="p-3 bg-[#070B14]">
-          <div className="flex items-center bg-[#0A111E] rounded-2xl px-3.5 py-2.5 border border-white/10">
+        <div className="p-3 bg-[#141013]">
+          <div className="flex items-center bg-[#0A111E] rounded px-3.5 py-2.5 border border-white/10">
             <FaSearch className="text-[#A5A9BB] mr-2" size={12} />
             <input 
               value={search}
@@ -102,17 +102,17 @@ export default function ShareModal({ isOpen, onClose, post }) {
             filtered.map(c => {
               const other = getOther(c);
               return (
-                <div key={c._id} className="flex items-center justify-between p-3 hover:bg-white/5 rounded-2xl transition cursor-pointer" onClick={() => handleSend(c._id)}>
+                <div key={c._id} className="flex items-center justify-between p-3 hover:bg-[#EFE7DC]/5 rounded transition cursor-pointer" onClick={() => handleSend(c._id)}>
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <UserAvatar src={other.avatar} name={other.name} className="w-10 h-10 border border-white/10" />
                     <div className="font-medium text-xs text-[#F7F7FC] truncate">{other.name}</div>
                   </div>
                   <button 
                     disabled={sending === c._id}
-                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition shadow-sm ${
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition  ${
                       sending === c._id 
                         ? 'bg-[#0F766E] text-white' 
-                        : 'bg-[#2563EB] text-white hover:opacity-90'
+                        : 'bg-[#1E3F66] text-white hover:opacity-90'
                     }`}
                   >
                     {sending === c._id ? 'Sent' : 'Send'}

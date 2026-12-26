@@ -30,7 +30,7 @@ export default function ReportModal({ isOpen, onClose, targetPostId, targetUserI
       <motion.div 
         initial={{ scale: 0.95, opacity: 0 }} 
         animate={{ scale: 1, opacity: 1 }} 
-        className="bg-[#070B14]/95 border border-white/15 rounded-xl p-6 w-full max-w-sm"
+        className="bg-[#141013]/95 border border-white/15 rounded p-6 w-full max-w-sm"
       >
         <h3 className="text-lg font-bold text-[#F7F7FC] mb-1">Report Content</h3>
         <p className="text-xs text-[#CBD5E1] mb-4">Select the primary reason for reporting this artifact:</p>
@@ -40,7 +40,7 @@ export default function ReportModal({ isOpen, onClose, targetPostId, targetUserI
             <button
               key={r}
               onClick={() => setReason(r)}
-              className={`w-full text-left p-3 rounded-2xl border text-xs font-semibold transition ${
+              className={`w-full text-left p-3 rounded border text-xs font-semibold transition ${
                 reason === r 
                   ? 'border-[#10B981] bg-[#052E24]/25 text-[#F7F7FC]' 
                   : 'border-white/10 bg-[#0A111E] text-[#CBD5E1] hover:border-white/20'
@@ -54,14 +54,14 @@ export default function ReportModal({ isOpen, onClose, targetPostId, targetUserI
         <div className="flex gap-3">
           <button 
             onClick={onClose} 
-            className="flex-1 py-2.5 rounded-xl border border-white/10 text-xs font-semibold text-[#A5A9BB] hover:text-[#F7F7FC] transition"
+            className="flex-1 py-2.5 rounded border border-white/10 text-xs font-semibold text-[#A5A9BB] hover:text-[#F7F7FC] transition"
           >
             Cancel
           </button>
           <button 
             onClick={handleSubmit} 
             disabled={!reason} 
-            className="flex-1 py-2.5 rounded-xl bg-[#052E24] text-white text-xs font-bold shadow-md hover:bg-[#10B981] transition disabled:opacity-40"
+            className="flex-1 py-2.5 rounded bg-[#052E24] text-white text-xs font-bold  hover:bg-[#10B981] transition disabled:opacity-40"
           >
             Submit
           </button>

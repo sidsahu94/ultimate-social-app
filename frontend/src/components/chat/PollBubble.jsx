@@ -45,7 +45,7 @@ export default function PollBubble({ message, isMe }) {
   };
 
   return (
-    <div className={`min-w-[240px] rounded-2xl border p-3.5 ${isMe ? 'border-white/20 bg-black/20' : 'border-[rgba(226,232,240,0.14)] bg-[#04070D]/80'}`}>
+    <div className={`min-w-[240px] rounded border p-3.5 ${isMe ? 'border-white/20 bg-black/20' : 'border-[rgba(226,232,240,0.14)] bg-[#0D0A0C]/80'}`}>
       <div className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D4AF37]">
         <FaChartBar /> Community Poll
       </div>
@@ -67,20 +67,20 @@ export default function PollBubble({ message, isMe }) {
                 e.stopPropagation();
                 handleVote(i);
               }}
-              className={`relative h-9 w-full overflow-hidden rounded-xl border border-[rgba(226,232,240,0.12)] transition-all cursor-pointer hover:border-[#2563EB]/60 ${
-                isMe ? 'bg-black/30' : 'bg-[#070B14]'
+              className={`relative h-9 w-full overflow-hidden rounded border border-[rgba(226,232,240,0.12)] transition-all cursor-pointer hover:border-[#1E3F66]/60 ${
+                isMe ? 'bg-black/30' : 'bg-[#141013]'
               }`}
             >
               <div
                 className={`absolute bottom-0 left-0 top-0 transition-all duration-500 ease-out ${
-                  isSelected ? 'bg-[#2563EB]/70 to-[#2563EB]/70' : 'bg-white/10'
+                  isSelected ? 'bg-[#1E3F66]/70 to-[#1E3F66]/70' : 'bg-[#EFE7DC]/10'
                 }`}
                 style={{ width: `${pct}%` }}
               />
               <div className="absolute inset-0 z-10 flex items-center justify-between px-3 text-xs font-bold">
                 <span className="flex items-center gap-2 text-[#F8FAFC]">
                   {opt.text}
-                  {isSelected && <FaCheckCircle className="text-[#2563EB]" />}
+                  {isSelected && <FaCheckCircle className="text-[#1E3F66]" />}
                 </span>
                 <span className="text-[#CBD5E1]/70 font-mono">{pct}%</span>
               </div>

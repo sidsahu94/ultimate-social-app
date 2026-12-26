@@ -145,10 +145,9 @@ export default function RightSidebar() {
 
       {/* 2. Trending Now Widget (Matching Image 1 & 2) */}
       <div
-        className="rounded-xl border border-[rgba(255,255,255,0.14)] bg-[#070B14]/85 p-5"
+        className="rounded border border-[rgba(201,206,214,0.14)] bg-[#1A1518] p-5"
         style={{
-          boxShadow: `0 16px 40px rgba(0, 0, 0, 0.65), 0 0 25px ${currentTheme.glow}`,
-          borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.14)',
+          borderColor: currentTheme.border || 'rgba(201, 206, 214, 0.14)',
         }}
       >
         <div className="flex items-center justify-between mb-4">
@@ -169,28 +168,23 @@ export default function RightSidebar() {
             <Link
               key={topic.tag}
               to={`/tags/${encodeURIComponent(topic.tag.replace('#', ''))}`}
-              className="flex items-center justify-between gap-3 group/item rounded-xl p-1.5 transition-all hover:bg-white/[0.04]"
+              className="flex items-center justify-between gap-3 rounded p-1.5 transition-colors hover:bg-[#231C20]"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <img
                   src={topic.img}
                   alt={topic.tag}
-                  className="h-10 w-12 rounded-xl object-cover border border-white/10 group-hover/item:border-white/30 transition shrink-0"
+                  className="h-10 w-12 rounded object-cover border border-[var(--border-subtle)] shrink-0"
                 />
                 <div className="min-w-0 leading-tight">
-                  <span className="font-display font-semibold text-xs text-white group-hover/item:text-[#3B82F6] transition block truncate">
+                  <span className="font-display font-semibold text-xs text-[#EFE7DC] block truncate">
                     {topic.tag}
                   </span>
-                  <span className="text-[10px] text-[#CBD5E1]/60 font-mono block mt-0.5">
+                  <span className="text-[11px] text-[#9E968E] font-mono block mt-0.5 tabular-nums">
                     {topic.count}
                   </span>
                 </div>
               </div>
-
-              {/* Green Growth Trend Arrow */}
-              <span className="text-sm font-bold text-[#10B981] group-hover/item:scale-125 transition-transform shrink-0">
-                
-              </span>
             </Link>
           ))}
         </div>
@@ -198,15 +192,14 @@ export default function RightSidebar() {
 
       {/* 3. Upcoming Events Widget (Matching Image 1) */}
       <div
-        className="rounded-xl border border-[rgba(255,255,255,0.14)] bg-[#070B14]/85 p-5"
+        className="rounded border border-[rgba(201,206,214,0.14)] bg-[#1A1518] p-5"
         style={{
-          boxShadow: `0 16px 40px rgba(0, 0, 0, 0.65), 0 0 25px ${currentTheme.glow}`,
-          borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.14)',
+          borderColor: currentTheme.border || 'rgba(201, 206, 214, 0.14)',
         }}
       >
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-display font-bold text-sm text-white flex items-center gap-2">
-            <IoCalendarOutline className="text-[#3B82F6] text-base" />
+          <h3 className="font-display font-bold text-sm text-[#EFE7DC] flex items-center gap-2">
+            <IoCalendarOutline className="text-[#C9957A] text-base" />
             <span>Upcoming Events</span>
           </h3>
           <Link
@@ -217,7 +210,7 @@ export default function RightSidebar() {
           </Link>
         </div>
 
-        <div className="rounded-2xl border border-white/10 overflow-hidden bg-black/40">
+        <div className="rounded border border-white/10 overflow-hidden bg-black/40">
           <img
             src={upcomingEvent.image}
             alt={upcomingEvent.title}
@@ -225,8 +218,8 @@ export default function RightSidebar() {
           />
           <div className="p-3.5 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-xs font-bold text-white truncate">{upcomingEvent.title}</div>
-              <div className="text-[10px] text-[#CBD5E1]/70 mt-0.5 truncate">{upcomingEvent.dateLabel} • {upcomingEvent.location}</div>
+              <div className="text-xs font-semibold text-[#EFE7DC] truncate">{upcomingEvent.title}</div>
+              <div className="text-[11px] text-[#9E968E] mt-0.5 truncate">{upcomingEvent.dateLabel} &bull; {upcomingEvent.location}</div>
             </div>
 
             <button
@@ -243,12 +236,11 @@ export default function RightSidebar() {
                 setJoinedEvent(!joinedEvent);
                 addToast(joinedEvent ? 'Left event' : 'Joined event RSVP!', { type: 'success' });
               }}
-              className="px-4 py-1.5 rounded-xl text-xs font-bold text-white transition-all shadow-md active:scale-95 cursor-pointer shrink-0"
+              className="px-4 py-1.5 rounded text-xs font-bold text-[#EFE7DC] transition-colors cursor-pointer shrink-0"
               style={{
                 background: joinedEvent
-                  ? 'rgba(255, 255, 255, 0.15)'
-                  : `linear-gradient(135deg, ${currentTheme.color}, ${currentTheme.accent})`,
-                boxShadow: joinedEvent ? 'none' : `0 0 15px ${currentTheme.glow}`,
+                  ? 'rgba(201, 206, 214, 0.14)'
+                  : currentTheme.color,
               }}
             >
               {joinedEvent ? (
@@ -265,15 +257,14 @@ export default function RightSidebar() {
 
       {/* 4. People You May Know / Suggested for You (Matching Images 1 & 2) */}
       <div
-        className="rounded-xl border border-[rgba(255,255,255,0.14)] bg-[#070B14]/85 p-5"
+        className="rounded border border-[rgba(201,206,214,0.14)] bg-[#1A1518] p-5"
         style={{
-          boxShadow: `0 16px 40px rgba(0, 0, 0, 0.65), 0 0 25px ${currentTheme.glow}`,
-          borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.14)',
+          borderColor: currentTheme.border || 'rgba(201, 206, 214, 0.14)',
         }}
       >
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-display font-bold text-sm text-white flex items-center gap-2">
-            <IoPeopleOutline className="text-[#A78BFA] text-base" />
+          <h3 className="font-display font-bold text-sm text-[#EFE7DC] flex items-center gap-2">
+            <IoPeopleOutline className="text-[#C9957A] text-base" />
             <span>People You May Know</span>
           </h3>
           <Link
@@ -296,10 +287,10 @@ export default function RightSidebar() {
                     className="h-10 w-10 rounded-full object-cover border border-white/20 shrink-0"
                   />
                   <div className="min-w-0 leading-tight">
-                    <span className="font-display font-semibold text-xs text-white block truncate">
+                    <span className="font-display font-semibold text-xs text-[#EFE7DC] block truncate">
                       {su.name}
                     </span>
-                    <span className="text-[10px] text-[#CBD5E1]/60 font-mono block truncate">
+                    <span className="text-[11px] text-[#9E968E] font-mono block truncate">
                       {su.mutuals}
                     </span>
                   </div>
@@ -308,12 +299,11 @@ export default function RightSidebar() {
                 <button
                   type="button"
                   onClick={() => toggleFollow(su.id)}
-                  className="rounded-xl px-3.5 py-1.5 text-xs font-bold text-white transition-all active:scale-95 cursor-pointer shrink-0"
+                  className="rounded px-3.5 py-1.5 text-xs font-bold text-[#EFE7DC] transition-colors cursor-pointer shrink-0"
                   style={{
                     background: isFollowed
-                      ? 'rgba(255, 255, 255, 0.1)'
-                      : `linear-gradient(135deg, ${currentTheme.color}, ${currentTheme.accent})`,
-                    boxShadow: isFollowed ? 'none' : `0 0 12px ${currentTheme.glow}`,
+                      ? 'rgba(201, 206, 214, 0.12)'
+                      : currentTheme.color,
                   }}
                 >
                   {isFollowed ? 'Following' : 'Follow'}

@@ -54,8 +54,29 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
-module.exports = multer({
+const upload = multer({
   storage,
   fileFilter,
   limits: { fileSize: 50 * 1024 * 1024 },
 });
+
+// Defense-in-depth magic-byte verification for common image formats
+upload.verifyImageMagicBytes = (filePath) => {
+  try {
+    const fd = fs.openSync(filePath, 'r');
+    const buf = Buffer.alloc(12);
+    fs.readSync(fd, buf, 0, 12, 0);
+    fs.closeSync(fd);
+    const hex = buf.toString('hex').toLowerCase();
+    const isJpeg = hex.startsWith('ffd8ff');
+    const isPng = hex.startsWith('89504e470d0a1a0a');
+    const isGif = hex.startsWith('47494638');
+    const isWebp = buf.slice(0, 4).toString('ascii') === 'RIFF' && buf.slice(8, 12).toString('ascii') === 'WEBP';
+    const isAvif = buf.slice(4, 8).toString('ascii') === 'ftyp';
+    return isJpeg || isPng || isGif || isWebp || isAvif;
+  } catch {
+    return false;
+  }
+};
+
+module.exports = upload;

@@ -37,17 +37,17 @@ export default function ModerationDashboard() {
             <FaShieldAlt /> Content Moderation
           </div>
           <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
-            Moderation Queue<span className="text-[#2563EB]">.</span>
+            Moderation Queue<span className="text-[#1E3F66]">.</span>
           </h1>
         </div>
-        <div className="text-xs font-mono text-[#CBD5E1] bg-[#070B14] border border-white/10 px-4 py-2 rounded-2xl">
-          Open Inquiries: <span className="font-bold text-[#2563EB]">{stats?.openReports ?? reports.length}</span>
+        <div className="text-xs font-mono text-[#CBD5E1] bg-[#141013] border border-white/10 px-4 py-2 rounded">
+          Open Inquiries: <span className="font-bold text-[#1E3F66]">{stats?.openReports ?? reports.length}</span>
         </div>
       </div>
 
       <div className="space-y-3">
         {reports.map(r => (
-          <div key={r._id} className="p-5 rounded-xl border border-white/10 bg-[#070B14]/90">
+          <div key={r._id} className="p-5 rounded border border-white/10 bg-[#141013]/90">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <div className="font-bold text-sm text-[#F7F7FC] capitalize">{r.reason}</div>
@@ -56,13 +56,13 @@ export default function ModerationDashboard() {
               </div>
               <div className="flex gap-2 self-end sm:self-center">
                 <button 
-                  className="px-4 py-2 rounded-xl border border-white/10 text-xs font-semibold text-[#A5A9BB] hover:text-[#F7F7FC] transition" 
+                  className="px-4 py-2 rounded border border-white/10 text-xs font-semibold text-[#A5A9BB] hover:text-[#F7F7FC] transition" 
                   onClick={() => resolve(r._id, 'dismissed')}
                 >
                   Dismiss
                 </button>
                 <button 
-                  className="px-4 py-2 rounded-xl bg-[#052E24] hover:bg-[#10B981] text-white text-xs font-bold shadow-md transition" 
+                  className="px-4 py-2 rounded bg-[#052E24] hover:bg-[#10B981] text-white text-xs font-bold  transition" 
                   onClick={() => resolve(r._id, 'resolved')}
                 >
                   Resolve
@@ -72,7 +72,7 @@ export default function ModerationDashboard() {
           </div>
         ))}
         {reports.length === 0 && (
-          <div className="text-center py-16 text-xs text-[#A5A9BB] bg-[#070B14]/40 border border-white/10 rounded-xl">
+          <div className="text-center py-16 text-xs text-[#A5A9BB] bg-[#141013]/40 border border-white/10 rounded">
             No moderation items currently in review.
           </div>
         )}

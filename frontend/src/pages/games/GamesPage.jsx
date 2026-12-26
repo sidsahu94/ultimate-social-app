@@ -36,7 +36,7 @@ export default function GamesPage() {
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-6 min-h-screen pb-24">
       <div className="mb-6 border-b border-white/[0.08] pb-4">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#2563EB] mb-1">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#1E3F66] mb-1">
           <FaGamepad /> Arcade
         </div>
         <h1 className="text-2xl md:text-3xl font-semibold text-[#ECEDF0] font-display">
@@ -53,14 +53,14 @@ export default function GamesPage() {
             <div
               key={g.id}
               onClick={() => loadLeaderboard(g.id)}
-              className={`rounded-xl p-4 cursor-pointer border transition-colors flex items-center justify-between gap-4 ${
+              className={`rounded p-4 cursor-pointer border transition-colors flex items-center justify-between gap-4 ${
                 activeGame === g.id
-                  ? 'border-[#2563EB] bg-[#181C26]'
-                  : 'border-white/[0.08] bg-[#12151C] hover:border-white/20'
+                  ? 'border-[#1E3F66] bg-[#231C20]'
+                  : 'border-white/[0.08] bg-[#1A1518] hover:border-white/20'
               }`}
             >
               <div className="flex items-center gap-3.5">
-                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#0B0D11] border border-white/[0.08] text-[#A1A7B3]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#0D0A0C] border border-white/[0.08] text-[#A1A7B3]">
                   {g.icon}
                 </div>
                 <div>
@@ -71,7 +71,7 @@ export default function GamesPage() {
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); setPlayingGame(g.id); }}
-                className="bg-[#2563EB] hover:bg-[#1D4ED8] text-[#F8FAFC] px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 shrink-0"
+                className="bg-[#1E3F66] hover:bg-[#1D4ED8] text-[#F8FAFC] px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 shrink-0"
               >
                 <FaPlay size={10} /> Play
               </button>
@@ -79,7 +79,7 @@ export default function GamesPage() {
           ))}
         </div>
 
-        <div className="lg:col-span-7 bg-[#12151C] border border-white/[0.08] rounded-xl p-5">
+        <div className="lg:col-span-7 bg-[#1A1518] border border-white/[0.08] rounded p-5">
           <h3 className="text-base font-semibold text-[#ECEDF0] mb-4 flex items-center gap-2">
             <FaTrophy className="text-[#B8914B]" /> Leaderboard: {GAMES.find((g) => g.id === activeGame)?.name}
           </h3>
@@ -88,7 +88,7 @@ export default function GamesPage() {
               <div className="text-[#6E7482] text-center py-8 text-xs">No scores recorded yet.</div>
             ) : (
               leaderboard.map((score, i) => (
-                <div key={i} className="flex items-center justify-between p-3 bg-[#0B0D11] border border-white/[0.06] rounded-lg">
+                <div key={i} className="flex items-center justify-between p-3 bg-[#0D0A0C] border border-white/[0.06] rounded-lg">
                   <div className="flex items-center gap-3">
                     <span className={`font-semibold w-6 text-center tabular-nums ${i < 3 ? 'text-[#B8914B]' : 'text-[#6E7482]'} text-xs`}>#{i + 1}</span>
                     <img src={score.user?.avatar || '/default-avatar.png'} className="w-8 h-8 rounded-full object-cover border border-white/10" alt={score.user?.name || 'Player'} />

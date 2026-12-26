@@ -113,16 +113,15 @@ export default function InstallAppModal({ isOpen, onClose }) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-md overflow-hidden rounded-xl border border-white/20 bg-[#070B14] p-6 text-white"
+          className="relative w-full max-w-md overflow-hidden rounded border border-white/20 bg-[#141013] p-6 text-white"
           style={{
-            borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.2)',
-            boxShadow: `0 24px 60px rgba(0,0,0,0.8), 0 0 45px ${currentTheme.glow}`,
+            borderColor: currentTheme.border || 'rgba(201, 206, 214, 0.16)',
           }}
         >
           {/* Close Button */}
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 p-2 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition"
+            className="absolute top-4 right-4 p-2 rounded-full text-white/60 hover:text-white hover:bg-[#EFE7DC]/10 transition"
           >
             <IoClose size={22} />
           </button>
@@ -130,13 +129,12 @@ export default function InstallAppModal({ isOpen, onClose }) {
           {/* Header with 3D Emblem & Title */}
           <div className="flex flex-col items-center text-center mt-2 mb-5">
             <div
-              className="relative flex h-20 w-20 items-center justify-center rounded-2xl p-[2px] mb-3"
+              className="relative flex h-20 w-20 items-center justify-center rounded p-[2px] mb-3"
               style={{
-                background: `linear-gradient(135deg, ${currentTheme.color}, ${currentTheme.accent})`,
-                boxShadow: `0 0 35px ${currentTheme.glow}`,
+                background: currentTheme.accent,
               }}
             >
-              <div className="h-full w-full rounded-[14px] bg-[#04070D] flex items-center justify-center overflow-hidden">
+              <div className="h-full w-full rounded bg-[#0D0A0C] flex items-center justify-center overflow-hidden">
                 <Logo showText={false} size={44} />
               </div>
             </div>
@@ -150,19 +148,19 @@ export default function InstallAppModal({ isOpen, onClose }) {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5 text-center">
-            <div className="rounded-lg border border-white/10 bg-[#0B0D11] p-3 flex flex-col items-center">
-              <IoFlashOutline className="text-base text-[#2563EB] mb-1" />
+            <div className="rounded-lg border border-white/10 bg-[#0D0A0C] p-3 flex flex-col items-center">
+              <IoFlashOutline className="text-base text-[#1E3F66] mb-1" />
               <span className="text-[11px] font-semibold text-[#ECEDF0]">Fast Launch</span>
               <span className="text-[10px] text-[#6E7482] mt-0.5">Standalone mode</span>
             </div>
 
-            <div className="rounded-lg border border-white/10 bg-[#0B0D11] p-3 flex flex-col items-center">
+            <div className="rounded-lg border border-white/10 bg-[#0D0A0C] p-3 flex flex-col items-center">
               <IoWifiOutline className="text-base text-[#15803D] mb-1" />
               <span className="text-[11px] font-semibold text-[#ECEDF0]">Offline Ready</span>
               <span className="text-[10px] text-[#6E7482] mt-0.5">Cached reading</span>
             </div>
 
-            <div className="rounded-lg border border-white/10 bg-[#0B0D11] p-3 flex flex-col items-center">
+            <div className="rounded-lg border border-white/10 bg-[#0D0A0C] p-3 flex flex-col items-center">
               <IoShieldCheckmarkOutline className="text-base text-[#B8914B] mb-1" />
               <span className="text-[11px] font-semibold text-[#ECEDF0]">Encrypted</span>
               <span className="text-[10px] text-[#6E7482] mt-0.5">Secure storage</span>
@@ -176,7 +174,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="mb-4 flex items-center gap-2.5 rounded-2xl border border-[#10B981]/50 bg-[#10B981]/20 p-3 text-xs font-semibold text-[#10B981]"
+                className="mb-4 flex items-center gap-2.5 rounded border border-[#10B981]/50 bg-[#10B981]/20 p-3 text-xs font-semibold text-[#10B981]"
               >
                 <IoCheckmarkCircle size={20} className="shrink-0" />
                 <span>Desktop shortcut downloaded! Open it from your Downloads folder to launch anytime.</span>
@@ -186,7 +184,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
 
           {/* Action Area: Clear 1-Click Buttons */}
           {isInstalled ? (
-            <div className="flex items-center justify-center gap-2 p-3.5 rounded-2xl bg-[#10B981]/20 border border-[#10B981]/40 text-[#10B981] font-bold text-xs">
+            <div className="flex items-center justify-center gap-2 p-3.5 rounded bg-[#10B981]/20 border border-[#10B981]/40 text-[#10B981] font-bold text-xs">
               <IoCheckmarkCircle size={20} />
               <span>SocialVerse is already installed on your device!</span>
             </div>
@@ -215,9 +213,9 @@ export default function InstallAppModal({ isOpen, onClose }) {
                   <button
                     type="button"
                     onClick={handleDownloadDesktopShortcut}
-                    className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] py-2.5 text-xs font-bold text-white hover:bg-white/10 transition-all cursor-pointer"
+                    className="flex-1 flex items-center justify-center gap-2 rounded border border-white/15 bg-[var(--bg-surface)]/[0.05] py-2.5 text-xs font-bold text-white hover:bg-[#EFE7DC]/10 transition-all cursor-pointer"
                   >
-                    <IoDesktopOutline size={16} className="text-[#2563EB]" />
+                    <IoDesktopOutline size={16} className="text-[#1E3F66]" />
                     <span>Download Desktop Shortcut (.url)</span>
                   </button>
 
@@ -227,7 +225,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
                       window.open(`${window.location.origin}/?mode=standalone`, '_blank', 'noopener,noreferrer');
                     }}
                     title="Launch in borderless standalone window"
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-3 py-2.5 text-xs font-bold text-white hover:bg-white/10 transition-all cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 rounded border border-white/15 bg-[var(--bg-surface)]/[0.05] px-3 py-2.5 text-xs font-bold text-white hover:bg-[#EFE7DC]/10 transition-all cursor-pointer"
                   >
                     <IoOpenOutline size={15} />
                     <span>Window</span>
@@ -236,9 +234,9 @@ export default function InstallAppModal({ isOpen, onClose }) {
               )}
 
               {platform === 'desktop' && !isReady && (
-                <div className="rounded-xl border border-white/10 bg-[#0B0D11] p-3.5 text-xs text-[#A1A7B3]">
+                <div className="rounded border border-white/10 bg-[#0D0A0C] p-3.5 text-xs text-[#A1A7B3]">
                   <div className="flex items-center gap-2 font-semibold text-[#ECEDF0] text-xs mb-1">
-                    <IoFlashOutline className="text-[#2563EB] text-sm" />
+                    <IoFlashOutline className="text-[#1E3F66] text-sm" />
                     <span>Browser Install</span>
                   </div>
                   <p className="text-[11px] leading-relaxed text-[#6E7482]">
@@ -249,21 +247,21 @@ export default function InstallAppModal({ isOpen, onClose }) {
 
               {/* iOS SAFARI STEP-BY-STEP (Only shown on iOS) */}
               {platform === 'ios' && (
-                <div className="space-y-2.5 rounded-2xl border border-white/15 bg-white/[0.04] p-4 text-xs text-[#CBD5E1]">
+                <div className="space-y-2.5 rounded border border-white/15 bg-[var(--bg-surface)]/[0.04] p-4 text-xs text-[#CBD5E1]">
                   <div className="font-bold text-white text-xs mb-1 flex items-center gap-1.5">
                     <IoPhonePortraitOutline className="text-sky-400" />
                     <span>Add to iPhone / iPad Home Screen:</span>
                   </div>
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold">1</span>
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EFE7DC]/10 text-[10px] font-bold">1</span>
                     <span>Tap the <IoShareOutline className="inline text-base text-[#3B82F6]" /> Share button in Safari toolbar.</span>
                   </div>
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold">2</span>
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EFE7DC]/10 text-[10px] font-bold">2</span>
                     <span>Scroll down and tap <span className="font-semibold text-white">"Add to Home Screen"</span> <IoAddCircleOutline className="inline text-base text-[#10B981]" />.</span>
                   </div>
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold">3</span>
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EFE7DC]/10 text-[10px] font-bold">3</span>
                     <span>Tap <span className="font-semibold text-white">"Add"</span> in the top-right corner.</span>
                   </div>
                 </div>

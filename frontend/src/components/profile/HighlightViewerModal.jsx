@@ -84,16 +84,13 @@ export default function HighlightViewerModal({ highlight, onClose, user }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/95 p-2 sm:p-4 select-none">
-      {/* Background ambient glow matching ring */}
-      <div className="pointer-events-none absolute h-96 w-96 rounded-full bg-[#2563EB]/15 blur-[140px]" />
-
+    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#0D0A0C]/95 p-2 sm:p-4 select-none">
       <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
+        initial={{ scale: 0.96, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.9, opacity: 0 }}
-        transition={{ duration: 0.25, ease: 'easeOut' }}
-        className="relative flex flex-col justify-between h-[85vh] max-h-[750px] w-full max-w-[420px] rounded-xl overflow-hidden border border-white/20 bg-[#070B14]"
+        exit={{ scale: 0.96, opacity: 0 }}
+        transition={{ duration: 0.2, ease: 'easeOut' }}
+        className="relative flex flex-col justify-between h-[85vh] max-h-[750px] w-full max-w-[420px] rounded overflow-hidden border border-[var(--border-subtle)] bg-[#141013]"
       >
         {/* Story Media */}
         <div className="absolute inset-0 z-0">
@@ -102,7 +99,7 @@ export default function HighlightViewerModal({ highlight, onClose, user }) {
             alt={currentStory.caption}
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/70" />
+          <div className="absolute inset-0 bg-[#1E181B] from-black/85 via-black/20 to-black/70" />
         </div>
 
         {/* Top Header: Progress Bars & Meta */}
@@ -110,7 +107,7 @@ export default function HighlightViewerModal({ highlight, onClose, user }) {
           {/* Progress Bar Segments */}
           <div className="flex items-center gap-1.5 mb-3">
             {stories.map((_, idx) => (
-              <div key={idx} className="flex-1 h-1 rounded-full bg-white/25 overflow-hidden">
+              <div key={idx} className="flex-1 h-1 rounded-full bg-[#EFE7DC]/25 overflow-hidden">
                 <div
                   className="h-full bg-[#ECEDF0] transition-all duration-75"
                   style={{
@@ -137,7 +134,7 @@ export default function HighlightViewerModal({ highlight, onClose, user }) {
               <div className="leading-tight">
                 <div className="flex items-center gap-1.5">
                   <span className="font-bold text-xs">{user?.name || 'Sidhanta Sahu'}</span>
-                  <span className="text-[10px] rounded-full bg-white/10 px-2 py-0.5 text-[#2563EB] font-mono">
+                  <span className="text-[10px] rounded-full bg-[#EFE7DC]/10 px-2 py-0.5 text-[#1E3F66] font-mono">
                     {highlight?.title}
                   </span>
                 </div>
@@ -173,7 +170,7 @@ export default function HighlightViewerModal({ highlight, onClose, user }) {
         {/* Bottom Caption & Interactive Footer */}
         <div className="relative z-20 p-4">
           {currentStory.caption && (
-            <div className="rounded-2xl bg-black/60 border border-white/10 p-3 mb-3 text-xs text-white leading-relaxed">
+            <div className="rounded bg-black/60 border border-white/10 p-3 mb-3 text-xs text-white leading-relaxed">
               {currentStory.caption}
             </div>
           )}

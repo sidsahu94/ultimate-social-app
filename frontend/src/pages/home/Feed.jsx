@@ -84,19 +84,19 @@ const SHOWCASE_POSTS = [
       avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=300&q=80",
       isVerified: true
     },
-    content: "Quick pulse check for product designers and creators  What visual paradigm defines the next 5 years of user experience?",
+    content: "Quick pulse check for product designers and creators: which visual paradigm defines the next 5 years of editorial software?",
     poll: {
       question: "Which UI paradigm leads the next generation?",
       options: [
-        { text: "Specular Glassmorphism & Depth", votes: ["u1", "u2", "u3", "u4", "u5"] },
-        { text: "Ultra-High Contrast Cyber Noir", votes: ["u6", "u7", "u8"] },
-        { text: "Spatial Web3 & Spatial Audio", votes: ["u9", "u10"] },
-        { text: "Dynamic AI Fluid Interfaces", votes: ["u11", "u12", "u13", "u14", "u15", "u16"] },
+        { text: "Tactile Editorial Typography & Grids", votes: ["u1", "u2", "u3", "u4", "u5"] },
+        { text: "High-Contrast Minimalist Workspaces", votes: ["u6", "u7", "u8"] },
+        { text: "Spatial Audio & Collaborative Canvases", votes: ["u9", "u10"] },
+        { text: "Adaptive Context-Aware Interfaces", votes: ["u11", "u12", "u13", "u14", "u15", "u16"] },
       ]
     },
     likes: ["demo1", "demo2", "demo3", "demo4", "demo5"],
     comments: [
-      { _id: "c4", text: "Fluid AI interfaces with contextual lighting are the future without question.", user: { name: "Elena" } }
+      { _id: "c4", text: "Restrained interfaces with strong typography age best over time.", user: { name: "Elena" } }
     ],
     sharesCount: 88,
     views: 4500,
@@ -128,7 +128,7 @@ const SHOWCASE_POSTS = [
       avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80",
       isVerified: true
     },
-    content: "Midnight in Tokyo. Neon reflections and cyber kinetics after a long architecture sprint Building the next generation of social connectivity.\n\n#TokyoNights #CyberAesthetic #Developer #BuildInPublic",
+    content: "Midnight in Tokyo. Street reflections after a long architecture sprint shipping the next release of our community tools.\n\n#TokyoNights #Architecture #Developer #BuildInPublic",
     mediaUrl: "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1200&q=80",
     likes: ["demo1", "demo2", "demo3", "demo4"],
     comments: [
@@ -439,56 +439,43 @@ export default function Feed() {
   return (
     <div className="min-h-screen pb-24 md:pb-12">
       <div className="w-full"> 
-        {/* Pull to Refresh Dynamic 3D Infinity Indicator */}
-        <div className={`w-full flex justify-center items-center overflow-hidden transition-all duration-300 ${refreshing ? 'h-20 py-3' : 'h-0'}`}>
+        {/* Pull to Refresh Indicator */}
+        <div className={`w-full flex justify-center items-center overflow-hidden transition-all duration-300 ${refreshing ? 'h-16 py-2' : 'h-0'}`}>
           <div className="relative flex items-center justify-center">
-            <div className="absolute h-10 w-10 rounded-full bg-[#2563EB]/30 blur-xl animate-pulse" />
             <motion.div
-              animate={{ rotate: 360, scale: [0.92, 1.08, 0.92] }}
+              animate={{ rotate: 360 }}
               transition={{ repeat: Infinity, duration: 1.6, ease: 'linear' }}
-              className="relative flex items-center justify-center p-2.5 rounded-2xl border border-[#2563EB]/40 bg-[#070B14]/90 shadow-[#2563EB]/25"
+              className="relative flex items-center justify-center p-2 rounded border border-[var(--border-strong)] bg-[#141013]"
             >
-              <svg width="26" height="26" viewBox="0 0 100 100" fill="none">
+              <svg width="22" height="22" viewBox="0 0 100 100" fill="none">
                 <path
                   d="M30 50 C15 35, 15 65, 30 50 C45 35, 55 65, 70 50 C85 35, 85 65, 70 50 C55 35, 45 65, 30 50 Z"
-                  stroke="url(#pullGlow)"
+                  stroke="#C9957A"
                   strokeWidth="10"
                   strokeLinecap="round"
                 />
-                <defs>
-                  <linearGradient id="pullGlow" x1="0" y1="0" x2="100" y2="100">
-                    <stop offset="0%" stopColor="#2563EB" />
-                    <stop offset="50%" stopColor="#10B981" />
-                    <stop offset="100%" stopColor="#D4AF37" />
-                  </linearGradient>
-                </defs>
               </svg>
             </motion.div>
           </div>
         </div>
 
-        {/* 1. Panoramic Mountain Greeting Banner (Matching Images 1, 2, 3) */}
         <HeroGreetingCard />
-
-        {/* 2. Stories Bar with Glowing Theme Rings (Matching Images 1, 2, 3) */}
         <Stories />
-
-        {/* 3. Inline Create Post Glass Card (Matching Images 1, 2, 3) */}
         <CreatePostInline 
           onOpenModal={() => setOpenCreate(true)} 
           onSelectTab={(tab) => setCreateInitialTab(tab)}
         />
 
-        {/* Feed Scope Selector: For You vs Following */}
+        {/* Feed Scope Selector */}
         <div className="flex items-center justify-between gap-3 mb-4 mt-2 px-1">
-          <div className="flex items-center gap-1.5 p-1 bg-[#070B14]/80 border border-white/10 rounded-2xl">
+          <div className="flex items-center gap-1 p-1 bg-[#141013] border border-[var(--border-subtle)] rounded">
             <button
               type="button"
               onClick={() => handleFeedTypeChange('forYou')}
-              className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 ${
+              className={`px-4 py-1.5 rounded text-xs font-semibold transition-colors duration-150 ${
                 feedType === 'forYou'
-                  ? 'bg-[#2563EB] text-white shadow-md'
-                  : 'text-[#CBD5E1]/70 hover:text-white hover:bg-white/5'
+                  ? 'bg-[#C9957A] text-[#140F12]'
+                  : 'text-[#C9CED6]/80 hover:text-[#EFE7DC] hover:bg-[#EFE7DC]/5'
               }`}
             >
               <span>For You</span>
@@ -496,21 +483,21 @@ export default function Feed() {
             <button
               type="button"
               onClick={() => handleFeedTypeChange('following')}
-              className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 ${
+              className={`px-4 py-1.5 rounded text-xs font-semibold transition-colors duration-150 ${
                 feedType === 'following'
-                  ? 'bg-[#2563EB] text-white shadow-md'
-                  : 'text-[#CBD5E1]/70 hover:text-white hover:bg-white/5'
+                  ? 'bg-[#C9957A] text-[#140F12]'
+                  : 'text-[#C9CED6]/80 hover:text-[#EFE7DC] hover:bg-[#EFE7DC]/5'
               }`}
             >
-              <span> Following</span>
+              <span>Following</span>
             </button>
             <button
               type="button"
               onClick={() => handleFeedTypeChange('favorites')}
-              className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 ${
+              className={`px-4 py-1.5 rounded text-xs font-semibold transition-colors duration-150 ${
                 feedType === 'favorites'
-                  ? 'bg-[#2563EB] text-[#04070D] shadow-md'
-                  : 'text-[#CBD5E1]/70 hover:text-white hover:bg-white/5'
+                  ? 'bg-[#C9957A] text-[#140F12]'
+                  : 'text-[#C9CED6]/80 hover:text-[#EFE7DC] hover:bg-[#EFE7DC]/5'
               }`}
             >
               <span>Favorites</span>
@@ -522,33 +509,30 @@ export default function Feed() {
         <AnimatePresence>
           {newUpdatesCount > 0 && (
             <motion.button
-              initial={{ opacity: 0, y: -25, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -20, scale: 0.9 }}
+              initial={{ opacity: 0, y: -16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -16 }}
               onClick={() => {
                 smoothScrollToTop(true);
                 setNewUpdatesCount(0);
                 load(true);
               }}
-              className="fixed top-20 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#2563EB]/95 via-[#0A84FF]/95 to-[#7928CA]/95 text-white text-xs font-bold border border-white/30 active:scale-95 transition-transform cursor-pointer"
+              className="fixed top-20 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-4 py-2 rounded bg-[#C9957A] text-[#140F12] text-xs font-semibold border border-[#EFE7DC]/30 cursor-pointer"
             >
-              <span className="relative flex h-2.5 w-2.5">
-                <span className=" absolute inline-flex h-full w-full rounded-full bg-[#ECEDF0] opacity-80" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#ECEDF0]" />
-              </span>
-              <span>{newUpdatesCount} new {newUpdatesCount === 1 ? 'post' : 'posts'} available • Tap to view ↑</span>
+              <span className="inline-block h-2 w-2 rounded-full bg-[#140F12]" />
+              <span>{newUpdatesCount} new {newUpdatesCount === 1 ? 'post' : 'posts'} available</span>
             </motion.button>
           )}
         </AnimatePresence>
 
         {/* 4. Feed Stream */}
         {feedError && posts.length === 0 && (
-          <div className="mb-6 rounded-xl border border-rose-500/30 bg-[#070B14]/90 p-6 text-center">
+          <div className="mb-6 rounded border border-rose-500/30 bg-[#141013]/90 p-6 text-center">
             <p className="text-sm font-semibold text-[#B91C1C]">{feedError}</p>
             <button
               type="button"
               onClick={() => load(true)}
-              className="mt-3 rounded-xl bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white/20 transition cursor-pointer"
+              className="mt-3 rounded bg-[#EFE7DC]/10 px-4 py-2 text-xs font-bold text-white hover:bg-[#EFE7DC]/20 transition cursor-pointer"
             >
               Retry Loading Feed
             </button>
@@ -556,7 +540,7 @@ export default function Feed() {
         )}
 
         {!initialLoading && !feedError && posts.length === 0 && (
-          <div className="mb-6 rounded-xl border border-white/10 bg-[#070B14]/90 p-8 text-center">
+          <div className="mb-6 rounded border border-white/10 bg-[#141013]/90 p-8 text-center">
             <p className="text-sm font-semibold text-[#F7F7FC]">
               {feedType === 'following'
                 ? 'No posts from people you follow yet.'
@@ -575,7 +559,7 @@ export default function Feed() {
               <button
                 type="button"
                 onClick={() => setPosts(SHOWCASE_POSTS)}
-                className="mt-3 rounded-xl bg-[#2563EB]/15 border border-[#2563EB]/30 px-4 py-2 text-xs font-bold text-[#2563EB] hover:bg-[#2563EB]/25 transition cursor-pointer"
+                className="mt-3 rounded bg-[#1E3F66]/15 border border-[#1E3F66]/30 px-4 py-2 text-xs font-bold text-[#1E3F66] hover:bg-[#1E3F66]/25 transition cursor-pointer"
               >
                 Load Dev Showcase Posts
               </button>
@@ -607,7 +591,7 @@ export default function Feed() {
             <motion.div
               animate={{ rotate: 360 }}
               transition={{ repeat: Infinity, duration: 0.9, ease: 'linear' }}
-              className="w-5 h-5 border-2 border-[#2563EB] border-t-transparent rounded-full"
+              className="w-5 h-5 border-2 border-[#1E3F66] border-t-transparent rounded-full"
             />
           ) : (
             <div className="h-4" />
@@ -633,15 +617,13 @@ export default function Feed() {
         {/* Scroll To Top Floating Pill */}
         <AnimatePresence>
           {showTopBtn && (
-            <motion.button
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0 }}
+            <button
               onClick={handleScrollToTop}
-              className="fixed bottom-24 right-6 md:bottom-10 md:right-10 z-40 bg-[#070B14]/90 border border-white/20 text-[#2563EB] p-3.5 rounded-full hover:bg-[#0A111E] hover:border-[#2563EB]/40 transition cursor-pointer"
+              aria-label="Scroll to top"
+              className="fixed bottom-24 right-6 md:bottom-6 md:left-[288px] md:right-auto z-40 bg-[#1A1518] border border-[var(--border-strong)] text-[#C9957A] p-3 rounded hover:bg-[#231C20] transition-colors cursor-pointer"
             >
               <FaArrowUp />
-            </motion.button>
+            </button>
           )}
         </AnimatePresence>
       </div>

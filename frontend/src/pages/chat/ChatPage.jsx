@@ -297,23 +297,23 @@ export default function ChatPage() {
 
   return (
     <div className="mx-auto flex h-[calc(100vh-140px)] max-w-6xl gap-4 p-4 md:h-[85vh]">
-      <aside className={`${selectedChatId ? 'hidden md:flex' : 'flex'} w-full flex-col rounded-xl border border-[rgba(226,232,240,0.14)] bg-[#070B14]/90 md:w-1/3 overflow-hidden`}>
-        <div className="rounded-t-[28px] border-b border-[rgba(226,232,240,0.1)] bg-[#04070D]/80 p-4">
+      <aside className={`${selectedChatId ? 'hidden md:flex' : 'flex'} w-full flex-col rounded border border-[rgba(226,232,240,0.14)] bg-[#141013]/90 md:w-1/3 overflow-hidden`}>
+        <div className="rounded-t border-b border-[var(--border-subtle)] bg-[#141013] p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-xl font-black text-[#F8FAFC]">
-              <FaComments className="text-[#2563EB]" /> Chats
+              <FaComments className="text-[#1E3F66]" /> Chats
             </h2>
             <div className="flex gap-2">
               <button
                 onClick={() => setShowGroupModal(true)}
-                className="rounded-full bg-white/[0.06] hover:bg-white/[0.12] p-2 text-[#CBD5E1] hover:text-white transition-colors"
+                className="rounded-full bg-[var(--bg-surface)]/[0.06] hover:bg-[var(--bg-surface)]/[0.12] p-2 text-[#CBD5E1] hover:text-white transition-colors"
                 title="Create group"
               >
                 <FaUsers />
               </button>
               <button
                 onClick={() => setShowNewChat(true)}
-                className="rounded-full bg-white/[0.06] hover:bg-white/[0.12] p-2 text-[#CBD5E1] hover:text-white transition-colors"
+                className="rounded-full bg-[var(--bg-surface)]/[0.06] hover:bg-[var(--bg-surface)]/[0.12] p-2 text-[#CBD5E1] hover:text-white transition-colors"
                 title="New chat"
               >
                 <FaUserPlus />
@@ -327,7 +327,7 @@ export default function ChatPage() {
               value={chatSearch}
               onChange={(e) => setChatSearch(e.target.value)}
               placeholder="Search chats..."
-              className="w-full rounded-2xl border border-[rgba(226,232,240,0.12)] bg-[#04070D] py-2.5 pl-10 pr-3 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#2563EB] transition-all"
+              className="w-full rounded border border-[rgba(226,232,240,0.12)] bg-[#0D0A0C] py-2.5 pl-10 pr-3 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#1E3F66] transition-all"
             />
           </div>
 
@@ -342,10 +342,10 @@ export default function ChatPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setChatFolder(tab.id)}
-                className={`rounded-xl px-2.5 py-1 text-[11px] font-bold transition ${
+                className={`rounded px-2.5 py-1 text-[11px] font-bold transition ${
                   chatFolder === tab.id
-                    ? 'bg-[#2563EB]/20 text-[#2563EB] border border-[#2563EB]/40'
-                    : 'bg-white/[0.04] text-[#CBD5E1]/60 hover:text-white'
+                    ? 'bg-[#1E3F66]/20 text-[#1E3F66] border border-[#1E3F66]/40'
+                    : 'bg-[var(--bg-surface)]/[0.04] text-[#CBD5E1]/60 hover:text-white'
                 }`}
               >
                 {tab.label}
@@ -373,10 +373,10 @@ export default function ChatPage() {
                 <button
                   key={c._id}
                   onClick={() => openChat(c._id)}
-                  className={`mb-2 flex w-full items-center gap-3 rounded-[22px] border px-3 py-3 text-left transition-all ${
+                  className={`mb-2 flex w-full items-center gap-3 rounded border px-3 py-3 text-left transition-colors ${
                     isActive
-                      ? 'border-[rgba(226,232,240,0.16)] bg-[#2563EB]/20 via-[#052E24]/15 to-[#2563EB]/10'
-                      : 'border-transparent hover:bg-white/[0.04]'
+                      ? 'border-[var(--border-strong)] bg-[#231C20]'
+                      : 'border-transparent hover:bg-[#1A1518]'
                   }`}
                 >
                   <UserAvatar src={other?.avatar} name={other?.name} userId={other?._id} className="h-11 w-11 shrink-0" />
@@ -395,7 +395,7 @@ export default function ChatPage() {
 
                     <div className="truncate text-xs text-[#CBD5E1]/60">
                       {previewTyping ? (
-                        <span className="text-[#2563EB] font-bold animate-pulse">Typing...</span>
+                        <span className="text-[#C9957A] font-semibold">Typing...</span>
                       ) : c.lastMessage?.content ? (
                         c.lastMessage.content
                       ) : c.lastMessage?.media ? (
@@ -409,7 +409,7 @@ export default function ChatPage() {
                   <button
                     type="button"
                     onClick={(e) => handleArchiveChat(c._id, e)}
-                    className="rounded-full p-2 text-[#CBD5E1]/40 hover:text-[#2563EB] hover:bg-white/5 transition-colors"
+                    className="rounded-full p-2 text-[#CBD5E1]/40 hover:text-[#1E3F66] hover:bg-[#EFE7DC]/5 transition-colors"
                     title={chatFolder === 'archived' ? 'Unarchive conversation' : 'Archive conversation'}
                   >
                     <FaArchive />
@@ -428,13 +428,13 @@ export default function ChatPage() {
         </div>
       </aside>
 
-      <section className="min-w-0 flex-1 rounded-xl border border-[rgba(226,232,240,0.14)] bg-[#070B14]/90 overflow-hidden flex flex-col">
+      <section className="min-w-0 flex-1 rounded border border-[rgba(226,232,240,0.14)] bg-[#141013]/90 overflow-hidden flex flex-col">
         {selectedChatId ? (
           <ChatBox chatId={selectedChatId} onBack={() => navigate('/chat')} />
         ) : (
           <div className="flex h-full items-center justify-center p-8 text-center">
             <div>
-              <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-xl bg-[#04070D] border border-[rgba(226,232,240,0.12)] text-3xl text-[#2563EB]">
+              <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded bg-[#0D0A0C] border border-[rgba(226,232,240,0.12)] text-3xl text-[#1E3F66]">
                 <FaComments />
               </div>
               <div className="text-2xl font-black text-[#F8FAFC]">Select a chat</div>

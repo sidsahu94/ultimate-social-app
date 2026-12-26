@@ -420,17 +420,17 @@ export default function CreatePostModal({
         initial={{ scale: 0.95, opacity: 0 }} 
         animate={{ scale: 1, opacity: 1 }} 
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl bg-[#070B14] border border-[rgba(226,232,240,0.16)] rounded-xl overflow-hidden max-h-[90vh] overflow-y-auto custom-scrollbar text-[#F8FAFC]"
+        className="w-full max-w-xl bg-[#141013] border border-[rgba(226,232,240,0.16)] rounded overflow-hidden max-h-[90vh] overflow-y-auto custom-scrollbar text-[#F8FAFC]"
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[rgba(226,232,240,0.1)] flex justify-between items-center bg-[#04070D] sticky top-0 z-10">
+        <div className="px-5 py-4 border-b border-[rgba(226,232,240,0.1)] flex justify-between items-center bg-[#0D0A0C] sticky top-0 z-10">
           <h3 className="font-display font-bold text-lg text-center w-full text-[#F8FAFC]">Create Content</h3>
-          <button onClick={onClose} className="p-2 rounded-full hover:bg-white/[0.08] text-[#CBD5E1]/60 hover:text-white absolute right-4 transition-colors"><FaTimes /></button>
+          <button onClick={onClose} className="p-2 rounded-full hover:bg-[var(--bg-surface)]/[0.08] text-[#CBD5E1]/60 hover:text-white absolute right-4 transition-colors"><FaTimes /></button>
         </div>
 
         <div className="p-5">
           {/* Tabs */}
-          <div className="flex gap-2 mb-4 bg-[#04070D] p-1.5 rounded-[14px] border border-[rgba(226,232,240,0.1)]">
+          <div className="flex gap-2 mb-4 bg-[#0D0A0C] p-1.5 rounded border border-[rgba(226,232,240,0.1)]">
             {['post', 'reel', 'poll'].map(tab => (
               <button 
                 key={tab}
@@ -445,9 +445,9 @@ export default function CreatePostModal({
                     setActiveTab(tab);
                   }
                 }}
-                className={`flex-1 py-2 rounded-[10px] text-sm font-semibold capitalize transition-all ${
+                className={`flex-1 py-2 rounded text-sm font-semibold capitalize transition-all ${
                   activeTab === tab 
-                    ? 'bg-[#2563EB]/25 to-[#2563EB]/20 border border-[rgba(226,232,240,0.15)] text-[#2563EB] font-bold shadow-sm' 
+                    ? 'bg-[#1E3F66]/25 to-[#1E3F66]/20 border border-[rgba(226,232,240,0.15)] text-[#1E3F66] font-bold ' 
                     : 'text-[#CBD5E1]/60 hover:text-[#F8FAFC]'
                 }`}
               >
@@ -461,7 +461,7 @@ export default function CreatePostModal({
             <UserAvatar src={currentUser?.avatar} name={currentUser?.name} className="w-10 h-10 border border-[rgba(226,232,240,0.15)]" />
             <div>
               <div className="font-bold text-sm text-[#F8FAFC]">{currentUser?.name || 'You'}</div>
-              <div className="flex items-center gap-1 text-xs text-[#CBD5E1]/70 bg-[#04070D] border border-[rgba(226,232,240,0.1)] px-2 py-0.5 rounded cursor-pointer mt-0.5">
+              <div className="flex items-center gap-1 text-xs text-[#CBD5E1]/70 bg-[#0D0A0C] border border-[rgba(226,232,240,0.1)] px-2 py-0.5 rounded cursor-pointer mt-0.5">
                 <FaGlobeAmericas /> Public
               </div>
             </div>
@@ -471,7 +471,7 @@ export default function CreatePostModal({
           {activeTab === 'poll' ? (
             <div className="space-y-3">
               <input 
-                className="w-full p-3 rounded-[14px] border border-[rgba(226,232,240,0.14)] bg-[#04070D] text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#2563EB] transition-all" 
+                className="w-full p-3 rounded border border-[rgba(226,232,240,0.14)] bg-[#0D0A0C] text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#1E3F66] transition-all" 
                 placeholder="Ask a question..." 
                 value={pollQ} 
                 onChange={e=>setPollQ(e.target.value)} 
@@ -479,13 +479,13 @@ export default function CreatePostModal({
               {pollOpts.map((o,i)=>(
                 <input 
                   key={i} 
-                  className="w-full p-2.5 rounded-[12px] border border-[rgba(226,232,240,0.14)] bg-[#04070D] text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#2563EB] transition-all" 
+                  className="w-full p-2.5 rounded border border-[rgba(226,232,240,0.14)] bg-[#0D0A0C] text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#1E3F66] transition-all" 
                   placeholder={`Option ${i+1}`} 
                   value={o} 
                   onChange={e=>{ const newOpts=[...pollOpts]; newOpts[i]=e.target.value; setPollOpts(newOpts); }} 
                 />
               ))}
-              <button type="button" onClick={()=>setPollOpts([...pollOpts,''])} className="text-sm text-[#2563EB] font-bold hover:underline">+ Add Option</button>
+              <button type="button" onClick={()=>setPollOpts([...pollOpts,''])} className="text-sm text-[#1E3F66] font-bold hover:underline">+ Add Option</button>
             </div>
           ) : (
             /* --- POST / REEL UI --- */
@@ -506,9 +506,9 @@ export default function CreatePostModal({
                 
                 {/* Autocomplete Dropdown */}
                 {tagSuggestions.length > 0 && (
-                    <div className="absolute z-10 bg-[#070B14] border border-[rgba(226,232,240,0.14)] rounded-xl p-2 mt-1 left-0 w-64 max-h-40 overflow-y-auto">
+                    <div className="absolute z-10 bg-[#141013] border border-[rgba(226,232,240,0.14)] rounded p-2 mt-1 left-0 w-64 max-h-40 overflow-y-auto">
                         {tagSuggestions.map(tag => (
-                            <button key={tag} onClick={() => insertTag(tag)} className="block w-full text-left px-3 py-2 hover:bg-white/[0.06] rounded text-sm text-[#2563EB] font-medium transition">
+                            <button key={tag} onClick={() => insertTag(tag)} className="block w-full text-left px-3 py-2 hover:bg-[var(--bg-surface)]/[0.06] rounded text-sm text-[#1E3F66] font-medium transition">
                                 #{tag}
                             </button>
                         ))}
@@ -523,7 +523,7 @@ export default function CreatePostModal({
                         onClick={() => setShowMoodBar((prev) => !prev)}
                         className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition ${
                           showMoodBar || mood
-                            ? 'bg-[#2563EB]/15 text-[#2563EB] border-[#2563EB]/40'
+                            ? 'bg-[#1E3F66]/15 text-[#1E3F66] border-[#1E3F66]/40'
                             : 'border-[rgba(226,232,240,0.14)] text-[#CBD5E1]/70 hover:text-white'
                         }`}
                       >
@@ -533,7 +533,7 @@ export default function CreatePostModal({
                     {collaborators.map((c) => (
                       <span
                         key={c._id}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#1D4ED8]/20 text-[#2563EB] border border-[#2563EB]/30"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#1D4ED8]/20 text-[#1E3F66] border border-[#1E3F66]/30"
                       >
                         @{c.username || c.name}
                         <button
@@ -575,7 +575,7 @@ export default function CreatePostModal({
                 </div>
 
                 {(showMoodBar || activeTab === 'post') && showMoodBar && (
-                  <div className="mb-3 p-3 rounded-2xl bg-[#04070D] border border-[rgba(226,232,240,0.12)] space-y-2.5">
+                  <div className="mb-3 p-3 rounded bg-[#0D0A0C] border border-[rgba(226,232,240,0.12)] space-y-2.5">
                     <div className="flex flex-wrap gap-1.5">
                       {['Inspired', 'Building', 'Vibing', ' Chilling', 'Focused', ' Traveling'].map((mOpt) => (
                         <button
@@ -584,8 +584,8 @@ export default function CreatePostModal({
                           onClick={() => setMood((prev) => (prev === mOpt ? '' : mOpt))}
                           className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition ${
                             mood === mOpt
-                              ? 'bg-[#2563EB]/20 border-[#2563EB] text-[#2563EB]'
-                              : 'border-white/10 bg-[#070B14] text-[#CBD5E1] hover:border-white/30'
+                              ? 'bg-[#1E3F66]/20 border-[#1E3F66] text-[#1E3F66]'
+                              : 'border-white/10 bg-[#141013] text-[#CBD5E1] hover:border-white/30'
                           }`}
                         >
                           {mOpt}
@@ -598,10 +598,10 @@ export default function CreatePostModal({
                         value={collabQuery}
                         onChange={(e) => setCollabQuery(e.target.value)}
                         placeholder="Invite collaborator by @username or name..."
-                        className="w-full rounded-xl border border-white/10 bg-[#070B14] px-3 py-1.5 text-xs text-white placeholder-[#CBD5E1]/40 outline-none focus:border-[#2563EB]"
+                        className="w-full rounded border border-white/10 bg-[#141013] px-3 py-1.5 text-xs text-white placeholder-[#CBD5E1]/40 outline-none focus:border-[#1E3F66]"
                       />
                       {collabResults.length > 0 && (
-                        <div className="mt-1 max-h-32 overflow-y-auto rounded-xl border border-white/15 bg-[#070B14] p-1">
+                        <div className="mt-1 max-h-32 overflow-y-auto rounded border border-white/15 bg-[#141013] p-1">
                           {collabResults.slice(0, 5).map((u) => (
                             <button
                               key={u._id}
@@ -611,7 +611,7 @@ export default function CreatePostModal({
                                 setCollabQuery('');
                                 setCollabResults([]);
                               }}
-                              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-white/[0.06]"
+                              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-[var(--bg-surface)]/[0.06]"
                             >
                               <UserAvatar src={u.avatar} name={u.name} className="w-6 h-6" />
                               <span className="font-semibold text-white">{u.name}</span>
@@ -629,7 +629,7 @@ export default function CreatePostModal({
                   <motion.div 
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="mb-3 p-3.5 rounded-2xl bg-[#04070D] border border-[rgba(226,232,240,0.12)] space-y-2.5"
+                    className="mb-3 p-3.5 rounded bg-[#0D0A0C] border border-[rgba(226,232,240,0.12)] space-y-2.5"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-[#CBD5E1]/70">
@@ -651,10 +651,10 @@ export default function CreatePostModal({
                             handleMagicWrite(tone.id);
                           }}
                           disabled={aiLoading}
-                          className={`flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-medium transition ${
+                          className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium transition ${
                             selectedTone === tone.id
-                              ? 'bg-[#2563EB] text-white font-bold shadow-sm'
-                              : 'bg-[#070B14] text-[#CBD5E1] border border-[rgba(226,232,240,0.12)] hover:border-[#2563EB]/40'
+                              ? 'bg-[#1E3F66] text-white font-bold '
+                              : 'bg-[#141013] text-[#CBD5E1] border border-[rgba(226,232,240,0.12)] hover:border-[#1E3F66]/40'
                           }`}
                         >
                           <span>{tone.icon}</span>
@@ -675,7 +675,7 @@ export default function CreatePostModal({
                         type="button"
                         onClick={() => handleMagicWrite(selectedTone)}
                         disabled={aiLoading}
-                        className="text-[#2563EB] hover:underline font-bold"
+                        className="text-[#1E3F66] hover:underline font-bold"
                       >
                         {aiLoading ? 'Crafting...' : 'Rewrite Draft'}
                       </button>
@@ -692,7 +692,7 @@ export default function CreatePostModal({
                     <span className="text-[11px] font-bold uppercase tracking-wider text-[#CBD5E1]/60">
                       Framing Ratio
                     </span>
-                    <div className="flex gap-1.5 bg-[#04070D] p-1 rounded-lg border border-white/10 text-xs">
+                    <div className="flex gap-1.5 bg-[#0D0A0C] p-1 rounded-lg border border-white/10 text-xs">
                       {['1:1', '4:5', '16:9'].map((ratio) => (
                         <button
                           key={ratio}
@@ -700,7 +700,7 @@ export default function CreatePostModal({
                           onClick={() => setAspectRatio(ratio)}
                           className={`px-2 py-0.5 rounded text-[11px] font-bold transition cursor-pointer ${
                             aspectRatio === ratio
-                              ? 'bg-[#2563EB]/20 text-[#2563EB] border border-[#2563EB]/40'
+                              ? 'bg-[#1E3F66]/20 text-[#1E3F66] border border-[#1E3F66]/40'
                               : 'text-white/60 hover:text-white'
                           }`}
                         >
@@ -710,7 +710,7 @@ export default function CreatePostModal({
                     </div>
                   </div>
 
-                  <div className={`relative w-full rounded-xl overflow-hidden border border-[rgba(226,232,240,0.14)] bg-black group ${
+                  <div className={`relative w-full rounded overflow-hidden border border-[rgba(226,232,240,0.14)] bg-black group ${
                     aspectRatio === '1:1' ? 'h-64 sm:h-72' : aspectRatio === '4:5' ? 'h-80 sm:h-96' : 'h-48 sm:h-56'
                   }`}>
                     <button onClick={() => { setFiles([]); setPreviewUrl(null); }} className="absolute top-2 right-2 bg-black/60 text-white p-1.5 rounded-full z-20 hover:bg-black/90 transition cursor-pointer"><FaTimes /></button>
@@ -718,7 +718,7 @@ export default function CreatePostModal({
                       previewUrl ? (
                         <video src={previewUrl} className="h-full w-full object-cover" controls />
                       ) : (
-                        <div className="flex items-center justify-center h-full w-full"><div className="w-8 h-8 border-2 border-[#2563EB] border-t-transparent rounded-full animate-spin" /></div>
+                        <div className="flex items-center justify-center h-full w-full"><div className="w-8 h-8 border-2 border-[#1E3F66] border-t-transparent rounded-full animate-spin" /></div>
                       )
                     ) : (
                       previewUrl ? (
@@ -745,7 +745,7 @@ export default function CreatePostModal({
                         />
                       ) : (
                         <div className="flex flex-col items-center justify-center h-full w-full gap-2 text-white/50">
-                          <div className="w-8 h-8 border-2 border-[#2563EB] border-t-transparent rounded-full animate-spin" />
+                          <div className="w-8 h-8 border-2 border-[#1E3F66] border-t-transparent rounded-full animate-spin" />
                           <span className="text-xs">Loading preview...</span>
                         </div>
                       )
@@ -755,7 +755,7 @@ export default function CreatePostModal({
                   {!files[0].type.includes('video') && (
                     <div className="flex gap-3 overflow-x-auto py-3 no-scrollbar">
                       {FILTERS.map(f => (
-                        <button key={f.name} onClick={() => setFilter(f.val)} className={`px-4 py-1 rounded-full text-xs font-bold border transition whitespace-nowrap ${filter === f.val ? 'bg-[#2563EB] text-white border-transparent' : 'border-[rgba(226,232,240,0.14)] text-[#CBD5E1]/60 hover:border-[#2563EB]'}`}>
+                        <button key={f.name} onClick={() => setFilter(f.val)} className={`px-4 py-1 rounded-full text-xs font-bold border transition whitespace-nowrap ${filter === f.val ? 'bg-[#1E3F66] text-white border-transparent' : 'border-[rgba(226,232,240,0.14)] text-[#CBD5E1]/60 hover:border-[#1E3F66]'}`}>
                           {f.name}
                         </button>
                       ))}
@@ -769,7 +769,7 @@ export default function CreatePostModal({
                       onChange={(e) => setAltText(e.target.value)}
                       maxLength={300}
                       placeholder="Accessibility Alt Text (describe this image for screen readers)"
-                      className="w-full rounded-xl border border-white/10 bg-[#04070D] px-3 py-2 text-xs text-white placeholder-[#CBD5E1]/40 outline-none focus:border-[#2563EB]"
+                      className="w-full rounded border border-white/10 bg-[#0D0A0C] px-3 py-2 text-xs text-white placeholder-[#CBD5E1]/40 outline-none focus:border-[#1E3F66]"
                     />
                   )}
                 </div>
@@ -783,28 +783,28 @@ export default function CreatePostModal({
                     onChange={(e) => setLocationTag(e.target.value)}
                     maxLength={120}
                     placeholder="Add location tag (e.g. Mumbai, India)"
-                    className="rounded-xl border border-white/10 bg-[#04070D] px-3 py-2 text-xs text-white placeholder-[#CBD5E1]/40 outline-none focus:border-[#2563EB]"
+                    className="rounded border border-white/10 bg-[#0D0A0C] px-3 py-2 text-xs text-white placeholder-[#CBD5E1]/40 outline-none focus:border-[#1E3F66]"
                   />
-                  <label className="flex items-center justify-between rounded-xl border border-white/10 bg-[#04070D] px-3 py-2 text-xs text-[#CBD5E1] cursor-pointer">
+                  <label className="flex items-center justify-between rounded border border-white/10 bg-[#0D0A0C] px-3 py-2 text-xs text-[#CBD5E1] cursor-pointer">
                     <span>Allow Media Download</span>
                     <input
                       type="checkbox"
                       checked={allowDownload}
                       onChange={(e) => setAllowDownload(e.target.checked)}
-                      className="h-4 w-4 accent-[#2563EB]"
+                      className="h-4 w-4 accent-[#1E3F66]"
                     />
                   </label>
                 </div>
               )}
 
               {/* Tools Bar */}
-              <div className="flex justify-between items-center border p-3 rounded-xl border-[rgba(226,232,240,0.14)] bg-[#04070D] mt-2">
+              <div className="flex justify-between items-center border p-3 rounded border-[rgba(226,232,240,0.14)] bg-[#0D0A0C] mt-2">
                 <span className="text-sm font-medium text-[#CBD5E1]/70">
                     {loading ? 'Checking...' : 'Add to your post'}
                 </span>
                 <div className="flex gap-3 text-xl">
                   {/* Image Upload Input */}
-                  <label className={`cursor-pointer text-[#2563EB] hover:bg-white/[0.06] p-2 rounded-full transition ${loading ? 'opacity-50 pointer-events-none' : ''}`}>
+                  <label className={`cursor-pointer text-[#1E3F66] hover:bg-[var(--bg-surface)]/[0.06] p-2 rounded-full transition ${loading ? 'opacity-50 pointer-events-none' : ''}`}>
                     <FaImage />
                     <input 
                         ref={imagePickerRef}
@@ -817,7 +817,7 @@ export default function CreatePostModal({
                   </label>
                   
                   {/* Video Upload Input */}
-                  <label className={`cursor-pointer text-[#10B981] hover:bg-white/[0.06] p-2 rounded-full transition ${loading ? 'opacity-50 pointer-events-none' : ''}`}>
+                  <label className={`cursor-pointer text-[#10B981] hover:bg-[var(--bg-surface)]/[0.06] p-2 rounded-full transition ${loading ? 'opacity-50 pointer-events-none' : ''}`}>
                     <FaVideo />
                     <input 
                         ref={videoPickerRef}
@@ -833,10 +833,10 @@ export default function CreatePostModal({
                     <button
                       type="button"
                       onClick={() => setIsPaywalled(!isPaywalled)}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-bold border transition ${
                         isPaywalled 
                           ? 'border-[#D4AF37] bg-[#D4AF37]/20 text-[#F4D49A]' 
-                          : 'border-white/10 bg-white/5 text-[#CBD5E1]/60 hover:text-white'
+                          : 'border-white/10 bg-[#EFE7DC]/5 text-[#CBD5E1]/60 hover:text-white'
                       }`}
                     >
                       <FaPenNib size={11} className={isPaywalled ? "text-[#F4D49A]" : ""} />
@@ -849,20 +849,20 @@ export default function CreatePostModal({
                         max="1000"
                         value={unlockPrice}
                         onChange={(e) => setUnlockPrice(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                        className="w-16 rounded-xl border border-white/15 bg-[#04070D] px-2 py-1 text-center text-xs font-bold text-[#F4D49A] outline-none"
+                        className="w-16 rounded border border-white/15 bg-[#0D0A0C] px-2 py-1 text-center text-xs font-bold text-[#F4D49A] outline-none"
                       />
                     )}
                   </div>
                   )}
                   <div className="relative" ref={emojiWrapRef}>
                     {showEmojiPicker && (
-                      <div className="absolute bottom-10 right-0 z-30 flex flex-wrap gap-1.5 p-2 bg-[#04070D] border border-white/10 rounded-xl w-[min(18rem,calc(100vw-3rem))]">
+                      <div className="absolute bottom-10 right-0 z-30 flex flex-wrap gap-1.5 p-2 bg-[#0D0A0C] border border-white/10 rounded w-[min(18rem,calc(100vw-3rem))]">
                         {['Great work', 'Agreed', '100%', 'Keep building', 'Helpful', 'Insights'].map((emoji) => (
                           <button
                             key={emoji}
                             type="button"
                             onClick={() => setText((prev) => (prev ? prev + ' ' + emoji : emoji))}
-                            className="text-lg transition-transform p-1 cursor-pointer"
+                            className="text-lg  p-1 cursor-pointer"
                           >
                             {emoji}
                           </button>
@@ -873,7 +873,7 @@ export default function CreatePostModal({
                       type="button"
                       onClick={() => setActiveTab('poll')}
                       title="Create Poll"
-                      className="text-[#D4AF37] hover:bg-white/[0.06] p-2 rounded-full transition cursor-pointer"
+                      className="text-[#D4AF37] hover:bg-[var(--bg-surface)]/[0.06] p-2 rounded-full transition cursor-pointer"
                     >
                       <FaPoll />
                     </button>
@@ -881,7 +881,7 @@ export default function CreatePostModal({
                       type="button"
                       onClick={() => setShowEmojiPicker((prev) => !prev)}
                       title="Insert Emoji"
-                      className="text-[#CBD5E1] hover:bg-white/[0.06] p-2 rounded-full transition cursor-pointer"
+                      className="text-[#CBD5E1] hover:bg-[var(--bg-surface)]/[0.06] p-2 rounded-full transition cursor-pointer"
                     >
                       <FaSmile />
                     </button>
@@ -897,7 +897,7 @@ export default function CreatePostModal({
                 <button 
                     disabled={loading || !text}
                     onClick={() => handleSubmit(true)} 
-                    className="flex-1 py-3 rounded-xl border border-[rgba(226,232,240,0.14)] bg-white/[0.06] text-[#CBD5E1] font-bold hover:bg-white/[0.1] transition-colors"
+                    className="flex-1 py-3 rounded border border-[rgba(226,232,240,0.14)] bg-[var(--bg-surface)]/[0.06] text-[#CBD5E1] font-bold hover:bg-[var(--bg-surface)]/[0.1] transition-colors"
                 >
                     Save Draft
                 </button>
@@ -907,7 +907,7 @@ export default function CreatePostModal({
             <button 
                 disabled={loading || text.length > 2200 || (activeTab==='poll' ? !pollQ : (!text && files.length === 0))}
                 onClick={() => handleSubmit(false)}
-                className="flex-1 py-3 rounded-xl bg-[#2563EB] hover:opacity-95 text-white font-bold disabled:opacity-50 transition"
+                className="flex-1 py-3 rounded bg-[#1E3F66] hover:opacity-95 text-white font-bold disabled:opacity-50 transition"
             >
                 {loading ? 'Processing...' : 'Post'}
             </button>

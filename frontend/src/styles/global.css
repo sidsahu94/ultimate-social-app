@@ -3,22 +3,22 @@
 @tailwind utilities;
 
 html, body {
-  @apply bg-[#0B0D11] text-[#ECEDF0] transition-colors duration-150;
+  @apply bg-[#0D0A0C] text-[#EFE7DC] transition-colors duration-150;
   font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
 .card {
-  @apply bg-[#12151C] border border-white/[0.08] rounded-xl transition-colors duration-150;
+  @apply bg-[#1A1518] border border-[#C9CED6]/[0.12] rounded transition-colors duration-150;
 }
 
 .btn-primary {
-  @apply bg-[#2563EB] hover:bg-[#1D4ED8] text-[#F8FAFC] font-semibold px-4 py-2 rounded-lg transition-colors duration-150;
+  @apply bg-[#C9957A] hover:bg-[#D6A68D] text-[#140F12] font-semibold px-4 py-2 rounded transition-colors duration-150;
 }
 
 .btn-error {
-  @apply bg-[#991B1B] hover:bg-[#B91C1C] text-[#F8FAFC] px-4 py-2 rounded-lg transition-colors duration-150;
+  @apply bg-[#8B1E2B] hover:bg-[#A82838] text-[#EFE7DC] px-4 py-2 rounded transition-colors duration-150;
 }
 
 input, textarea, select {
-  @apply bg-[#0F1218] border border-white/10 rounded-lg px-3 py-2 focus:outline-none focus:border-[#2563EB] transition-colors;
+  @apply bg-[#141013] border border-[#C9CED6]/15 rounded px-3 py-2 focus:outline-none focus:border-[#C9957A] transition-colors;
 }

@@ -1,41 +1,25 @@
 // frontend/src/components/ui/NeonIcon.jsx
 import React from 'react';
-import { motion } from 'framer-motion';
 
-const NeonIcon = ({ icon, color = 'cyan', size = 'text-2xl', isActive = false, className = '' }) => {
-  // Define color maps for shadows
-  const colors = {
-    cyan: { text: 'text-[#3B82F6]', shadow: '-[0_0_10px_rgba(0,255,242,0.8)]' },
-    purple: { text: 'text-blue-500', shadow: '-[0_0_10px_rgba(189,0,255,0.8)]' },
-    pink: { text: 'text-blue-500', shadow: '-[0_0_10px_rgba(255,0,153,0.8)]' },
-    blue: { text: 'text-blue-500', shadow: '-[0_0_10px_rgba(0,102,255,0.8)]' },
-  };
+const TONE_MAP = {
+  copper: 'text-[#C9957A] border-[#C9957A]/40 bg-[#1A1518]',
+  garnet: 'text-[#EFE7DC] border-[#8B1E2B]/50 bg-[#8B1E2B]/20',
+  sapphire: 'text-[#C9CED6] border-[#1E3F66]/50 bg-[#1E3F66]/20',
+  teal: 'text-[#C9CED6] border-[#134E4A]/50 bg-[#134E4A]/20',
+  cyan: 'text-[#C9957A] border-[#C9957A]/40 bg-[#1A1518]',
+};
 
-  const selectedColor = colors[color] || colors.cyan;
+const NeonIcon = ({ icon, color = 'copper', size = 'text-2xl', isActive = false, className = '' }) => {
+  const activeClasses = TONE_MAP[color] || TONE_MAP.copper;
 
   return (
-    <motion.div
-      className={`relative group ${size} ${className} z-10`}
-      // Subtle 3D tilt effect on hover
-      
-      transition={{ type: "spring", stiffness: 400, damping: 10 }}
+    <div
+      className={`inline-flex items-center justify-center rounded border p-2 transition-colors duration-150 ${size} ${
+        isActive ? activeClasses : 'border-transparent text-[#9E968E] hover:text-[#EFE7DC]'
+      } ${className}`}
     >
-      {/* The glowing icon element */}
-      <div className={`
-        transition-all duration-300
-        ${isActive ? selectedColor.text : 'text-gray-400 group-hover:text-gray-200'}
-        ${isActive ? selectedColor.shadow : 'group-hover:-[0_0_8px_rgba(255,255,255,0.5)]'}
-      `}>
-        {icon}
-      </div>
-      
-      {/* Optional: A faint reflection underneath */}
-      {isActive && (
-         <div className={`absolute -bottom-3 left-0 right-0 h-4 ${selectedColor.text} opacity-20 blur-md transform rotateX(180deg) scaleY(0.5)`}>
-            {icon}
-         </div>
-      )}
-    </motion.div>
+      {icon}
+    </div>
   );
 };
 

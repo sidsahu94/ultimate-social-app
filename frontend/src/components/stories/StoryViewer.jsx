@@ -226,15 +226,15 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
   const isMine = String(activeStory.user?._id || activeStory.user || '') === String(myId || '');
 
   const viewerModal = (
-    <div className="fixed inset-0 z-[99999] bg-[#04070D]/95 flex items-center justify-center p-0 md:p-6 animate-fade-in">
-      <div className="relative w-full h-full md:max-w-[420px] md:h-[90vh] md:rounded-xl overflow-hidden bg-[#070B14] border border-white/15 flex flex-col justify-between">
+    <div className="fixed inset-0 z-[99999] bg-[#0D0A0C]/95 flex items-center justify-center p-0 md:p-6 animate-fade-in">
+      <div className="relative w-full h-full md:max-w-[420px] md:h-[90vh] md:rounded overflow-hidden bg-[#141013] border border-white/15 flex flex-col justify-between">
         
         {/* Progress Bars */}
         <div className="absolute top-3 left-3 right-3 z-30 flex gap-1.5 pointer-events-none">
           {stories.map((_, idx) => (
-            <div key={idx} className="h-1 flex-1 bg-white/20 rounded-full overflow-hidden">
+            <div key={idx} className="h-1 flex-1 bg-[#EFE7DC]/20 rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#2563EB] transition-all ease-linear duration-75"
+                className="h-full bg-[#1E3F66] transition-all ease-linear duration-75"
                 style={{
                   width: idx < current ? '100%' : idx === current ? `${progress}%` : '0%',
                 }}
@@ -246,10 +246,10 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
         {/* Header */}
         <div className="absolute top-6 left-4 right-4 z-30 flex items-center justify-between pointer-events-auto">
           <div className="flex items-center gap-2.5">
-            <div className="p-0.5 rounded-full bg-[#2563EB]">
+            <div className="p-0.5 rounded-full bg-[#1E3F66]">
               <img
                 src={userAvatar}
-                className="w-9 h-9 rounded-full object-cover border border-[#04070D]"
+                className="w-9 h-9 rounded-full object-cover border border-[#0D0A0C]"
                 alt="user"
               />
             </div>
@@ -289,7 +289,7 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
                     add('Could not save highlight', { type: 'error' });
                   }
                 }}
-                className="text-white/80 hover:text-[#F4D49A] p-2 rounded-full bg-black/40 border border-white/10 transition hover:bg-white/10"
+                className="text-white/80 hover:text-[#F4D49A] p-2 rounded-full bg-black/40 border border-white/10 transition hover:bg-[#EFE7DC]/10"
                 title="Add to Profile Highlights"
               >
                 <FaBookmark size={12} />
@@ -324,7 +324,7 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
             {/* Close Button */}
             <button
               onClick={onClose}
-              className="text-white/80 hover:text-white p-2 rounded-full bg-black/40 border border-white/10 transition hover:bg-white/10"
+              className="text-white/80 hover:text-white p-2 rounded-full bg-black/40 border border-white/10 transition hover:bg-[#EFE7DC]/10"
               title="Close"
             >
               <FaTimes size={15} />
@@ -379,7 +379,7 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
             <div
               className="w-full h-full flex flex-col items-center justify-center p-8 text-center select-none"
               style={{
-                background: `linear-gradient(135deg, #0E0508 0%, ${activeStory.color || '#1D4ED8'} 55%, #1A0B12 100%)`,
+                backgroundColor: activeStory.color || '#1E3F66',
               }}
             >
               <p className="text-xl md:text-2xl font-display font-bold text-white leading-relaxed-[0_4px_20px_rgba(0,0,0,0.6)] max-w-xs break-words">
@@ -404,7 +404,7 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
           {activeStory.caption && activeStory.type !== 'text' && (
             <div className="absolute bottom-28 left-4 right-4 z-30 pointer-events-none text-center">
               <span
-                className="inline-block px-4 py-2 rounded-2xl text-white text-xs md:text-sm font-semibold border border-white/15"
+                className="inline-block px-4 py-2 rounded text-white text-xs md:text-sm font-semibold border border-white/15"
                 style={{
                   backgroundColor: activeStory.color ? activeStory.color + '90' : 'rgba(14,5,8,0.75)',
                 }}
@@ -423,9 +423,9 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
               {storyStickers.map((stk, sIdx) => {
                 const responses = Array.isArray(stk.responses) ? stk.responses : [];
                 return (
-                  <div key={sIdx} className="w-full max-w-xs rounded-2xl bg-[#070B14]/90 border border-white/20 p-3 text-white">
+                  <div key={sIdx} className="w-full max-w-xs rounded bg-[#141013]/90 border border-white/20 p-3 text-white">
                     {stk.type === 'location' && (
-                      <div className="text-xs font-bold text-[#2563EB] text-center">{stk.label}</div>
+                      <div className="text-xs font-bold text-[#1E3F66] text-center">{stk.label}</div>
                     )}
                     {stk.type === 'poll' && (
                       <div className="space-y-2">
@@ -438,10 +438,10 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
                                 key={opt}
                                 type="button"
                                 onClick={() => handleRespondSticker(sIdx, opt)}
-                                className="rounded-xl bg-white/10 hover:bg-[#2563EB]/25 border border-white/15 py-1.5 px-2 text-xs font-bold flex items-center justify-between"
+                                className="rounded bg-[#EFE7DC]/10 hover:bg-[#1E3F66]/25 border border-white/15 py-1.5 px-2 text-xs font-bold flex items-center justify-between"
                               >
                                 <span className="truncate">{opt}</span>
-                                <span className="text-[10px] text-[#2563EB]">{votes}</span>
+                                <span className="text-[10px] text-[#1E3F66]">{votes}</span>
                               </button>
                             );
                           })}
@@ -459,12 +459,12 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
                             onBlur={() => !stickerAnswer && setPaused(false)}
                             onChange={(e) => setStickerAnswer(e.target.value)}
                             placeholder="Send answer..."
-                            className="flex-1 rounded-xl bg-black/60 border border-white/15 px-2.5 py-1 text-xs text-white"
+                            className="flex-1 rounded bg-black/60 border border-white/15 px-2.5 py-1 text-xs text-white"
                           />
                           <button
                             type="button"
                             onClick={() => handleRespondSticker(sIdx, stickerAnswer)}
-                            className="px-2.5 py-1 rounded-xl bg-[#2563EB] text-[#F8FAFC] text-xs font-bold"
+                            className="px-2.5 py-1 rounded bg-[#1E3F66] text-[#F8FAFC] text-xs font-bold"
                           >
                             Send
                           </button>
@@ -479,7 +479,7 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
         </div>
 
         {/* Footer Interaction Bar (Reactions & DM Reply) */}
-        <div className="relative z-30 p-3 pb-4 bg-gradient-to-t from-[#04070D] via-[#04070D]/85 to-transparent">
+        <div className="relative z-30 p-3 pb-4 bg-[#1E181B] from-[#0D0A0C] via-[#0D0A0C]/85 to-transparent">
           {/* Quick Reaction Pills */}
           <div className="flex items-center justify-between mb-2 px-1">
             {QUICK_EMOJIS.map((emoji) => (
@@ -489,7 +489,7 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
                   e.stopPropagation();
                   handleQuickReaction(emoji);
                 }}
-                className="text-lg p-1.5 rounded-full transition-transform active:scale-95 hover:bg-white/10"
+                className="text-lg p-1.5 rounded-full   hover:bg-[#EFE7DC]/10"
                 title={`React ${emoji}`}
               >
                 {emoji}
@@ -503,12 +503,12 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
               <button
                 type="button"
                 onClick={handleOpenViewers}
-                className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-[#2563EB] text-xs font-bold transition border border-white/10 shadow-md active:scale-95"
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#EFE7DC]/10 hover:bg-[#EFE7DC]/20 text-[#1E3F66] text-xs font-bold transition border border-white/10  "
               >
                 <FaEye size={12} /> Viewers ({activeStory.viewersCount || activeStory.viewers?.length || 0})
               </button>
-              <span className="text-[10px] text-white/60 font-mono tracking-wider uppercase">
-                {activeStory.privacy === 'close_friends' ? '★ Close Friends' : 'Public Broadcast'}
+              <span className="text-[11px] text-[#C9CED6] font-mono">
+                {activeStory.privacy === 'close_friends' ? 'Close Friends' : 'Public Broadcast'}
               </span>
             </div>
           ) : (
@@ -524,12 +524,12 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
                 onFocus={() => setPaused(true)}
                 onBlur={() => !replyText && setPaused(false)}
                 placeholder={`Reply to ${activeStory.user?.name || 'story'}...`}
-                className="flex-1 bg-black/60 border border-white/20 rounded-full px-4 py-2 text-xs text-white placeholder-white/50 focus:outline-none focus:border-[#2563EB] transition"
+                className="flex-1 bg-black/60 border border-white/20 rounded-full px-4 py-2 text-xs text-white placeholder-white/50 focus:outline-none focus:border-[#1E3F66] transition"
               />
               <button
                 type="submit"
                 disabled={sendingReply || !replyText.trim()}
-                className="p-2.5 rounded-full bg-[#2563EB] text-white disabled:opacity-40 transition active:scale-95 shadow-md flex items-center justify-center"
+                className="p-2.5 rounded-full bg-[#1E3F66] text-white disabled:opacity-40 transition   flex items-center justify-center"
               >
                 <FaPaperPlane size={11} />
               </button>
@@ -545,12 +545,12 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-              className="absolute inset-x-0 bottom-0 max-h-[60%] bg-[#070B14]/95 border-t border-white/15 rounded-t-[32px] p-5 z-50 flex flex-col"
+              className="absolute inset-x-0 bottom-0 max-h-[60%] bg-[#141013] border-t border-[var(--border-subtle)] rounded-t p-5 z-50 flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-3 border-b border-white/10 pb-2.5">
                 <div className="flex items-center gap-2">
-                  <FaEye className="text-[#2563EB]" size={14} />
+                  <FaEye className="text-[#1E3F66]" size={14} />
                   <h3 className="font-bold text-xs text-[#F7F7FC] tracking-wide font-display">
                     Story Viewers ({viewersList.length})
                   </h3>
@@ -565,13 +565,13 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
 
               <div className="flex-1 overflow-y-auto space-y-2 pr-1 no-scrollbar">
                 {loadingViewers && (
-                  <div className="text-center py-6 text-xs text-[#A5A9BB] animate-pulse">Scanning viewers ledger...</div>
+                  <div className="text-center py-6 text-xs text-[#9E968E]">Loading story viewers...</div>
                 )}
                 {!loadingViewers && viewersList.length === 0 && (
                   <div className="text-center py-8 text-xs text-[#A5A9BB]">No viewers recorded yet.</div>
                 )}
                 {viewersList.map((viewer) => (
-                  <div key={viewer._id} className="flex items-center gap-3 p-2 rounded-2xl bg-white/5 border border-white/5">
+                  <div key={viewer._id} className="flex items-center gap-3 p-2 rounded bg-[#EFE7DC]/5 border border-white/5">
                     <img 
                       src={getImageUrl(viewer.avatar, 'avatar')} 
                       className="w-8 h-8 rounded-full object-cover border border-white/10" 

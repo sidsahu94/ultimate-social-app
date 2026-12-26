@@ -131,24 +131,20 @@ export default function IncomingCallModal() {
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.85, opacity: 0, y: 30 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="relative w-full max-w-sm rounded-xl border border-white/20 bg-[#2563EB] to-black p-8 text-center text-white overflow-hidden"
+            className="relative w-full max-w-sm rounded border border-[var(--border-subtle)] bg-[#1A1518] p-8 text-center text-[#EFE7DC] overflow-hidden"
           >
-            {/* Ambient pulse glow */}
-            <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-48 h-48 rounded-full bg-emerald-500/20 blur-[80px]" />
-
-            {/* Pulsing Avatar Container */}
+            {/* Avatar Container */}
             <div className="relative mx-auto mb-6 flex h-28 w-28 items-center justify-center">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-20" />
-              <span className="absolute inline-flex h-24 w-24 rounded-full border border-emerald-400/40" />
+              <span className="absolute inline-flex h-24 w-24 rounded-full border border-[#23827A]/50" />
               <UserAvatar
                 src={incomingCall.from?.avatar}
                 name={incomingCall.from?.name || 'Caller'}
-                className="relative h-20 w-20 rounded-full border-2 border-emerald-400"
+                className="relative h-20 w-20 rounded-full border-2 border-[#23827A]"
               />
             </div>
 
-            <div className="mb-2 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-400">
-              <FaVideo className="animate-pulse" /> Incoming Video Call
+            <div className="mb-2 flex items-center justify-center gap-2 text-xs font-semibold text-[#23827A]">
+              <FaVideo /> Incoming Video Call
             </div>
 
             <h3 className="text-2xl font-black text-white truncate px-2">
@@ -165,7 +161,7 @@ export default function IncomingCallModal() {
                 <button
                   type="button"
                   onClick={handleDecline}
-                  className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-600 text-white shadow-rose-600/30 transition-transform active:scale-95"
+                  className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-600 text-white   "
                 >
                   <FaPhoneSlash size={24} />
                 </button>
@@ -176,7 +172,7 @@ export default function IncomingCallModal() {
                 <button
                   type="button"
                   onClick={handleAccept}
-                  className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-white shadow-emerald-500/30 transition-transform active:scale-95"
+                  className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-white   "
                 >
                   <FaPhoneAlt size={24} />
                 </button>

@@ -1,9 +1,9 @@
 // frontend/src/pages/auth/ResetPassword.jsx
 import React, { useState } from 'react';
 import API from '../../services/api';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useToast } from '../../components/ui/ToastProvider';
-import { FaLock, FaKey } from 'react-icons/fa';
+import { FaLock, FaKey, FaArrowLeft } from 'react-icons/fa';
 
 export default function ResetPassword() {
   const { state } = useLocation();
@@ -17,7 +17,7 @@ export default function ResetPassword() {
     setLoading(true);
     try {
       await API.post('/auth/reset-password', form);
-      add('Password reset successful! Please login.', { type: 'success' });
+      add('Password reset successful. Please sign in.', { type: 'success' });
       navigate('/login');
     } catch (err) {
       add(err.userMessage || 'Failed to reset password', { type: 'error' });
@@ -27,47 +27,52 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0A0B10] p-4 font-sans text-[#F7F7FC] relative overflow-hidden">
-      <div className="absolute top-[-10%] left-[-10%] w-[450px] h-[450px] rounded-full bg-[#6558F5]/15 blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[450px] h-[450px] rounded-full bg-[#2563EB]/12 blur-[140px] pointer-events-none" />
+    <div className="min-h-screen flex items-center justify-center bg-[#0D0A0C] p-4 font-sans text-[#EFE7DC]">
+      <div className="w-full max-w-md bg-[#1A1518] p-8 md:p-10 rounded border border-[#C9CED6]/15">
+        <Link to="/login" className="inline-flex items-center gap-2 text-[#9E968E] hover:text-[#C9957A] mb-6 text-sm font-medium transition-colors">
+          <FaArrowLeft /> Back to Sign In
+        </Link>
 
-      <div className="relative z-10 w-full max-w-md bg-[#171A26]/90 p-8 md:p-10 rounded-xl border border-[#292D40]">
-        <h2 className="text-3xl font-bold font-display tracking-tight mb-2 text-[#F7F7FC]">Reset Password</h2>
-        <p className="text-[#A5A9BB] text-sm mb-8">Enter the verification code sent to your email.</p>
+        <h1 className="text-3xl font-semibold font-display tracking-tight mb-2 text-[#EFE7DC]">Reset Password</h1>
+        <p className="text-[#9E968E] text-sm mb-8">Enter the verification code sent to your email.</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <input 
-            type="email" 
+          <input
+            type="email"
             required
             value={form.email}
-            onChange={e => setForm({...form, email: e.target.value})}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
             placeholder="Email Address"
-            className="w-full px-4 py-3.5 bg-[#101321] border border-[#292D40] rounded-[14px] outline-none focus:border-[#6558F5] focus:ring-1 focus:ring-[#6558F5] text-[#F7F7FC] placeholder-[#A5A9BB]/60 text-sm transition"
+            className="w-full px-4 py-3.5 bg-[#141013] border border-[#C9CED6]/15 rounded outline-none focus:border-[#C9957A] focus:ring-1 focus:ring-[#C9957A] text-[#EFE7DC] placeholder-[#9E968E] text-sm transition-colors"
           />
           <div className="relative">
-            <FaKey className="absolute left-4 top-4 text-[#A5A9BB]" />
-            <input 
-              type="text" 
+            <FaKey className="absolute left-4 top-4 text-[#9E968E]" />
+            <input
+              type="text"
               required
               value={form.otp}
-              onChange={e => setForm({...form, otp: e.target.value})}
+              onChange={(e) => setForm({ ...form, otp: e.target.value })}
               placeholder="OTP Code"
-              className="w-full pl-12 pr-4 py-3.5 bg-[#101321] border border-[#292D40] rounded-[14px] outline-none focus:border-[#6558F5] focus:ring-1 focus:ring-[#6558F5] text-[#F7F7FC] placeholder-[#A5A9BB]/60 text-sm transition"
+              className="w-full pl-12 pr-4 py-3.5 bg-[#141013] border border-[#C9CED6]/15 rounded outline-none focus:border-[#C9957A] focus:ring-1 focus:ring-[#C9957A] text-[#EFE7DC] placeholder-[#9E968E] text-sm transition-colors"
             />
           </div>
           <div className="relative">
-            <FaLock className="absolute left-4 top-4 text-[#A5A9BB]" />
-            <input 
-              type="password" 
+            <FaLock className="absolute left-4 top-4 text-[#9E968E]" />
+            <input
+              type="password"
               required
               value={form.newPassword}
-              onChange={e => setForm({...form, newPassword: e.target.value})}
+              onChange={(e) => setForm({ ...form, newPassword: e.target.value })}
               placeholder="New Password"
-              className="w-full pl-12 pr-4 py-3.5 bg-[#101321] border border-[#292D40] rounded-[14px] outline-none focus:border-[#6558F5] focus:ring-1 focus:ring-[#6558F5] text-[#F7F7FC] placeholder-[#A5A9BB]/60 text-sm transition"
+              className="w-full pl-12 pr-4 py-3.5 bg-[#141013] border border-[#C9CED6]/15 rounded outline-none focus:border-[#C9957A] focus:ring-1 focus:ring-[#C9957A] text-[#EFE7DC] placeholder-[#9E968E] text-sm transition-colors"
             />
           </div>
-          
-          <button disabled={loading} className="w-full py-3.5 rounded-[14px] bg-[#6558F5] text-white font-semibold hover:bg-[#5548e6] transition shadow-[#6558F5]/35 hover: text-sm cursor-pointer disabled:opacity-70">
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3.5 rounded bg-[#C9957A] hover:bg-[#D6A68D] text-[#140F12] font-semibold transition-colors text-sm cursor-pointer disabled:opacity-70"
+          >
             {loading ? 'Processing...' : 'Reset Password'}
           </button>
         </form>

@@ -54,7 +54,7 @@ export default function DraftsPage() {
             <FaStickyNote /> Working Studio
           </div>
           <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
-            Unpublished Drafts<span className="text-[#2563EB]">.</span>
+            Unpublished Drafts<span className="text-[#1E3F66]">.</span>
           </h1>
         </div>
       </div>
@@ -64,13 +64,13 @@ export default function DraftsPage() {
       ) : (
         <div className="space-y-4">
             {drafts.length === 0 && (
-                <div className="text-[#CBD5E1] text-center py-16 bg-[#070B14]/40 rounded-xl border border-white/10 text-xs">
+                <div className="text-[#CBD5E1] text-center py-16 bg-[#141013]/40 rounded border border-white/10 text-xs">
                     No drafts saved in your queue.
                 </div>
             )}
             
             {drafts.map(draft => (
-                <div key={draft._id} className="p-5 flex justify-between items-start bg-[#070B14]/90 border border-white/10 rounded-xl transition hover:border-white/20">
+                <div key={draft._id} className="p-5 flex justify-between items-start bg-[#141013]/90 border border-white/10 rounded transition hover:border-white/20">
                     <div className="flex-1 pr-4">
                         <p className="text-[#F7F7FC] font-medium text-sm whitespace-pre-wrap line-clamp-3 leading-relaxed">
                             {draft.content || "Untitled Draft"}
@@ -82,14 +82,14 @@ export default function DraftsPage() {
                     <div className="flex gap-2">
                         <button 
                             onClick={() => handlePublish(draft)} 
-                            className="p-2.5 bg-[#2563EB] rounded-2xl text-white shadow-md hover:opacity-95 transition text-xs"
+                            className="p-2.5 bg-[#1E3F66] rounded text-white  hover:opacity-95 transition text-xs"
                             title="Edit / Publish"
                         >
                             <FaEdit />
                         </button>
                         <button 
                             onClick={() => handleDelete(draft._id)} 
-                            className="p-2.5 bg-[#052E24]/20 border border-[#052E24]/30 rounded-2xl text-[#F87171] hover:bg-[#052E24]/40 transition text-xs"
+                            className="p-2.5 bg-[#052E24]/20 border border-[#052E24]/30 rounded text-[#F87171] hover:bg-[#052E24]/40 transition text-xs"
                             title="Delete"
                         >
                             <FaTrash />

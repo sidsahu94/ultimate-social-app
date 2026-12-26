@@ -13,6 +13,18 @@ const toNumber = (value, fallback = 0) => {
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 
+const isSafeMediaUrl = (raw) => {
+  const s = String(raw || '').trim();
+  if (!s) return true;
+  if (s.startsWith('/uploads/')) return true;
+  try {
+    const parsed = new URL(s);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+};
+
 exports.list = async (req, res) => {
   try {
     let items = await ShopItem.find()
@@ -51,7 +63,6 @@ exports.list = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: 'Error fetching shop items',
-      error: err.message,
     });
   }
 };
@@ -93,7 +104,6 @@ exports.mine = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: 'Error fetching your shop items',
-      error: err.message,
     });
   }
 };
@@ -119,12 +129,22 @@ exports.create = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Price must be a positive integer (>= 1 coin)' });
     }
 
-    let image = req.body.image || '';
+    let image = String(req.body.image || '').trim();
+    if (image && !isSafeMediaUrl(image)) {
+      if (req.file?.path && fs.existsSync(req.file.path)) {
+        try { fs.unlinkSync(req.file.path); } catch (_) {}
+      }
+      return res.status(400).json({ success: false, message: 'Invalid image URL protocol' });
+    }
     if (req.file?.path) {
       try {
         const uploaded = await uploads(req.file.path, 'socialverse_shop');
         image = uploaded.secure_url;
       } catch (uploadErr) {
+        if (process.env.NODE_ENV === 'production') {
+          try { if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path); } catch (_) {}
+          return res.status(503).json({ success: false, message: 'Media Storage Unavailable' });
+        }
         image = `/uploads/${path.basename(req.file.path)}`;
       } finally {
         if (image.startsWith('http') && fs.existsSync(req.file.path)) {
@@ -159,6 +179,9 @@ exports.buy = async (req, res) => {
 
   try {
     const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(String(id))) {
+      return res.status(400).json({ success: false, message: 'Invalid item ID' });
+    }
     const userId = req.user._id;
 
     let item = session ? await ShopItem.findById(id).session(session) : await ShopItem.findById(id);

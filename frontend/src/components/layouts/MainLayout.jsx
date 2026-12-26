@@ -1,12 +1,17 @@
 // frontend/src/components/layouts/MainLayout.jsx
 import React from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import RightSidebar from './RightSidebar';
 import AudioSpace from '../chat/AudioSpace';
 import HeaderTopBar from '../common/HeaderTopBar';
 
 export default function MainLayout() {
   const location = useLocation();
+  const user = useSelector((s) => s.auth?.user);
+  if (!user && location.pathname === '/') {
+    return <Outlet />;
+  }
   const hideRightSidebar =
     location.pathname.startsWith('/chat') ||
     location.pathname.startsWith('/reels') ||

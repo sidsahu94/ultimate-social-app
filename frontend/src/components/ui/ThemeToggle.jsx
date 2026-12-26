@@ -17,40 +17,24 @@ export default function ThemeToggle({ className = '' }) {
       type="button"
       onClick={handleNextTheme}
       title={`Active Theme: ${currentTheme.name} (Click to cycle themes)`}
-      className={`group relative flex h-9 items-center gap-2.5 rounded-full px-3.5 py-1 select-none border transition-all duration-300 active:scale-95 cursor-pointer ${className}`}
+      className={`group relative flex h-9 items-center gap-2.5 rounded-full px-3.5 py-1 select-none border transition-all duration-300  cursor-pointer ${className}`}
       style={{
-        backgroundColor: currentTheme.bgSurface || 'rgba(10, 17, 30, 0.85)',
-        borderColor: currentTheme.border || 'rgba(255, 255, 255, 0.2)',
-        boxShadow: `inset 0 1px 0 rgba(255,255,255,0.18), 0 0 20px ${currentTheme.glow}`,
+        backgroundColor: currentTheme.bgSurface || '#1A1518',
+        borderColor: currentTheme.border || 'rgba(201, 206, 214, 0.2)',
       }}
     >
-      {/* Dynamic Celestial Core */}
-      <div className="relative flex h-5 w-5 items-center justify-center">
-        {/* Pulsing Theme Aura */}
-        <motion.div
-          animate={{ scale: [1, 1.35, 1], opacity: [0.4, 0.9, 0.4], rotate: [0, 180, 360] }}
-          transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute inset-0 rounded-full blur-[4px]"
-          style={{
-            background: `linear-gradient(135deg, ${currentTheme.color}, ${currentTheme.accent})`,
-          }}
-        />
-        {/* Kinetic Orb */}
+      <div className="relative flex h-4 w-4 items-center justify-center">
         <div
-          className="relative h-4 w-4 rounded-full flex items-center justify-center shadow-md"
+          className="relative h-3.5 w-3.5 rounded-full flex items-center justify-center"
           style={{
-            background: `linear-gradient(135deg, ${currentTheme.color}, ${currentTheme.accent})`,
+            backgroundColor: currentTheme.accent,
           }}
         >
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}
-            className="h-1.5 w-1.5 rounded-full bg-[#ECEDF0] opacity-95"
-          />
+          <div className="h-1.5 w-1.5 rounded-full bg-[#EFE7DC] opacity-95" />
         </div>
       </div>
 
-      <span className="font-display text-[9.5px] font-bold tracking-[0.2em] uppercase text-white">
+      <span className="font-display text-[9.5px] font-bold tracking-[0.2em] uppercase text-[#EFE7DC]">
         {currentTheme.name}
       </span>
     </button>

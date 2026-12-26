@@ -8,7 +8,7 @@ function CinematicEnvironmentalBackdrop() {
   return (
     <div
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
-      style={{ backgroundColor: isLightMode ? '#F3F2EE' : (currentTheme.bgVoid || '#0B0D11') }}
+      style={{ backgroundColor: isLightMode ? '#EFE8DD' : (currentTheme.bgVoid || '#0D0A0C') }}
     />
   );
 }

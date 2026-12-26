@@ -67,7 +67,7 @@ export default defineConfig({
         ],
       },
       manifest: {
-        name: 'SocialVerse ∞ — Beyond Social',
+        name: 'SocialVerse - Beyond Social',
         short_name: 'SocialVerse',
         description: 'Next-Gen Social Network with 8 luxury themes, cinematic canvas, and 3D creative AI.',
         theme_color: '#070B14',

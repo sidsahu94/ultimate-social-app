@@ -73,20 +73,20 @@ export default function ForwardModal({ isOpen, onClose, message }) {
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 p-4">
-      <motion.div initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex max-h-[70vh] w-full max-w-sm flex-col overflow-hidden rounded-xl border border-[rgba(226,232,240,0.16)] bg-[#070B14] text-[#F8FAFC]">
+      <motion.div initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex max-h-[70vh] w-full max-w-sm flex-col overflow-hidden rounded border border-[rgba(226,232,240,0.16)] bg-[#141013] text-[#F8FAFC]">
         <div className="flex items-center justify-between border-b border-[rgba(226,232,240,0.1)] p-4">
           <h3 className="font-black text-[#F8FAFC]">Forward to…</h3>
-          <button onClick={onClose} className="rounded-full p-2 text-[#CBD5E1]/60 hover:text-white hover:bg-white/[0.08] transition-colors">
+          <button onClick={onClose} className="rounded-full p-2 text-[#CBD5E1]/60 hover:text-white hover:bg-[var(--bg-surface)]/[0.08] transition-colors">
             <FaTimes />
           </button>
         </div>
 
-        <div className="border-b border-[rgba(226,232,240,0.08)] bg-[#04070D] px-4 py-3 text-xs italic text-[#CBD5E1]/70">
+        <div className="border-b border-[rgba(226,232,240,0.08)] bg-[#0D0A0C] px-4 py-3 text-xs italic text-[#CBD5E1]/70">
           "{message.content || 'Media Attachment'}"
         </div>
 
         <div className="p-3">
-          <div className="flex items-center rounded-2xl bg-[#04070D] border border-[rgba(226,232,240,0.12)] px-3 py-2">
+          <div className="flex items-center rounded bg-[#0D0A0C] border border-[rgba(226,232,240,0.12)] px-3 py-2">
             <FaSearch className="mr-2 text-[#CBD5E1]/40" />
             <input
               value={search}
@@ -105,7 +105,7 @@ export default function ForwardModal({ isOpen, onClose, message }) {
               <button
                 key={c._id}
                 onClick={() => handleForward(c._id)}
-                className="flex w-full items-center justify-between rounded-2xl px-3 py-3 text-left transition hover:bg-white/[0.06]"
+                className="flex w-full items-center justify-between rounded px-3 py-3 text-left transition hover:bg-[var(--bg-surface)]/[0.06]"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <UserAvatar src={other.avatar} name={other.name} className="h-10 w-10" />
@@ -116,9 +116,9 @@ export default function ForwardModal({ isOpen, onClose, message }) {
                     </div>
                   </div>
                 </div>
-                <span className="ml-3 text-[#2563EB]">
+                <span className="ml-3 text-[#1E3F66]">
                   {sending === c._id ? (
-                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[rgba(226,232,240,0.2)] border-t-[#2563EB]" />
+                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[rgba(226,232,240,0.2)] border-t-[#1E3F66]" />
                   ) : (
                     <FaPaperPlane />
                   )}

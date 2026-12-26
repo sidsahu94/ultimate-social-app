@@ -55,10 +55,10 @@ export default function PostActionSheet({ post, isMine, onClose }) {
             }
           }}
           onClick={(e) => e.stopPropagation()}
-          className="absolute bottom-0 left-0 right-0 bg-[#070B14]/95 border-t border-white/15 rounded-t-3xl overflow-hidden max-w-md mx-auto touch-pan-x"
+          className="absolute bottom-0 left-0 right-0 bg-[#141013]/95 border-t border-white/15 rounded-t-3xl overflow-hidden max-w-md mx-auto touch-pan-x"
         >
           <div className="p-3.5 border-b border-white/5 flex justify-center">
-            <div className="w-12 h-1.5 bg-white/20 rounded-full" />
+            <div className="w-12 h-1.5 bg-[#EFE7DC]/20 rounded-full" />
           </div>
 
           <div className="p-2 space-y-1">
@@ -66,19 +66,19 @@ export default function PostActionSheet({ post, isMine, onClose }) {
               <>
                 <button 
                   onClick={handlePin} 
-                  className="w-full p-4 flex items-center gap-3.5 hover:bg-white/5 rounded-2xl transition font-medium text-xs text-[#F4D49A]"
+                  className="w-full p-4 flex items-center gap-3.5 hover:bg-[#EFE7DC]/5 rounded transition font-medium text-xs text-[#F4D49A]"
                 >
                   <FaThumbtack className="text-[#F4D49A]" size={14} /> Pin to Profile
                 </button>
                 <button 
                   onClick={() => setShowEdit(true)} 
-                  className="w-full p-4 flex items-center gap-3.5 hover:bg-white/5 rounded-2xl transition font-medium text-xs text-[#F7F7FC]"
+                  className="w-full p-4 flex items-center gap-3.5 hover:bg-[#EFE7DC]/5 rounded transition font-medium text-xs text-[#F7F7FC]"
                 >
-                  <FaEdit className="text-[#2563EB]" size={14} /> Edit Broadcast
+                  <FaEdit className="text-[#1E3F66]" size={14} /> Edit Broadcast
                 </button>
                 <button 
                   onClick={() => setConfirmDeleteOpen(true)} 
-                  className="w-full p-4 flex items-center gap-3.5 hover:bg-[#052E24]/20 rounded-2xl transition font-medium text-xs text-[#F87171]"
+                  className="w-full p-4 flex items-center gap-3.5 hover:bg-[#052E24]/20 rounded transition font-medium text-xs text-[#F87171]"
                 >
                   <FaTrash size={14} /> Delete Broadcast
                 </button>
@@ -86,17 +86,17 @@ export default function PostActionSheet({ post, isMine, onClose }) {
             ) : (
               <button 
                 onClick={() => setShowReport(true)} 
-                className="w-full p-4 flex items-center gap-3.5 hover:bg-[#052E24]/20 rounded-2xl transition font-medium text-xs text-[#F87171]"
+                className="w-full p-4 flex items-center gap-3.5 hover:bg-[#052E24]/20 rounded transition font-medium text-xs text-[#F87171]"
               >
                 <FaExclamationTriangle size={14} /> Report Content
               </button>
             )}
             
-            <div className="h-px bg-white/10 my-1" />
+            <div className="h-px bg-[#EFE7DC]/10 my-1" />
             
             <button 
               onClick={onClose} 
-              className="w-full p-3.5 font-bold text-xs text-[#A5A9BB] hover:text-[#F7F7FC] hover:bg-white/5 rounded-2xl transition"
+              className="w-full p-3.5 font-bold text-xs text-[#A5A9BB] hover:text-[#F7F7FC] hover:bg-[#EFE7DC]/5 rounded transition"
             >
               Cancel
             </button>

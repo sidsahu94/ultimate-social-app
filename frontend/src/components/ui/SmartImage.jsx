@@ -22,12 +22,12 @@ export default function SmartImage({ src, alt, className }) {
         transition={{ duration: 0.5 }}
         src={src}
         alt={alt}
-        className={`w-full h-full object-cover transition-transform duration-700 ${className}`}
+        className={`w-full h-full object-cover  duration-700 ${className}`}
         onLoad={() => setIsLoaded(true)}
       />
       
       {/* Holographic Overlay Effect */}
-      <div className="absolute inset-0 bg-gradient-to-tr from-electric-cyan/10 to-transparent opacity-0 hover:opacity-100 transition-opacity pointer-events-none mix-blend-overlay" />
+      <div className="absolute inset-0 bg-[#1E181B] from-electric-cyan/10 to-transparent opacity-0 hover:opacity-100 transition-opacity pointer-events-none mix-blend-overlay" />
     </div>
   );
 }

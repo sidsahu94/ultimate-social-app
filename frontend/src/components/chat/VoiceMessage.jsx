@@ -159,10 +159,10 @@ export default function VoiceMessage({ src, isMe }) {
             e.stopPropagation();
             togglePlay();
           }}
-          className={`grid h-10 w-10 place-items-center rounded-full shadow-md transition-transform active:scale-90 ${
+          className={`grid h-10 w-10 place-items-center rounded-full    ${
             isMe
               ? 'bg-[#ECEDF0] text-[#1D4ED8]'
-              : 'bg-[#2563EB] text-white'
+              : 'bg-[#1E3F66] text-white'
           }`}
         >
           {playing ? <FaPause size={12} /> : <FaPlay size={12} className="ml-0.5" />}
@@ -180,7 +180,7 @@ export default function VoiceMessage({ src, isMe }) {
               <div
                 key={i}
                 className={`w-1 rounded-full transition-all duration-300 ${
-                  isMe ? 'bg-[#ECEDF0]' : 'bg-gradient-to-t from-[#0F766E] to-[#2563EB]'
+                  isMe ? 'bg-[#ECEDF0]' : 'bg-[#1E181B] from-[#0F766E] to-[#1E3F66]'
                 }`}
                 style={{
                   height: playing ? `${25 + ((i * 13) % 70)}%` : '30%',
@@ -198,12 +198,12 @@ export default function VoiceMessage({ src, isMe }) {
           <button
             type="button"
             onClick={toggleTranscript}
-            className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border transition active:scale-90 flex items-center gap-1 ${
+            className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border transition  flex items-center gap-1 ${
               showTranscript
                 ? 'border-[#D4AF37] text-[#F4D49A] bg-[#D4AF37]/20'
                 : isMe
-                ? 'border-white/30 text-white bg-white/10 hover:bg-white/20'
-                : 'border-white/15 text-[#CBD5E1]/70 bg-[#070B14]/80 hover:bg-white/10'
+                ? 'border-white/30 text-white bg-[#EFE7DC]/10 hover:bg-[#EFE7DC]/20'
+                : 'border-white/15 text-[#CBD5E1]/70 bg-[#141013]/80 hover:bg-[#EFE7DC]/10'
             }`}
             title="AI Neural Speech-to-Text Transcription"
           >
@@ -214,10 +214,10 @@ export default function VoiceMessage({ src, isMe }) {
           <button
             type="button"
             onClick={toggleSpeed}
-            className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border transition active:scale-90 ${
+            className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border transition  ${
               isMe 
-                ? 'border-white/30 text-white bg-white/10 hover:bg-white/20' 
-                : 'border-white/15 text-[#2563EB] bg-[#070B14]/80 hover:bg-white/10'
+                ? 'border-white/30 text-white bg-[#EFE7DC]/10 hover:bg-[#EFE7DC]/20' 
+                : 'border-white/15 text-[#1E3F66] bg-[#141013]/80 hover:bg-[#EFE7DC]/10'
             }`}
             title="Toggle playback speed"
           >
@@ -227,18 +227,18 @@ export default function VoiceMessage({ src, isMe }) {
       </div>
 
       {showTranscript && (
-        <div className={`text-xs px-3 py-2 rounded-xl border transition-all ${
+        <div className={`text-xs px-3 py-2 rounded border transition-all ${
           isMe
-            ? 'bg-white/10 border-white/20 text-white'
-            : 'bg-[#070B14]/90 border-white/10 text-[#CBD5E1]'
+            ? 'bg-[#EFE7DC]/10 border-white/20 text-white'
+            : 'bg-[#141013]/90 border-white/10 text-[#CBD5E1]'
         }`}>
-          <div className="flex items-center gap-1.5 text-[10px] text-[#2563EB] font-mono font-bold mb-1">
-            <FaBrain size={11} className="text-[#2563EB]" />
+          <div className="flex items-center gap-1.5 text-[10px] text-[#1E3F66] font-mono font-bold mb-1">
+            <FaBrain size={11} className="text-[#1E3F66]" />
             <span>AI Neural Transcription:</span>
           </div>
           {transcribing ? (
             <div className="flex items-center gap-2 text-white/60 italic text-[11px]">
-              <div className="w-3 h-3 border-2 border-[#2563EB] border-t-transparent rounded-full animate-spin" />
+              <div className="w-3 h-3 border-2 border-[#1E3F66] border-t-transparent rounded-full animate-spin" />
               <span>Transcribing voice note...</span>
             </div>
           ) : (

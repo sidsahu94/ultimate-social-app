@@ -18,7 +18,7 @@ export default function CreateWithAiCard({ onClick }) {
     <button
       type="button"
       onClick={handleLaunch}
-      className="w-full text-left rounded-xl border border-white/[0.08] bg-[#12151C] p-4 transition-colors duration-150 hover:border-white/20 cursor-pointer"
+      className="w-full text-left rounded border border-white/[0.08] bg-[#1A1518] p-4 transition-colors duration-150 hover:border-white/20 cursor-pointer"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -33,7 +33,7 @@ export default function CreateWithAiCard({ onClick }) {
         </div>
 
         <span
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#F8FAFC]"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-[#F8FAFC]"
           style={{ backgroundColor: currentTheme.color }}
         >
           <IoArrowForward size={15} />

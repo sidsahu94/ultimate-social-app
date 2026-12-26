@@ -20,13 +20,13 @@ import Spinner from '../../components/common/Spinner';
 
 const Badge = ({ ok, label }) => (
   <span
-    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider border ${
+    className={`inline-flex items-center gap-1.5 rounded px-2.5 py-0.5 text-[11px] font-semibold border ${
       ok
-        ? 'bg-emerald-500/15 text-[#15803D] border-emerald-500/30'
-        : 'bg-rose-500/15 text-[#B91C1C] border-rose-500/30'
+        ? 'bg-[#134E4A]/30 text-[#EFE7DC] border-[#23827A]/50'
+        : 'bg-[#8B1E2B]/30 text-[#EFE7DC] border-[#8B1E2B]/60'
     }`}
   >
-    <span className={`h-1.5 w-1.5 rounded-full ${ok ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+    <span className={`h-1.5 w-1.5 rounded-full ${ok ? 'bg-[#23827A]' : 'bg-[#EF4444]'}`} />
     {label}
   </span>
 );
@@ -126,11 +126,11 @@ export default function SystemDiagnostics() {
         <div>
           <Link
             to="/admin/dashboard"
-            className="mb-2 inline-flex items-center gap-2 text-xs font-bold text-[#2563EB] hover:underline"
+            className="mb-2 inline-flex items-center gap-2 text-xs font-bold text-[#1E3F66] hover:underline"
           >
             <FaArrowLeft /> Back to Admin Command Matrix
           </Link>
-          <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-[#2563EB]">
+          <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-[#1E3F66]">
             <FaShieldAlt /> Founder Enclave Telemetry Center
           </div>
           <h1 className="text-2xl md:text-3xl font-black tracking-tight font-display">
@@ -142,10 +142,10 @@ export default function SystemDiagnostics() {
           <button
             type="button"
             onClick={() => setAutoRefresh((v) => !v)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+            className={`px-3.5 py-2 rounded text-xs font-bold border transition ${
               autoRefresh
                 ? 'bg-emerald-500/20 text-[#15803D] border-emerald-500/40'
-                : 'bg-white/5 text-[#CBD5E1] border-white/10 hover:bg-white/10'
+                : 'bg-[#EFE7DC]/5 text-[#CBD5E1] border-white/10 hover:bg-[#EFE7DC]/10'
             }`}
           >
             {autoRefresh ? 'Live Polling: 5s ON' : 'Live Polling: OFF'}
@@ -154,7 +154,7 @@ export default function SystemDiagnostics() {
             type="button"
             disabled={refreshing}
             onClick={() => fetchAll(false)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 border border-white/10 transition disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded text-xs font-bold bg-[#EFE7DC]/10 hover:bg-[#EFE7DC]/15 border border-white/10 transition disabled:opacity-60"
           >
             <FaSyncAlt className={refreshing ? 'animate-spin' : ''} /> Refresh
           </button>
@@ -162,14 +162,14 @@ export default function SystemDiagnostics() {
             type="button"
             disabled={probing}
             onClick={handleRunProbes}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#2563EB]/20 text-[#2563EB] hover:bg-[#2563EB]/30 border border-[#2563EB]/40 transition disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded text-xs font-bold bg-[#1E3F66]/20 text-[#1E3F66] hover:bg-[#1E3F66]/30 border border-[#1E3F66]/40 transition disabled:opacity-60"
           >
             <FaPlay /> {probing ? 'Running Probes...' : 'Run Safe Endpoint Probes'}
           </button>
           <button
             type="button"
             onClick={handleExportReport}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 border border-indigo-500/40 transition"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded text-xs font-bold bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 border border-indigo-500/40 transition"
           >
             <FaDownload /> Export JSON
           </button>
@@ -178,10 +178,10 @@ export default function SystemDiagnostics() {
 
       {/* Top Core Subsystems Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
+        <div className="rounded border border-white/10 bg-[#141013]/90 p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#A5A9BB]">MongoDB Core</span>
-            <FaDatabase className="text-[#2563EB]" />
+            <FaDatabase className="text-[#1E3F66]" />
           </div>
           <div className="flex items-center justify-between">
             <Badge ok={dbOk} label={summary?.database?.status || 'unknown'} />
@@ -192,7 +192,7 @@ export default function SystemDiagnostics() {
           <p className="mt-2 text-[11px] text-[#94A3B8] truncate">DB: {summary?.database?.name || 'n/a'}</p>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
+        <div className="rounded border border-white/10 bg-[#141013]/90 p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#A5A9BB]">Redis Cache &amp; PubSub</span>
             <FaServer className="text-blue-400" />
@@ -208,7 +208,7 @@ export default function SystemDiagnostics() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
+        <div className="rounded border border-white/10 bg-[#141013]/90 p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#A5A9BB]">Realtime &amp; WebRTC</span>
             <FaWifi className="text-emerald-400" />
@@ -225,7 +225,7 @@ export default function SystemDiagnostics() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
+        <div className="rounded border border-white/10 bg-[#141013]/90 p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#A5A9BB]">Node Runtime</span>
             <FaHeartbeat className="text-amber-400" />
@@ -252,9 +252,9 @@ export default function SystemDiagnostics() {
             key={tab.id}
             type="button"
             onClick={() => setActiveSection(tab.id)}
-            className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition whitespace-nowrap ${
+            className={`px-4 py-2 rounded text-xs font-bold uppercase tracking-wider transition whitespace-nowrap ${
               activeSection === tab.id
-                ? 'bg-[#2563EB]/15 text-[#2563EB] border border-[#2563EB]/30'
+                ? 'bg-[#1E3F66]/15 text-[#1E3F66] border border-[#1E3F66]/30'
                 : 'text-[#A5A9BB] hover:text-white'
             }`}
           >
@@ -265,26 +265,26 @@ export default function SystemDiagnostics() {
 
       {activeSection === 'health' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[#2563EB] mb-4">
+          <div className="rounded border border-white/10 bg-[#141013]/90 p-5">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#1E3F66] mb-4">
               HTTP Telemetry Since Boot
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-              <div className="rounded-xl bg-white/5 p-3">
+              <div className="rounded bg-[#EFE7DC]/5 p-3">
                 <div className="text-[11px] text-[#94A3B8]">Total Requests</div>
                 <div className="text-xl font-black font-mono">{telemetry.totalRequests || 0}</div>
               </div>
-              <div className="rounded-xl bg-white/5 p-3">
+              <div className="rounded bg-[#EFE7DC]/5 p-3">
                 <div className="text-[11px] text-[#94A3B8]">Avg Latency</div>
                 <div className="text-xl font-black font-mono">{telemetry.avgLatencyMs || 0} ms</div>
               </div>
-              <div className="rounded-xl bg-emerald-500/10 p-3">
+              <div className="rounded bg-emerald-500/10 p-3">
                 <div className="text-[11px] text-[#15803D]">2xx OK</div>
                 <div className="text-xl font-black font-mono text-[#15803D]">
                   {telemetry.statusBuckets?.s2xx || 0}
                 </div>
               </div>
-              <div className="rounded-xl bg-rose-500/10 p-3">
+              <div className="rounded bg-rose-500/10 p-3">
                 <div className="text-[11px] text-[#B91C1C]">4xx / 5xx</div>
                 <div className="text-xl font-black font-mono text-[#B91C1C]">
                   {(telemetry.statusBuckets?.s4xx || 0) + (telemetry.statusBuckets?.s5xx || 0)}
@@ -296,9 +296,9 @@ export default function SystemDiagnostics() {
             </h3>
             <div className="max-h-64 overflow-y-auto space-y-1.5 text-xs font-mono">
               {(telemetry.recentRequests || []).slice(0, 20).map((r, i) => (
-                <div key={i} className="flex items-center justify-between rounded-lg bg-white/5 px-3 py-1.5">
+                <div key={i} className="flex items-center justify-between rounded-lg bg-[#EFE7DC]/5 px-3 py-1.5">
                   <span className="truncate max-w-[65%]">
-                    <span className="text-[#2563EB] mr-2">{r.method}</span>
+                    <span className="text-[#1E3F66] mr-2">{r.method}</span>
                     {r.path}
                   </span>
                   <span className="flex items-center gap-3 shrink-0">
@@ -315,8 +315,8 @@ export default function SystemDiagnostics() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[#2563EB] mb-4">
+          <div className="rounded border border-white/10 bg-[#141013]/90 p-5">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#1E3F66] mb-4">
               Service &amp; Integration Readiness (Redacted)
             </h2>
             <div className="space-y-2.5 text-xs">
@@ -330,7 +330,7 @@ export default function SystemDiagnostics() {
               ].map(([label, ok]) => (
                 <div
                   key={label}
-                  className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 border border-white/5"
+                  className="flex items-center justify-between rounded bg-[#EFE7DC]/5 px-4 py-3 border border-white/5"
                 >
                   <span className="font-semibold text-[#E2E8F0]">{label}</span>
                   <Badge ok={Boolean(ok)} label={ok ? 'Configured' : 'Missing'} />
@@ -344,9 +344,9 @@ export default function SystemDiagnostics() {
       {activeSection === 'indexes' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {(indexes?.collections || []).map((col) => (
-            <div key={col.name} className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
+            <div key={col.name} className="rounded border border-white/10 bg-[#141013]/90 p-5">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-mono text-sm font-bold text-[#2563EB]">{col.name}</h3>
+                <h3 className="font-mono text-sm font-bold text-[#1E3F66]">{col.name}</h3>
                 <span className="text-xs text-[#94A3B8] font-mono">
                   {col.exists ? `${col.count ?? 0} docs • ${col.indexes?.length || 0} indexes` : 'missing'}
                 </span>
@@ -355,7 +355,7 @@ export default function SystemDiagnostics() {
                 {(col.indexes || []).map((idx) => (
                   <div
                     key={idx.name}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/5 px-3 py-1.5"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#EFE7DC]/5 px-3 py-1.5"
                   >
                     <span className="text-[#E2E8F0] truncate">{JSON.stringify(idx.key)}</span>
                     <span className="text-[#94A3B8]">
@@ -373,13 +373,13 @@ export default function SystemDiagnostics() {
 
       {activeSection === 'errors' && (
         <div className="space-y-6">
-          <div className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[#2563EB] mb-3">
+          <div className="rounded border border-white/10 bg-[#141013]/90 p-5">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#1E3F66] mb-3">
               Scheduled Background Jobs (Cron Status)
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               {(errorsData?.cronRuns || []).map((job) => (
-                <div key={job.jobName} className="rounded-xl bg-white/5 p-3.5 border border-white/10">
+                <div key={job.jobName} className="rounded bg-[#EFE7DC]/5 p-3.5 border border-white/10">
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-mono font-bold text-[#F7F7FC]">{job.jobName}</span>
                     <Badge ok={job.status === 'ok'} label={job.status} />
@@ -395,7 +395,7 @@ export default function SystemDiagnostics() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
+          <div className="rounded border border-white/10 bg-[#141013]/90 p-5">
             <h2 className="text-sm font-bold uppercase tracking-wider text-rose-400 mb-3">
               Recent Redacted API Errors
             </h2>
@@ -403,11 +403,11 @@ export default function SystemDiagnostics() {
               {(errorsData?.recentErrors || []).map((err, i) => (
                 <div
                   key={i}
-                  className="rounded-xl bg-rose-500/5 border border-rose-500/20 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2"
+                  className="rounded bg-rose-500/5 border border-rose-500/20 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2"
                 >
                   <div>
                     <span className="text-[#B91C1C] font-bold mr-2">{err.statusCode}</span>
-                    <span className="text-[#2563EB] mr-2">{err.method}</span>
+                    <span className="text-[#1E3F66] mr-2">{err.method}</span>
                     <span className="text-[#F7F7FC]">{err.path}</span>
                     <p className="text-[11px] text-[#CBD5E1] mt-1">{err.message}</p>
                   </div>
@@ -427,16 +427,16 @@ export default function SystemDiagnostics() {
       )}
 
       {activeSection === 'probes' && (
-        <div className="rounded-2xl border border-white/10 bg-[#070B14]/90 p-5">
+        <div className="rounded border border-white/10 bg-[#141013]/90 p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[#2563EB]">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#1E3F66]">
               Live Subsystem Verification Probes
             </h2>
             <button
               type="button"
               disabled={probing}
               onClick={handleRunProbes}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#2563EB]/20 text-[#2563EB] border border-[#2563EB]/40"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded text-xs font-bold bg-[#1E3F66]/20 text-[#1E3F66] border border-[#1E3F66]/40"
             >
               <FaPlay /> {probing ? 'Running...' : 'Run Now'}
             </button>
@@ -454,7 +454,7 @@ export default function SystemDiagnostics() {
               {(probeResult.checks || []).map((c, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 border border-white/10 text-xs"
+                  className="flex items-center justify-between rounded bg-[#EFE7DC]/5 px-4 py-3 border border-white/10 text-xs"
                 >
                   <div className="flex items-center gap-3">
                     {c.ok ? (

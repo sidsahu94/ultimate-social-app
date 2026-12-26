@@ -154,11 +154,11 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
         aria-modal="true"
         aria-label="Administrator Verification"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl rounded-xl border border-white/10 bg-[#12151C] p-6 text-[#ECEDF0]"
+        className="w-full max-w-xl rounded border border-white/10 bg-[#1A1518] p-6 text-[#ECEDF0]"
       >
         <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#181C26] border border-white/10 text-[#2563EB]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#231C20] border border-white/10 text-[#1E3F66]">
               <FaShieldAlt size={18} />
             </div>
             <div>
@@ -178,18 +178,18 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
               onClose();
             }}
             aria-label="Close administrator modal"
-            className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#181C26] text-[#A1A7B3] hover:text-[#ECEDF0] cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#231C20] text-[#A1A7B3] hover:text-[#ECEDF0] cursor-pointer"
           >
             <FaTimes size={14} />
           </button>
         </div>
 
-        <p className="mt-4 rounded-lg border border-white/[0.08] bg-[#0B0D11] px-3.5 py-2.5 text-xs text-[#A1A7B3]">
+        <p className="mt-4 rounded-lg border border-white/[0.08] bg-[#0D0A0C] px-3.5 py-2.5 text-xs text-[#A1A7B3]">
           {statusNote}
         </p>
 
         <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="flex flex-col items-center justify-center rounded-xl border border-white/[0.08] bg-[#0B0D11] p-5 text-center">
+          <div className="flex flex-col items-center justify-center rounded border border-white/[0.08] bg-[#0D0A0C] p-5 text-center">
             <span className="text-xs font-medium text-[#A1A7B3] mb-3">
               Active Session Verification
             </span>
@@ -204,11 +204,11 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
               aria-label="Hold to verify admin session"
               className={`relative flex h-20 w-20 cursor-pointer items-center justify-center rounded-full border-2 transition-colors select-none ${
                 isScanning
-                  ? 'border-[#2563EB] bg-[#2563EB]/15'
-                  : 'border-white/15 bg-[#12151C] hover:border-white/30'
+                  ? 'border-[#1E3F66] bg-[#1E3F66]/15'
+                  : 'border-white/15 bg-[#1A1518] hover:border-white/30'
               }`}
             >
-              <FaFingerprint size={36} className={isScanning ? 'text-[#2563EB]' : 'text-[#A1A7B3]'} />
+              <FaFingerprint size={36} className={isScanning ? 'text-[#1E3F66]' : 'text-[#A1A7B3]'} />
             </button>
 
             <span className="mt-3 text-xs text-[#6E7482] tabular-nums">
@@ -218,7 +218,7 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
 
           <form
             onSubmit={submitPasskey}
-            className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#0B0D11] p-5 text-left"
+            className="flex flex-col justify-between rounded border border-white/[0.08] bg-[#0D0A0C] p-5 text-left"
           >
             <div>
               <span className="block text-xs font-medium text-[#A1A7B3] mb-2">
@@ -231,7 +231,7 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
                     placeholder="Admin Email"
                     value={adminEmail}
                     onChange={(e) => setAdminEmail(e.target.value)}
-                    className="w-full rounded-lg bg-[#12151C] border border-white/10 px-3 py-2 text-xs text-[#ECEDF0] placeholder-[#6E7482] focus:border-[#2563EB] focus:outline-none"
+                    className="w-full rounded-lg bg-[#1A1518] border border-white/10 px-3 py-2 text-xs text-[#ECEDF0] placeholder-[#6E7482] focus:border-[#1E3F66] focus:outline-none"
                   />
                 </div>
               )}
@@ -241,7 +241,7 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
                   placeholder="Enter admin password"
                   value={passkey}
                   onChange={(e) => setPasskey(e.target.value)}
-                  className="w-full rounded-lg bg-[#12151C] border border-white/10 px-3 py-2 pr-8 text-xs text-[#ECEDF0] placeholder-[#6E7482] focus:border-[#2563EB] focus:outline-none"
+                  className="w-full rounded-lg bg-[#1A1518] border border-white/10 px-3 py-2 pr-8 text-xs text-[#ECEDF0] placeholder-[#6E7482] focus:border-[#1E3F66] focus:outline-none"
                 />
                 <FaKey className="absolute right-3 top-2.5 text-[#6E7482] text-xs" />
               </div>
@@ -250,7 +250,7 @@ export default function AdminCyberGateway({ isOpen, onClose }) {
             <button
               type="submit"
               disabled={isAuthenticating || !passkey.trim()}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] py-2.5 text-xs font-semibold text-[#F8FAFC] transition-colors disabled:opacity-50 cursor-pointer"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#1E3F66] hover:bg-[#1D4ED8] py-2.5 text-xs font-semibold text-[#F8FAFC] transition-colors disabled:opacity-50 cursor-pointer"
             >
               <FaLock size={11} /> Verify and Enter
             </button>

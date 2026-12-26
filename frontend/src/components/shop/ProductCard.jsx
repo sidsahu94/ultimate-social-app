@@ -4,14 +4,14 @@ import { FaTag, FaGavel, FaTrash } from 'react-icons/fa';
 
 export default function ProductCard({ item, onBuy, onDelete, onBid }) {
   return (
-    <div className="bg-[#070B14]/90 border border-white/10 rounded-xl overflow-hidden hover: hover:border-white/20 transition-all duration-300 group flex flex-col h-full">
+    <div className="bg-[#141013]/90 border border-white/10 rounded overflow-hidden hover: hover:border-white/20 transition-all duration-300 group flex flex-col h-full">
       <div className="relative h-48 overflow-hidden bg-black/40">
         <img 
           src={item.image || '/default-product.png'} 
-          className="w-full h-full object-cover group- transition-transform duration-500" 
+          className="w-full h-full object-cover group-  duration-500" 
           alt={item.title}
         />
-        <div className="absolute top-2.5 right-2.5 bg-[#070B14]/80 border border-white/15 text-[#CBD5E1] px-2.5 py-1 rounded-full text-[10px] font-bold">
+        <div className="absolute top-2.5 right-2.5 bg-[#141013]/80 border border-white/15 text-[#CBD5E1] px-2.5 py-1 rounded-full text-[10px] font-bold">
           {item.stock > 0 ? `${item.stock} in stock` : 'Sold Out'}
         </div>
       </div>
@@ -30,10 +30,10 @@ export default function ProductCard({ item, onBuy, onDelete, onBid }) {
             type="button"
             onClick={onBuy}
             disabled={item.stock <= 0}
-            className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md ${
+            className={`flex-1 py-2.5 rounded text-xs font-bold transition flex items-center justify-center gap-1.5  ${
               item.stock > 0 
-                ? 'bg-[#2563EB] text-white hover:opacity-95 active:scale-95' 
-                : 'bg-white/10 text-white/40 cursor-not-allowed'
+                ? 'bg-[#1E3F66] text-white hover:opacity-95 ' 
+                : 'bg-[#EFE7DC]/10 text-white/40 cursor-not-allowed'
             }`}
           >
             <FaTag size={11} /> {item.stock > 0 ? 'Buy Now' : 'Sold Out'}
@@ -43,7 +43,7 @@ export default function ProductCard({ item, onBuy, onDelete, onBid }) {
             <button 
                 type="button"
                 onClick={onDelete} 
-                className="px-3 bg-[#052E24]/20 border border-[#052E24]/30 text-[#F87171] rounded-xl hover:bg-[#052E24]/40 transition flex items-center justify-center text-xs"
+                className="px-3 bg-[#052E24]/20 border border-[#052E24]/30 text-[#F87171] rounded hover:bg-[#052E24]/40 transition flex items-center justify-center text-xs"
                 title="Delete Listing"
             >
                 <FaTrash />
@@ -53,7 +53,7 @@ export default function ProductCard({ item, onBuy, onDelete, onBid }) {
                 type="button"
                 onClick={() => onBid ? onBid(item) : onBuy(item)} 
                 title="Make Offer / Negotiate Bid"
-                className="px-3 bg-[#171A26] border border-white/10 rounded-xl text-[#2563EB] hover:bg-[#2563EB]/10 transition flex items-center justify-center text-xs"
+                className="px-3 bg-[#171A26] border border-white/10 rounded text-[#1E3F66] hover:bg-[#1E3F66]/10 transition flex items-center justify-center text-xs"
             >
                 <FaGavel />
             </button>

@@ -123,8 +123,8 @@ export default function EventsPage() {
   return (
     <div className="max-w-6xl mx-auto p-4 md:p-6 min-h-screen">
       {/* Hero Section */}
-      <div className="relative rounded-xl overflow-hidden bg-[#070B14]/90 border border-white/10 h-64 mb-8 flex items-center px-8">
-        <div className="absolute inset-0 bg-gradient-to-r from-[#04070D] via-[#04070D]/85 to-transparent z-10" />
+      <div className="relative rounded overflow-hidden bg-[#141013]/90 border border-white/10 h-64 mb-8 flex items-center px-8">
+        <div className="absolute inset-0 bg-[#1E181B] from-[#0D0A0C] via-[#0D0A0C]/85 to-transparent z-10" />
         <img 
           src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1000" 
           className="absolute right-0 top-0 h-full w-2/3 object-cover opacity-40" 
@@ -132,15 +132,15 @@ export default function EventsPage() {
         />
         
         <div className="relative z-20 text-[#F7F7FC] max-w-lg">
-          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#2563EB] mb-1">
+          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#1E3F66] mb-1">
             <FaCalendarAlt /> Community Gatherings
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold mb-2 font-display">Discover Events<span className="text-[#2563EB]">.</span></h1>
+          <h1 className="text-3xl md:text-4xl font-bold mb-2 font-display">Discover Events<span className="text-[#1E3F66]">.</span></h1>
           <p className="text-[#CBD5E1] text-sm mb-6">Find concerts, workshops, and exclusive meetups happening near you.</p>
           
           <button 
             onClick={() => setShowModal(true)}
-            className="bg-[#2563EB] text-white px-6 py-3 rounded-2xl font-bold text-xs flex items-center gap-2 transition"
+            className="bg-[#1E3F66] text-white px-6 py-3 rounded font-bold text-xs flex items-center gap-2 transition"
           >
             <FaCalendarPlus /> Create Event
           </button>
@@ -155,7 +155,7 @@ export default function EventsPage() {
             onClick={() => setFilter(t)}
             className={`px-4 py-2 capitalize font-semibold text-xs tracking-wider transition ${
               filter === t 
-                ? 'text-[#2563EB] border-b-2 border-[#2563EB]' 
+                ? 'text-[#1E3F66] border-b-2 border-[#1E3F66]' 
                 : 'text-[#A5A9BB] hover:text-[#F7F7FC]'
             }`}
           >
@@ -168,7 +168,7 @@ export default function EventsPage() {
       {loading ? (
         <div className="flex justify-center p-10"><Spinner /></div>
       ) : filteredEvents.length === 0 ? (
-        <div className="text-center p-12 text-[#CBD5E1] bg-[#070B14]/40 border border-white/10 rounded-xl">
+        <div className="text-center p-12 text-[#CBD5E1] bg-[#141013]/40 border border-white/10 rounded">
             <FaCalendarAlt className="mx-auto text-4xl mb-3 text-[#A5A9BB] opacity-30" />
             No events found. Be the first to create one!
         </div>
@@ -183,15 +183,15 @@ export default function EventsPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.08 }}
-                className="group bg-[#070B14]/90 rounded-xl overflow-hidden hover: transition-all border border-white/10 hover:border-white/20 flex flex-col"
+                className="group bg-[#141013]/90 rounded overflow-hidden hover: transition-all border border-white/10 hover:border-white/20 flex flex-col"
                 >
                 <div className="h-48 overflow-hidden relative bg-black/40">
                     <img 
                     src={evt.image || EVENT_IMAGES[i % EVENT_IMAGES.length]} 
-                    className="w-full h-full object-cover group- transition-transform duration-500" 
+                    className="w-full h-full object-cover group-  duration-500" 
                     alt={evt.title}
                     />
-                    <div className="absolute top-3 left-3 bg-[#070B14]/85 border border-white/15 text-[#F7F7FC] px-3 py-1 rounded-xl text-xs font-bold shadow-md flex flex-col items-center">
+                    <div className="absolute top-3 left-3 bg-[#141013]/85 border border-white/15 text-[#F7F7FC] px-3 py-1 rounded text-xs font-bold  flex flex-col items-center">
                       <span className="text-[10px] uppercase text-[#B8914B]">{new Date(evt.date).toLocaleString('default', { month: 'short' })}</span>
                       <span className="text-base leading-none mt-0.5">{new Date(evt.date).getDate()}</span>
                     </div>
@@ -212,7 +212,7 @@ export default function EventsPage() {
                       <h3 className="font-bold text-base mb-2 line-clamp-1 pr-8 text-[#F7F7FC]">{evt.title}</h3>
                       <div className="flex flex-col gap-2 text-xs text-[#CBD5E1] mb-4">
                         <div className="flex items-center gap-2">
-                            <FaMapMarkerAlt className="text-[#2563EB]" /> {evt.location || 'Online'}
+                            <FaMapMarkerAlt className="text-[#1E3F66]" /> {evt.location || 'Online'}
                         </div>
                         <div className="flex items-center gap-2">
                             <FaClock className="text-[#F4D49A]" /> {new Date(evt.date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
@@ -226,14 +226,14 @@ export default function EventsPage() {
                     {Array.isArray(evt.attendees) && evt.attendees.some((a) => String(a._id || a) === String(myId)) ? (
                       <button
                         onClick={() => handleLeave(evt._id)}
-                        className="w-full py-2.5 rounded-2xl bg-white/10 border border-white/15 text-[#B91C1C] text-xs font-bold hover:bg-rose-500/20 transition shadow-md"
+                        className="w-full py-2.5 rounded bg-[#EFE7DC]/10 border border-white/15 text-[#B91C1C] text-xs font-bold hover:bg-rose-500/20 transition "
                       >
                         Leave Event
                       </button>
                     ) : (
                       <button 
                         onClick={() => handleJoin(evt._id)}
-                        className="w-full py-2.5 rounded-2xl bg-[#2563EB] text-white text-xs font-bold hover:opacity-95 transition shadow-md"
+                        className="w-full py-2.5 rounded bg-[#1E3F66] text-white text-xs font-bold hover:opacity-95 transition "
                       >
                         Join Event
                       </button>

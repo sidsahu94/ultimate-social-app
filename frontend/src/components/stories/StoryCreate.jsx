@@ -63,14 +63,14 @@ export default function StoryCreate({ onCreated }) {
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3 p-4 border border-white/10 rounded-2xl bg-[#070B14]">
+    <form onSubmit={submit} className="flex flex-col gap-3 p-4 border border-white/10 rounded bg-[#141013]">
       
       {/* File Input */}
       <input 
         type="file" 
         accept="image/*,video/*" 
         onChange={e=>setFile(e.target.files[0])} 
-        className="text-xs text-[#CBD5E1]/70 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border file:border-white/10 file:text-xs file:font-semibold file:bg-[#1D4ED8]/20 file:text-[#2563EB] hover:file:bg-[#1D4ED8]/30 transition"
+        className="text-xs text-[#CBD5E1]/70 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border file:border-white/10 file:text-xs file:font-semibold file:bg-[#1D4ED8]/20 file:text-[#1E3F66] hover:file:bg-[#1D4ED8]/30 transition"
       />
 
       <div className="flex items-center justify-between pt-1 flex-wrap gap-2">
@@ -91,19 +91,19 @@ export default function StoryCreate({ onCreated }) {
           <button
             type="button"
             onClick={() => setShowCirclePicker((v) => !v)}
-            className="flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] hover:underline cursor-pointer"
+            className="flex items-center gap-1 text-[11px] font-semibold text-[#1E3F66] hover:underline cursor-pointer"
           >
             <FaUserFriends size={11} /> Edit Circle
           </button>
         </div>
 
-        <button disabled={!file || busy} className="bg-[#2563EB] text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md hover:opacity-90 disabled:opacity-40 transition">
+        <button disabled={!file || busy} className="bg-[#1E3F66] text-white px-5 py-2 rounded text-xs font-bold  hover:opacity-90 disabled:opacity-40 transition">
             {busy ? 'Posting...' : 'Add Story'}
         </button>
       </div>
 
       {showCirclePicker && (
-        <div className="rounded-xl border border-[#14B8A6]/30 bg-[#04070D] p-2.5 space-y-2">
+        <div className="rounded border border-[#14B8A6]/30 bg-[#0D0A0C] p-2.5 space-y-2">
           <input
             value={circleQuery}
             onChange={(e) => setCircleQuery(e.target.value)}
@@ -119,11 +119,11 @@ export default function StoryCreate({ onCreated }) {
                     key={u._id}
                     type="button"
                     onClick={() => toggleCloseFriend(u._id)}
-                    className="flex w-full items-center justify-between rounded-lg px-2 py-1 text-xs text-white hover:bg-white/10"
+                    className="flex w-full items-center justify-between rounded-lg px-2 py-1 text-xs text-white hover:bg-[#EFE7DC]/10"
                   >
                     <span>{u.name} (@{u.username || 'user'})</span>
-                    <span className={selected ? 'text-[#10B981] font-bold' : 'text-[#CBD5E1]/60'}>
-                      {selected ? '★ In Circle' : '+ Add'}
+                    <span className={selected ? 'text-[#23827A] font-semibold' : 'text-[#9E968E]'}>
+                      {selected ? 'In Circle' : '+ Add'}
                     </span>
                   </button>
                 );

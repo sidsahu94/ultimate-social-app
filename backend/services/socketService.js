@@ -75,8 +75,11 @@ module.exports = (io) => {
       socket.user = user;
       socket.userId = user._id.toString();
 
-      // Auto-join personal room for direct emits
+      // Auto-join personal room for direct emits (and privileged admin moderation room)
       socket.join(socket.userId);
+      if (user.role === 'admin') {
+        socket.join('admins');
+      }
 
       next();
     } catch (err) {

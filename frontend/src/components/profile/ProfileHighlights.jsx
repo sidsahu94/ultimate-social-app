@@ -14,7 +14,7 @@ const INITIAL_HIGHLIGHTS = [
     title: 'Travel',
     type: 'image',
     img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400&auto=format&fit=crop&q=80',
-    ring: 'from-[#B8914B] via-[#2563EB] to-[#2563EB]',
+    ring: 'from-[#B8914B] via-[#1E3F66] to-[#1E3F66]',
     stories: [
       {
         url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1080&auto=format&fit=crop&q=80',
@@ -37,9 +37,9 @@ const INITIAL_HIGHLIGHTS = [
     id: 'coding',
     title: 'Coding',
     type: 'icon',
-    icon: <FaCode className="text-[#2563EB] text-lg" />,
+    icon: <FaCode className="text-[#1E3F66] text-lg" />,
     img: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400&auto=format&fit=crop&q=80',
-    ring: 'from-[#2563EB] via-[#1D4ED8] to-[#10B981]',
+    ring: 'from-[#1E3F66] via-[#1D4ED8] to-[#10B981]',
     stories: [
       {
         url: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1080&auto=format&fit=crop&q=80',
@@ -79,7 +79,7 @@ const INITIAL_HIGHLIGHTS = [
     type: 'icon',
     icon: <FaCamera className="text-[#B8914B] text-lg" />,
     img: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&auto=format&fit=crop&q=80',
-    ring: 'from-[#B8914B] via-[#B8914B] to-[#2563EB]',
+    ring: 'from-[#B8914B] via-[#B8914B] to-[#1E3F66]',
     stories: [
       {
         url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=1080&auto=format&fit=crop&q=80',
@@ -137,7 +137,7 @@ export default function ProfileHighlights({ isMe, user }) {
           title,
           type: 'image',
           img: slides[0]?.url || '',
-          ring: 'from-[#2563EB] via-[#10B981] to-[#D4AF37]',
+          ring: 'from-[#1E3F66] via-[#10B981] to-[#D4AF37]',
           stories: slides,
         }));
         setHighlights([...liveHighlights, ...INITIAL_HIGHLIGHTS]);
@@ -163,8 +163,8 @@ export default function ProfileHighlights({ isMe, user }) {
             onClick={() => setShowCreateModal(true)}
             className="flex flex-col items-center gap-1.5 shrink-0 group cursor-pointer focus:outline-none"
           >
-            <div className="w-16 h-16 rounded-full border-2 border-dashed border-white/25 flex items-center justify-center bg-white/[0.04] group-hover:border-white/50 group-hover:bg-white/[0.08] transition-all duration-300 shadow-md">
-              <FaPlus className="text-white/70 group-hover:text-white group- transition-transform text-sm" />
+            <div className="w-16 h-16 rounded-full border-2 border-dashed border-white/25 flex items-center justify-center bg-[var(--bg-surface)]/[0.04] group-hover:border-white/50 group-hover:bg-[var(--bg-surface)]/[0.08] transition-all duration-300 ">
+              <FaPlus className="text-white/70 group-hover:text-white group-  text-sm" />
             </div>
             <span className="text-[11px] font-medium text-[#CBD5E1]/70 group-hover:text-white transition-colors">
               New
@@ -180,14 +180,14 @@ export default function ProfileHighlights({ isMe, user }) {
           >
             {/* Outer Spectrum Ring */}
             <div
-              className={`w-16 h-16 rounded-full p-[2.5px] bg-gradient-to-tr ${h.ring} shadow-md group- active:scale-95 transition-transform duration-300`}
+              className={`w-16 h-16 rounded-full p-[2.5px] bg-[#1E181B] ${h.ring}  group-   duration-300`}
             >
-              <div className="w-full h-full rounded-full bg-[#070B14] p-[2px] flex items-center justify-center overflow-hidden">
+              <div className="w-full h-full rounded-full bg-[#141013] p-[2px] flex items-center justify-center overflow-hidden">
                 {h.type === 'image' || h.img ? (
                   <img
                     src={h.img}
                     alt={h.title}
-                    className="w-full h-full rounded-full object-cover group- transition-transform duration-500"
+                    className="w-full h-full rounded-full object-cover group-  duration-500"
                   />
                 ) : (
                   <div className="w-full h-full rounded-full bg-[#0D1525] flex items-center justify-center group-hover:bg-[#131E35] transition-colors">

@@ -22,7 +22,17 @@ exports.create = async (req, res) => {
     if (!cleanTitle || !Number.isFinite(numPrice) || numPrice < 1) {
       return res.status(400).json({ success: false, message: 'Valid title and positive integer price required' });
     }
-    let image = req.body.image || '';
+    let image = String(req.body.image || '').trim();
+    if (image && !image.startsWith('/uploads/')) {
+      try {
+        const parsed = new URL(image);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+          return res.status(400).json({ success: false, message: 'Invalid image URL protocol' });
+        }
+      } catch {
+        return res.status(400).json({ success: false, message: 'Invalid image URL' });
+      }
+    }
     if (req.file?.path) {
       const path = require('path');
       const fs = require('fs');
@@ -52,7 +62,7 @@ exports.create = async (req, res) => {
     });
     return res.status(201).json(item);
   } catch (err) {
-    return res.status(500).json({ success: false, message: err.message || 'Failed to create listing' });
+    return res.status(500).json({ success: false, message: 'Failed to create listing' });
   }
 };
 
@@ -64,6 +74,9 @@ exports.buyItem = async (req, res) => {
   
   try {
     const { itemId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(String(itemId))) {
+      return res.status(400).json({ success: false, message: 'Invalid item ID' });
+    }
     const userId = req.user._id;
 
     const item = session ? await Product.findById(itemId).session(session) : await Product.findById(itemId);

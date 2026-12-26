@@ -182,7 +182,9 @@ async function optionalAuth(
 
             if (
                 user &&
-                !user.isDeleted
+                !user.isDeleted &&
+                !user.isBanned &&
+                user.role !== 'banned'
             ) {
                 req.user = user;
                 req.userId =

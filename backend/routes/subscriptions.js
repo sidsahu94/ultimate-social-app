@@ -1,25 +1,22 @@
 // backend/routes/subscriptions.js
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const SubscriptionTier = require('../models/SubscriptionTier');
 const Subscription = require('../models/Subscription');
 const Transaction = require('../models/Transaction');
 const Notification = require('../models/Notification');
-const { protect } = require('../middleware/authMiddleware');
+const { protect, optionalAuth } = require('../middleware/authMiddleware');
 const { startOptionalTransaction, debitSpendCoins, creditEarnedCoins } = require('../utils/walletHelper');
 const { trackAnalyticsEvent } = require('../utils/auditLog');
-
-const optionalAuth = (req, res, next) => {
-  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-    return protect(req, res, next);
-  }
-  return next();
-};
 
 // Get tiers for a creator (plus caller's active subscription if signed in)
 router.get('/creator/:creatorId', optionalAuth, async (req, res) => {
   try {
     const { creatorId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(String(creatorId))) {
+      return res.status(400).json({ success: false, message: 'Invalid creatorId' });
+    }
     const tiers = await SubscriptionTier.find({ creator: creatorId, isActive: true })
       .sort({ priceCoins: 1 })
       .lean();
@@ -89,6 +86,9 @@ router.post('/tiers', protect, async (req, res) => {
 // Deactivate own tier
 router.delete('/tiers/:id', protect, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+      return res.status(400).json({ success: false, message: 'Invalid tier ID' });
+    }
     const tier = await SubscriptionTier.findOneAndUpdate(
       { _id: req.params.id, creator: req.user._id },
       { $set: { isActive: false } },
@@ -104,7 +104,11 @@ router.delete('/tiers/:id', protect, async (req, res) => {
 // Subscribe to a creator tier using SocialVerse Coins
 router.post('/subscribe/:tierId', protect, async (req, res) => {
   let session = null;
+  let claimedSubId = null;
   try {
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.tierId))) {
+      return res.status(400).json({ success: false, message: 'Invalid tierId' });
+    }
     const tier = await SubscriptionTier.findById(req.params.tierId).lean();
     if (!tier || !tier.isActive) {
       return res.status(404).json({ success: false, message: 'Subscription tier not found' });
@@ -113,25 +117,56 @@ router.post('/subscribe/:tierId', protect, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Cannot subscribe to your own tier' });
     }
 
-    const existing = await Subscription.findOne({
-      subscriber: req.user._id,
-      creator: tier.creator,
-      status: 'active',
-      renewsAt: { $gt: new Date() },
-    });
-    if (existing) {
-      return res.status(409).json({ success: false, message: 'Already actively subscribed to this creator' });
-    }
+    const now = new Date();
+    // Mark any past-due active subscription expired so legitimate renewals can proceed
+    await Subscription.updateMany(
+      { subscriber: req.user._id, creator: tier.creator, status: 'active', renewsAt: { $lte: now } },
+      { $set: { status: 'expired' } }
+    );
+
+    const renewsAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
     session = await startOptionalTransaction();
     const opts = session ? { session } : {};
+
+    // Acquire unique active-subscription lock FIRST via partial unique index to stop TOCTOU double-charges
+    let sub;
+    try {
+      const createdSubs = await Subscription.create(
+        [
+          {
+            subscriber: req.user._id,
+            creator: tier.creator,
+            tier: tier._id,
+            priceCoins: tier.priceCoins,
+            status: 'active',
+            renewsAt,
+          },
+        ],
+        opts
+      );
+      sub = createdSubs[0];
+      claimedSubId = sub._id;
+    } catch (dupErr) {
+      if (dupErr && dupErr.code === 11000) {
+        if (session) {
+          await session.abortTransaction().catch(() => {});
+          session.endSession();
+        }
+        return res.status(409).json({ success: false, message: 'Already actively subscribed to this creator' });
+      }
+      throw dupErr;
+    }
 
     const debitedUser = await debitSpendCoins(req.user._id, tier.priceCoins, {}, opts);
     if (!debitedUser) {
       if (session) {
         await session.abortTransaction().catch(() => {});
         session.endSession();
+      } else if (claimedSubId) {
+        await Subscription.deleteOne({ _id: claimedSubId }).catch(() => {});
       }
+      claimedSubId = null;
       return res.status(400).json({ success: false, message: 'Insufficient coin balance' });
     }
 
@@ -158,27 +193,12 @@ router.post('/subscribe/:tierId', protect, async (req, res) => {
       opts
     );
 
-    const renewsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-    const createdSubs = await Subscription.create(
-      [
-        {
-          subscriber: req.user._id,
-          creator: tier.creator,
-          tier: tier._id,
-          priceCoins: tier.priceCoins,
-          status: 'active',
-          renewsAt,
-        },
-      ],
-      opts
-    );
-    const sub = createdSubs[0];
-
     if (session) {
       await session.commitTransaction();
       session.endSession();
       session = null;
     }
+    claimedSubId = null;
 
     await Notification.create({
       user: tier.creator,
@@ -204,6 +224,8 @@ router.post('/subscribe/:tierId', protect, async (req, res) => {
     if (session) {
       await session.abortTransaction().catch(() => {});
       session.endSession();
+    } else if (claimedSubId) {
+      await Subscription.deleteOne({ _id: claimedSubId }).catch(() => {});
     }
     return res.status(500).json({ success: false, message: 'Subscription payment failed' });
   }
@@ -212,6 +234,9 @@ router.post('/subscribe/:tierId', protect, async (req, res) => {
 // Cancel active subscription
 router.post('/:subscriptionId/cancel', protect, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.subscriptionId))) {
+      return res.status(400).json({ success: false, message: 'Invalid subscriptionId' });
+    }
     const sub = await Subscription.findOneAndUpdate(
       { _id: req.params.subscriptionId, subscriber: req.user._id, status: 'active' },
       { $set: { status: 'cancelled', cancelledAt: new Date() } },

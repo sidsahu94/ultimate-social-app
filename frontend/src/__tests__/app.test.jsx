@@ -13,6 +13,10 @@ import Onboarding from '../pages/intro/Onboarding';
 import ProtectedRoute from '../components/common/ProtectedRoute';
 import ErrorBoundary from '../components/common/ErrorBoundary';
 import { PageSkeleton } from '../components/common/Skeleton';
+import AiAvatar from '../pages/profile/AiAvatar';
+import MainLayout from '../components/layouts/MainLayout';
+import NewsPage from '../pages/apps/NewsPage';
+import API from '../services/api';
 import authReducer, { logout } from '../redux/slices/authSlice';
 import notificationReducer, {
   setUnreadCount,
@@ -204,5 +208,49 @@ describe('SocialVerse UI, Compliance & State Management', () => {
     expect(localStorage.getItem('meId')).toBeNull();
     expect(localStorage.getItem('socialverse_theme_mode')).toBe('dark');
     expect(localStorage.getItem('hasSeenOnboarding')).toBe('true');
+  });
+
+  it('renders honest Portrait Avatar Studio copy without fake Neural Synthesis claims', () => {
+    render(<AiAvatar />);
+    expect(screen.getByRole('heading', { name: /Portrait Avatar Studio/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Neural Synthesis/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Aurora Noir/i)).not.toBeInTheDocument();
+  });
+
+  it('skips RightSidebar and HeaderTopBar on unauthenticated root route in MainLayout', () => {
+    const unauthStore = configureStore({
+      reducer: { auth: authReducer },
+      preloadedState: { auth: { user: null, loading: false, checkingAuth: false, isLoading: false, error: null } },
+    });
+    render(
+      <Provider store={unauthStore}>
+        <MemoryRouter initialEntries={['/']}>
+          <Routes>
+            <Route element={<MainLayout />}>
+              <Route path="/" element={<div>Root Redirect Stub</div>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </Provider>
+    );
+    expect(screen.getByText('Root Redirect Stub')).toBeInTheDocument();
+    expect(screen.queryByText(/Trending Now/i)).not.toBeInTheDocument();
+  });
+
+  it('displays explicit fallback notice on NewsPage when x-data-source is fallback', async () => {
+    vi.spyOn(API, 'get').mockResolvedValueOnce({
+      headers: { 'x-data-source': 'fallback' },
+      data: [
+        {
+          title: 'Sample Editorial Wire',
+          link: 'https://example.com/wire',
+          source: 'SampleWire',
+          description: 'Fallback headline description',
+        },
+      ],
+    });
+    render(<NewsPage />);
+    expect(await screen.findByText(/sample editorial headlines/i)).toBeInTheDocument();
+    expect(screen.getByText('Sample Editorial Wire')).toBeInTheDocument();
   });
 });

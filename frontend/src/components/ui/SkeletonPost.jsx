@@ -3,9 +3,9 @@ import React from 'react';
 
 const SkeletonPost = () => {
   return (
-    <div className="relative overflow-hidden p-6 mb-6 bg-[#070B14]/90 rounded-xl border border-white/10">
+    <div className="relative overflow-hidden p-6 mb-6 bg-[#141013]/90 rounded border border-white/10">
       {/* Specular Aurora Shimmer Sweep */}
-      <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/[0.05] to-transparent pointer-events-none" />
+      <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-[#1E181B] from-transparent via-white/[0.05] to-transparent pointer-events-none" />
 
       {/* Header */}
       <div className="flex items-center gap-3.5 mb-4">
@@ -24,8 +24,8 @@ const SkeletonPost = () => {
       </div>
 
       {/* Media placeholder */}
-      <div className="h-64 sm:h-80 bg-[#0A111E]/80 rounded-2xl border border-white/5 mb-4 flex items-center justify-center">
-        <div className="w-10 h-10 rounded-full border border-white/10 bg-white/[0.02]" />
+      <div className="h-64 sm:h-80 bg-[#0A111E]/80 rounded border border-white/5 mb-4 flex items-center justify-center">
+        <div className="w-10 h-10 rounded-full border border-white/10 bg-[var(--bg-surface)]/[0.02]" />
       </div>
 
       {/* Action buttons footer */}

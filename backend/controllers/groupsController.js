@@ -6,59 +6,23 @@ const User = require('../models/User');
 
 exports.listGroups = async (req, res) => {
   try {
-    let groups = await Group.find()
+    const isAdmin = req.user?.role === 'admin';
+    const filter = isAdmin
+      ? {}
+      : req.user?._id
+      ? { $or: [{ privacy: 'public' }, { members: req.user._id }, { admins: req.user._id }] }
+      : { privacy: 'public' };
+
+    const groups = await Group.find(filter)
       .populate('admins', 'name avatar username')
       .populate('members', 'name avatar username')
       .sort({ createdAt: -1 })
-      .limit(50);
-
-    // Provide default community hubs if database has no groups yet
-    if (!groups || groups.length === 0) {
-      const defaultGroups = [
-        {
-          name: 'AI Architects & Engineers',
-          handle: 'ai-architects',
-          description: 'Global community exploring frontier LLMs, neural networks, and agentic workflows.',
-          privacy: 'public',
-        },
-        {
-          name: 'Web3 & Financial Freedom',
-          handle: 'web3-creators',
-          description: 'Autonomous finance, tokenomics, DeFi, and digital creator economies.',
-          privacy: 'public',
-        },
-        {
-          name: 'Luxury Design & Cinematic UI',
-          handle: 'luxury-ui',
-          description: 'Designers shaping OLED dark aesthetics, motion graphics, and luxury digital products.',
-          privacy: 'public',
-        },
-        {
-          name: 'Founders & Visionaries Matrix',
-          handle: 'founders-enclave',
-          description: 'Builders, bootstrappers, and visionary entrepreneurs scaling disruptive tech.',
-          privacy: 'public',
-        }
-      ];
-
-      try {
-        const adminUser = await User.findOne({ role: 'admin' });
-        const creatorId = adminUser?._id || req.user?._id;
-        if (creatorId) {
-          groups = await Group.create(
-            defaultGroups.map((g) => ({
-              ...g,
-              admins: [creatorId],
-              members: [creatorId],
-            }))
-          );
-        }
-      } catch (_) {}
-    }
+      .limit(50)
+      .lean();
 
     res.json({ success: true, data: groups || [] });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'Failed to load groups' });
   }
 };
 

@@ -11,7 +11,7 @@ function StatusDot({ userId }) {
   if (!isOnline) return null;
 
   return (
-    <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-[#2563EB] ring-2 ring-[#04070D] pointer-events-none" />
+    <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-[#1E3F66] ring-2 ring-[#0D0A0C] pointer-events-none" />
   );
 }
 
@@ -27,7 +27,7 @@ function UserAvatar({ src, name, userId, className = "w-10 h-10", showStatus = f
       <img
         src={finalSrc}
         alt={name || "User"}
-        className={`${className} rounded-full object-cover bg-[#04070D] border border-[rgba(226,232,240,0.18)] shadow-sm`}
+        className={`${className} rounded-full object-cover bg-[#0D0A0C] border border-[rgba(226,232,240,0.18)] `}
         onError={(e) => {
           e.target.onerror = null; 
           e.target.src = '/default-avatar.svg'; 

@@ -1,11 +1,26 @@
 // frontend/src/components/common/CookieConsentBanner.jsx
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 const CONSENT_KEY = 'socialverse_cookie_consent_v1';
+const PUBLIC_ROUTES = [
+  '/welcome',
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-account',
+  '/terms',
+  '/privacy',
+  '/guidelines',
+  '/cookies',
+  '/grievance',
+];
 
 export default function CookieConsentBanner() {
   const [visible, setVisible] = useState(false);
+  const { pathname } = useLocation();
+  const isPublicRoute = PUBLIC_ROUTES.some((prefix) => pathname.startsWith(prefix));
 
   useEffect(() => {
     try {
@@ -32,25 +47,29 @@ export default function CookieConsentBanner() {
     <div
       role="region"
       aria-label="Cookie and privacy consent"
-      className="fixed bottom-16 md:bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-md z-[9000] rounded-xl border border-white/15 bg-[#12151C] p-4 text-xs text-[#CBD5E1]"
+      className={`fixed z-[9000] border border-[var(--border-subtle)] bg-[#1A1518] px-4 py-3 text-xs text-[#C9CED6] ${
+        isPublicRoute
+          ? 'bottom-0 inset-x-0 border-x-0 border-b-0 md:border md:rounded md:bottom-16 md:left-6 md:right-auto md:max-w-md'
+          : 'bottom-16 left-3 right-3 rounded md:bottom-4 md:left-[288px] md:right-auto md:max-w-sm'
+      }`}
     >
       <p className="leading-relaxed">
         We use strictly necessary cookies for authentication security and optional telemetry to improve SocialVerse.{' '}
-        <Link to="/cookies" className="text-[#60A5FA] underline">Cookie Policy</Link> &bull;{' '}
-        <Link to="/privacy" className="text-[#60A5FA] underline">Privacy</Link>.
+        <Link to="/cookies" className="text-[#C9957A] underline">Cookie Policy</Link> &bull;{' '}
+        <Link to="/privacy" className="text-[#C9957A] underline">Privacy</Link>.
       </p>
-      <div className="mt-3 flex gap-2 justify-end">
+      <div className="mt-2.5 flex gap-2 justify-end">
         <button
           type="button"
           onClick={() => choose('essential')}
-          className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 font-semibold text-white hover:bg-white/10"
+          className="rounded border border-[var(--border-subtle)] bg-[#141013] px-3 py-1.5 font-semibold text-[#EFE7DC] hover:border-[var(--border-strong)] cursor-pointer"
         >
           Essential Only
         </button>
         <button
           type="button"
           onClick={() => choose('all')}
-          className="rounded-lg bg-[#2563EB] px-3 py-1.5 font-bold text-[#F8FAFC] hover:opacity-90"
+          className="rounded bg-[#C9957A] px-3 py-1.5 font-semibold text-[#140F12] hover:bg-[#D6A68D] cursor-pointer"
         >
           Accept All
         </button>

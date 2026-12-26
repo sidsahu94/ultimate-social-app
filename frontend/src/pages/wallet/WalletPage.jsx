@@ -279,24 +279,19 @@ export default function WalletPage() {
 
   return (
     <div className="mx-auto max-w-5xl p-4 md:p-6 font-sans text-[#F7F7FC] pb-24">
-      {/* 3D Holographic Titanium Metal VIP Card */}
-      <div className="relative mb-8 overflow-hidden rounded-xl border border-[rgba(226,232,240,0.18)] bg-[#2563EB] p-6 md:p-8 ring-1 ring-white/10">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#1D4ED8]/20 blur-[100px]" />
-        <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#052E24]/25 blur-[100px]" />
-        <div className="pointer-events-none absolute right-1/3 top-1/2 h-32 w-32 rounded-full bg-[#2563EB]/10 blur-[80px]" />
-
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-white/10">
+      <div className="relative mb-8 overflow-hidden rounded border border-[var(--border-subtle)] bg-[#1A1518] p-6 md:p-8">
+        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-[var(--border-subtle)]">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#04070D] border border-white/15 text-[#F4D49A]">
+            <div className="flex h-12 w-12 items-center justify-center rounded bg-[#141013] border border-[var(--border-subtle)] text-[#C9957A]">
               <FaWallet size={22} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#2563EB]">
-                  DIGITAL LEDGER &bull; SECURE VAULT
+                <span className="text-[11px] font-medium text-[#C9957A]">
+                  Digital Ledger
                 </span>
-                <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[9px] text-[#D4AF37]">
-                  TITANIUM VIP
+                <span className="rounded bg-[#141013] border border-[var(--border-subtle)] px-2 py-0.5 font-mono text-[11px] text-[#C9CED6]">
+                  Creator Vault
                 </span>
               </div>
               <h1 className="font-display text-2xl md:text-3xl font-black tracking-tight text-[#F7F7FC]">
@@ -306,13 +301,13 @@ export default function WalletPage() {
           </div>
 
           <div className="flex items-center gap-3 font-mono text-xs">
-            <div className="flex items-center gap-2 rounded-xl bg-white/5 border border-white/10 px-3.5 py-2">
+            <div className="flex items-center gap-2 rounded bg-[#EFE7DC]/5 border border-white/10 px-3.5 py-2">
               <FaMicrochip className="text-[#F4D49A]" />
               <span className="text-[#CBD5E1]/70">CIPHER PROTOCOL</span>
             </div>
             <button
               onClick={copyReferral}
-              className="flex items-center gap-2 rounded-xl bg-white/5 border border-white/10 px-3.5 py-2 text-[#2563EB] hover:bg-white/10 transition"
+              className="flex items-center gap-2 rounded bg-[#EFE7DC]/5 border border-white/10 px-3.5 py-2 text-[#1E3F66] hover:bg-[#EFE7DC]/10 transition"
             >
               <FaCopy /> {data.referralCode}
             </button>
@@ -322,7 +317,7 @@ export default function WalletPage() {
         {/* Balance & Bonus Stats */}
         <div className="relative z-10 mt-6 grid gap-4 sm:grid-cols-3">
           {/* Card 1: Balance */}
-          <div className="rounded-[22px] border border-white/10 bg-[#04070D]/80 p-5">
+          <div className="rounded border border-white/10 bg-[#0D0A0C]/80 p-5">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#CBD5E1]/70">
               Treasury Balance
             </span>
@@ -334,18 +329,18 @@ export default function WalletPage() {
             </div>
             <div className="mt-2 flex items-center justify-between text-[10px] font-mono">
               <span className="text-[#15803D]">Withdrawable: {data.earnedBalance}</span>
-              <span className="text-[#2563EB]">Promo: {data.promoBalance}</span>
+              <span className="text-[#1E3F66]">Promo: {data.promoBalance}</span>
             </div>
           </div>
 
           {/* Card 2: Security Pin */}
-          <div className="rounded-[22px] border border-white/10 bg-[#04070D]/80 p-5 flex flex-col justify-between">
+          <div className="rounded border border-white/10 bg-[#0D0A0C]/80 p-5 flex flex-col justify-between">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#CBD5E1]/70">
                 Security Enclave
               </span>
               <div className="mt-1 flex items-center gap-2 font-mono text-xs text-[#F8FAFC]">
-                <FaLock className="text-[#2563EB]" />
+                <FaLock className="text-[#1E3F66]" />
                 <span>{hasPin ? 'PIN Enclave Active' : 'No PIN Configured'}</span>
               </div>
             </div>
@@ -355,7 +350,7 @@ export default function WalletPage() {
           </div>
 
           {/* Card 3: Daily Activity Reward */}
-          <div className="rounded-[22px] border border-white/10 bg-[#2563EB]/20 via-[#052E24]/15 to-[#D4AF37]/20 p-5 flex flex-col justify-between">
+          <div className="rounded border border-white/10 bg-[#1E3F66]/20 via-[#052E24]/15 to-[#D4AF37]/20 p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#F8FAFC]">
                 Daily Activity Reward
@@ -365,7 +360,7 @@ export default function WalletPage() {
             <button
               onClick={claimDailyBonus}
               disabled={claiming}
-              className="mt-3 w-full rounded-xl bg-[#2563EB] py-2.5 text-xs font-bold text-white shadow-[#1D4ED8]/30 transition active:scale-98 disabled:opacity-50"
+              className="mt-3 w-full rounded bg-[#C9957A] hover:bg-[#D6A68D] py-2.5 text-xs font-semibold text-[#140F12] transition-colors cursor-pointer disabled:opacity-50"
             >
               {claiming ? 'Claiming Reward...' : 'Claim 50 Daily Bonus'}
             </button>
@@ -376,14 +371,14 @@ export default function WalletPage() {
       {/* Main Grid: Send Tip & Transaction Ledger */}
       <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         {/* Send Tip Section */}
-        <div className="rounded-xl border border-white/10 bg-[#070B14]/90 p-6 md:p-7">
+        <div className="rounded border border-white/10 bg-[#141013]/90 p-6 md:p-7">
           <div className="mb-5 flex items-center gap-2 text-[#F7F7FC]">
-            <FaPaperPlane className="text-[#2563EB]" />
+            <FaPaperPlane className="text-[#1E3F66]" />
             <h2 className="text-lg font-bold font-display">Direct Creator Tipping</h2>
           </div>
 
           <div className="relative">
-            <div className="mb-3.5 flex items-center gap-2.5 rounded-2xl bg-[#04070D] border border-white/15 px-4 py-3 focus-within:border-[#2563EB] transition">
+            <div className="mb-3.5 flex items-center gap-2.5 rounded bg-[#0D0A0C] border border-white/15 px-4 py-3 focus-within:border-[#1E3F66] transition">
               <FaSearch className="text-[#CBD5E1]/50" />
               <input
                 value={query}
@@ -397,7 +392,7 @@ export default function WalletPage() {
             </div>
 
             {showDropdown && filteredResults.length > 0 && (
-              <div className="absolute z-20 mt-1 w-full rounded-2xl border border-white/15 bg-[#070B14] p-2">
+              <div className="absolute z-20 mt-1 w-full rounded border border-white/15 bg-[#141013] p-2">
                 {filteredResults.map((u) => (
                   <button
                     key={u._id}
@@ -407,7 +402,7 @@ export default function WalletPage() {
                       setQuery(u.name || u.username || u.email || '');
                       setShowDropdown(false);
                     }}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-white/10 transition cursor-pointer"
+                    className="flex w-full items-center gap-3 rounded px-3 py-2 text-left hover:bg-[#EFE7DC]/10 transition cursor-pointer"
                   >
                     <UserAvatar src={u.avatar} name={u.name} className="h-8 w-8" />
                     <div className="min-w-0">
@@ -432,7 +427,7 @@ export default function WalletPage() {
                 min="1"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full rounded-xl bg-[#04070D] border border-white/15 px-4 py-3 outline-none text-[#F7F7FC] focus:border-[#2563EB] text-sm"
+                className="w-full rounded bg-[#0D0A0C] border border-white/15 px-4 py-3 outline-none text-[#F7F7FC] focus:border-[#1E3F66] text-sm"
               />
             </label>
 
@@ -445,7 +440,7 @@ export default function WalletPage() {
                   type="password"
                   value={pinInput}
                   onChange={(e) => setPinInput(e.target.value)}
-                  className="w-full rounded-xl bg-[#04070D] border border-white/15 px-4 py-3 outline-none text-[#F7F7FC] focus:border-[#2563EB] text-sm"
+                  className="w-full rounded bg-[#0D0A0C] border border-white/15 px-4 py-3 outline-none text-[#F7F7FC] focus:border-[#1E3F66] text-sm"
                 />
               </label>
             ) : (
@@ -459,7 +454,7 @@ export default function WalletPage() {
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value)}
                   placeholder="Enter 6-digit PIN"
-                  className="w-full rounded-xl bg-[#04070D] border border-white/15 px-4 py-3 outline-none text-[#F7F7FC] placeholder-[#CBD5E1]/40 focus:border-[#2563EB] text-sm"
+                  className="w-full rounded bg-[#0D0A0C] border border-white/15 px-4 py-3 outline-none text-[#F7F7FC] placeholder-[#CBD5E1]/40 focus:border-[#1E3F66] text-sm"
                 />
               </label>
             )}
@@ -468,27 +463,27 @@ export default function WalletPage() {
           <div className="mt-6 flex items-center gap-3">
             <button
               onClick={sendTip}
-              className="flex-1 rounded-xl bg-[#2563EB] px-6 py-3.5 font-bold text-white shadow-[#1D4ED8]/30 hover:opacity-95 transition text-sm cursor-pointer"
+              className="flex-1 rounded bg-[#C9957A] hover:bg-[#D6A68D] px-6 py-3.5 font-semibold text-[#140F12] transition-colors text-sm cursor-pointer"
             >
               Transfer Coins
             </button>
             <button
               onClick={load}
-              className="rounded-xl bg-white/5 border border-white/10 px-5 py-3.5 font-semibold text-[#CBD5E1] hover:bg-white/10 transition text-sm cursor-pointer"
+              className="rounded bg-[#EFE7DC]/5 border border-white/10 px-5 py-3.5 font-semibold text-[#CBD5E1] hover:bg-[#EFE7DC]/10 transition text-sm cursor-pointer"
             >
               Refresh
             </button>
           </div>
 
           {recipientId && (
-            <div className="mt-3.5 text-xs text-[#2563EB] font-mono">
+            <div className="mt-3.5 text-xs text-[#1E3F66] font-mono">
               Target creator address confirmed: {recipientId}
             </div>
           )}
 
           {/* Wallet Security PIN & Creator Withdrawal Controls */}
           <div className="mt-6 grid gap-4 border-t border-white/10 pt-6 md:grid-cols-2">
-            <form onSubmit={handleSavePin} className="rounded-2xl border border-white/10 bg-[#04070D]/80 p-4 space-y-2.5">
+            <form onSubmit={handleSavePin} className="rounded border border-white/10 bg-[#0D0A0C]/80 p-4 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-bold text-[#F7F7FC]">
                 <FaKey className="text-[#D4AF37]" />
                 <span>{hasPin ? 'Update 6-Digit PIN' : 'Setup 6-Digit Security PIN'}</span>
@@ -500,7 +495,7 @@ export default function WalletPage() {
                   value={oldPinInput}
                   onChange={(e) => setOldPinInput(e.target.value)}
                   placeholder="Current 6-digit PIN"
-                  className="w-full rounded-xl border border-white/15 bg-[#070B14] px-3 py-2 text-xs text-white outline-none focus:border-[#2563EB]"
+                  className="w-full rounded border border-white/15 bg-[#141013] px-3 py-2 text-xs text-white outline-none focus:border-[#1E3F66]"
                 />
               )}
               <input
@@ -509,20 +504,20 @@ export default function WalletPage() {
                 value={newPin}
                 onChange={(e) => setNewPin(e.target.value)}
                 placeholder="New 6-digit numeric PIN"
-                className="w-full rounded-xl border border-white/15 bg-[#070B14] px-3 py-2 text-xs text-white outline-none focus:border-[#2563EB]"
+                className="w-full rounded border border-white/15 bg-[#141013] px-3 py-2 text-xs text-white outline-none focus:border-[#1E3F66]"
               />
               <button
                 type="submit"
                 disabled={pinSaving}
-                className="w-full rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/15 py-2 text-xs font-bold text-[#F4D49A] hover:bg-[#D4AF37]/25 transition disabled:opacity-50"
+                className="w-full rounded border border-[#D4AF37]/40 bg-[#D4AF37]/15 py-2 text-xs font-bold text-[#F4D49A] hover:bg-[#D4AF37]/25 transition disabled:opacity-50"
               >
                 {pinSaving ? 'Saving PIN...' : (hasPin ? 'Update PIN' : 'Save 6-Digit PIN')}
               </button>
             </form>
 
-            <form onSubmit={handleRequestPayout} className="rounded-2xl border border-white/10 bg-[#04070D]/80 p-4 space-y-2.5">
+            <form onSubmit={handleRequestPayout} className="rounded border border-white/10 bg-[#0D0A0C]/80 p-4 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-bold text-[#F7F7FC]">
-                <FaCoins className="text-[#2563EB]" />
+                <FaCoins className="text-[#1E3F66]" />
                 <span>Request Creator Payout</span>
               </div>
               <div className="flex gap-2">
@@ -533,12 +528,12 @@ export default function WalletPage() {
                   value={withdrawAmount}
                   onChange={(e) => setWithdrawAmount(e.target.value)}
                   placeholder="Min 10"
-                  className="w-24 rounded-xl border border-white/15 bg-[#070B14] px-3 py-2 text-xs text-white outline-none focus:border-[#2563EB]"
+                  className="w-24 rounded border border-white/15 bg-[#141013] px-3 py-2 text-xs text-white outline-none focus:border-[#1E3F66]"
                 />
                 <select
                   value={withdrawMethod}
                   onChange={(e) => setWithdrawMethod(e.target.value)}
-                  className="flex-1 rounded-xl border border-white/15 bg-[#070B14] px-2.5 py-2 text-xs text-white outline-none focus:border-[#2563EB]"
+                  className="flex-1 rounded border border-white/15 bg-[#141013] px-2.5 py-2 text-xs text-white outline-none focus:border-[#1E3F66]"
                 >
                   <option value="manual">Manual / UPI</option>
                   <option value="scheduled">Scheduled</option>
@@ -549,12 +544,12 @@ export default function WalletPage() {
                 value={withdrawDetails}
                 onChange={(e) => setWithdrawDetails(e.target.value)}
                 placeholder="UPI ID / payout note..."
-                className="w-full rounded-xl border border-white/15 bg-[#070B14] px-3 py-2 text-xs text-white outline-none focus:border-[#2563EB]"
+                className="w-full rounded border border-white/15 bg-[#141013] px-3 py-2 text-xs text-white outline-none focus:border-[#1E3F66]"
               />
               <button
                 type="submit"
                 disabled={withdrawing}
-                className="w-full rounded-xl bg-[#2563EB] py-2 text-xs font-bold text-white hover:opacity-95 transition disabled:opacity-50"
+                className="w-full rounded bg-[#1E3F66] py-2 text-xs font-bold text-white hover:opacity-95 transition disabled:opacity-50"
               >
                 {withdrawing ? 'Submitting...' : 'Withdraw Coins'}
               </button>
@@ -563,7 +558,7 @@ export default function WalletPage() {
         </div>
 
         {/* Transaction History Section */}
-        <div className="rounded-xl border border-white/10 bg-[#070B14]/90 p-6 md:p-7">
+        <div className="rounded border border-white/10 bg-[#141013]/90 p-6 md:p-7">
           <div className="mb-5 flex items-center justify-between">
             <div className="flex items-center gap-2 text-[#F7F7FC]">
               <FaHistory className="text-[#D4AF37]" />
@@ -574,7 +569,7 @@ export default function WalletPage() {
 
           <div className="space-y-2.5 max-h-[340px] overflow-y-auto custom-scrollbar">
             {(data.transactions || []).length === 0 ? (
-              <div className="rounded-2xl bg-[#04070D] border border-white/10 p-8 text-xs text-[#CBD5E1]/50 text-center">
+              <div className="rounded bg-[#0D0A0C] border border-white/10 p-8 text-xs text-[#CBD5E1]/50 text-center">
                 No ledger activity recorded yet.
               </div>
             ) : (
@@ -587,7 +582,7 @@ export default function WalletPage() {
                 return (
                   <div
                     key={tx._id || `${tx.createdAt}-${tx.amount}`}
-                    className="flex items-center justify-between rounded-2xl bg-[#04070D] border border-white/5 p-3.5 hover:border-white/15 transition"
+                    className="flex items-center justify-between rounded bg-[#0D0A0C] border border-white/5 p-3.5 hover:border-white/15 transition"
                   >
                     <div className="min-w-0 pr-2">
                       <div className="font-semibold text-xs text-[#F7F7FC] truncate">
@@ -612,7 +607,7 @@ export default function WalletPage() {
 
           {/* Recent Creator Payout Requests */}
           <div className="mt-6 pt-5 border-t border-white/10">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#2563EB] mb-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E3F66] mb-3">
               My Withdrawal Requests
             </h3>
             {(data.payouts || []).length === 0 ? (
@@ -622,7 +617,7 @@ export default function WalletPage() {
                 {(data.payouts || []).map((p) => (
                   <div
                     key={p._id}
-                    className="flex items-center justify-between rounded-xl bg-[#04070D] border border-white/10 px-3 py-2 text-xs"
+                    className="flex items-center justify-between rounded bg-[#0D0A0C] border border-white/10 px-3 py-2 text-xs"
                   >
                     <div>
                       <span className="font-mono font-bold text-[#F4D49A]">{p.amount} Coins</span>
@@ -645,8 +640,8 @@ export default function WalletPage() {
             )}
           </div>
 
-          <div className="mt-5 rounded-2xl border border-dashed border-white/10 p-3.5 text-[11px] text-[#CBD5E1]/60 flex items-center gap-2">
-            <FaShieldAlt className="text-[#2563EB] shrink-0" />
+          <div className="mt-5 rounded border border-dashed border-white/10 p-3.5 text-[11px] text-[#CBD5E1]/60 flex items-center gap-2">
+            <FaShieldAlt className="text-[#1E3F66] shrink-0" />
             <span>Cryptographic multi-factor PIN required for all coin deductions.</span>
           </div>
         </div>

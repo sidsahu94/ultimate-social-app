@@ -35,7 +35,7 @@ export default function LeaderboardWidget() {
   }, []);
 
   return (
-    <div className="card p-5 bg-[#070B14] border border-white/10 rounded-xl">
+    <div className="card p-5 bg-[#141013] border border-white/10 rounded">
       <div className="flex items-center gap-2 mb-4 text-[#F4D49A]">
         <FaTrophy className="text-xl" />
         <h3 className="font-bold text-base font-serif text-[#F7F7FC]">Top Creators</h3>
@@ -46,14 +46,14 @@ export default function LeaderboardWidget() {
           <Link
             to={u._id && !u._id.startsWith('creator_') ? `/profile/${u._id}` : '#'}
             key={u._id || i}
-            className="flex items-center gap-3 p-1.5 rounded-2xl hover:bg-white/5 transition"
+            className="flex items-center gap-3 p-1.5 rounded hover:bg-[#EFE7DC]/5 transition"
           >
             <div
               className={`w-6 h-6 flex items-center justify-center font-bold text-xs rounded-full ${
                 i === 0
                   ? 'bg-[#F4D49A] text-black'
                   : i === 1
-                  ? 'bg-white/20 text-[#F7F7FC]'
+                  ? 'bg-[#EFE7DC]/20 text-[#F7F7FC]'
                   : i === 2
                   ? 'bg-[#D4AF37] text-black'
                   : 'text-[#CBD5E1]/40'
@@ -61,7 +61,7 @@ export default function LeaderboardWidget() {
             >
               {i + 1}
             </div>
-            <UserAvatar src={u.avatar} name={u.name} className="w-10 h-10 border border-white/10 shadow-sm" />
+            <UserAvatar src={u.avatar} name={u.name} className="w-10 h-10 border border-white/10 " />
             <div className="flex-1 min-w-0">
               <div className="font-bold text-sm text-[#F7F7FC] truncate">{u.name}</div>
               <div className="text-xs text-[#CBD5E1]/60 font-mono">{u.score || (u.followerCount ? u.followerCount * 15 : 100)} pts</div>
@@ -73,7 +73,7 @@ export default function LeaderboardWidget() {
 
       <button
         onClick={() => navigate('/analytics')}
-        className="w-full mt-4 text-xs font-bold text-[#2563EB] uppercase tracking-wider hover:opacity-80 transition text-left flex items-center justify-between"
+        className="w-full mt-4 text-xs font-bold text-[#1E3F66] uppercase tracking-wider hover:opacity-80 transition text-left flex items-center justify-between"
       >
         <span>View Global Rankings →</span>
       </button>

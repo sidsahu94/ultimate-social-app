@@ -7,7 +7,18 @@ const ReportSchema = new Schema({
   reporter: {
     type: Schema.Types.ObjectId,
     ref: 'User',
-    required: true
+    required: false
+  },
+
+  contactEmail: {
+    type: String,
+    trim: true,
+    lowercase: true
+  },
+
+  isPublicGrievance: {
+    type: Boolean,
+    default: false
   },
 
   targetUser: {

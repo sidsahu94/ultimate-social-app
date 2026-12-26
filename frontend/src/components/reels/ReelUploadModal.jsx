@@ -15,7 +15,7 @@ export default function ReelUploadModal({ file, initialAudio = '', onClose, onCo
         initial={{ scale: 0.9, opacity: 0 }} 
         animate={{ scale: 1, opacity: 1 }} 
         exit={{ scale: 0.9, opacity: 0 }}
-        className="bg-[#070B14]/95 border border-white/15 w-full max-w-md rounded-xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="bg-[#141013]/95 border border-white/15 w-full max-w-md rounded overflow-hidden flex flex-col max-h-[90vh]"
       >
         {/* Header */}
         <div className="p-4 border-b border-white/10 flex justify-between items-center bg-[#171A26]/40">
@@ -37,30 +37,30 @@ export default function ReelUploadModal({ file, initialAudio = '', onClose, onCo
         </div>
 
         {/* Footer / Input */}
-        <div className="p-5 space-y-4 bg-[#070B14]">
+        <div className="p-5 space-y-4 bg-[#141013]">
           <input 
             value={caption}
             onChange={e => setCaption(e.target.value)}
             placeholder="Write a cinematic caption..."
-            className="w-full p-3.5 rounded-2xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-xs focus:border-[#2563EB]/50 transition"
+            className="w-full p-3.5 rounded bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-xs focus:border-[#1E3F66]/50 transition"
             autoFocus
           />
           <input
             value={audioName}
             onChange={e => setAudioName(e.target.value)}
             placeholder="Audio track name (e.g. Midnight Synth • Original Audio)"
-            className="w-full p-3 rounded-2xl bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-xs focus:border-[#2563EB]/50 transition"
+            className="w-full p-3 rounded bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-xs focus:border-[#1E3F66]/50 transition"
           />
           
           {uploading ? (
             <div className="space-y-2">
-                <div className="flex justify-between text-xs font-bold text-[#2563EB]">
+                <div className="flex justify-between text-xs font-bold text-[#1E3F66]">
                     <span>Broadcasting to Feed...</span>
                     <span>{progress}%</span>
                 </div>
-                <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+                <div className="h-2 bg-[#EFE7DC]/10 rounded-full overflow-hidden">
                     <div 
-                      className="h-full bg-[#2563EB] transition-all duration-300" 
+                      className="h-full bg-[#1E3F66] transition-all duration-300" 
                       style={{ width: `${progress}%` }} 
                     />
                 </div>
@@ -68,7 +68,7 @@ export default function ReelUploadModal({ file, initialAudio = '', onClose, onCo
           ) : (
             <button 
                 onClick={() => onConfirm(caption, audioName)} 
-                className="w-full py-3.5 rounded-2xl bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center gap-2 hover:opacity-95 transition-all active:scale-95"
+                className="w-full py-3.5 rounded bg-[#1E3F66] text-white text-xs font-bold flex items-center justify-center gap-2 hover:opacity-95 transition-all "
             >
                 <FaPaperPlane /> Share Reel
             </button>

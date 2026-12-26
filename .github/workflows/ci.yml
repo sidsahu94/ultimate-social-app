@@ -27,6 +27,8 @@ jobs:
         run: node scripts/verify_remediation_suite.js
       - name: Run blueprint integration suite
         run: node scripts/verify_blueprint_suite.js
+      - name: Run APEX security, concurrency & AI safety suite
+        run: node scripts/verify_apex_suite.js
 
   frontend-verify:
     runs-on: ubuntu-latest

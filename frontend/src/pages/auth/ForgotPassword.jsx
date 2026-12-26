@@ -16,9 +16,8 @@ export default function ForgotPassword() {
     setLoading(true);
     try {
       await API.post('/auth/request-reset', { email });
-      add('OTP sent to your email (Check console in Dev mode)', { type: 'success' });
-      // Pass email to next page state so user doesn't have to retype
-      navigate('/reset-password', { state: { email } }); 
+      add('OTP sent to your email', { type: 'success' });
+      navigate('/reset-password', { state: { email } });
     } catch (err) {
       add(err.userMessage || 'Failed to send OTP', { type: 'error' });
     } finally {
@@ -27,32 +26,33 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0A0B10] p-4 font-sans text-[#F7F7FC] relative overflow-hidden">
-      <div className="absolute top-[-10%] left-[-10%] w-[450px] h-[450px] rounded-full bg-[#6558F5]/15 blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[450px] h-[450px] rounded-full bg-[#2563EB]/12 blur-[140px] pointer-events-none" />
-
-      <div className="relative z-10 w-full max-w-md bg-[#171A26]/90 p-8 md:p-10 rounded-xl border border-[#292D40]">
-        <Link to="/login" className="inline-flex items-center gap-2 text-[#A5A9BB] hover:text-[#55E6FF] mb-6 text-sm font-medium transition">
-          <FaArrowLeft /> Back to Login
+    <div className="min-h-screen flex items-center justify-center bg-[#0D0A0C] p-4 font-sans text-[#EFE7DC]">
+      <div className="w-full max-w-md bg-[#1A1518] p-8 md:p-10 rounded border border-[#C9CED6]/15">
+        <Link to="/login" className="inline-flex items-center gap-2 text-[#9E968E] hover:text-[#C9957A] mb-6 text-sm font-medium transition-colors">
+          <FaArrowLeft /> Back to Sign In
         </Link>
-        
-        <h2 className="text-3xl font-bold font-display tracking-tight mb-2 text-[#F7F7FC]">Forgot Password?</h2>
-        <p className="text-[#A5A9BB] text-sm mb-8">Enter your email to receive a secure reset authorization code.</p>
+
+        <h1 className="text-3xl font-semibold font-display tracking-tight mb-2 text-[#EFE7DC]">Forgot Password</h1>
+        <p className="text-[#9E968E] text-sm mb-8">Enter your email to receive a reset verification code.</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="relative">
-            <FaEnvelope className="absolute left-4 top-4 text-[#A5A9BB]" />
-            <input 
-              type="email" 
+            <FaEnvelope className="absolute left-4 top-4 text-[#9E968E]" />
+            <input
+              type="email"
               required
               value={email}
-              onChange={e => setEmail(e.target.value)}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
-              className="w-full pl-12 pr-4 py-3.5 bg-[#101321] border border-[#292D40] rounded-[14px] outline-none focus:border-[#6558F5] focus:ring-1 focus:ring-[#6558F5] text-[#F7F7FC] placeholder-[#A5A9BB]/60 text-sm transition"
+              className="w-full pl-12 pr-4 py-3.5 bg-[#141013] border border-[#C9CED6]/15 rounded outline-none focus:border-[#C9957A] focus:ring-1 focus:ring-[#C9957A] text-[#EFE7DC] placeholder-[#9E968E] text-sm transition-colors"
             />
           </div>
-          
-          <button disabled={loading} className="w-full py-3.5 rounded-[14px] bg-[#6558F5] text-white font-semibold hover:bg-[#5548e6] transition shadow-[#6558F5]/35 hover: text-sm cursor-pointer disabled:opacity-70">
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3.5 rounded bg-[#C9957A] hover:bg-[#D6A68D] text-[#140F12] font-semibold transition-colors text-sm cursor-pointer disabled:opacity-70"
+          >
             {loading ? 'Sending...' : 'Send Reset Code'}
           </button>
         </form>

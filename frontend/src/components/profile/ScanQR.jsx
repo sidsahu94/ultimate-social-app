@@ -107,22 +107,22 @@ export default function ScanQR({ onClose }) {
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-sm rounded-xl border border-white/10 bg-[#070B14]/95 p-6 text-center animate-in fade-in zoom-in duration-200"
+        className="relative w-full max-w-sm rounded border border-white/10 bg-[#141013]/95 p-6 text-center animate-in fade-in zoom-in duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full text-[#CBD5E1]/60 hover:text-white hover:bg-white/10 transition"
+          className="absolute top-4 right-4 p-2 rounded-full text-[#CBD5E1]/60 hover:text-white hover:bg-[#EFE7DC]/10 transition"
           title="Close scanner"
         >
           <FaTimes size={16} />
         </button>
 
         <h3 className="text-base font-bold text-white mb-4 flex items-center justify-center gap-2">
-          <FaQrcode className="text-[#2563EB]" /> Scan QR Nametag
+          <FaQrcode className="text-[#1E3F66]" /> Scan QR Nametag
         </h3>
 
-        <div className="overflow-hidden rounded-2xl border border-white/15 bg-black/60 aspect-square flex items-center justify-center">
+        <div className="overflow-hidden rounded border border-white/15 bg-black/60 aspect-square flex items-center justify-center">
           {cameraError ? (
             <p className="px-4 text-xs text-[#CBD5E1]/70">{cameraError}</p>
           ) : (
@@ -147,11 +147,11 @@ export default function ScanQR({ onClose }) {
             value={manualValue}
             onChange={(e) => setManualValue(e.target.value)}
             placeholder="Or enter @username / profile link"
-            className="flex-1 rounded-xl bg-[#04070D] border border-white/15 px-3 py-2 text-xs text-white placeholder-[#CBD5E1]/40 outline-none focus:border-[#2563EB]"
+            className="flex-1 rounded bg-[#0D0A0C] border border-white/15 px-3 py-2 text-xs text-white placeholder-[#CBD5E1]/40 outline-none focus:border-[#1E3F66]"
           />
           <button
             type="submit"
-            className="rounded-xl bg-[#2563EB] px-3 py-2 text-xs font-bold text-[#04070D]"
+            className="rounded bg-[#1E3F66] px-3 py-2 text-xs font-bold text-[#0D0A0C]"
           >
             Go
           </button>

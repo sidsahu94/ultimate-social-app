@@ -13,11 +13,11 @@ const PRESET_COVERS = [
 ];
 
 const PRESET_RINGS = [
-  'from-[#B8914B] via-[#2563EB] to-[#2563EB]',
-  'from-[#2563EB] via-[#1D4ED8] to-[#10B981]',
+  'from-[#B8914B] via-[#1E3F66] to-[#1E3F66]',
+  'from-[#1E3F66] via-[#1D4ED8] to-[#10B981]',
   'from-[#F59E0B] via-[#EF4444] to-[#D4AF37]',
   'from-[#10B981] via-[#052E24] to-[#D4AF37]',
-  'from-[#2563EB] via-[#B8914B] to-[#B8914B]',
+  'from-[#1E3F66] via-[#B8914B] to-[#B8914B]',
 ];
 
 export default function CreateHighlightModal({ isOpen, onClose, onCreated }) {
@@ -62,11 +62,11 @@ export default function CreateHighlightModal({ isOpen, onClose, onCreated }) {
         initial={{ scale: 0.94, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.94, opacity: 0 }}
-        className="relative w-full max-w-md rounded-xl border border-white/15 bg-[#070B14] p-6 text-[#F8FAFC]"
+        className="relative w-full max-w-md rounded border border-white/15 bg-[#141013] p-6 text-[#F8FAFC]"
       >
         <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
           <div className="flex items-center gap-2">
-            <FaPenNib className="text-[#2563EB] text-base" />
+            <FaPenNib className="text-[#1E3F66] text-base" />
             <h3 className="font-display font-bold text-lg">New Story Highlight</h3>
           </div>
           <button
@@ -90,7 +90,7 @@ export default function CreateHighlightModal({ isOpen, onClose, onCreated }) {
               placeholder="e.g. Keynotes, Tokyo, Architecture"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-[#04070D] px-3.5 py-2.5 text-xs text-white placeholder-[#CBD5E1]/40 focus:border-[#2563EB] focus:outline-none"
+              className="w-full rounded border border-white/10 bg-[#0D0A0C] px-3.5 py-2.5 text-xs text-white placeholder-[#CBD5E1]/40 focus:border-[#1E3F66] focus:outline-none"
             />
           </div>
 
@@ -105,8 +105,8 @@ export default function CreateHighlightModal({ isOpen, onClose, onCreated }) {
                   key={idx}
                   type="button"
                   onClick={() => setSelectedCover(cover)}
-                  className={`relative aspect-square rounded-xl overflow-hidden border-2 transition cursor-pointer ${
-                    selectedCover === cover ? 'border-[#2563EB] scale-105 shadow-md' : 'border-white/10 opacity-70 hover:opacity-100'
+                  className={`relative aspect-square rounded overflow-hidden border-2 transition cursor-pointer ${
+                    selectedCover === cover ? 'border-[#1E3F66] scale-105 ' : 'border-white/10 opacity-70 hover:opacity-100'
                   }`}
                 >
                   <img src={cover} alt="preset cover" className="w-full h-full object-cover" />
@@ -126,11 +126,11 @@ export default function CreateHighlightModal({ isOpen, onClose, onCreated }) {
                   key={idx}
                   type="button"
                   onClick={() => setSelectedRing(ring)}
-                  className={`w-9 h-9 rounded-full p-[2px] bg-gradient-to-tr ${ring} transition cursor-pointer ${
+                  className={`w-9 h-9 rounded-full p-[2px] bg-[#1E181B] ${ring} transition cursor-pointer ${
                     selectedRing === ring ? 'ring-2 ring-white scale-110' : 'opacity-60 hover:opacity-100'
                   }`}
                 >
-                  <div className="w-full h-full rounded-full bg-[#070B14]" />
+                  <div className="w-full h-full rounded-full bg-[#141013]" />
                 </button>
               ))}
             </div>
@@ -140,13 +140,13 @@ export default function CreateHighlightModal({ isOpen, onClose, onCreated }) {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-xl bg-white/5 py-2.5 text-xs font-bold text-[#CBD5E1] hover:bg-white/10 transition cursor-pointer"
+              className="flex-1 rounded bg-[#EFE7DC]/5 py-2.5 text-xs font-bold text-[#CBD5E1] hover:bg-[#EFE7DC]/10 transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 rounded-xl bg-[#2563EB] py-2.5 text-xs font-bold text-white hover:opacity-95 transition cursor-pointer"
+              className="flex-1 rounded bg-[#1E3F66] py-2.5 text-xs font-bold text-white hover:opacity-95 transition cursor-pointer"
             >
               Add to Profile
             </button>

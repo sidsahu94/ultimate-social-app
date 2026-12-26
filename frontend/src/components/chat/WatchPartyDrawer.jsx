@@ -89,16 +89,16 @@ export default function WatchPartyDrawer({ isOpen, onClose, roomId, myName = "Pa
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-4">
-      <div className="w-full max-w-xl rounded-xl border border-white/15 bg-[#070B14] p-5 text-white">
+      <div className="w-full max-w-xl rounded border border-white/15 bg-[#141013] p-5 text-white">
         <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
           <div className="flex items-center gap-2.5">
-            <FaFilm className="text-[#2563EB]" />
+            <FaFilm className="text-[#1E3F66]" />
             <h3 className="text-sm font-black uppercase tracking-wider">Synchronized Watch Party</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-white/60 hover:bg-white/10 hover:text-white transition"
+            className="rounded-full p-2 text-white/60 hover:bg-[#EFE7DC]/10 hover:text-white transition"
           >
             <FaTimes />
           </button>
@@ -110,11 +110,11 @@ export default function WatchPartyDrawer({ isOpen, onClose, roomId, myName = "Pa
             value={videoUrlInput}
             onChange={(e) => setVideoUrlInput(e.target.value)}
             placeholder="Paste direct MP4 / WebM stream URL..."
-            className="flex-1 rounded-xl border border-white/15 bg-[#04070D] px-3.5 py-2 text-xs text-white placeholder:text-white/40 outline-none focus:border-[#2563EB]"
+            className="flex-1 rounded border border-white/15 bg-[#0D0A0C] px-3.5 py-2 text-xs text-white placeholder:text-white/40 outline-none focus:border-[#1E3F66]"
           />
           <button
             type="submit"
-            className="rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-bold text-white shadow-md hover:opacity-95"
+            className="rounded bg-[#1E3F66] px-4 py-2 text-xs font-bold text-white  hover:opacity-95"
           >
             Load Stream
           </button>
@@ -140,10 +140,10 @@ export default function WatchPartyDrawer({ isOpen, onClose, roomId, myName = "Pa
                 setIsPlaying(false);
                 addToast("Could not load stream URL. Use a direct public MP4 or WebM link.", { type: "error" });
               }}
-              className="w-full max-h-72 rounded-2xl bg-black border border-white/10"
+              className="w-full max-h-72 rounded bg-black border border-white/10"
             />
             <div className="flex items-center justify-between text-xs text-white/70">
-              <span>Hosted by <strong className="text-[#2563EB]">{startedBy || myName}</strong></span>
+              <span>Hosted by <strong className="text-[#1E3F66]">{startedBy || myName}</strong></span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -152,7 +152,7 @@ export default function WatchPartyDrawer({ isOpen, onClose, roomId, myName = "Pa
                     if (videoRef.current.paused) videoRef.current.play().catch(() => {});
                     else videoRef.current.pause();
                   }}
-                  className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-white hover:bg-white/10"
+                  className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#EFE7DC]/5 px-3 py-1.5 text-white hover:bg-[#EFE7DC]/10"
                 >
                   {isPlaying ? <FaPause size={10} /> : <FaPlay size={10} />}
                   <span>{isPlaying ? "Pause All" : "Play All"}</span>
@@ -160,7 +160,7 @@ export default function WatchPartyDrawer({ isOpen, onClose, roomId, myName = "Pa
                 <button
                   type="button"
                   onClick={() => emitSync(videoRef.current?.paused ? "pause" : "play")}
-                  className="flex items-center gap-1.5 rounded-lg border border-[#2563EB]/30 bg-[#2563EB]/10 px-3 py-1.5 text-[#2563EB] hover:bg-[#2563EB]/20"
+                  className="flex items-center gap-1.5 rounded-lg border border-[#1E3F66]/30 bg-[#1E3F66]/10 px-3 py-1.5 text-[#1E3F66] hover:bg-[#1E3F66]/20"
                 >
                   <FaSyncAlt size={10} /> Resync Time
                 </button>
@@ -168,7 +168,7 @@ export default function WatchPartyDrawer({ isOpen, onClose, roomId, myName = "Pa
             </div>
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-white/15 bg-black/40 p-10 text-center text-xs text-white/50">
+          <div className="rounded border border-dashed border-white/15 bg-black/40 p-10 text-center text-xs text-white/50">
             Paste a public MP4/WebM link above to watch together in real time. Play, pause, and seek events sync automatically across everyone in this chat.
           </div>
         )}

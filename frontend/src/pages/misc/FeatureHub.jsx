@@ -181,13 +181,13 @@ export default function FeatureHub() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 md:px-6 pb-24">
-      <div className="mb-8 overflow-hidden rounded-xl border border-white/10 bg-[#070B14]/90 p-6 md:p-8">
+      <div className="mb-8 overflow-hidden rounded border border-white/10 bg-[#141013]/90 p-6 md:p-8">
         <div className="max-w-3xl">
           <div className="mb-3 inline-flex items-center rounded-full border border-white/10 bg-[#171A26]/80 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#D4AF37]">
             SocialVerse Command Center
           </div>
           <h1 className="text-3xl md:text-5xl font-black tracking-tight text-[#F7F7FC] font-display">
-            Every feature, one master surface<span className="text-[#2563EB]">.</span>
+            Every feature, one master surface<span className="text-[#1E3F66]">.</span>
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#CBD5E1]">
             The complete product matrix: discovery, creation, conversation, economy, and system infrastructure, crafted for immediate access.
@@ -199,7 +199,7 @@ export default function FeatureHub() {
         {groups.map((group) => (
           <section
             key={group.title}
-            className="overflow-hidden rounded-[30px] border border-white/10 bg-[#070B14]/90 p-5 md:p-6"
+            className="overflow-hidden rounded border border-white/10 bg-[#141013]/90 p-5 md:p-6"
           >
             <div className="mb-5 flex items-end justify-between gap-4 border-b border-white/5 pb-4">
               <div>
@@ -215,12 +215,12 @@ export default function FeatureHub() {
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {group.items.filter((item) => !item.adminOnly || user?.role === 'admin').map((item) => {
                 const card = (
-                  <div className="group h-full rounded-xl border border-white/10 bg-[#171A26]/70 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:">
+                  <div className="group h-full rounded border border-white/10 bg-[#1A1518] p-5 transition-colors duration-150 hover:border-[#C9957A]/40">
                     <div className="mb-4 flex items-center justify-between">
-                      <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#070B14] border border-white/10 text-[#2563EB] group-hover:text-white group-hover:border-[#2563EB]/40 transition-colors">
+                      <div className="grid h-11 w-11 place-items-center rounded bg-[#141013] border border-white/10 text-[#C9957A] group-hover:text-[#EFE7DC] group-hover:border-[#C9957A]/40 transition-colors">
                         {item.icon}
                       </div>
-                      <FaArrowRight className="text-[#A5A9BB] opacity-0 transition-opacity group-hover:opacity-100 group-hover:translate-x-1 transition-transform" />
+                      <FaArrowRight className="text-[#9E968E] opacity-0 transition-opacity group-hover:opacity-100" />
                     </div>
                     <div className="text-base font-bold text-[#F7F7FC]">{item.title}</div>
                     <p className="mt-1.5 text-xs leading-relaxed text-[#CBD5E1]">{item.desc}</p>

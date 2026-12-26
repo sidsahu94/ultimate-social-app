@@ -56,7 +56,7 @@ export default function SwipeExplore() {
           <FaBolt /> Rapid Discovery
         </div>
         <h2 className="text-2xl md:text-3xl font-black text-[#F7F7FC] font-display">
-          Swipe Creators<span className="text-[#2563EB]">.</span>
+          Swipe Creators<span className="text-[#1E3F66]">.</span>
         </h2>
       </div>
 
@@ -73,13 +73,13 @@ export default function SwipeExplore() {
         </AnimatePresence>
         
         {profiles.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-[#A5A9BB] bg-[#070B14]/40 border border-white/10 rounded-xl p-8">
+          <div className="flex flex-col items-center justify-center h-full text-[#A5A9BB] bg-[#141013]/40 border border-white/10 rounded p-8">
             <div className="text-5xl mb-3"></div>
             <p className="font-semibold text-sm text-[#F7F7FC]">You've reached the end of the orbit!</p>
             <p className="text-xs text-[#CBD5E1] mt-1 text-center">Check back soon for new creator suggestions.</p>
             <button 
               onClick={loadProfiles} 
-              className="mt-6 px-6 py-2.5 rounded-2xl bg-[#2563EB] text-white text-xs font-bold shadow-md hover:opacity-95 transition flex items-center gap-2 cursor-pointer"
+              className="mt-6 px-6 py-2.5 rounded bg-[#1E3F66] text-white text-xs font-bold  hover:opacity-95 transition flex items-center gap-2 cursor-pointer"
             >
               <FaSync size={11} className={loading ? 'animate-spin' : ''} /> Refresh Deck
             </button>
@@ -108,27 +108,27 @@ const Card = ({ profile, onSwipe, isTop }) => {
       drag="x"
       dragConstraints={{ left: 0, right: 0 }}
       onDragEnd={handleDragEnd}
-      className="absolute inset-0 bg-[#070B14] rounded-xl overflow-hidden cursor-grab active:cursor-grabbing border border-white/15"
+      className="absolute inset-0 bg-[#141013] rounded overflow-hidden cursor-grab active:cursor-grabbing border border-white/15"
     >
       <div className="h-3/4 relative bg-black/40">
         <img src={getImageUrl(profile.avatar)} className="w-full h-full object-cover pointer-events-none" alt={profile.name} />
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#04070D]/95 via-[#04070D]/60 to-transparent p-6 pt-24">
+        <div className="absolute bottom-0 left-0 right-0 bg-[#1E181B] from-[#0D0A0C]/95 via-[#0D0A0C]/60 to-transparent p-6 pt-24">
           <h3 className="text-[#F7F7FC] text-2xl font-bold font-display">{profile.name}</h3>
           <p className="text-[#CBD5E1] text-xs line-clamp-2 mt-1 leading-relaxed">{profile.bio || "Creator & storyteller on SocialVerse."}</p>
         </div>
       </div>
       
       {/* Actions */}
-      <div className="h-1/4 flex items-center justify-center gap-8 bg-[#070B14]">
+      <div className="h-1/4 flex items-center justify-center gap-8 bg-[#141013]">
         <button 
           onClick={() => onSwipe('left', profile)} 
-          className="p-4 rounded-full bg-[#0A111E] border border-white/10 text-[#F87171] active:scale-95 transition cursor-pointer"
+          className="p-4 rounded-full bg-[#0A111E] border border-white/10 text-[#F87171]  transition cursor-pointer"
         >
           <FaTimes size={20} />
         </button>
         <button 
           onClick={() => onSwipe('right', profile)} 
-          className="p-4 rounded-full bg-[#2563EB] text-white active:scale-95 transition cursor-pointer"
+          className="p-4 rounded-full bg-[#1E3F66] text-white  transition cursor-pointer"
         >
           <FaHeart size={20} />
         </button>

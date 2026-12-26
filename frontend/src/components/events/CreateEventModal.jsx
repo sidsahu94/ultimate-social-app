@@ -68,7 +68,7 @@ export default function CreateEventModal({ isOpen, onClose, onCreated }) {
       <motion.div 
         initial={{ scale: 0.95, opacity: 0 }} 
         animate={{ scale: 1, opacity: 1 }} 
-        className="w-full max-w-md p-6 relative rounded-xl bg-[#070B14]/95 border border-white/15"
+        className="w-full max-w-md p-6 relative rounded bg-[#141013]/95 border border-white/15"
       >
         <div className="flex justify-between items-center mb-5 border-b border-white/10 pb-3">
           <h3 className="text-lg font-bold text-[#F7F7FC]">Host a Community Event</h3>
@@ -80,14 +80,14 @@ export default function CreateEventModal({ isOpen, onClose, onCreated }) {
           {/* Image Upload UI */}
           <div className="relative">
             <label className={`
-                flex flex-col items-center justify-center w-full h-32 rounded-2xl border-2 border-dashed cursor-pointer transition-all overflow-hidden
-                ${file ? 'border-[#2563EB] bg-black/30' : 'border-white/20 bg-[#0A111E] hover:border-white/40'}
+                flex flex-col items-center justify-center w-full h-32 rounded border-2 border-dashed cursor-pointer transition-all overflow-hidden
+                ${file ? 'border-[#1E3F66] bg-black/30' : 'border-white/20 bg-[#0A111E] hover:border-white/40'}
             `}>
                 {file && previewUrl ? (
                     <img src={previewUrl} className="h-full w-full object-cover opacity-80" alt="preview" />
                 ) : (
                     <div className="flex flex-col items-center text-[#A5A9BB]">
-                        <FaImage size={24} className="mb-2 text-[#2563EB]" />
+                        <FaImage size={24} className="mb-2 text-[#1E3F66]" />
                         <span className="text-xs font-semibold">Upload Event Cover</span>
                     </div>
                 )}
@@ -97,7 +97,7 @@ export default function CreateEventModal({ isOpen, onClose, onCreated }) {
                 <button 
                     type="button"
                     onClick={(e) => { e.preventDefault(); setFile(null); }} 
-                    className="absolute top-2 right-2 bg-[#052E24] text-white p-1.5 rounded-full shadow-md transition"
+                    className="absolute top-2 right-2 bg-[#052E24] text-white p-1.5 rounded-full  transition"
                 >
                     <FaTimes size={10} />
                 </button>
@@ -106,7 +106,7 @@ export default function CreateEventModal({ isOpen, onClose, onCreated }) {
 
           <input 
             placeholder="Event Title" 
-            className="w-full p-3 rounded-2xl bg-[#0A111E] border border-white/10 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#2563EB]/50 transition"
+            className="w-full p-3 rounded bg-[#0A111E] border border-white/10 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#1E3F66]/50 transition"
             value={form.title} onChange={e => setForm({...form, title: e.target.value})} required
           />
           
@@ -115,7 +115,7 @@ export default function CreateEventModal({ isOpen, onClose, onCreated }) {
               <FaCalendarAlt className="absolute top-3.5 left-4 text-[#A5A9BB]" size={14} />
               <input 
                 type="datetime-local" 
-                className="w-full p-3 pl-11 rounded-2xl bg-[#0A111E] border border-white/10 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#2563EB]/50 transition"
+                className="w-full p-3 pl-11 rounded bg-[#0A111E] border border-white/10 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#1E3F66]/50 transition"
                 value={form.date} onChange={e => setForm({...form, date: e.target.value})} required
               />
             </div>
@@ -125,21 +125,21 @@ export default function CreateEventModal({ isOpen, onClose, onCreated }) {
             <FaMapMarkerAlt className="absolute top-3.5 left-4 text-[#A5A9BB]" size={14} />
             <input 
               placeholder="Location or Virtual Link" 
-              className="w-full p-3 pl-11 rounded-2xl bg-[#0A111E] border border-white/10 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#2563EB]/50 transition"
+              className="w-full p-3 pl-11 rounded bg-[#0A111E] border border-white/10 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#1E3F66]/50 transition"
               value={form.location} onChange={e => setForm({...form, location: e.target.value})} required
             />
           </div>
 
           <textarea 
             placeholder="Event itinerary and description..." 
-            className="w-full p-3 rounded-2xl bg-[#0A111E] border border-white/10 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#2563EB]/50 transition h-24 resize-none leading-relaxed"
+            className="w-full p-3 rounded bg-[#0A111E] border border-white/10 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#1E3F66]/50 transition h-24 resize-none leading-relaxed"
             value={form.description} onChange={e => setForm({...form, description: e.target.value})}
           />
 
           <button 
             type="submit"
             disabled={loading} 
-            className="w-full py-3.5 rounded-2xl bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center gap-2 hover:opacity-95 transition disabled:opacity-50"
+            className="w-full py-3.5 rounded bg-[#1E3F66] text-white text-xs font-bold flex items-center justify-center gap-2 hover:opacity-95 transition disabled:opacity-50"
           >
             {loading ? <><FaSpinner className="animate-spin" /> Launching...</> : 'Publish Event'}
           </button>

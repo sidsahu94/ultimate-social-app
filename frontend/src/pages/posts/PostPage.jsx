@@ -49,7 +49,7 @@ export default function PostPage() {
         post ? (
           <PostCard post={post} />
         ) : (
-          <div className="rounded-xl border border-white/10 bg-[#070B14]/80 p-12 text-center text-[#CBD5E1]/60">
+          <div className="rounded border border-white/10 bg-[#141013]/80 p-12 text-center text-[#CBD5E1]/60">
             <p className="font-semibold text-sm">Post not found</p>
             <p className="text-xs text-[#CBD5E1]/40 mt-1">This piece may have been removed or is no longer accessible.</p>
           </div>

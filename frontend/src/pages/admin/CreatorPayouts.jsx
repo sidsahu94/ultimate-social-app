@@ -32,34 +32,34 @@ export default function CreatorPayouts() {
           <FaMoneyBillWave /> Financial Dispatches
         </div>
         <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
-          Creator Disbursements<span className="text-[#2563EB]">.</span>
+          Creator Disbursements<span className="text-[#1E3F66]">.</span>
         </h1>
       </div>
 
       <div className="space-y-3">
         {items.length === 0 ? (
-          <div className="text-center py-16 text-xs text-[#A5A9BB] bg-[#070B14]/40 border border-white/10 rounded-xl">
+          <div className="text-center py-16 text-xs text-[#A5A9BB] bg-[#141013]/40 border border-white/10 rounded">
             No pending creator disbursements found.
           </div>
         ) : (
           items.map(i => (
-            <div key={i._id} className={`p-5 rounded-xl border border-white/10 bg-[#070B14]/90 ${i.status==='paid' ? 'opacity-60' : ''}`}>
+            <div key={i._id} className={`p-5 rounded border border-white/10 bg-[#141013]/90 ${i.status==='paid' ? 'opacity-60' : ''}`}>
               <div className="flex items-center justify-between">
                 <div>
                   <div className="font-bold text-sm text-[#F7F7FC]">{i.creator?.name}</div>
-                  <div className="text-xs text-[#CBD5E1] mt-0.5">₹{i.amount} • <span className="uppercase text-[#2563EB] font-mono">{i.method}</span></div>
+                  <div className="text-xs text-[#CBD5E1] mt-0.5">₹{i.amount} • <span className="uppercase text-[#1E3F66] font-mono">{i.method}</span></div>
                 </div>
                 <div className="flex items-center gap-2">
                   {i.status === 'pending' || !i.status ? (
                     <>
                       <button 
-                        className="px-4 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-bold shadow-md hover:opacity-95 transition" 
+                        className="px-4 py-2 rounded bg-[#1E3F66] text-white text-xs font-bold  hover:opacity-95 transition" 
                         onClick={() => markPaid(i._id)}
                       >
                         Authorize Payout
                       </button>
                       <button
-                        className="px-4 py-2 rounded-xl border border-red-500/40 bg-red-500/15 text-red-300 text-xs font-bold hover:bg-red-500/25 transition"
+                        className="px-4 py-2 rounded border border-red-500/40 bg-red-500/15 text-red-300 text-xs font-bold hover:bg-red-500/25 transition"
                         onClick={() => rejectPayout(i._id)}
                       >
                         Reject & Refund
@@ -70,7 +70,7 @@ export default function CreatorPayouts() {
                       Rejected & Refunded
                     </span>
                   ) : (
-                    <span className="text-[#2563EB] font-bold text-xs flex items-center gap-1.5">
+                    <span className="text-[#1E3F66] font-bold text-xs flex items-center gap-1.5">
                       <FaCheck size={10} /> Disbursed
                     </span>
                   )}

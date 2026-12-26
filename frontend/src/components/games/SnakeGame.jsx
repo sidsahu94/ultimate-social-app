@@ -139,7 +139,7 @@ export default function SnakeGame({ onClose, onScoreSaved }) {
 
   return (
     <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/90 p-4">
-      <div className="bg-gray-900 p-4 rounded-2xl border border-gray-700 w-full max-w-sm relative">
+      <div className="bg-gray-900 p-4 rounded border border-gray-700 w-full max-w-sm relative">
         {/* Header */}
         <div className="flex justify-between items-center mb-4 text-white">
           <div className="flex items-center gap-2 font-bold text-yellow-400 text-xl"><FaTrophy /> {score}</div>

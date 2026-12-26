@@ -78,7 +78,7 @@ export default function ChatNotesTray({ onSelectUser }) {
 
   return (
     <>
-      <div className="border-b border-white/5 py-3 px-3 bg-[#04070D]/40">
+      <div className="border-b border-white/5 py-3 px-3 bg-[#0D0A0C]/40">
         <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1">
           {/* Current User Note Bubble */}
           <div
@@ -90,16 +90,16 @@ export default function ChatNotesTray({ onSelectUser }) {
             className="flex-shrink-0 flex flex-col items-center cursor-pointer group"
           >
             <div className="relative mb-1">
-              <div className="w-12 h-12 rounded-full ring-2 ring-transparent group-hover:ring-[#2563EB]/50 transition-all">
+              <div className="w-12 h-12 rounded-full ring-2 ring-transparent group-hover:ring-[#1E3F66]/50 transition-all">
                 <UserAvatar src={user?.avatar} name={user?.name} className="w-12 h-12 rounded-full" />
               </div>
 
               {myNote?.text ? (
-                <div className="absolute -top-3 -right-2 max-w-[85px] bg-[#171A26] border border-[#2563EB]/30 text-[10px] text-white px-2 py-0.5 rounded-full truncate">
+                <div className="absolute -top-3 -right-2 max-w-[85px] bg-[#171A26] border border-[#1E3F66]/30 text-[10px] text-white px-2 py-0.5 rounded-full truncate">
                   <span>{myNote.emoji} {myNote.text}</span>
                 </div>
               ) : (
-                <div className="absolute -bottom-1 -right-1 bg-[#1D4ED8] text-white p-1 rounded-full shadow text-[10px]">
+                <div className="absolute -bottom-1 -right-1 bg-[#1D4ED8] text-white p-1 rounded-full  text-[10px]">
                   <FaPlus size={8} />
                 </div>
               )}
@@ -119,11 +119,11 @@ export default function ChatNotesTray({ onSelectUser }) {
                 className="flex-shrink-0 flex flex-col items-center cursor-pointer group"
               >
                 <div className="relative mb-1">
-                  <div className="w-12 h-12 rounded-full ring-2 ring-transparent group-hover:ring-[#2563EB]/50 transition-all">
+                  <div className="w-12 h-12 rounded-full ring-2 ring-transparent group-hover:ring-[#1E3F66]/50 transition-all">
                     <UserAvatar src={friend.avatar} name={friend.name} className="w-12 h-12 rounded-full" />
                   </div>
                   {friend.dailyNote?.text && (
-                    <div className="absolute -top-3 -right-2 max-w-[85px] bg-[#070B14]/95 border border-white/20 text-[10px] text-white px-2 py-0.5 rounded-full truncate">
+                    <div className="absolute -top-3 -right-2 max-w-[85px] bg-[#141013]/95 border border-white/20 text-[10px] text-white px-2 py-0.5 rounded-full truncate">
                       <span>{friend.dailyNote.emoji} {friend.dailyNote.text}</span>
                     </div>
                   )}
@@ -143,7 +143,7 @@ export default function ChatNotesTray({ onSelectUser }) {
           onClick={() => setShowModal(false)}
         >
           <div 
-            className="w-full max-w-sm bg-[#070B14] border border-white/10 rounded-xl p-6 relative animate-in fade-in zoom-in duration-200"
+            className="w-full max-w-sm bg-[#141013] border border-white/10 rounded p-6 relative animate-in fade-in zoom-in duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -171,8 +171,8 @@ export default function ChatNotesTray({ onSelectUser }) {
                   key={emoji}
                   type="button"
                   onClick={() => setSelectedEmoji(emoji)}
-                  className={`text-base p-1.5 rounded-xl transition ${
-                    selectedEmoji === emoji ? 'bg-white/20 scale-110' : 'hover:bg-white/5 opacity-70'
+                  className={`text-base p-1.5 rounded transition ${
+                    selectedEmoji === emoji ? 'bg-[#EFE7DC]/20 scale-110' : 'hover:bg-[#EFE7DC]/5 opacity-70'
                   }`}
                 >
                   {emoji}
@@ -186,7 +186,7 @@ export default function ChatNotesTray({ onSelectUser }) {
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value.slice(0, 60))}
                 placeholder="What's on your mind?..."
-                className="w-full p-3.5 rounded-2xl bg-[#0A111E] border border-white/10 text-sm text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#2563EB]/50 transition"
+                className="w-full p-3.5 rounded bg-[#0A111E] border border-white/10 text-sm text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#1E3F66]/50 transition"
               />
               <span className="absolute right-3.5 bottom-3.5 text-[10px] text-[#A5A9BB] font-mono">
                 {60 - noteText.length}
@@ -201,7 +201,7 @@ export default function ChatNotesTray({ onSelectUser }) {
                     setNoteText('');
                     handleSaveNote('');
                   }}
-                  className="px-4 py-2.5 rounded-xl border border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs font-bold transition"
+                  className="px-4 py-2.5 rounded border border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs font-bold transition"
                 >
                   Clear
                 </button>
@@ -210,7 +210,7 @@ export default function ChatNotesTray({ onSelectUser }) {
                 type="button"
                 disabled={saving}
                 onClick={() => handleSaveNote()}
-                className="flex-1 py-2.5 rounded-xl bg-[#2563EB] text-white text-xs font-bold hover:opacity-95 transition disabled:opacity-50"
+                className="flex-1 py-2.5 rounded bg-[#1E3F66] text-white text-xs font-bold hover:opacity-95 transition disabled:opacity-50"
               >
                 {saving ? 'Saving...' : 'Share Note'}
               </button>

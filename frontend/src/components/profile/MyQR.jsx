@@ -53,20 +53,20 @@ export default function MyQR({ user: propUser, onClose }) {
       onClick={onClose}
     >
       <div 
-        className="relative w-full max-w-sm rounded-xl border border-white/10 bg-[#070B14]/95 p-6 text-center animate-in fade-in zoom-in duration-200"
+        className="relative w-full max-w-sm rounded border border-white/10 bg-[#141013]/95 p-6 text-center animate-in fade-in zoom-in duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full text-[#CBD5E1]/60 hover:text-white hover:bg-white/10 transition"
+          className="absolute top-4 right-4 p-2 rounded-full text-[#CBD5E1]/60 hover:text-white hover:bg-[#EFE7DC]/10 transition"
           title="Close QR"
         >
           <FaTimes size={16} />
         </button>
 
         {/* Header Badge */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2563EB]/10 border border-[#2563EB]/20 text-[#2563EB] text-[10px] font-bold uppercase tracking-widest mb-4">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E3F66]/10 border border-[#1E3F66]/20 text-[#1E3F66] text-[10px] font-bold uppercase tracking-widest mb-4">
           <FaQrcode size={12} /> SocialVerse Nametag
         </div>
 
@@ -75,14 +75,14 @@ export default function MyQR({ user: propUser, onClose }) {
           <UserAvatar
             src={user.avatar}
             name={user.name}
-            className="w-16 h-16 rounded-full border-2 border-[#2563EB]/40 shadow-[#2563EB]/20 mb-2"
+            className="w-16 h-16 rounded-full border-2 border-[#C9957A]/40 mb-2"
           />
-          <h3 className="font-bold text-base text-[#F7F7FC]">{user.name}</h3>
-          <p className="text-xs text-[#2563EB] font-mono">@{user.username || 'user'}</p>
+          <h3 className="font-semibold text-base text-[#EFE7DC]">{user.name}</h3>
+          <p className="text-xs text-[#C9957A] font-mono">@{user.username || 'user'}</p>
         </div>
 
         {/* QR Code Container with Specular Glow */}
-        <div className="relative inline-block p-4 rounded-xl bg-[#ECEDF0] border-4 border-white/20 mb-5">
+        <div className="relative inline-block p-4 rounded bg-[#ECEDF0] border-4 border-white/20 mb-5">
           <QRCodeSVG
             value={profileUrl}
             size={200}
@@ -99,7 +99,7 @@ export default function MyQR({ user: propUser, onClose }) {
         <div className="flex gap-2">
           <button
             onClick={handleCopy}
-            className="flex-1 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-bold text-white transition flex items-center justify-center gap-2"
+            className="flex-1 py-3 rounded bg-[#EFE7DC]/10 hover:bg-[#EFE7DC]/15 border border-white/10 text-xs font-bold text-white transition flex items-center justify-center gap-2"
           >
             {copied ? <FaCheck className="text-emerald-400" /> : <FaCopy />}
             <span>{copied ? 'Copied' : 'Copy Link'}</span>
@@ -107,7 +107,7 @@ export default function MyQR({ user: propUser, onClose }) {
 
           <button
             onClick={handleShare}
-            className="flex-1 py-3 rounded-2xl bg-[#2563EB] text-xs font-bold text-white transition flex items-center justify-center gap-2 shadow-[#1D4ED8]/30 hover:opacity-95"
+            className="flex-1 py-3 rounded bg-[#C9957A] hover:bg-[#D6A68D] text-xs font-semibold text-[#140F12] transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             <FaShareAlt />
             <span>Share Profile</span>

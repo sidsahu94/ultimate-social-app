@@ -12,7 +12,7 @@ const asIds = (arr = []) => [...new Set(arr.map(String).filter(Boolean))];
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 
 const chatPopulate = [
-  { path: 'participants', select: 'name avatar isVerified userStatus role blockedUsers' },
+  { path: 'participants', select: 'name avatar isVerified userStatus role' },
   { path: 'admins', select: 'name avatar role' },
   {
     path: 'lastMessage',
@@ -86,10 +86,10 @@ exports.createChat = async (req, res) => {
     const otherMembers = memberIds.filter((id) => id !== String(req.user._id));
     const [me, targets] = await Promise.all([
       User.findById(req.user._id).select('blockedUsers'),
-      User.find({ _id: { $in: otherMembers } }).select('blockedUsers isDeleted role'),
+      User.find({ _id: { $in: otherMembers } }).select('blockedUsers isDeleted isDeactivated role'),
     ]);
 
-    if (targets.length !== otherMembers.length || targets.some((t) => t.isDeleted || t.role === 'banned')) {
+    if (targets.length !== otherMembers.length || targets.some((t) => t.isDeleted || t.isDeactivated || t.role === 'banned')) {
       return res.status(404).json({ message: 'Selected user is unavailable' });
     }
 

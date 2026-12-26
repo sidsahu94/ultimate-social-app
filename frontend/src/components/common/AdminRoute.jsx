@@ -9,7 +9,7 @@ const AdminRoute = () => {
   const isHydrating = Boolean(loading || checkingAuth || isLoading);
   if (isHydrating) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#04070D]">
+      <div className="min-h-screen flex items-center justify-center bg-[#0D0A0C]">
         <div className="text-[#CBD5E1]/70 font-medium tracking-wide animate-pulse">Verifying permissions...</div>
       </div>
     );

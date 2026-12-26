@@ -7,6 +7,7 @@ import {
   IoCreateOutline,
   IoAdd,
   IoVideocamOutline,
+  IoHeadsetOutline,
   IoNotificationsOutline,
 } from 'react-icons/io5';
 import UserAvatar from '../ui/UserAvatar';
@@ -55,19 +56,19 @@ export default function HeaderTopBar({ onOpenCreate, onOpenAiStudio }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 mb-6 hidden md:flex items-center justify-between gap-4 py-3 px-1 bg-[#0B0D11]">
+    <header className="sticky top-0 z-30 mb-6 hidden md:flex items-center justify-between gap-4 py-3 px-1 bg-[#0D0A0C]">
       <button
         type="button"
         onClick={handleOpenSearch}
         aria-label="Open command search"
-        className="relative flex-1 max-w-xl flex items-center justify-between rounded-lg border border-white/10 bg-[#12151C] px-3.5 py-2 text-xs text-[#A1A7B3] transition-colors hover:border-white/20 hover:text-[#ECEDF0] cursor-pointer text-left"
+        className="relative flex-1 max-w-xl flex items-center justify-between rounded-lg border border-white/10 bg-[#1A1518] px-3.5 py-2 text-xs text-[#A1A7B3] transition-colors hover:border-white/20 hover:text-[#ECEDF0] cursor-pointer text-left"
       >
         <span className="flex items-center gap-2.5">
           <IoSearch size={16} className="text-[#6E7482]" />
           <span className="font-medium">Search people, posts, or communities</span>
         </span>
 
-        <kbd className="rounded border border-white/10 bg-[#181C26] px-2 py-0.5 font-mono text-[10px] text-[#A1A7B3]">
+        <kbd className="rounded border border-white/10 bg-[#231C20] px-2 py-0.5 font-mono text-[11px] text-[#C9CED6]">
           {isMac ? 'Cmd + K' : 'Ctrl + K'}
         </kbd>
       </button>
@@ -75,9 +76,19 @@ export default function HeaderTopBar({ onOpenCreate, onOpenAiStudio }) {
       <div className="flex items-center gap-2">
         <button
           type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent('toggleAudioLounge'))}
+          aria-label="Open Audio Lounge"
+          className="flex h-9 w-9 items-center justify-center rounded border border-white/10 bg-[#1A1518] text-[#C9CED6] transition-colors hover:border-[#C9957A]/40 hover:text-[#EFE7DC] cursor-pointer"
+          title="Audio Lounge"
+        >
+          <IoHeadsetOutline size={18} />
+        </button>
+
+        <button
+          type="button"
           onClick={handleAiToggle}
           aria-label="Open Writing Assistant"
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#12151C] text-[#A1A7B3] transition-colors hover:border-white/25 hover:text-[#ECEDF0] cursor-pointer"
+          className="flex h-9 w-9 items-center justify-center rounded border border-white/10 bg-[#1A1518] text-[#C9CED6] transition-colors hover:border-[#C9957A]/40 hover:text-[#EFE7DC] cursor-pointer"
           title="Writing Assistant"
         >
           <IoCreateOutline size={18} />
@@ -87,7 +98,7 @@ export default function HeaderTopBar({ onOpenCreate, onOpenAiStudio }) {
           type="button"
           onClick={handleCreate}
           aria-label="Create Post or Reel"
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#12151C] text-[#ECEDF0] transition-colors hover:border-white/25 cursor-pointer"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#1A1518] text-[#ECEDF0] transition-colors hover:border-white/25 cursor-pointer"
           title="Create Post"
         >
           <IoAdd size={19} />
@@ -96,7 +107,7 @@ export default function HeaderTopBar({ onOpenCreate, onOpenAiStudio }) {
         <Link
           to="/reels"
           aria-label="Watch Reels"
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#12151C] text-[#A1A7B3] transition-colors hover:border-white/25 hover:text-[#ECEDF0]"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#1A1518] text-[#A1A7B3] transition-colors hover:border-white/25 hover:text-[#ECEDF0]"
           title="Reels"
         >
           <IoVideocamOutline size={18} />
@@ -105,7 +116,7 @@ export default function HeaderTopBar({ onOpenCreate, onOpenAiStudio }) {
         <Link
           to="/notifications"
           aria-label="Notifications"
-          className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#12151C] text-[#A1A7B3] transition-colors hover:border-white/25 hover:text-[#ECEDF0]"
+          className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#1A1518] text-[#A1A7B3] transition-colors hover:border-white/25 hover:text-[#ECEDF0]"
           title="Notifications"
         >
           <IoNotificationsOutline size={18} />

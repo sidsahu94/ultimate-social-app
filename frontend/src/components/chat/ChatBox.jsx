@@ -737,18 +737,18 @@ export default function ChatBox({ chatId, onBack }) {
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center bg-[#04070D]">
+      <div className="flex h-full items-center justify-center bg-[#0D0A0C]">
         <Spinner />
       </div>
     );
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#04070D]">
-      <div className="flex h-[75px] flex-shrink-0 items-center justify-between border-b border-[rgba(226,232,240,0.1)] px-4 bg-[#070B14]/90 shadow-sm">
+    <div className="flex h-full flex-col overflow-hidden bg-[#0D0A0C]">
+      <div className="flex h-[75px] flex-shrink-0 items-center justify-between border-b border-[rgba(226,232,240,0.1)] px-4 bg-[#141013]/90 ">
         <div className="flex items-center gap-3">
           {onBack && (
-            <button onClick={onBack} className="rounded-full p-2 text-[#CBD5E1] hover:bg-white/[0.08] md:hidden">
+            <button onClick={onBack} className="rounded-full p-2 text-[#CBD5E1] hover:bg-[var(--bg-surface)]/[0.08] md:hidden">
               <FaArrowLeft />
             </button>
           )}
@@ -764,7 +764,7 @@ export default function ChatBox({ chatId, onBack }) {
             </h3>
             <div className="h-4">
               {isTyping ? (
-                <span className="text-[10px] font-bold text-[#2563EB] animate-pulse">
+                <span className="text-[10px] font-bold text-[#1E3F66] animate-pulse">
                   {(chatData?.isGroup || chatData?.isGroupChat) && typingUserName
                     ? `${typingUserName} is typing…`
                     : 'Typing…'}
@@ -787,8 +787,8 @@ export default function ChatBox({ chatId, onBack }) {
             title={isSecretMode ? 'End-to-End Encryption (AES-GCM): ON' : 'Turn on End-to-End Encryption'}
             className={`rounded-full p-2 text-xs transition-all ${
               isSecretMode
-                ? 'bg-[#0F766E]/20 text-[#2563EB] ring-1 ring-[#2563EB]/50'
-                : 'text-[#CBD5E1]/50 hover:bg-white/[0.06] hover:text-white'
+                ? 'bg-[#0F766E]/20 text-[#1E3F66] ring-1 ring-[#1E3F66]/50'
+                : 'text-[#CBD5E1]/50 hover:bg-[var(--bg-surface)]/[0.06] hover:text-white'
             }`}
           >
             {isSecretMode ? <FaLock size={14} /> : <FaLockOpen size={14} />}
@@ -801,7 +801,7 @@ export default function ChatBox({ chatId, onBack }) {
             className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition-all ${
               ephemeralTimer > 0
                 ? 'bg-[#D4AF37]/20 text-[#D4AF37] ring-1 ring-[#D4AF37]/50'
-                : 'text-[#CBD5E1]/50 hover:bg-white/[0.06] hover:text-white'
+                : 'text-[#CBD5E1]/50 hover:bg-[var(--bg-surface)]/[0.06] hover:text-white'
             }`}
           >
             <FaHourglassHalf size={12} className={ephemeralTimer > 0 ? 'animate-pulse' : ''} />
@@ -811,7 +811,7 @@ export default function ChatBox({ chatId, onBack }) {
           <button
             onClick={() => setShowWatchParty(true)}
             title="Watch Party Together"
-            className="rounded-full p-2 text-[#CBD5E1]/60 transition-colors hover:text-[#2563EB] hover:bg-white/[0.06]"
+            className="rounded-full p-2 text-[#CBD5E1]/60 transition-colors hover:text-[#1E3F66] hover:bg-[var(--bg-surface)]/[0.06]"
           >
             <FaFilm size={15} />
           </button>
@@ -819,7 +819,7 @@ export default function ChatBox({ chatId, onBack }) {
           <button
             onClick={() => setShowWhiteboard(true)}
             title="Collaborative Whiteboard"
-            className="rounded-full p-2 text-[#CBD5E1]/60 transition-colors hover:text-[#D4AF37] hover:bg-white/[0.06]"
+            className="rounded-full p-2 text-[#CBD5E1]/60 transition-colors hover:text-[#D4AF37] hover:bg-[var(--bg-surface)]/[0.06]"
           >
             <FaPalette size={15} />
           </button>
@@ -827,7 +827,7 @@ export default function ChatBox({ chatId, onBack }) {
           <button
             onClick={handleStartCall}
             title="Start Video Call"
-            className="rounded-full p-2 text-[#CBD5E1]/60 transition-colors hover:text-[#2563EB] hover:bg-white/[0.06]"
+            className="rounded-full p-2 text-[#CBD5E1]/60 transition-colors hover:text-[#1E3F66] hover:bg-[var(--bg-surface)]/[0.06]"
           >
             <FaVideo size={15} />
           </button>
@@ -835,7 +835,7 @@ export default function ChatBox({ chatId, onBack }) {
           <button
             onClick={() => setShowSearch((v) => !v)}
             title="Search in chat"
-            className="rounded-full p-2 text-[#CBD5E1]/60 transition-colors hover:text-white hover:bg-white/[0.06]"
+            className="rounded-full p-2 text-[#CBD5E1]/60 transition-colors hover:text-white hover:bg-[var(--bg-surface)]/[0.06]"
           >
             <FaSearch size={14} />
           </button>
@@ -844,10 +844,10 @@ export default function ChatBox({ chatId, onBack }) {
 
       {/* Ambient Security & Privacy Status Bar */}
       {(isSecretMode || ephemeralTimer > 0) && (
-        <div className="flex items-center justify-center gap-3 bg-[#070B14] border-b border-[rgba(226,232,240,0.08)] px-4 py-1.5 text-[11px] font-medium select-none">
+        <div className="flex items-center justify-center gap-3 bg-[#141013] border-b border-[rgba(226,232,240,0.08)] px-4 py-1.5 text-[11px] font-medium select-none">
           {isSecretMode && (
             <span className="flex items-center gap-1.5 text-[#0F766E] font-semibold">
-              <FaShieldAlt className="text-[10px] text-[#2563EB]" /> Secret Mode (Client-Obfuscated AES-GCM)
+              <FaShieldAlt className="text-[10px] text-[#1E3F66]" /> Secret Mode (Client-Obfuscated AES-GCM)
             </span>
           )}
           {isSecretMode && ephemeralTimer > 0 && <span className="text-white/20">•</span>}
@@ -860,16 +860,16 @@ export default function ChatBox({ chatId, onBack }) {
       )}
 
       {showSearch && (
-        <div className="flex items-center gap-2 border-b border-[rgba(226,232,240,0.1)] bg-[#070B14] px-3 py-2">
+        <div className="flex items-center gap-2 border-b border-[rgba(226,232,240,0.1)] bg-[#141013] px-3 py-2">
           <form onSubmit={handleSearch} className="flex flex-1 items-center gap-2">
             <input
               autoFocus
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Find in chat..."
-              className="flex-1 rounded-2xl border border-[rgba(226,232,240,0.12)] bg-[#04070D] px-3 py-2 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#2563EB]"
+              className="flex-1 rounded border border-[rgba(226,232,240,0.12)] bg-[#0D0A0C] px-3 py-2 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#1E3F66]"
             />
-            <button type="submit" className="rounded-2xl bg-[#2563EB] px-3 py-2 text-sm font-bold text-white shadow-sm">
+            <button type="submit" className="rounded bg-[#1E3F66] px-3 py-2 text-sm font-bold text-white ">
               Find
             </button>
           </form>
@@ -878,10 +878,10 @@ export default function ChatBox({ chatId, onBack }) {
               <span>
                 {searchIndex + 1}/{searchResults.length}
               </span>
-              <button type="button" onClick={() => jumpToResult(searchIndex + 1)} className="rounded-full p-2 hover:bg-white/[0.08] text-[#CBD5E1]">
+              <button type="button" onClick={() => jumpToResult(searchIndex + 1)} className="rounded-full p-2 hover:bg-[var(--bg-surface)]/[0.08] text-[#CBD5E1]">
                 <FaChevronDown />
               </button>
-              <button type="button" onClick={() => jumpToResult(searchIndex - 1)} className="rounded-full p-2 hover:bg-white/[0.08] text-[#CBD5E1]">
+              <button type="button" onClick={() => jumpToResult(searchIndex - 1)} className="rounded-full p-2 hover:bg-[var(--bg-surface)]/[0.08] text-[#CBD5E1]">
                 <FaChevronUp />
               </button>
             </div>
@@ -915,7 +915,7 @@ export default function ChatBox({ chatId, onBack }) {
                 type="button"
                 onClick={loadOlderMessages}
                 disabled={loadingMore}
-                className="text-xs text-[#2563EB]/80 hover:text-[#2563EB] px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition cursor-pointer disabled:opacity-40"
+                className="text-xs text-[#1E3F66]/80 hover:text-[#1E3F66] px-3.5 py-1.5 rounded-full bg-[#EFE7DC]/5 border border-white/10 hover:bg-[#EFE7DC]/10 transition cursor-pointer disabled:opacity-40"
               >
                 {loadingMore ? 'Loading earlier messages...' : 'Load Earlier Messages'}
               </button>
@@ -958,7 +958,7 @@ export default function ChatBox({ chatId, onBack }) {
 
       {showNewMsgBtn && (
         <div className="absolute bottom-28 left-1/2 z-20 -translate-x-1/2">
-          <button onClick={() => scrollToBottom('smooth')} className="rounded-full bg-[#2563EB] px-4 py-2 text-xs font-bold text-white">
+          <button onClick={() => scrollToBottom('smooth')} className="rounded-full bg-[#1E3F66] px-4 py-2 text-xs font-bold text-white">
             New messages
           </button>
         </div>
@@ -966,7 +966,7 @@ export default function ChatBox({ chatId, onBack }) {
 
       <AnimatePresence>
         {replyingTo && (
-          <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }} className="border-t border-[rgba(226,232,240,0.1)] bg-[#070B14] px-4 py-2 text-xs text-[#CBD5E1]">
+          <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }} className="border-t border-[rgba(226,232,240,0.1)] bg-[#141013] px-4 py-2 text-xs text-[#CBD5E1]">
             Replying to: <span className="font-semibold text-[#F8FAFC]">{replyingTo.content || 'Attachment'}</span>
             <button onClick={() => setReplyingTo(null)} className="ml-2 text-[#10B981] hover:text-red-400">
               <FaTimes />
@@ -976,8 +976,8 @@ export default function ChatBox({ chatId, onBack }) {
       </AnimatePresence>
 
       {showPollComposer && !chatId.startsWith('demo_chat_') && (
-        <form onSubmit={handleSendPoll} className="border-t border-[rgba(226,232,240,0.1)] bg-[#070B14] px-4 py-3">
-          <div className="mx-auto max-w-4xl space-y-2 rounded-2xl border border-[#D4AF37]/30 bg-[#04070D] p-3">
+        <form onSubmit={handleSendPoll} className="border-t border-[rgba(226,232,240,0.1)] bg-[#141013] px-4 py-3">
+          <div className="mx-auto max-w-4xl space-y-2 rounded border border-[#D4AF37]/30 bg-[#0D0A0C] p-3">
             <div className="flex items-center justify-between text-xs font-bold text-[#D4AF37]">
               <span>Create In-Chat Poll</span>
               <button type="button" onClick={() => setShowPollComposer(false)} className="text-white/60 hover:text-white">
@@ -988,7 +988,7 @@ export default function ChatBox({ chatId, onBack }) {
               value={pollQuestion}
               onChange={(e) => setPollQuestion(e.target.value)}
               placeholder="Ask a question..."
-              className="w-full rounded-xl border border-white/15 bg-[#070B14] px-3 py-2 text-xs text-white outline-none focus:border-[#2563EB]"
+              className="w-full rounded border border-white/15 bg-[#141013] px-3 py-2 text-xs text-white outline-none focus:border-[#1E3F66]"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {pollOptions.map((opt, idx) => (
@@ -997,7 +997,7 @@ export default function ChatBox({ chatId, onBack }) {
                   value={opt}
                   onChange={(e) => setPollOptions((prev) => prev.map((v, i) => (i === idx ? e.target.value : v)))}
                   placeholder={`Option ${idx + 1}`}
-                  className="w-full rounded-xl border border-white/15 bg-[#070B14] px-3 py-1.5 text-xs text-white outline-none focus:border-[#2563EB]"
+                  className="w-full rounded border border-white/15 bg-[#141013] px-3 py-1.5 text-xs text-white outline-none focus:border-[#1E3F66]"
                 />
               ))}
             </div>
@@ -1006,7 +1006,7 @@ export default function ChatBox({ chatId, onBack }) {
                 <button
                   type="button"
                   onClick={() => setPollOptions((prev) => [...prev, ''])}
-                  className="text-[11px] font-semibold text-[#2563EB] hover:underline"
+                  className="text-[11px] font-semibold text-[#1E3F66] hover:underline"
                 >
                   + Add Option
                 </button>
@@ -1014,7 +1014,7 @@ export default function ChatBox({ chatId, onBack }) {
               <button
                 type="submit"
                 disabled={isSending}
-                className="rounded-xl bg-[#2563EB] px-4 py-1.5 text-xs font-bold text-[#F8FAFC] disabled:opacity-50"
+                className="rounded bg-[#1E3F66] px-4 py-1.5 text-xs font-bold text-[#F8FAFC] disabled:opacity-50"
               >
                 Send Poll
               </button>
@@ -1023,45 +1023,45 @@ export default function ChatBox({ chatId, onBack }) {
         </form>
       )}
 
-      <div className="relative border-t border-[rgba(226,232,240,0.1)] bg-[#070B14]/95 p-3.5">
+      <div className="relative border-t border-[rgba(226,232,240,0.1)] bg-[#141013]/95 p-3.5">
         {mentionCandidates.length > 0 && (
-          <div className="mx-auto mb-2 max-w-4xl rounded-2xl border border-white/15 bg-[#070B14] p-1.5 flex flex-wrap gap-1.5">
+          <div className="mx-auto mb-2 max-w-4xl rounded border border-white/15 bg-[#141013] p-1.5 flex flex-wrap gap-1.5">
             {mentionCandidates.map((m) => (
               <button
                 key={m._id}
                 type="button"
                 onClick={() => insertMention(m)}
-                className="flex items-center gap-2 rounded-xl px-2.5 py-1 text-xs text-white hover:bg-white/10 transition"
+                className="flex items-center gap-2 rounded px-2.5 py-1 text-xs text-white hover:bg-[#EFE7DC]/10 transition"
               >
                 <UserAvatar src={m.avatar} name={m.name} className="w-5 h-5" />
                 <span className="font-semibold">{m.name}</span>
-                {m.username && <span className="text-[#2563EB]">@{m.username}</span>}
+                {m.username && <span className="text-[#1E3F66]">@{m.username}</span>}
               </button>
             ))}
           </div>
         )}
 
         {(chatData?.isGroup || chatData?.isGroupChat) && chatData?.announcementsOnly && !amIAdmin && (
-          <div className="mx-auto mb-2 max-w-4xl rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-center text-xs text-amber-300">
+          <div className="mx-auto mb-2 max-w-4xl rounded border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-center text-xs text-amber-300">
             Admin-Only Announcements: Only group admins can send messages here.
           </div>
         )}
 
         {slowModeLeft > 0 && (
-          <div className="mx-auto mb-2 max-w-4xl rounded-xl border border-[#2563EB]/30 bg-[#2563EB]/10 px-3 py-1.5 text-center text-xs text-[#2563EB]">
+          <div className="mx-auto mb-2 max-w-4xl rounded border border-[#1E3F66]/30 bg-[#1E3F66]/10 px-3 py-1.5 text-center text-xs text-[#1E3F66]">
             Slow mode active - you can send another message in {slowModeLeft}s.
           </div>
         )}
 
         {isUploading && (
-          <div className="mb-2 h-2 overflow-hidden rounded-full bg-[#04070D]">
-            <div className="h-full rounded-full bg-[#2563EB]" style={{ width: `${uploadProgress}%` }} />
+          <div className="mb-2 h-2 overflow-hidden rounded-full bg-[#0D0A0C]">
+            <div className="h-full rounded-full bg-[#1E3F66]" style={{ width: `${uploadProgress}%` }} />
           </div>
         )}
 
         <form onSubmit={sendMessage} className="mx-auto flex max-w-4xl items-center gap-2.5">
-          <label className="flex cursor-pointer items-center gap-2 rounded-2xl border border-[rgba(226,232,240,0.14)] bg-[#04070D] px-3 py-2.5 text-xs text-[#CBD5E1] hover:border-[#2563EB]/50 transition-colors">
-            <FaImage className="text-[#2563EB]" />
+          <label className="flex cursor-pointer items-center gap-2 rounded border border-[rgba(226,232,240,0.14)] bg-[#0D0A0C] px-3 py-2.5 text-xs text-[#CBD5E1] hover:border-[#1E3F66]/50 transition-colors">
+            <FaImage className="text-[#1E3F66]" />
             <span className="hidden md:inline font-semibold">Attach</span>
             <input
               ref={fileInputRef}
@@ -1086,10 +1086,10 @@ export default function ChatBox({ chatId, onBack }) {
               type="button"
               onClick={() => setShowPollComposer((v) => !v)}
               title="Create Poll"
-              className={`rounded-2xl border px-3 py-2.5 text-xs transition-colors ${
+              className={`rounded border px-3 py-2.5 text-xs transition-colors ${
                 showPollComposer
                   ? 'border-[#D4AF37]/60 bg-[#D4AF37]/15 text-[#D4AF37]'
-                  : 'border-[rgba(226,232,240,0.14)] bg-[#04070D] text-[#D4AF37]/80 hover:border-[#D4AF37]/50'
+                  : 'border-[rgba(226,232,240,0.14)] bg-[#0D0A0C] text-[#D4AF37]/80 hover:border-[#D4AF37]/50'
               }`}
             >
               <FaChartBar />
@@ -1098,7 +1098,7 @@ export default function ChatBox({ chatId, onBack }) {
 
           <div className="flex-1">
             {file && (
-              <div className="mb-2 flex items-center gap-2 rounded-2xl border border-[rgba(226,232,240,0.14)] bg-[#04070D] px-3 py-2 text-xs">
+              <div className="mb-2 flex items-center gap-2 rounded border border-[rgba(226,232,240,0.14)] bg-[#0D0A0C] px-3 py-2 text-xs">
                 <span className="truncate text-[#F8FAFC]">
                   {file.name} ({Math.max(1, Math.round(file.size / 1024))} KB)
                 </span>
@@ -1127,7 +1127,7 @@ export default function ChatBox({ chatId, onBack }) {
                   ? `Slow mode (${slowModeLeft}s)…`
                   : 'Write a message…'
               }
-              className="w-full rounded-2xl border border-[rgba(226,232,240,0.14)] bg-[#04070D] px-4 py-3 text-sm text-[#F8FAFC] outline-none placeholder:text-[#CBD5E1]/40 focus:ring-1 focus:ring-[#2563EB] transition-all disabled:opacity-50"
+              className="w-full rounded border border-[rgba(226,232,240,0.14)] bg-[#0D0A0C] px-4 py-3 text-sm text-[#F8FAFC] outline-none placeholder:text-[#CBD5E1]/40 focus:ring-1 focus:ring-[#1E3F66] transition-all disabled:opacity-50"
             />
           </div>
 
@@ -1144,7 +1144,7 @@ export default function ChatBox({ chatId, onBack }) {
           <button
             type="submit"
             disabled={isSending || slowModeLeft > 0 || ((chatData?.isGroup || chatData?.isGroupChat) && chatData?.announcementsOnly && !amIAdmin)}
-            className="grid h-12 w-12 place-items-center rounded-2xl bg-[#2563EB] text-white transition active:scale-95 disabled:opacity-45"
+            className="grid h-12 w-12 place-items-center rounded bg-[#1E3F66] text-white transition  disabled:opacity-45"
           >
             <FaPaperPlane />
           </button>

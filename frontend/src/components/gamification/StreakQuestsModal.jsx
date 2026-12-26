@@ -115,33 +115,29 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.94, opacity: 0 }}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-lg overflow-hidden rounded-xl border border-[rgba(0,242,254,0.22)] bg-[#2563EB] p-6 text-[#F8FAFC] ring-1 ring-white/10"
+        className="relative w-full max-w-lg overflow-hidden rounded border border-[var(--border-subtle)] bg-[#1A1518] p-6 text-[#EFE7DC]"
       >
-        {/* Ambient Glow Orbs */}
-        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#10B981]/25 blur-[90px]" />
-        <div className="pointer-events-none absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-[#2563EB]/20 blur-[90px]" />
-        <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-40 w-40 rounded-full bg-[#D4AF37]/15 blur-[100px]" />
-
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute right-5 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-white/5 border border-white/10 text-[#CBD5E1]/70 hover:bg-white/10 hover:text-white transition cursor-pointer"
+          aria-label="Close quests"
+          className="absolute right-5 top-5 z-20 flex h-9 w-9 items-center justify-center rounded bg-[#141013] border border-[var(--border-subtle)] text-[#9E968E] hover:border-[var(--border-strong)] hover:text-[#EFE7DC] transition-colors cursor-pointer"
         >
           <FaTimes size={14} />
         </button>
 
         {/* Streak Header */}
-        <div className="relative z-10 flex items-center gap-4 border-b border-white/10 pb-5">
-          <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-[#2563EB] text-white border border-[rgba(212,175,55,0.4)]">
-            <FaFire size={32} className="animate-pulse text-[#FEF3C7]" />
+        <div className="relative z-10 flex items-center gap-4 border-b border-[var(--border-subtle)] pb-5">
+          <div className="relative flex h-16 w-16 items-center justify-center rounded bg-[#141013] text-[#C9957A] border border-[var(--border-strong)]">
+            <FaFire size={28} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-widest text-[#D4AF37]">
+              <span className="text-[11px] font-semibold text-[#C9957A]">
                 {streakTier}
               </span>
-              <span className="rounded-full bg-[#2563EB]/15 border border-[#2563EB]/30 px-2 py-0.5 font-mono text-[9px] text-[#2563EB]">
-                AETHERIA PRESTIGE
+              <span className="rounded bg-[#141013] border border-[var(--border-subtle)] px-2 py-0.5 font-mono text-[11px] text-[#C9CED6]">
+                Creator Prestige
               </span>
             </div>
             <h2 className="text-2xl font-black tracking-tight text-[#F8FAFC] font-display">
@@ -159,7 +155,7 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
             <span className="text-xs font-bold uppercase tracking-wider text-[#CBD5E1]/80 flex items-center gap-1.5">
               <FaBolt className="text-[#D4AF37]" /> Daily Action Quests
             </span>
-            <span className="text-[10px] font-mono text-[#2563EB]">{resetLabel}</span>
+            <span className="text-[10px] font-mono text-[#1E3F66]">{resetLabel}</span>
           </div>
 
           <div className="space-y-2.5 max-h-[280px] overflow-y-auto custom-scrollbar pr-1">
@@ -175,7 +171,7 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
               data.quests.map((q) => (
                 <div
                   key={q.id}
-                  className="flex items-center justify-between rounded-2xl border border-[rgba(0,242,254,0.12)] bg-[#04070D]/85 p-3.5 transition hover:border-[rgba(0,242,254,0.3)] shadow-inner"
+                  className="flex items-center justify-between rounded border border-[rgba(0,242,254,0.12)] bg-[#0D0A0C]/85 p-3.5 transition hover:border-[rgba(0,242,254,0.3)] "
                 >
                   <div className="min-w-0 pr-3">
                     <div className="text-xs font-bold text-[#F8FAFC] truncate">{q.title}</div>
@@ -192,10 +188,10 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
                   <button
                     disabled={!q.completed || q.claimed || claimingId === q.id}
                     onClick={() => claimQuest(q.id)}
-                    className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition shrink-0 ${
+                    className={`flex items-center gap-1.5 rounded px-4 py-2 text-xs font-semibold transition-colors shrink-0 ${
                       q.claimed || !q.completed
-                        ? 'bg-white/5 text-[#CBD5E1]/40 border border-white/5 cursor-not-allowed'
-                        : 'bg-[#2563EB] text-white shadow-md shadow-[#2563EB]/25 active:scale-95 cursor-pointer'
+                        ? 'bg-[#141013] text-[#9E968E] border border-[var(--border-subtle)] cursor-not-allowed'
+                        : 'bg-[#C9957A] hover:bg-[#D6A68D] text-[#140F12] cursor-pointer'
                     }`}
                   >
                     {q.claimed ? (
@@ -218,7 +214,7 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
         </div>
 
         {/* Footer note */}
-        <div className="relative z-10 mt-5 rounded-2xl border border-dashed border-[rgba(212,175,55,0.25)] bg-[rgba(212,175,55,0.03)] p-3 text-center text-[11px] text-[#CBD5E1]/70">
+        <div className="relative z-10 mt-5 rounded border border-dashed border-[rgba(212,175,55,0.25)] bg-[rgba(212,175,55,0.03)] p-3 text-center text-[11px] text-[#CBD5E1]/70">
           Maintain your streak daily to multiply XP and unlock legendary Aetheria Imperial badges.
         </div>
       </motion.div>

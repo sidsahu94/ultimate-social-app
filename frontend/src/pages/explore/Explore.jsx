@@ -230,7 +230,7 @@ export default function Explore() {
       {/* =====================================================================
           HEADER (Mobile Screen 2: Hamburger + Explore + Search with QR Scanner)
           ===================================================================== */}
-      <div className="sticky top-0 z-30 bg-[#070B14]/90 border-b border-white/10 px-4 pt-3 pb-3">
+      <div className="sticky top-0 z-30 bg-[#141013]/90 border-b border-white/10 px-4 pt-3 pb-3">
         {/* Title Row */}
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-3">
@@ -249,7 +249,7 @@ export default function Explore() {
           <span
             className="text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider"
             style={{
-              background: `linear-gradient(135deg, ${currentTheme.color}25, ${currentTheme.accent}20)`,
+              backgroundColor: `${currentTheme.color}25`,
               border: `1px solid ${currentTheme.color}50`,
               color: currentTheme.accent,
             }}
@@ -267,10 +267,10 @@ export default function Explore() {
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
             placeholder="Search posts, people, tags..."
-            className="w-full pl-10 pr-11 py-2.5 rounded-2xl bg-[#04070D]/85 border border-white/15 outline-none focus:border-white/40 transition-all text-white placeholder-white/40 text-sm shadow-inner"
+            className="w-full pl-10 pr-11 py-2.5 rounded bg-[#0D0A0C]/85 border border-white/15 outline-none focus:border-white/40 transition-all text-white placeholder-white/40 text-sm "
           />
           {searchFocused && ((!query.trim() && searchHistory.length > 0) || (query.trim() && (autocomplete.users.length > 0 || autocomplete.hashtags.length > 0))) && (
-            <div className="absolute left-0 right-0 top-full mt-2 z-40 rounded-2xl bg-[#070B14]/95 border border-white/15 p-3 space-y-2">
+            <div className="absolute left-0 right-0 top-full mt-2 z-40 rounded bg-[#141013]/95 border border-white/15 p-3 space-y-2">
               {!query.trim() && searchHistory.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-1.5 px-1">
@@ -291,9 +291,9 @@ export default function Explore() {
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => setQuery(item)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-xs text-white/80 hover:bg-white/10"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#EFE7DC]/5 border border-white/10 text-xs text-white/80 hover:bg-[#EFE7DC]/10"
                       >
-                        <IoTimeOutline className="text-[#2563EB]" />
+                        <IoTimeOutline className="text-[#1E3F66]" />
                         {item}
                       </button>
                     ))}
@@ -308,7 +308,7 @@ export default function Explore() {
                       type="button"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => navigate(`/tags/${encodeURIComponent(String(tag).replace(/^#/, ""))}`)}
-                      className="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-[#2563EB] font-semibold flex items-center gap-2"
+                      className="w-full text-left px-2.5 py-1.5 rounded hover:bg-[#EFE7DC]/5 text-xs text-[#1E3F66] font-semibold flex items-center gap-2"
                     >
                       <IoCreateOutline size={12} /> #{String(tag).replace(/^#/, "")}
                     </button>
@@ -319,7 +319,7 @@ export default function Explore() {
                       type="button"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => navigate(`/profile/${u._id}`)}
-                      className="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-white/5 text-xs text-white flex items-center gap-2"
+                      className="w-full text-left px-2.5 py-1.5 rounded hover:bg-[#EFE7DC]/5 text-xs text-white flex items-center gap-2"
                     >
                       <UserAvatar user={u} size="w-6 h-6" />
                       <span className="font-semibold">{u.name}</span>
@@ -342,7 +342,7 @@ export default function Explore() {
             <button
               type="button"
               onClick={() => navigate("/profile")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-[#EFE7DC]/10 transition"
               title="Scan QR"
             >
               <IoScanOutline size={20} />
@@ -355,7 +355,7 @@ export default function Explore() {
           {[
             { id: "For You", label: "For You", icon: null },
             { id: "Trending", label: "Trending", icon: <IoFlame className="text-[#B8914B]" /> },
-            { id: "People", label: "People", icon: <IoPeopleOutline className="text-[#2563EB]" /> },
+            { id: "People", label: "People", icon: <IoPeopleOutline className="text-[#1E3F66]" /> },
             { id: "Places", label: "Places", icon: <IoLocationOutline className="text-[#F59E0B]" /> },
           ].map((cat) => {
             const isActive = activeCategory === cat.id;
@@ -367,17 +367,16 @@ export default function Explore() {
                   playSound("pop");
                   setActiveCategory(cat.id);
                 }}
-                className={`flex items-center gap-1.5 whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200 border cursor-pointer ${
+                className={`flex items-center gap-1.5 whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-bold transition-colors duration-150 border cursor-pointer ${
                   isActive
-                    ? "text-white scale-105"
-                    : "bg-[#04070D]/70 border-white/10 text-white/70 hover:text-white hover:border-white/20"
+                    ? "text-[#EFE7DC]"
+                    : "bg-[#0D0A0C]/70 border-white/10 text-white/70 hover:text-white hover:border-white/20"
                 }`}
                 style={
                   isActive
                     ? {
-                        background: `linear-gradient(135deg, ${currentTheme.color}40, ${currentTheme.accent}30)`,
+                        backgroundColor: `${currentTheme.color}38`,
                         borderColor: currentTheme.accent,
-                        boxShadow: `0 0 14px ${currentTheme.glow}`,
                       }
                     : {}
                 }
@@ -399,14 +398,14 @@ export default function Explore() {
             {loading && <PageSkeleton count={3} />}
 
             {!loading && results.users?.length === 0 && results.posts?.length === 0 && (
-              <div className="text-center text-white/60 py-14 rounded-2xl border border-dashed border-white/15 bg-white/[0.02]">
+              <div className="text-center text-white/60 py-14 rounded border border-dashed border-white/15 bg-[var(--bg-surface)]/[0.02]">
                 No direct results found for "{query}". Try browsing the curated feed.
               </div>
             )}
 
             {/* Users */}
             {results.users?.length > 0 && (
-              <div className="rounded-2xl border border-white/15 bg-[#070B14]/85 p-4">
+              <div className="rounded border border-white/15 bg-[#141013]/85 p-4">
                 <h3 className="font-bold mb-3 text-white/70 text-xs uppercase tracking-wider">
                   Creators
                 </h3>
@@ -415,7 +414,7 @@ export default function Explore() {
                     <Link
                       key={u._id}
                       to={`/profile/${u._id}`}
-                      className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/[0.05] transition border border-transparent hover:border-white/10"
+                      className="flex items-center gap-3 p-2.5 rounded hover:bg-[var(--bg-surface)]/[0.05] transition border border-transparent hover:border-white/10"
                     >
                       <UserAvatar src={u.avatar} name={u.name} className="w-10 h-10" />
                       <div className="min-w-0 flex-1">
@@ -437,12 +436,12 @@ export default function Explore() {
                   <div
                     key={post._id}
                     onClick={() => navigate(`/post/${post._id}`)}
-                    className="relative aspect-square rounded-xl overflow-hidden bg-black/40 border border-white/10 cursor-pointer group"
+                    className="relative aspect-square rounded overflow-hidden bg-black/40 border border-white/10 cursor-pointer group"
                   >
                     <img
                       src={getImageUrl(post.image || post.images?.[0] || post.mediaUrl, "feed")}
                       alt="Result"
-                      className="w-full h-full object-cover transition-transform duration-500 group-"
+                      className="w-full h-full object-cover  duration-500 group-"
                     />
                   </div>
                 ))}
@@ -469,7 +468,7 @@ export default function Explore() {
               ).map((u) => (
                 <div
                   key={u._id}
-                  className="flex items-center justify-between p-3.5 rounded-2xl border border-white/15 bg-[#070B14]/85"
+                  className="flex items-center justify-between p-3.5 rounded border border-white/15 bg-[#141013]/85"
                 >
                   <Link
                     to={`/profile/${u._id}`}
@@ -481,7 +480,7 @@ export default function Explore() {
                       <div className="text-xs text-white/50 truncate">
                         @{u.username || "creator"}
                       </div>
-                      <div className="text-[11px] font-semibold text-[#2563EB] mt-0.5">
+                      <div className="text-[11px] font-semibold text-[#1E3F66] mt-0.5">
                         {u.followersCount || `${u.followers?.length || 12} followers`}
                       </div>
                     </div>
@@ -492,9 +491,9 @@ export default function Explore() {
                     onClick={() => {
                       playSound("pop");
                     }}
-                    className="px-4 py-1.5 rounded-full text-xs font-bold text-white shadow-md transition-transform"
+                    className="px-4 py-1.5 rounded-full text-xs font-bold text-[#EFE7DC]"
                     style={{
-                      background: `linear-gradient(135deg, ${currentTheme.color}, ${currentTheme.accent})`,
+                      backgroundColor: currentTheme.color,
                     }}
                   >
                     Follow
@@ -518,14 +517,14 @@ export default function Explore() {
                   onClick={() => {
                     setQuery(place.name.split(",")[0]);
                   }}
-                  className="group relative h-40 rounded-2xl overflow-hidden border border-white/15 cursor-pointer"
+                  className="group relative h-40 rounded overflow-hidden border border-white/15 cursor-pointer"
                 >
                   <img
                     src={place.img}
                     alt={place.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-"
+                    className="w-full h-full object-cover  duration-700 group-"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex flex-col justify-end p-3.5">
+                  <div className="absolute inset-0 bg-[#1E181B] from-black/85 via-black/30 to-transparent flex flex-col justify-end p-3.5">
                     <span className="font-bold text-white text-sm">
                       {place.name}
                     </span>
@@ -555,9 +554,9 @@ export default function Explore() {
                     key={idx}
                     type="button"
                     onClick={() => setQuery(item.tag)}
-                    className="flex items-center gap-2 whitespace-nowrap px-3.5 py-2 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-white/25 text-xs text-white transition-all cursor-pointer group shrink-0"
+                    className="flex items-center gap-2 whitespace-nowrap px-3.5 py-2 rounded bg-[var(--bg-surface)]/[0.04] border border-white/10 hover:border-white/25 text-xs text-white transition-all cursor-pointer group shrink-0"
                   >
-                    <span className="font-semibold text-[#2563EB]">{item.tag}</span>
+                    <span className="font-semibold text-[#1E3F66]">{item.tag}</span>
                     <span className="text-[10px] text-[#6E7482] tabular-nums">{item.count}</span>
                   </button>
                 ))}
@@ -583,20 +582,20 @@ export default function Explore() {
                       navigate(`/post/${piece._id}`);
                     }
                   }}
-                  className={`group relative rounded-2xl overflow-hidden bg-[#070B14] border border-white/10 cursor-pointer shadow-md hover:border-white/30 transition-all duration-300 ${
+                  className={`group relative rounded overflow-hidden bg-[#141013] border border-white/10 cursor-pointer  hover:border-white/30 transition-all duration-300 ${
                     isTall ? "row-span-2 aspect-[4/5] sm:aspect-[3/4]" : "aspect-square"
                   }`}
                 >
                   <img
                     src={getImageUrl(img, "feed")}
                     alt="Explore piece"
-                    className="w-full h-full object-cover transition-transform duration-700 group-"
+                    className="w-full h-full object-cover  duration-700 group-"
                     loading="lazy"
                   />
 
                   {/* Stacked Carousel Icon (Top Right, Screen 2) */}
                   {isCarousel && (
-                    <div className="absolute top-2.5 right-2.5 p-1 rounded-md bg-black/60 text-white/90 shadow-md">
+                    <div className="absolute top-2.5 right-2.5 p-1 rounded-md bg-black/60 text-white/90 ">
                       <IoCopyOutline size={14} />
                     </div>
                   )}
@@ -610,7 +609,7 @@ export default function Explore() {
                   )}
 
                   {/* Hover Overlay with Creator & Reactions */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-3.5">
+                  <div className="absolute inset-0 bg-[#1E181B] from-black/85 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-3.5">
                     {piece.user && (
                       <div className="flex items-center gap-2 mb-1.5">
                         <UserAvatar
@@ -628,7 +627,7 @@ export default function Explore() {
                       <span className="flex items-center gap-1 text-[#B8914B]">
                         <IoHeart size={12} /> {piece.likes || piece.likesCount || 0}
                       </span>
-                      <span className="flex items-center gap-1 text-[#2563EB]">
+                      <span className="flex items-center gap-1 text-[#1E3F66]">
                         <IoChatbubble size={11} /> {piece.comments || piece.commentsCount || 0}
                       </span>
                     </div>

@@ -42,7 +42,7 @@ const LazyImage = ({ src, alt = '', className = '', style = {}, placeholder, onC
   const finalSrc = error ? '/fallback-image.png' : proxiedUrl(src);
 
   return (
-    <div ref={imgRef} className={`relative overflow-hidden bg-[#070B14] ${className}`} style={style} onClick={onClick}>
+    <div ref={imgRef} className={`relative overflow-hidden bg-[#141013] ${className}`} style={style} onClick={onClick}>
       
       {/* Placeholder / Skeleton */}
       {(!loaded && !error) && (
@@ -53,7 +53,7 @@ const LazyImage = ({ src, alt = '', className = '', style = {}, placeholder, onC
 
       {/* Error State */}
       {error && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#070B14] text-[#CBD5E1]/40">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#141013] text-[#CBD5E1]/40">
             <FaImage className="mb-1 opacity-50" />
             <span className="text-[10px]">Failed to load</span>
         </div>

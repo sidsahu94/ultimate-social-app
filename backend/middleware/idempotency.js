@@ -1,4 +1,5 @@
 // backend/middleware/idempotency.js
+const crypto = require('crypto');
 const redisClient = require('../config/redis');
 
 // In-memory fallback cache with 15-minute TTL and bounded size
@@ -33,7 +34,7 @@ module.exports = function idempotencyMiddleware(req, res, next) {
   const actor = req.user?._id
     ? String(req.user._id)
     : req.headers.authorization
-    ? req.headers.authorization.slice(-24)
+    ? crypto.createHash('sha256').update(String(req.headers.authorization)).digest('hex').slice(0, 16)
     : req.ip || 'anon';
   const cacheKey = `idem:${actor}:${req.method}:${req.baseUrl}${req.path}:${key}`;
 

@@ -60,10 +60,10 @@ exports.getNews = async (req, res) => {
   try {
     const { country = 'in', q } = req.query;
     // Fallback if API key missing
-    if (!process.env.NEWSDATA_API_KEY) return res.json(FALLBACK_NEWS);
+    if (!process.env.NEWSDATA_API_KEY) { res.setHeader('X-Data-Source', 'fallback'); return res.json(FALLBACK_NEWS); }
 
-    const url = `https://newsdata.io/api/1/news?apikey=${process.env.NEWSDATA_API_KEY}&country=${country}&q=${q || 'top'}&language=en`;
-    const response = await axios.get(url);
+    const url = `https://newsdata.io/api/1/news?apikey=${encodeURIComponent(process.env.NEWSDATA_API_KEY)}&country=${encodeURIComponent(String(country || 'in'))}&q=${encodeURIComponent(String(q || 'top'))}&language=en`;
+    const response = await axios.get(url, { timeout: 5000 });
     
     if (!response.data || !response.data.results) throw new Error("No news data");
 
@@ -75,10 +75,10 @@ exports.getNews = async (req, res) => {
       date: article.pubDate,
       description: article.description
     }));
-    res.json(articles);
+    res.setHeader('X-Data-Source', 'live'); res.json(articles);
   } catch (err) {
     console.error("News API Error (Returning Empty):", err.message);
-    res.json(FALLBACK_NEWS); 
+    res.setHeader('X-Data-Source', 'fallback'); res.json(FALLBACK_NEWS); 
   }
 };
 
@@ -88,7 +88,7 @@ exports.getMarkets = async (req, res) => {
     const now = Date.now();
     // 1. Serve Cache if fresh
     if (marketCache.data && (now - marketCache.lastFetch < CACHE_DURATION)) {
-      return res.json(marketCache.data);
+      res.setHeader('X-Data-Source', 'live'); return res.json(marketCache.data);
     }
 
     // 2. Try Fetching Live Data
@@ -107,7 +107,7 @@ exports.getMarkets = async (req, res) => {
         forex = await yahooFinance.quote(['INR=X', 'EUR=X', 'GBP=X', 'JPY=X']);
     } catch (apiErr) {
         console.warn("Yahoo API Failed (Using Mock Data):", apiErr.message);
-        return res.json({ ...MOCK_MARKET_DATA, timestamp: now, source: 'mock' });
+        res.setHeader('X-Data-Source', 'fallback'); return res.json({ ...MOCK_MARKET_DATA, timestamp: now, source: 'mock' });
     }
 
     // 3. Helper to find symbol safely
@@ -188,11 +188,11 @@ exports.getMarkets = async (req, res) => {
     };
 
     marketCache = { data, lastFetch: now };
-    res.json(data);
+    res.setHeader('X-Data-Source', 'live'); res.json(data);
 
   } catch (err) {
     console.error("Critical Market Error:", err);
-    res.json(MOCK_MARKET_DATA); 
+    res.setHeader('X-Data-Source', 'fallback'); res.json({ ...MOCK_MARKET_DATA, timestamp: Date.now(), source: 'mock' }); 
   }
 };
 
@@ -201,8 +201,8 @@ exports.getTurnCredentials = async (req, res) => {
     const { METERED_DOMAIN, METERED_API_KEY } = process.env;
     if (!METERED_DOMAIN) throw new Error("No Metered Config");
 
-    const url = `https://${METERED_DOMAIN}/api/v1/turn/credentials?apiKey=${METERED_API_KEY}`;
-    const response = await axios.get(url);
+    const url = `https://${METERED_DOMAIN}/api/v1/turn/credentials?apiKey=${encodeURIComponent(METERED_API_KEY || '')}`;
+    const response = await axios.get(url, { timeout: 5000 });
     res.json(response.data); 
   } catch (err) {
     res.json([
