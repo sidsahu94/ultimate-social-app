@@ -40,7 +40,6 @@
     "redis": "^5.10.0",
     "resend": "^6.7.0",
     "socket.io": "^4.8.1",
-    "ultimate-social-app": "file:..",
     "web-push": "^3.6.7",
     "winston": "^3.19.0",
     "xss-clean": "^0.1.4",
