@@ -56,19 +56,19 @@ export default function HeaderTopBar({ onOpenCreate, onOpenAiStudio }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 mb-6 hidden md:flex items-center justify-between gap-4 py-3 px-1 bg-[#0D0A0C]">
+    <header className="sticky top-0 z-30 mb-6 hidden md:flex items-center justify-between gap-4 py-3 px-1 bg-[#0C090B]/80 backdrop-blur-md border-b border-[#F2EBE2]/[0.06]">
       <button
         type="button"
         onClick={handleOpenSearch}
         aria-label="Open command search"
-        className="relative flex-1 max-w-xl flex items-center justify-between rounded-lg border border-white/10 bg-[#1A1518] px-3.5 py-2 text-xs text-[#A1A7B3] transition-colors hover:border-white/20 hover:text-[#ECEDF0] cursor-pointer text-left"
+        className="relative flex-1 max-w-xl flex items-center justify-between rounded-xl border border-[#F2EBE2]/10 bg-[#181316]/90 px-3.5 py-2 text-xs text-[#A69D93] transition-colors hover:border-[#C9957A]/40 hover:text-[#F2EBE2] cursor-pointer text-left"
       >
         <span className="flex items-center gap-2.5">
-          <IoSearch size={16} className="text-[#6E7482]" />
+          <IoSearch size={15} className="text-[#C9957A]/80" />
           <span className="font-medium">Search people, posts, or communities</span>
         </span>
 
-        <kbd className="rounded border border-white/10 bg-[#231C20] px-2 py-0.5 font-mono text-[11px] text-[#C9CED6]">
+        <kbd className="rounded-md border border-[#F2EBE2]/10 bg-[#211A1E] px-2 py-0.5 font-mono text-[11px] text-[#CEC7BE]">
           {isMac ? 'Cmd + K' : 'Ctrl + K'}
         </kbd>
       </button>
@@ -121,7 +121,7 @@ export default function HeaderTopBar({ onOpenCreate, onOpenAiStudio }) {
         >
           <IoNotificationsOutline size={18} />
           {unreadCount > 0 && (
-            <span className="tabular-nums absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-[#B91C1C] text-[9px] font-semibold text-[#F8FAFC]">
+            <span className="tabular-nums absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-[#8B1E2B] text-[10px] font-semibold text-[#F2EBE2]">
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}

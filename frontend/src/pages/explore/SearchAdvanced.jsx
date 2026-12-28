@@ -23,11 +23,11 @@ export default function SearchAdvanced() {
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-6 pb-24">
       <div className="mb-6 pb-4 border-b border-white/10">
-        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#1E3F66] mb-1">
+        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#C9957A] mb-1">
           <FaCompass /> Universal Search
         </div>
         <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
-          Deep Network Index<span className="text-[#1E3F66]">.</span>
+          Deep Network Index<span className="text-[#C9957A]">.</span>
         </h1>
       </div>
 
@@ -37,11 +37,11 @@ export default function SearchAdvanced() {
           <input 
             value={q} 
             onChange={e => setQ(e.target.value)} 
-            className="w-full pl-11 p-3.5 rounded bg-[#141013]/90 border border-white/10 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#1E3F66]/50 transition" 
+            className="w-full pl-11 p-3.5 rounded bg-[#141013]/90 border border-white/10 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#C9957A]/50 transition" 
             placeholder="Search profiles, broadcasts, and #hashtags..."
           />
         </div>
-        <button type="submit" className="px-6 py-3.5 rounded bg-[#1E3F66] text-white text-xs font-bold hover:opacity-95 transition">
+        <button type="submit" className="px-6 py-3.5 rounded bg-[#8B1E2B] text-white text-xs font-bold hover:opacity-95 transition">
           Search
         </button>
       </form>
@@ -70,7 +70,7 @@ export default function SearchAdvanced() {
 
           {/* Posts column */}
           <div className="p-5 bg-[#141013]/90 border border-white/10 rounded md:col-span-2">
-            <div className="font-bold text-xs uppercase tracking-wider text-[#1E3F66] mb-4">
+            <div className="font-bold text-xs uppercase tracking-wider text-[#C9957A] mb-4">
               Broadcast Matches ({out.posts?.length || 0})
             </div>
             <div className="space-y-3">
@@ -97,7 +97,7 @@ export default function SearchAdvanced() {
               <Link 
                 to={`/tag/${h}`} 
                 key={h} 
-                className="px-3.5 py-1.5 rounded-full bg-[#171A26] border border-white/10 text-xs font-bold text-[#1E3F66] hover:border-[#1E3F66]/40 hover:bg-[#1E3F66]/10 transition"
+                className="px-3.5 py-1.5 rounded-full bg-[#171A26] border border-white/10 text-xs font-bold text-[#C9957A] hover:border-[#C9957A]/40 hover:bg-[#8B1E2B]/10 transition"
               >
                 #{h}
               </Link>

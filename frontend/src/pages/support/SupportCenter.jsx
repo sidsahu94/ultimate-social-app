@@ -21,7 +21,7 @@ import Spinner from '../../components/common/Spinner';
 const FAQS = [
   {
     category: 'Security & Account',
-    icon: <FaLock className="text-[#1E3F66]" />,
+    icon: <FaLock className="text-[#C9957A]" />,
     items: [
       {
         q: 'How do I protect my account with Authenticator 2FA or session controls?',
@@ -95,7 +95,7 @@ export default function SupportCenter() {
       <div className="mb-7 rounded border border-white/[0.08] bg-[#1A1518] p-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="mb-2 inline-flex items-center gap-2 text-xs font-semibold text-[#1E3F66]">
+            <div className="mb-2 inline-flex items-center gap-2 text-xs font-semibold text-[#C9957A]">
               <FaLifeRing /> Help Desk &amp; Resolution Center
             </div>
             <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-[#ECEDF0] font-display">
@@ -124,14 +124,14 @@ export default function SupportCenter() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search FAQs, policies, verification, and security settings"
-            className="w-full pl-10 p-3 rounded-lg bg-[#0D0A0C] border border-white/10 text-xs text-[#ECEDF0] placeholder-[#6E7482] outline-none focus:border-[#1E3F66]"
+            className="w-full pl-10 p-3 rounded-lg bg-[#0D0A0C] border border-white/10 text-xs text-[#ECEDF0] placeholder-[#6E7482] outline-none focus:border-[#C9957A]"
           />
         </div>
       </div>
 
       <div className="space-y-4 mb-10">
         <h2 className="text-lg font-semibold text-[#ECEDF0] flex items-center gap-2 font-display">
-          <FaQuestionCircle className="text-[#1E3F66]" /> Frequently Asked Questions
+          <FaQuestionCircle className="text-[#C9957A]" /> Frequently Asked Questions
         </h2>
 
         <div className="grid md:grid-cols-2 gap-4">
@@ -161,7 +161,7 @@ export default function SupportCenter() {
                         <button
                           type="button"
                           onClick={() => setOpenFaq(isOpen ? null : id)}
-                          className="w-full text-left font-medium text-xs text-[#ECEDF0] hover:text-[#1E3F66] transition-colors flex items-center justify-between gap-2"
+                          className="w-full text-left font-medium text-xs text-[#ECEDF0] hover:text-[#C9957A] transition-colors flex items-center justify-between gap-2"
                         >
                           <span>{item.q}</span>
                           {isOpen ? <FaChevronUp size={10} /> : <FaChevronDown size={10} />}
@@ -182,7 +182,7 @@ export default function SupportCenter() {
 
       <div className="p-6 rounded bg-[#1A1518] border border-white/[0.08]">
         <h2 className="text-lg font-semibold text-[#ECEDF0] mb-1.5 font-display flex items-center gap-2">
-          <FaPaperPlane className="text-[#1E3F66]" /> Submit Support Ticket
+          <FaPaperPlane className="text-[#C9957A]" /> Submit Support Ticket
         </h2>
         <p className="text-xs text-[#A1A7B3] mb-5">
           Need assistance with an account, payout, or moderation review? File a ticket below.
@@ -213,7 +213,7 @@ export default function SupportCenter() {
                 <select
                   value={ticket.category}
                   onChange={(e) => setTicket({ ...ticket, category: e.target.value })}
-                  className="w-full p-2.5 rounded-lg bg-[#0D0A0C] border border-white/10 text-xs text-[#ECEDF0] outline-none focus:border-[#1E3F66]"
+                  className="w-full p-2.5 rounded-lg bg-[#0D0A0C] border border-white/10 text-xs text-[#ECEDF0] outline-none focus:border-[#C9957A]"
                 >
                   <option value="General Inquiry">General Inquiry</option>
                   <option value="Account Security & Access">Account Security &amp; Access</option>
@@ -234,7 +234,7 @@ export default function SupportCenter() {
                   onChange={(e) => setTicket({ ...ticket, subject: e.target.value })}
                   placeholder="Brief summary of the issue"
                   required
-                  className="w-full p-2.5 rounded-lg bg-[#0D0A0C] border border-white/10 text-xs text-[#ECEDF0] placeholder-[#6E7482] outline-none focus:border-[#1E3F66]"
+                  className="w-full p-2.5 rounded-lg bg-[#0D0A0C] border border-white/10 text-xs text-[#ECEDF0] placeholder-[#6E7482] outline-none focus:border-[#C9957A]"
                 />
               </div>
             </div>
@@ -249,14 +249,14 @@ export default function SupportCenter() {
                 placeholder="Provide usernames, URLs, or timestamps if applicable."
                 required
                 rows={4}
-                className="w-full p-3 rounded-lg bg-[#0D0A0C] border border-white/10 text-xs text-[#ECEDF0] placeholder-[#6E7482] outline-none focus:border-[#1E3F66] resize-none leading-relaxed"
+                className="w-full p-3 rounded-lg bg-[#0D0A0C] border border-white/10 text-xs text-[#ECEDF0] placeholder-[#6E7482] outline-none focus:border-[#C9957A] resize-none leading-relaxed"
               />
             </div>
 
             <button
               type="submit"
               disabled={sending}
-              className="px-6 py-2.5 rounded-lg bg-[#1E3F66] hover:bg-[#1D4ED8] text-[#F8FAFC] text-xs font-semibold transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+              className="px-6 py-2.5 rounded-lg bg-[#8B1E2B] hover:bg-[#1D4ED8] text-[#F8FAFC] text-xs font-semibold transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {sending ? <><Spinner className="border-current" /> Sending...</> : 'Send Support Request'}
             </button>

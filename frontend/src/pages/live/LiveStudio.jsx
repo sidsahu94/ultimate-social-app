@@ -235,11 +235,11 @@ export default function LiveStudio() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Give your broadcast a title..."
-                className="w-full rounded border border-white/10 bg-[#0A111E] p-3.5 text-sm text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#1E3F66]/60 transition"
+                className="w-full rounded border border-white/10 bg-[#120E11] p-3.5 text-sm text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#C9957A]/60 transition"
               />
               <button
                 onClick={startBroadcast}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded bg-[#1E3F66] py-3.5 font-bold text-white transition hover:opacity-95 "
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded bg-[#8B1E2B] py-3.5 font-bold text-white transition hover:opacity-95 "
               >
                 <FaBroadcastTower /> Go Live Now
               </button>
@@ -250,7 +250,7 @@ export default function LiveStudio() {
         {/* Live Chat Panel */}
         <div className="flex flex-col h-[520px] rounded border border-white/10 bg-[#141013]/90 overflow-hidden">
           <div className="flex items-center gap-2 border-b border-white/10 p-4 bg-[#0D0A0C]/60">
-            <FaComments className="text-[#1E3F66]" />
+            <FaComments className="text-[#C9957A]" />
             <h3 className="font-bold text-[#F7F7FC] text-sm">Live Discussion</h3>
           </div>
 
@@ -266,7 +266,7 @@ export default function LiveStudio() {
                   className={`rounded p-3 text-xs border ${
                     c.isSuperchat
                       ? 'border-[#D4AF37]/40 bg-[#D4AF37]/15 text-[#F4D49A]'
-                      : 'border-white/5 bg-[#0A111E]/80 text-[#CBD5E1]'
+                      : 'border-white/5 bg-[#120E11]/80 text-[#CBD5E1]'
                   }`}
                 >
                   <div className="flex items-center justify-between font-bold mb-1">
@@ -287,11 +287,11 @@ export default function LiveStudio() {
                 value={commentInput}
                 onChange={(e) => setCommentInput(e.target.value)}
                 placeholder="Message your audience..."
-                className="flex-1 rounded border border-white/10 bg-[#0A111E] px-3.5 py-2.5 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#1E3F66]/50"
+                className="flex-1 rounded border border-white/10 bg-[#120E11] px-3.5 py-2.5 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#C9957A]/50"
               />
               <button
                 type="submit"
-                className="rounded bg-[#1E3F66] px-4 py-2.5 text-xs font-bold text-white  hover:opacity-90 transition"
+                className="rounded bg-[#8B1E2B] px-4 py-2.5 text-xs font-bold text-white  hover:opacity-90 transition"
               >
                 Send
               </button>

@@ -134,7 +134,7 @@ export default function HighlightViewerModal({ highlight, onClose, user }) {
               <div className="leading-tight">
                 <div className="flex items-center gap-1.5">
                   <span className="font-bold text-xs">{user?.name || 'Sidhanta Sahu'}</span>
-                  <span className="text-[10px] rounded-full bg-[#EFE7DC]/10 px-2 py-0.5 text-[#1E3F66] font-mono">
+                  <span className="text-[10px] rounded-full bg-[#EFE7DC]/10 px-2 py-0.5 text-[#C9957A] font-mono">
                     {highlight?.title}
                   </span>
                 </div>

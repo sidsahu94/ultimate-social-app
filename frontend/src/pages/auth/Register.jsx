@@ -156,7 +156,7 @@ export default function Register() {
                 }`}
               />
               <div className="absolute right-3.5 top-3.5">
-                {usernameStatus === 'checking' && <Spinner className="w-4 h-4 text-[#1E3F66]" />}
+                {usernameStatus === 'checking' && <Spinner className="w-4 h-4 text-[#C9957A]" />}
                 {usernameStatus === 'available' && <FaCheckCircle className="text-emerald-400" size={16} />}
                 {usernameStatus === 'taken' && <FaTimesCircle className="text-red-400" size={16} />}
               </div>

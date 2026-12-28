@@ -97,7 +97,7 @@ describe('SocialVerse UI, Compliance & State Management', () => {
     expect(screen.getByRole('link', { name: /Terms of Service/i })).toHaveAttribute('href', '/terms');
   });
 
-  it('renders Onboarding asymmetric preview with TOS and Privacy links', () => {
+  it('renders Onboarding asymmetric preview with TOS and Privacy links', async () => {
     render(
       <MemoryRouter>
         <ThemeProvider>
@@ -106,8 +106,8 @@ describe('SocialVerse UI, Compliance & State Management', () => {
       </MemoryRouter>
     );
     expect(screen.getByText(/Live App Preview/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Direct Chat/i }));
-    expect(screen.getByText(/Design Editors Group/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /Direct Desk/i }));
+    expect(await screen.findByText(/Design Editors Circle/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Terms of Service/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Privacy Policy/i })).toBeInTheDocument();
   });

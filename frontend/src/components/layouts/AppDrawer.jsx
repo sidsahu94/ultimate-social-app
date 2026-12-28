@@ -9,11 +9,11 @@ import {
 const APPS = [
   { name: 'Events', icon: <FaCalendarAlt />, to: '/events', gradient: 'from-[#052E24] to-[#10B981]', shadow: '' },
   { name: 'Market', icon: <FaShoppingBag />, to: '/shop', gradient: 'from-[#D4AF37] via-[#F59E0B] to-[#FEF3C7]', shadow: '' },
-  { name: 'Games', icon: <FaGamepad />, to: '/games', gradient: 'from-[#1E3F66] via-[#1D4ED8] to-[#070F1E]', shadow: '' },
-  { name: 'Analytics', icon: <FaChartLine />, to: '/analytics', gradient: 'from-[#1E3F66] to-[#10B981]', shadow: '' },
+  { name: 'Games', icon: <FaGamepad />, to: '/games', gradient: 'from-[#C9957A] via-[#1D4ED8] to-[#070F1E]', shadow: '' },
+  { name: 'Analytics', icon: <FaChartLine />, to: '/analytics', gradient: 'from-[#C9957A] to-[#10B981]', shadow: '' },
   { name: 'Wallet', icon: <FaWallet />, to: '/wallet', gradient: 'from-[#D4AF37] to-[#F4D49A]', shadow: '' },
   { name: 'News', icon: <FaNewspaper />, to: '/apps/news', gradient: 'from-[#052E24] to-[#D4AF37]', shadow: '' },
-  { name: 'Markets', icon: <FaChartBar />, to: '/apps/markets', gradient: 'from-[#1D4ED8] to-[#1E3F66]', shadow: '' },
+  { name: 'Markets', icon: <FaChartBar />, to: '/apps/markets', gradient: 'from-[#1D4ED8] to-[#C9957A]', shadow: '' },
   { name: 'Safety', icon: <FaShieldAlt />, to: '/report', gradient: 'from-[#070F1E] to-[#10B981]', shadow: '' },
 ];
 
@@ -42,7 +42,7 @@ export default function AppDrawer({ onItemClick }) {
               </div>
             </div>
 
-            <span className="text-[10px] font-semibold text-[#CBD5E1]/70 group-hover:text-[#1E3F66] transition-colors">
+            <span className="text-[10px] font-semibold text-[#CBD5E1]/70 group-hover:text-[#C9957A] transition-colors">
               {app.name}
             </span>
           </Link>

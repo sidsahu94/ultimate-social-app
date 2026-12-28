@@ -46,7 +46,7 @@ const LazyImage = ({ src, alt = '', className = '', style = {}, placeholder, onC
       
       {/* Placeholder / Skeleton */}
       {(!loaded && !error) && (
-        <div className="absolute inset-0 flex items-center justify-center text-[#CBD5E1]/30 animate-pulse bg-[#0A111E]">
+        <div className="absolute inset-0 flex items-center justify-center text-[#CBD5E1]/30 animate-pulse bg-[#120E11]">
             {placeholder || <FaImage className="opacity-30 text-2xl" />}
         </div>
       )}

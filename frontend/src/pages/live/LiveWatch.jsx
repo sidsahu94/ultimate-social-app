@@ -176,7 +176,7 @@ export default function LiveWatch() {
             <div className="absolute bottom-4 right-4 flex items-center gap-3">
               <button
                 onClick={() => setShowSuperchatModal(true)}
-                className="flex items-center gap-1.5 rounded-full bg-[#1E3F66] px-4 py-2 text-xs font-black text-slate-900  "
+                className="flex items-center gap-1.5 rounded-full bg-[#8B1E2B] px-4 py-2 text-xs font-black text-slate-900  "
               >
                 <FaCoins /> Superchat
               </button>
@@ -209,7 +209,7 @@ export default function LiveWatch() {
         <div className="flex flex-col h-[520px] rounded border border-white/10 bg-[#141013]/90 overflow-hidden">
           <div className="flex items-center justify-between border-b border-white/10 p-4 bg-[#0D0A0C]/60">
             <div className="flex items-center gap-2 font-bold text-[#F7F7FC] text-sm">
-              <FaComments className="text-[#1E3F66]" /> Live Chat
+              <FaComments className="text-[#C9957A]" /> Live Chat
             </div>
           </div>
 
@@ -225,7 +225,7 @@ export default function LiveWatch() {
                   className={`rounded p-2.5 text-xs border ${
                     c.isSuperchat
                       ? 'border-[#D4AF37]/40 bg-[#D4AF37]/15 text-[#F4D49A]'
-                      : 'border-white/5 bg-[#0A111E]/80 text-[#CBD5E1]'
+                      : 'border-white/5 bg-[#120E11]/80 text-[#CBD5E1]'
                   }`}
                 >
                   <div className="flex items-center justify-between font-bold mb-0.5">
@@ -247,11 +247,11 @@ export default function LiveWatch() {
               value={commentInput}
               onChange={(e) => setCommentInput(e.target.value)}
               placeholder="Chat with everyone..."
-              className="flex-1 rounded border border-white/10 bg-[#0A111E] px-3.5 py-2.5 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#1E3F66]/50"
+              className="flex-1 rounded border border-white/10 bg-[#120E11] px-3.5 py-2.5 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#C9957A]/50"
             />
             <button
               type="submit"
-              className="rounded bg-[#1E3F66] px-4 py-2.5 text-xs font-bold text-white transition hover:opacity-90"
+              className="rounded bg-[#8B1E2B] px-4 py-2.5 text-xs font-bold text-white transition hover:opacity-90"
             >
               <FaPaperPlane />
             </button>
@@ -286,7 +286,7 @@ export default function LiveWatch() {
                       onClick={() => setDonationAmount(amt)}
                       className={`flex-1 rounded py-2 text-xs font-bold transition ${
                         donationAmount === amt
-                          ? 'bg-[#1E3F66] text-slate-900  font-black'
+                          ? 'bg-[#8B1E2B] text-slate-900  font-black'
                           : 'bg-[#171A26] border border-white/10 text-[#CBD5E1] hover:bg-[#EFE7DC]/10'
                       }`}
                     >
@@ -302,7 +302,7 @@ export default function LiveWatch() {
                   value={superchatMsg}
                   onChange={(e) => setSuperchatMsg(e.target.value)}
                   placeholder="Say something awesome..."
-                  className="mt-1.5 w-full rounded border border-white/10 bg-[#0A111E] p-3 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#1E3F66]/50"
+                  className="mt-1.5 w-full rounded border border-white/10 bg-[#120E11] p-3 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#C9957A]/50"
                 />
               </div>
 
@@ -317,7 +317,7 @@ export default function LiveWatch() {
                 <button
                   type="button"
                   onClick={sendSuperchat}
-                  className="flex-1 rounded bg-[#1E3F66] py-2.5 text-xs font-bold text-slate-900 hover:opacity-90 transition font-black"
+                  className="flex-1 rounded bg-[#8B1E2B] py-2.5 text-xs font-bold text-slate-900 hover:opacity-90 transition font-black"
                 >
                   Send {donationAmount} Coins
                 </button>

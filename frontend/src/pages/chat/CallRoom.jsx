@@ -268,7 +268,7 @@ export default function CallRoom() {
           <video ref={peerVideo} autoPlay playsInline className="h-full w-full rounded object-cover border border-white/10" />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-4 text-base font-semibold text-[#CBD5E1]">
-            <div className="h-16 w-16 animate-spin rounded-full border-4 border-white/10 border-t-[#1E3F66]" />
+            <div className="h-16 w-16 animate-spin rounded-full border-4 border-white/10 border-t-[#C9957A]" />
             Connecting encrypted peer channel...
           </div>
         )}
@@ -296,7 +296,7 @@ export default function CallRoom() {
           className={`grid h-12 w-12 place-items-center rounded border transition-all ${
             isMuted 
               ? 'bg-[#052E24]/30 border-[#052E24]/40 text-[#F87171]' 
-              : 'bg-[#0A111E] border-white/10 text-[#F7F7FC] hover:bg-[#EFE7DC]/10'
+              : 'bg-[#120E11] border-white/10 text-[#F7F7FC] hover:bg-[#EFE7DC]/10'
           }`}
         >
           {isMuted ? <FaMicrophoneSlash size={16} /> : <FaMicrophone size={16} />}
@@ -306,7 +306,7 @@ export default function CallRoom() {
           className={`grid h-12 w-12 place-items-center rounded border transition-all ${
             isVideoOff 
               ? 'bg-[#052E24]/30 border-[#052E24]/40 text-[#F87171]' 
-              : 'bg-[#0A111E] border-white/10 text-[#F7F7FC] hover:bg-[#EFE7DC]/10'
+              : 'bg-[#120E11] border-white/10 text-[#F7F7FC] hover:bg-[#EFE7DC]/10'
           }`}
         >
           {isVideoOff ? <FaVideoSlash size={16} /> : <FaVideo size={16} />}
@@ -315,8 +315,8 @@ export default function CallRoom() {
           onClick={handleScreenShare} 
           className={`grid h-12 w-12 place-items-center rounded border transition-all ${
             isScreenSharing 
-              ? 'bg-[#0F766E]/30 border-[#0F766E]/40 text-[#1E3F66]' 
-              : 'bg-[#0A111E] border-white/10 text-[#F7F7FC] hover:bg-[#EFE7DC]/10'
+              ? 'bg-[#0F766E]/30 border-[#0F766E]/40 text-[#C9957A]' 
+              : 'bg-[#120E11] border-white/10 text-[#F7F7FC] hover:bg-[#EFE7DC]/10'
           }`}
         >
           <FaDesktop size={16} />

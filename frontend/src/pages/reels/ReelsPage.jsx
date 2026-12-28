@@ -96,26 +96,25 @@ const DEMO_REELS = [
 ];
 
 // --- Sub-Component: Action Button ---
-const ActionBtn = ({ icon, label, onClick, active, color = "text-white" }) => (
+const ActionBtn = ({ icon, label, onClick, active, color = "text-[#DFB197]" }) => (
   <button
+    type="button"
     onClick={onClick}
-    className="flex flex-col items-center gap-1 group cursor-pointer  "
+    className="flex flex-col items-center gap-1.5 group cursor-pointer"
   >
     <div
-      className={`p-3 rounded-full transition-all duration-300 ${
+      className={`p-3 rounded-full backdrop-blur-md transition-colors duration-200 ${
         active
-          ? "bg-[#EFE7DC]/20 border border-white/40"
-          : "bg-black/40 border border-white/15 group-hover:bg-black/60 group-hover:border-white/30"
+          ? "bg-[#C9957A]/25 border border-[#DFB197]/60"
+          : "bg-[#0C090B]/55 border border-[#F2EBE2]/20 group-hover:bg-[#181316]/80 group-hover:border-[#C9957A]/50"
       }`}
     >
       {React.cloneElement(icon, {
-        size: 22,
-        className: `drop-  group- ${
-          active ? color : "text-white"
-        }`,
+        size: 21,
+        className: active ? color : "text-[#F2EBE2]",
       })}
     </div>
-    <span className="text-white text-[11px] font-semibold tracking-wide">
+    <span className="text-[#F2EBE2] text-[11px] font-medium tabular-nums">
       {label}
     </span>
   </button>
@@ -470,7 +469,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
               {creatorName}
             </span>
             {isVerified && (
-              <IoCheckmarkCircle className="text-[#3B82F6] text-base shrink-0" />
+              <IoCheckmarkCircle className="text-[#C9957A] text-base shrink-0" />
             )}
 
             {/* Frosted Glass Follow Button (Screen 3) */}
@@ -528,7 +527,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
               }
             }}
           >
-            <IoMusicalNotes className="text-[#1E3F66] text-xs shrink-0" />
+            <IoMusicalNotes className="text-[#C9957A] text-xs shrink-0" />
             <span className="text-[11px] font-medium text-white/90 truncate max-w-[170px] sm:max-w-[220px]">
               {audioTitle}
             </span>
@@ -536,7 +535,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
             {/* 4 Animated Soundwave Equalizer Bars */}
             <div className="flex items-end gap-[2px] h-3 ml-1 shrink-0">
               <span
-                className={`w-[2.5px] rounded-full bg-[#1E3F66] transition-all duration-300 ${
+                className={`w-[2.5px] rounded-full bg-[#8B1E2B] transition-all duration-300 ${
                   isPlaying ? "h-3 animate-pulse" : "h-1"
                 }`}
               />
@@ -551,7 +550,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
                 }`}
               />
               <span
-                className={`w-[2.5px] rounded-full bg-[#3B82F6] transition-all duration-200 ${
+                className={`w-[2.5px] rounded-full bg-[#C9957A] transition-all duration-200 ${
                   isPlaying ? "h-2 animate-pulse" : "h-1"
                 }`}
               />
@@ -573,7 +572,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
           }}
         >
           <div
-            className="h-full bg-[#1E3F66] transition-all"
+            className="h-full bg-[#8B1E2B] transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -597,7 +596,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="p-2.5 rounded bg-[#1E3F66]/15 text-[#1E3F66]">
+                <div className="p-2.5 rounded bg-[#8B1E2B]/15 text-[#C9957A]">
                   <IoMusicalNotes size={18} />
                 </div>
                 <div>
@@ -627,7 +626,7 @@ const ReelItem = ({ reel, isActive, toggleLike, onDelete }) => {
                 setShowAudioDrawer(false);
                 window.dispatchEvent(new CustomEvent("reels:useAudio", { detail: { audioName: audioTitle } }));
               }}
-              className="w-full py-2.5 rounded bg-[#1E3F66] text-xs font-bold text-white"
+              className="w-full py-2.5 rounded bg-[#8B1E2B] text-xs font-bold text-white"
             >
               Use This Audio
             </button>
@@ -942,7 +941,7 @@ export default function ReelsPage() {
       >
         {reels.length === 0 ? (
           <div className="flex h-full w-full flex-col items-center justify-center px-6 text-center text-white/80">
-            <IoCameraOutline size={44} className="mb-3 text-[#1E3F66]" />
+            <IoCameraOutline size={44} className="mb-3 text-[#C9957A]" />
             <h2 className="text-lg font-bold text-white">No Reels Published Yet</h2>
             <p className="mt-1 max-w-xs text-xs text-white/60">
               Be the first creator to share a short video on SocialVerse Reels.

@@ -36,7 +36,7 @@ export default function GamesPage() {
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-6 min-h-screen pb-24">
       <div className="mb-6 border-b border-white/[0.08] pb-4">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#1E3F66] mb-1">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#C9957A] mb-1">
           <FaGamepad /> Arcade
         </div>
         <h1 className="text-2xl md:text-3xl font-semibold text-[#ECEDF0] font-display">
@@ -55,7 +55,7 @@ export default function GamesPage() {
               onClick={() => loadLeaderboard(g.id)}
               className={`rounded p-4 cursor-pointer border transition-colors flex items-center justify-between gap-4 ${
                 activeGame === g.id
-                  ? 'border-[#1E3F66] bg-[#231C20]'
+                  ? 'border-[#C9957A] bg-[#231C20]'
                   : 'border-white/[0.08] bg-[#1A1518] hover:border-white/20'
               }`}
             >
@@ -71,7 +71,7 @@ export default function GamesPage() {
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); setPlayingGame(g.id); }}
-                className="bg-[#1E3F66] hover:bg-[#1D4ED8] text-[#F8FAFC] px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 shrink-0"
+                className="bg-[#8B1E2B] hover:bg-[#1D4ED8] text-[#F8FAFC] px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 shrink-0"
               >
                 <FaPlay size={10} /> Play
               </button>

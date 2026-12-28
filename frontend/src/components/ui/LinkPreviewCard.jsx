@@ -35,7 +35,7 @@ export default function LinkPreviewCard({ text }) {
         <div className="p-3.5">
           <h4 className="font-bold text-sm text-[#F7F7FC] line-clamp-1 font-serif">{meta.title}</h4>
           {meta.description && <p className="text-xs text-[#CBD5E1]/70 mt-1 line-clamp-2">{meta.description}</p>}
-          <span className="text-[10px] text-[#1E3F66] mt-2 block uppercase font-bold tracking-wider">{new URL(url).hostname}</span>
+          <span className="text-[10px] text-[#C9957A] mt-2 block uppercase font-bold tracking-wider">{new URL(url).hostname}</span>
         </div>
       </div>
     </a>

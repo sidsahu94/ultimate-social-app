@@ -31,7 +31,7 @@ export default function Memories() {
           <FaHistory /> Time Capsule
         </div>
         <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
-          Memories & Flashbacks<span className="text-[#1E3F66]">.</span>
+          Memories & Flashbacks<span className="text-[#C9957A]">.</span>
         </h1>
         <p className="text-xs text-[#CBD5E1] mt-1">Revisit moments you shared on this date across past years.</p>
       </div>

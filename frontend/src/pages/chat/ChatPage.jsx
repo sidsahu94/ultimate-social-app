@@ -133,16 +133,14 @@ export default function ChatPage() {
     try {
       const r = await API.get('/chat');
       const list = normalizeChats(r.data);
-      if (list && list.length > 0) {
+      if (Array.isArray(list) && list.length > 0) {
         setConversations(list);
         if (!selectedChatId && window.innerWidth >= 768) setSelectedChatId(list[0]._id);
       } else {
-        setConversations(SEED_CONVERSATIONS);
-        if (!selectedChatId && window.innerWidth >= 768) setSelectedChatId(SEED_CONVERSATIONS[0]._id);
+        setConversations([]);
       }
-    } catch (err) {
-      setConversations(SEED_CONVERSATIONS);
-      if (!selectedChatId && window.innerWidth >= 768) setSelectedChatId(SEED_CONVERSATIONS[0]._id);
+    } catch (_) {
+      setConversations([]);
     }
   };
   const loadConversationsRef = useRef(loadConversations);
@@ -301,7 +299,7 @@ export default function ChatPage() {
         <div className="rounded-t border-b border-[var(--border-subtle)] bg-[#141013] p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-xl font-black text-[#F8FAFC]">
-              <FaComments className="text-[#1E3F66]" /> Chats
+              <FaComments className="text-[#C9957A]" /> Chats
             </h2>
             <div className="flex gap-2">
               <button
@@ -327,7 +325,7 @@ export default function ChatPage() {
               value={chatSearch}
               onChange={(e) => setChatSearch(e.target.value)}
               placeholder="Search chats..."
-              className="w-full rounded border border-[rgba(226,232,240,0.12)] bg-[#0D0A0C] py-2.5 pl-10 pr-3 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#1E3F66] transition-all"
+              className="w-full rounded border border-[rgba(226,232,240,0.12)] bg-[#0D0A0C] py-2.5 pl-10 pr-3 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#C9957A] transition-all"
             />
           </div>
 
@@ -344,7 +342,7 @@ export default function ChatPage() {
                 onClick={() => setChatFolder(tab.id)}
                 className={`rounded px-2.5 py-1 text-[11px] font-bold transition ${
                   chatFolder === tab.id
-                    ? 'bg-[#1E3F66]/20 text-[#1E3F66] border border-[#1E3F66]/40'
+                    ? 'bg-[#8B1E2B]/20 text-[#C9957A] border border-[#C9957A]/40'
                     : 'bg-[var(--bg-surface)]/[0.04] text-[#CBD5E1]/60 hover:text-white'
                 }`}
               >
@@ -409,7 +407,7 @@ export default function ChatPage() {
                   <button
                     type="button"
                     onClick={(e) => handleArchiveChat(c._id, e)}
-                    className="rounded-full p-2 text-[#CBD5E1]/40 hover:text-[#1E3F66] hover:bg-[#EFE7DC]/5 transition-colors"
+                    className="rounded-full p-2 text-[#CBD5E1]/40 hover:text-[#C9957A] hover:bg-[#EFE7DC]/5 transition-colors"
                     title={chatFolder === 'archived' ? 'Unarchive conversation' : 'Archive conversation'}
                   >
                     <FaArchive />
@@ -434,7 +432,7 @@ export default function ChatPage() {
         ) : (
           <div className="flex h-full items-center justify-center p-8 text-center">
             <div>
-              <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded bg-[#0D0A0C] border border-[rgba(226,232,240,0.12)] text-3xl text-[#1E3F66]">
+              <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded bg-[#0D0A0C] border border-[rgba(226,232,240,0.12)] text-3xl text-[#C9957A]">
                 <FaComments />
               </div>
               <div className="text-2xl font-black text-[#F8FAFC]">Select a chat</div>

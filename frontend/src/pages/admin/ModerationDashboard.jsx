@@ -37,11 +37,11 @@ export default function ModerationDashboard() {
             <FaShieldAlt /> Content Moderation
           </div>
           <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
-            Moderation Queue<span className="text-[#1E3F66]">.</span>
+            Moderation Queue<span className="text-[#C9957A]">.</span>
           </h1>
         </div>
         <div className="text-xs font-mono text-[#CBD5E1] bg-[#141013] border border-white/10 px-4 py-2 rounded">
-          Open Inquiries: <span className="font-bold text-[#1E3F66]">{stats?.openReports ?? reports.length}</span>
+          Open Inquiries: <span className="font-bold text-[#C9957A]">{stats?.openReports ?? reports.length}</span>
         </div>
       </div>
 

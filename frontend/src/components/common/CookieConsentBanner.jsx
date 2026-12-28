@@ -47,10 +47,10 @@ export default function CookieConsentBanner() {
     <div
       role="region"
       aria-label="Cookie and privacy consent"
-      className={`fixed z-[9000] border border-[var(--border-subtle)] bg-[#1A1518] px-4 py-3 text-xs text-[#C9CED6] ${
+      className={`fixed z-[9000] border border-[var(--border-subtle)] bg-[#181316]/95 backdrop-blur-md px-4 py-3 text-xs text-[#CEC7BE] shadow-[0_20px_50px_-18px_rgba(0,0,0,0.85)] ${
         isPublicRoute
-          ? 'bottom-0 inset-x-0 border-x-0 border-b-0 md:border md:rounded md:bottom-16 md:left-6 md:right-auto md:max-w-md'
-          : 'bottom-16 left-3 right-3 rounded md:bottom-4 md:left-[288px] md:right-auto md:max-w-sm'
+          ? 'bottom-0 inset-x-0 border-x-0 border-b-0 md:border md:rounded-xl md:bottom-20 md:right-6 md:left-auto md:max-w-md'
+          : 'bottom-24 left-3 right-3 rounded-xl md:bottom-5 md:left-[292px] md:right-auto md:max-w-sm'
       }`}
     >
       <p className="leading-relaxed">

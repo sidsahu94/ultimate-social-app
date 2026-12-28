@@ -62,7 +62,7 @@ export default function NewChatModal({ isOpen, onClose, onUserSelect }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search people..."
             autoFocus
-            className="w-full rounded border border-[rgba(226,232,240,0.14)] bg-[#0D0A0C] px-4 py-3 pl-10 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#1E3F66] transition-all"
+            className="w-full rounded border border-[rgba(226,232,240,0.14)] bg-[#0D0A0C] px-4 py-3 pl-10 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#C9957A] transition-all"
           />
         </div>
 

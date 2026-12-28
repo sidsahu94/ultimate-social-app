@@ -1,8 +1,9 @@
 // frontend/src/components/stories/Stories.jsx
 import React, { useEffect, useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IoAdd, IoEllipsisHorizontal } from 'react-icons/io5';
+import { IoAdd, IoChevronForward } from 'react-icons/io5';
 import API from '../../services/api';
 import { getImageUrl } from '../../utils/imageUtils';
 import { useTheme } from '../../contexts/ThemeProvider';
@@ -10,74 +11,9 @@ import { useTheme } from '../../contexts/ThemeProvider';
 const StoryEditor = React.lazy(() => import('./StoryEditor'));
 const StoryViewer = React.lazy(() => import('./StoryViewer'));
 
-const DEMO_STORIES = [
-  {
-    _id: 'story_demo_riya',
-    user: {
-      _id: 'demo_u_riya',
-      name: 'Riya',
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80',
-    },
-    mediaUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80',
-  },
-  {
-    _id: 'story_demo_aman',
-    user: {
-      _id: 'demo_u_aman',
-      name: 'Aman',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
-    },
-    mediaUrl: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80',
-  },
-  {
-    _id: 'story_demo_neha',
-    user: {
-      _id: 'demo_u_neha',
-      name: 'Neha',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
-    },
-    mediaUrl: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80',
-  },
-  {
-    _id: 'story_demo_karan',
-    user: {
-      _id: 'demo_u_karan',
-      name: 'Karan',
-      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
-    },
-    mediaUrl: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80',
-  },
-  {
-    _id: 'story_demo_ishita',
-    user: {
-      _id: 'demo_u_ishita',
-      name: 'Ishita',
-      avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=300&q=80',
-    },
-    mediaUrl: 'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=800&q=80',
-  },
-  {
-    _id: 'story_demo_vikram',
-    user: {
-      _id: 'demo_u_vikram',
-      name: 'Vikram',
-      avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=300&q=80',
-    },
-    mediaUrl: 'https://images.unsplash.com/photo-1477959858617-67f30bc75b82?auto=format&fit=crop&w=800&q=80',
-  },
-  {
-    _id: 'story_demo_sneha',
-    user: {
-      _id: 'demo_u_sneha',
-      name: 'Sneha',
-      avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=300&q=80',
-    },
-    mediaUrl: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80',
-  },
-];
-
 export default function Stories() {
-  const [stories, setStories] = useState(DEMO_STORIES);
+  const [stories, setStories] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [viewedStoryIds, setViewedStoryIds] = useState(() => {
     try {
       return new Set(JSON.parse(localStorage.getItem('socialverse_viewed_stories') || '[]'));
@@ -94,11 +30,11 @@ export default function Stories() {
     try {
       const res = await API.get('/stories');
       const loaded = Array.isArray(res.data) ? res.data : res.data?.data || [];
-      if (loaded.length > 0) {
-        setStories(loaded);
-      }
+      setStories(loaded);
     } catch (_) {
-      // Fallback stays as DEMO_STORIES
+      setStories([]);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -106,7 +42,6 @@ export default function Stories() {
     load();
   }, []);
 
-  // Listen for real-time story viewed events to update visual ring instantly
   useEffect(() => {
     const handleStoryViewed = (e) => {
       const id = e.detail?.id;
@@ -122,7 +57,6 @@ export default function Stories() {
     return () => window.removeEventListener('story:viewed', handleStoryViewed);
   }, []);
 
-  // Partition stories: Unviewed first (with radiant rotating rings), Viewed after (with subtle muted rings)
   const sortedStories = useMemo(() => {
     const unviewed = [];
     const viewed = [];
@@ -143,154 +77,152 @@ export default function Stories() {
     }
   };
 
-  const userAvatar = user?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80';
+  const userAvatar = user?.avatar;
+  const userInitial = (user?.name || 'Y').trim().charAt(0).toUpperCase();
 
   return (
     <>
-      <div
-        className="mb-6 rounded border border-[rgba(201,206,214,0.14)] bg-[#1A1518] p-3.5 md:p-4"
-        style={{
-          borderColor: currentTheme.border || 'rgba(201, 206, 214, 0.14)',
-        }}
+      <section
+        aria-label="Stories"
+        className="mb-5 py-3 px-1 border-b border-[#F2EBE2]/10"
       >
         <div className="flex items-center gap-4 overflow-x-auto no-scrollbar py-1">
-          {/* 1. "Your Story" Bubble with + Badge */}
-          <div className="flex flex-col items-center gap-1.5 min-w-[68px] md:min-w-[72px] cursor-pointer relative">
-            <div
-              className="relative h-[66px] w-[66px] md:h-[72px] md:w-[72px] rounded-full p-[2.5px]"
-            >
-              {/* Rotating Border Glow */}
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 15, repeat: Infinity, ease: 'linear' }}
-                className="absolute inset-0 rounded-full"
-                style={{
-                  background: `#B8914B`,
-                }}
-              />
-
-              <div className="relative h-full w-full rounded-full bg-[#0D0A0C] p-[2px] overflow-hidden z-10">
-                <img
-                  src={getImageUrl(userAvatar)}
-                  alt="Your story"
-                  className="h-full w-full rounded-full object-cover"
-                />
+          {/* Your Story Bubble */}
+          <label className="flex flex-col items-center gap-1.5 min-w-[68px] md:min-w-[74px] cursor-pointer group shrink-0">
+            <div className="relative h-[64px] w-[64px] md:h-[70px] md:w-[70px] rounded-full p-[2px] border border-dashed border-[#C9957A]/55 transition-colors group-hover:border-[#DFB197]">
+              <div className="relative h-full w-full rounded-full bg-[#181316] overflow-hidden flex items-center justify-center">
+                {userAvatar ? (
+                  <img
+                    src={getImageUrl(userAvatar)}
+                    alt="Your story"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span className="font-serif text-2xl text-[#DFB197]">{userInitial}</span>
+                )}
               </div>
 
-              {/* Pink / Rose-Gold + Badge on Bottom Right */}
-              <div
-                className="absolute bottom-0 right-0 z-20 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#0D0A0C]"
-                style={{
-                  backgroundColor: '#C9957A',
-                }}
+              <span
+                className="absolute bottom-0 right-0 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#0C090B] text-[#140F12]"
+                style={{ backgroundColor: currentTheme.accent || '#C9957A' }}
               >
-                <IoAdd className="text-white text-xs font-bold" />
-              </div>
+                <IoAdd className="text-xs font-bold" />
+              </span>
 
               <input
                 type="file"
                 accept="image/*,video/*"
-                className="absolute inset-0 opacity-0 cursor-pointer z-30"
-                onClick={(e) => { e.target.value = null; }}
+                className="sr-only"
+                onClick={(e) => {
+                  e.target.value = null;
+                }}
                 onChange={handleFileSelect}
                 title="Add to Your Story"
               />
             </div>
 
-            <span className="text-[11px] font-semibold text-white tracking-tight truncate w-16 text-center">
+            <span className="text-[11px] font-medium text-[#F2EBE2] tracking-tight truncate w-16 text-center">
               Your Story
             </span>
-          </div>
+          </label>
 
-          {/* 2. Friends Stories List (Unviewed Radiant vs Viewed Muted) */}
-          {sortedStories.map((story, i) => {
-            const avatarUrl = getImageUrl(story.user?.avatar);
-            const firstName = story.user?.name ? story.user.name.split(' ')[0] : 'Story';
-            const isViewed = story.isViewed;
-            const isCloseFriends = story.privacy === 'close_friends';
-            const ringGradient = isCloseFriends
-              ? '#B8914B'
-              : i % 3 === 0
-              ? `#B8914B`
-              : i % 3 === 1
-              ? `#B8914B`
-              : `#B8914B`;
+          {/* Loading skeletons */}
+          {loading &&
+            [0, 1, 2, 3].map((idx) => (
+              <div key={idx} className="flex flex-col items-center gap-1.5 min-w-[68px] shrink-0">
+                <div className="h-[64px] w-[64px] md:h-[70px] md:w-[70px] rounded-full bg-[#181316] border border-[#F2EBE2]/10 animate-pulse" />
+                <div className="h-2.5 w-11 rounded bg-[#181316] animate-pulse" />
+              </div>
+            ))}
 
-            return (
-              <motion.div
-                key={story._id || i}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.03 }}
-                onClick={() => setViewIndex(i)}
-                className="flex flex-col items-center gap-1.5 min-w-[68px] md:min-w-[72px] cursor-pointer group relative"
+          {/* Honest empty state when no live stories exist */}
+          {!loading && sortedStories.length === 0 && (
+            <div className="flex-1 min-w-[200px] flex items-center justify-between gap-4 rounded-xl border border-[#F2EBE2]/10 bg-[#181316]/65 px-4 py-3">
+              <div>
+                <p className="font-serif text-lg text-[#F2EBE2] leading-tight">
+                  Quiet reel today
+                </p>
+                <p className="text-xs text-[#A69D93] mt-0.5">
+                  Share a 24-hour moment from your camera roll to open today&apos;s strip.
+                </p>
+              </div>
+              <Link
+                to="/stories"
+                className="hidden sm:inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-[#C9957A]/35 px-3 py-1.5 text-xs font-medium text-[#DFB197] hover:bg-[#C9957A]/10 transition-colors shrink-0"
               >
-                {!isViewed ? (
-                  // --- UNVIEWED: VIBRANT ROTATING GRADIENT RING + GLOW + LIVE PULSE ---
-                  <div
-                    className="relative h-[66px] w-[66px] md:h-[72px] md:w-[72px] rounded-full p-[2.5px]"
-                  >
-                    {/* Rotating Gradient Ring */}
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 18 + i * 2, repeat: Infinity, ease: 'linear' }}
-                      className="absolute inset-0 rounded-full"
-                      style={{ background: ringGradient }}
-                    />
-
-                    {/* Unviewed Live Story Dot Badge */}
-                    <span className="absolute top-0 right-0 z-20 flex h-2.5 w-2.5 items-center justify-center rounded-full bg-[#1E3F66] border-2 border-[#0D0A0C]" />
-
-                    <div className="relative h-full w-full rounded-full bg-[#0D0A0C] p-[2px] overflow-hidden z-10">
-                      <img
-                        src={avatarUrl}
-                        alt={firstName}
-                        className="h-full w-full rounded-full object-cover  group-"
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  // --- VIEWED: MUTED STATIC BORDER + DIMMED AVATAR (Instagram Style) ---
-                  <div className="relative h-[66px] w-[66px] md:h-[72px] md:w-[72px] rounded-full p-[2px] border border-white/20 bg-[var(--bg-surface)]/[0.03] transition-all duration-300 group-hover:border-white/40 group- ">
-                    <div className="relative h-full w-full rounded-full bg-[#0D0A0C] p-[1.5px] overflow-hidden">
-                      <img
-                        src={avatarUrl}
-                        alt={firstName}
-                        className="h-full w-full rounded-full object-cover opacity-70 group-hover:opacity-95 transition-opacity"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                <span
-                  className={`text-[11px] truncate w-16 text-center transition-colors ${
-                    isViewed
-                      ? 'font-normal text-[#94A3B8]/75 group-hover:text-white'
-                      : 'font-semibold text-white tracking-tight'
-                  }`}
-                >
-                  {firstName}
-                </span>
-              </motion.div>
-            );
-          })}
-
-          {/* 3. "More..." Bubble (Images 1 & 2) */}
-          <div
-            onClick={() => setViewIndex(0)}
-            className="flex flex-col items-center gap-1.5 min-w-[68px] md:min-w-[72px] cursor-pointer group"
-          >
-            <div className="relative h-[66px] w-[66px] md:h-[72px] md:w-[72px] rounded-full border border-white/20 bg-[var(--bg-surface)]/[0.04] p-[2px] flex items-center justify-center transition-all duration-300 group-hover:border-white/40 group- ">
-              <IoEllipsisHorizontal className="text-xl text-[#CBD5E1] group-hover:text-white transition-colors" />
+                Open Stories <IoChevronForward size={12} />
+              </Link>
             </div>
-            <span className="text-[11px] font-medium text-[#CBD5E1]/70 group-hover:text-white transition-colors">
-              More
-            </span>
-          </div>
-        </div>
-      </div>
+          )}
 
-      {/* Story Editor Modal */}
+          {/* Real Backend Stories */}
+          {!loading &&
+            sortedStories.map((story, i) => {
+              const avatarUrl = getImageUrl(story.user?.avatar);
+              const firstName = story.user?.name ? story.user.name.split(' ')[0] : 'Story';
+              const isViewed = story.isViewed;
+              const isCloseFriends = story.privacy === 'close_friends';
+
+              return (
+                <motion.button
+                  key={story._id || i}
+                  type="button"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: Math.min(i * 0.04, 0.24), duration: 0.25 }}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => setViewIndex(i)}
+                  className="flex flex-col items-center gap-1.5 min-w-[68px] md:min-w-[74px] cursor-pointer group relative shrink-0"
+                >
+                  <div
+                    className={`relative h-[64px] w-[64px] md:h-[70px] md:w-[70px] rounded-full p-[2.5px] transition-transform duration-200 group-hover:-translate-y-0.5 ${
+                      isViewed
+                        ? 'bg-[#F2EBE2]/15'
+                        : isCloseFriends
+                        ? 'bg-gradient-to-tr from-[#1A5E57] via-[#2E7D73] to-[#C9957A]'
+                        : 'bg-gradient-to-tr from-[#8B1E2B] via-[#C9957A] to-[#DFB197]'
+                    }`}
+                  >
+                    <div className="relative h-full w-full rounded-full bg-[#0C090B] p-[2px] overflow-hidden">
+                      <img
+                        src={avatarUrl}
+                        alt={firstName}
+                        className={`h-full w-full rounded-full object-cover transition-opacity ${
+                          isViewed ? 'opacity-65 group-hover:opacity-95' : 'opacity-100'
+                        }`}
+                      />
+                    </div>
+                  </div>
+
+                  <span
+                    className={`text-[11px] truncate w-16 text-center transition-colors ${
+                      isViewed
+                        ? 'font-normal text-[#A69D93] group-hover:text-[#F2EBE2]'
+                        : 'font-semibold text-[#F2EBE2]'
+                    }`}
+                  >
+                    {firstName}
+                  </span>
+                </motion.button>
+              );
+            })}
+
+          {!loading && sortedStories.length > 0 && (
+            <Link
+              to="/stories"
+              className="flex flex-col items-center gap-1.5 min-w-[68px] md:min-w-[74px] cursor-pointer group shrink-0"
+            >
+              <div className="h-[64px] w-[64px] md:h-[70px] md:w-[70px] rounded-full border border-[#F2EBE2]/15 bg-[#181316] flex items-center justify-center transition-colors group-hover:border-[#C9957A]/50">
+                <IoChevronForward className="text-lg text-[#CEC7BE] group-hover:text-[#F2EBE2]" />
+              </div>
+              <span className="text-[11px] font-medium text-[#A69D93] group-hover:text-[#F2EBE2]">
+                All Stories
+              </span>
+            </Link>
+          )}
+        </div>
+      </section>
+
       <React.Suspense fallback={null}>
         {editorFile && (
           <StoryEditor
@@ -303,9 +235,8 @@ export default function Stories() {
           />
         )}
 
-        {/* Fullscreen Story Viewer */}
         <AnimatePresence>
-          {viewIndex !== null && (
+          {viewIndex !== null && sortedStories.length > 0 && (
             <StoryViewer
               stories={sortedStories}
               initialIndex={viewIndex}

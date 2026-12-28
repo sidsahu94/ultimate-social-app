@@ -136,7 +136,7 @@ export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted
         onClick={recording ? stopRecording : startRecording}
         title={recording ? `Recording ${mins}:${secs} - click to stop` : 'Record Voice Note'}
         className={`flex items-center gap-1.5 rounded-full p-2 transition-all ${
-          recording ? 'bg-[#052E24] px-3 text-white animate-pulse' : 'text-[#CBD5E1]/60 hover:text-[#1E3F66]'
+          recording ? 'bg-[#052E24] px-3 text-white animate-pulse' : 'text-[#CBD5E1]/60 hover:text-[#C9957A]'
         }`}
       >
         {recording ? (
@@ -167,7 +167,7 @@ export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted
           <button
             onClick={sendAudioToChat}
             disabled={uploading}
-            className="rounded-full bg-[#1E3F66] p-1.5 text-white transition hover:opacity-90 disabled:opacity-50"
+            className="rounded-full bg-[#8B1E2B] p-1.5 text-white transition hover:opacity-90 disabled:opacity-50"
           >
             {uploading ? (
               <div className="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white" />
@@ -180,7 +180,7 @@ export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted
         <button
           onClick={recording ? stopRecording : startRecording}
           className={`rounded-full p-2 transition-all ${
-            recording ? 'bg-[#052E24] text-white animate-pulse' : 'text-[#CBD5E1]/60 hover:text-[#1E3F66]'
+            recording ? 'bg-[#052E24] text-white animate-pulse' : 'text-[#CBD5E1]/60 hover:text-[#C9957A]'
           }`}
         >
           {recording ? <FaStop /> : <FaMicrophone size={20} />}

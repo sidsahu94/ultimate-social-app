@@ -62,13 +62,13 @@ export default function AnalyticsPage() {
     datasets: [{
       label: 'Engagement',
       data: chartValues,
-      borderColor: '#1E3F66',
+      borderColor: '#C9957A',
       backgroundColor: 'rgba(100, 223, 223, 0.12)',
       tension: 0.4,
       fill: true,
       pointBackgroundColor: '#F7F7FC',
       pointBorderColor: '#1D4ED8',
-      pointHoverBackgroundColor: '#1E3F66',
+      pointHoverBackgroundColor: '#C9957A',
       borderWidth: 2,
     }]
   };
@@ -106,7 +106,7 @@ export default function AnalyticsPage() {
     <div className="max-w-5xl mx-auto p-4 md:p-6 min-h-[80vh] pb-24">
       <div className="mb-6 pb-4 border-b border-white/[0.08] flex items-center justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#1E3F66] mb-1">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#C9957A] mb-1">
             <FaChartLine /> Telemetry &amp; Growth
           </div>
           <h1 className="text-2xl md:text-3xl font-semibold text-[#ECEDF0] tracking-tight font-display">

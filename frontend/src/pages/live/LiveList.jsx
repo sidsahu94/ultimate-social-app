@@ -64,7 +64,7 @@ export default function LiveList() {
               Live Broadcasts
             </div>
             <h1 className="font-display text-3xl md:text-4xl font-black tracking-tight text-[#F7F7FC]">
-              SocialVerse Live<span className="text-[#1E3F66]">.</span>
+              SocialVerse Live<span className="text-[#C9957A]">.</span>
             </h1>
             <p className="mt-2 max-w-lg text-sm text-[#CBD5E1]">
               Watch live creators, interact via real-time superchats, and start your own studio broadcast with peer-to-peer streaming.
@@ -73,7 +73,7 @@ export default function LiveList() {
 
           <Link
             to="/live/studio"
-            className="flex items-center gap-2 rounded bg-[#1E3F66] px-7 py-3.5 text-sm font-bold text-white  "
+            className="flex items-center gap-2 rounded bg-[#8B1E2B] px-7 py-3.5 text-sm font-bold text-white  "
           >
             <FaBroadcastTower /> Go Live
           </Link>
@@ -98,7 +98,7 @@ export default function LiveList() {
           </p>
           <Link
             to="/live/studio"
-            className="mt-6 flex items-center gap-2 rounded bg-[#1E3F66] px-6 py-2.5 text-sm font-bold text-white hover:opacity-95 transition"
+            className="mt-6 flex items-center gap-2 rounded bg-[#8B1E2B] px-6 py-2.5 text-sm font-bold text-white hover:opacity-95 transition"
           >
             <FaPlus /> Start a Stream
           </Link>
@@ -125,7 +125,7 @@ export default function LiveList() {
                 </div>
 
                 {/* Viewers Badge */}
-                <div className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-[#141013]/80 border border-white/10 px-2.5 py-1 text-[11px] font-bold text-[#1E3F66]">
+                <div className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-[#141013]/80 border border-white/10 px-2.5 py-1 text-[11px] font-bold text-[#C9957A]">
                   <FaUsers size={12} />
                   <span>{l.viewersCount || 1}</span>
                 </div>
@@ -134,7 +134,7 @@ export default function LiveList() {
               <div className="p-4 flex items-center gap-3">
                 <UserAvatar src={l.host?.avatar} name={l.host?.name} className="h-10 w-10 shrink-0 border border-white/10" />
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate font-bold text-[#F7F7FC] group-hover:text-[#1E3F66] transition-colors text-sm">
+                  <h3 className="truncate font-bold text-[#F7F7FC] group-hover:text-[#C9957A] transition-colors text-sm">
                     {l.title || 'Live Stream'}
                   </h3>
                   <p className="text-xs text-[#CBD5E1] mt-0.5">

@@ -30,7 +30,7 @@ export default function FollowersList() {
         <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#D4AF37] mb-1">
           <FaUsers /> Community Graph
         </div>
-        <h3 className="text-2xl font-black text-[#F7F7FC] font-display">Network Followers<span className="text-[#1E3F66]">.</span></h3>
+        <h3 className="text-2xl font-black text-[#F7F7FC] font-display">Network Followers<span className="text-[#C9957A]">.</span></h3>
       </div>
 
       {loading ? (
@@ -49,7 +49,7 @@ export default function FollowersList() {
             >
               <UserAvatar src={f.avatar} name={f.name} className="w-10 h-10 border border-white/10" />
               <div className="min-w-0 flex-1">
-                <div className="font-bold text-xs text-[#F7F7FC] group-hover:text-[#1E3F66] transition-colors truncate">{f.name}</div>
+                <div className="font-bold text-xs text-[#F7F7FC] group-hover:text-[#C9957A] transition-colors truncate">{f.name}</div>
                 <div className="text-[11px] text-[#A5A9BB] truncate">@{f.username || 'creator'}</div>
               </div>
             </Link>

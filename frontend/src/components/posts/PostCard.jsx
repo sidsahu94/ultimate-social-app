@@ -455,7 +455,7 @@ const PostCard = forwardRef(({ post }, ref) => {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -16 }}
         transition={{ duration: 0.3 }}
-        className="relative group overflow-hidden rounded border border-[rgba(226,232,240,0.15)] bg-[#0A111E]/85 p-5 md:p-6 mb-6 transition-all duration-240  hover:border-[rgba(226,232,240,0.32)] hover: group/card"
+        className="relative group overflow-hidden rounded border border-[rgba(226,232,240,0.15)] bg-[#120E11]/85 p-5 md:p-6 mb-6 transition-all duration-240  hover:border-[rgba(226,232,240,0.32)] hover: group/card"
       >
         {/* === HEADER === */}
         <div className="flex justify-between items-center pb-4 relative z-10">
@@ -472,11 +472,11 @@ const PostCard = forwardRef(({ post }, ref) => {
               </div>
               <div className="leading-tight min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <p className="font-display font-semibold text-[15px] text-[#F8FAFC] group-hover/user:text-[#1E3F66] transition-colors truncate">
+                  <p className="font-display font-semibold text-[15px] text-[#F8FAFC] group-hover/user:text-[#C9957A] transition-colors truncate">
                     {post.user?.name || "Deleted User"}
                   </p>
                   {localPost.metadata?.mood && (
-                    <span className="inline-flex items-center rounded-full border border-[#1E3F66]/30 bg-[#1E3F66]/10 px-2 py-0.5 text-[10px] font-semibold text-[#1E3F66]">
+                    <span className="inline-flex items-center rounded-full border border-[#C9957A]/30 bg-[#8B1E2B]/10 px-2 py-0.5 text-[10px] font-semibold text-[#C9957A]">
                       feeling {localPost.metadata.mood}
                     </span>
                   )}
@@ -500,7 +500,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                       src={collab.avatar}
                       name={collab.name || "Collaborator"}
                       disableLink
-                      className="w-6 h-6 border border-[#1E3F66]/60"
+                      className="w-6 h-6 border border-[#C9957A]/60"
                     />
                   </Link>
                 ))}
@@ -528,7 +528,7 @@ const PostCard = forwardRef(({ post }, ref) => {
             <button
               type="button"
               onClick={handleToggleTranslate}
-              className="text-[11px] font-semibold text-[#1E3F66]/80 hover:text-[#1E3F66] flex items-center gap-1.5 transition cursor-pointer hover:underline"
+              className="text-[11px] font-semibold text-[#C9957A]/80 hover:text-[#C9957A] flex items-center gap-1.5 transition cursor-pointer hover:underline"
             >
               <IoLanguageOutline size={14} />
               <span>{isTranslated ? 'Show Original' : 'Translate'}</span>
@@ -537,7 +537,7 @@ const PostCard = forwardRef(({ post }, ref) => {
         )}
         
         {localPost.location && (
-          <div className="pb-2 relative z-10 text-[11px] font-medium text-[#1E3F66]/80">
+          <div className="pb-2 relative z-10 text-[11px] font-medium text-[#C9957A]/80">
             {localPost.location}
           </div>
         )}
@@ -696,14 +696,14 @@ const PostCard = forwardRef(({ post }, ref) => {
                 onClick={(e) => e.stopPropagation()}
                 className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#0D0A0C]/85 p-6 text-center select-none"
               >
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#1E3F66] mb-1">
+                <span className="text-[10px] font-black uppercase tracking-widest text-[#C9957A] mb-1">
                   SCHEDULED CREATOR DROP
                 </span>
                 <h4 className="text-base font-bold text-[#F7F7FC] font-display mb-2">
                   {localPost.teaserText || "Upcoming Exclusive Release"}
                 </h4>
                 {localPost.scheduledAt && (
-                  <div className="mb-3 rounded border border-[#1E3F66]/30 bg-[#141013]/90 px-4 py-1.5 font-mono text-sm font-black tracking-wider text-[#1E3F66]">
+                  <div className="mb-3 rounded border border-[#C9957A]/30 bg-[#141013]/90 px-4 py-1.5 font-mono text-sm font-black tracking-wider text-[#C9957A]">
                     {formatCountdown(localPost.scheduledAt, nowMs)}
                   </div>
                 )}
@@ -795,7 +795,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                       onClick={() => handleVote(i)}
                       className="relative w-full h-11 rounded overflow-hidden group/poll focus:outline-none focus:ring-1 focus:ring-[#1D4ED8] transition-all cursor-pointer"
                     >
-                      <div className="absolute inset-0 bg-[#0A111E] border border-[rgba(226,232,240,0.1)] rounded" />
+                      <div className="absolute inset-0 bg-[#120E11] border border-[rgba(226,232,240,0.1)] rounded" />
                       
                       <motion.div 
                         initial={{ width: 0 }}
@@ -803,7 +803,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                         transition={{ duration: 0.8, ease: "easeOut" }}
                         className={`absolute inset-y-0 left-0 ${
                           hasVoted 
-                            ? "bg-[#1E3F66]" 
+                            ? "bg-[#8B1E2B]" 
                             : "bg-[#0F1A2C] group-hover/poll:bg-[#16233B]"
                         }`}
                       />
@@ -844,7 +844,7 @@ const PostCard = forwardRef(({ post }, ref) => {
             <button
               type="button"
               onClick={toggleCommunityNotes}
-              className="text-[#1E3F66]/80 hover:text-[#1E3F66] hover:underline cursor-pointer"
+              className="text-[#C9957A]/80 hover:text-[#C9957A] hover:underline cursor-pointer"
             >
               {noteCount} Community Notes
             </button>
@@ -852,9 +852,9 @@ const PostCard = forwardRef(({ post }, ref) => {
         </div>
 
         {showCommunityNotes && (
-          <div className="mb-3 rounded border border-[#1E3F66]/20 bg-[#0D0A0C]/90 p-3 space-y-2.5 text-xs relative z-10">
+          <div className="mb-3 rounded border border-[#C9957A]/20 bg-[#0D0A0C]/90 p-3 space-y-2.5 text-xs relative z-10">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-[#1E3F66]">Readers added context (Community Notes)</span>
+              <span className="font-bold text-[#C9957A]">Readers added context (Community Notes)</span>
               <button type="button" onClick={() => setShowCommunityNotes(false)} className="text-white/50 hover:text-white">Hide</button>
             </div>
             {loadingNotes ? (
@@ -889,7 +889,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                 placeholder="Write a helpful context note..."
                 className="flex-1 rounded bg-black/60 border border-white/15 px-3 py-1.5 text-xs text-white"
               />
-              <button type="submit" className="px-3 py-1.5 rounded bg-[#1E3F66] text-[#F8FAFC] font-bold">Submit</button>
+              <button type="submit" className="px-3 py-1.5 rounded bg-[#8B1E2B] text-[#F8FAFC] font-bold">Submit</button>
             </form>
           </div>
         )}
@@ -971,10 +971,10 @@ const PostCard = forwardRef(({ post }, ref) => {
             {/* Sapphire Elite Comment Button */}
             <button 
               onClick={() => window.dispatchEvent(new CustomEvent("openComments", { detail: cleanPostId }))}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 hover:bg-[#1D4ED8]/15 hover:text-[#3B82F6] group/btn  cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 hover:bg-[#1D4ED8]/15 hover:text-[#C9957A] group/btn  cursor-pointer"
             >
               <div className="transition-all duration-200 group-hover/btn:scale-110">
-                <IoChatbubbleOutline className="text-2xl text-[#CBD5E1] group-hover/btn:text-[#3B82F6] transition-colors" />
+                <IoChatbubbleOutline className="text-2xl text-[#CBD5E1] group-hover/btn:text-[#C9957A] transition-colors" />
               </div>
               {commentsCount > 0 && (
                 <span className="text-sm font-mono font-bold text-[#CBD5E1] group-hover/btn:text-[#F8FAFC]">
@@ -986,10 +986,10 @@ const PostCard = forwardRef(({ post }, ref) => {
             {/* Ocean Mist Share Button */}
             <button 
               onClick={handleShare}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 hover:bg-[#1E3F66]/15 hover:text-[#1E3F66] group/btn  text-[#CBD5E1] cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 hover:bg-[#8B1E2B]/15 hover:text-[#C9957A] group/btn  text-[#CBD5E1] cursor-pointer"
             >
               <div className="transition-all duration-200 group-hover/btn:scale-110">
-                <IoShareSocialOutline size={22} className="group-hover/btn:text-[#1E3F66] transition-colors" />
+                <IoShareSocialOutline size={22} className="group-hover/btn:text-[#C9957A] transition-colors" />
               </div>
             </button>
 

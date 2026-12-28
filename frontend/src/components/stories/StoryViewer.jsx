@@ -234,7 +234,7 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
           {stories.map((_, idx) => (
             <div key={idx} className="h-1 flex-1 bg-[#EFE7DC]/20 rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#1E3F66] transition-all ease-linear duration-75"
+                className="h-full bg-[#8B1E2B] transition-all ease-linear duration-75"
                 style={{
                   width: idx < current ? '100%' : idx === current ? `${progress}%` : '0%',
                 }}
@@ -246,7 +246,7 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
         {/* Header */}
         <div className="absolute top-6 left-4 right-4 z-30 flex items-center justify-between pointer-events-auto">
           <div className="flex items-center gap-2.5">
-            <div className="p-0.5 rounded-full bg-[#1E3F66]">
+            <div className="p-0.5 rounded-full bg-[#8B1E2B]">
               <img
                 src={userAvatar}
                 className="w-9 h-9 rounded-full object-cover border border-[#0D0A0C]"
@@ -379,7 +379,7 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
             <div
               className="w-full h-full flex flex-col items-center justify-center p-8 text-center select-none"
               style={{
-                backgroundColor: activeStory.color || '#1E3F66',
+                backgroundColor: activeStory.color || '#C9957A',
               }}
             >
               <p className="text-xl md:text-2xl font-display font-bold text-white leading-relaxed-[0_4px_20px_rgba(0,0,0,0.6)] max-w-xs break-words">
@@ -425,7 +425,7 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
                 return (
                   <div key={sIdx} className="w-full max-w-xs rounded bg-[#141013]/90 border border-white/20 p-3 text-white">
                     {stk.type === 'location' && (
-                      <div className="text-xs font-bold text-[#1E3F66] text-center">{stk.label}</div>
+                      <div className="text-xs font-bold text-[#C9957A] text-center">{stk.label}</div>
                     )}
                     {stk.type === 'poll' && (
                       <div className="space-y-2">
@@ -438,10 +438,10 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
                                 key={opt}
                                 type="button"
                                 onClick={() => handleRespondSticker(sIdx, opt)}
-                                className="rounded bg-[#EFE7DC]/10 hover:bg-[#1E3F66]/25 border border-white/15 py-1.5 px-2 text-xs font-bold flex items-center justify-between"
+                                className="rounded bg-[#EFE7DC]/10 hover:bg-[#8B1E2B]/25 border border-white/15 py-1.5 px-2 text-xs font-bold flex items-center justify-between"
                               >
                                 <span className="truncate">{opt}</span>
-                                <span className="text-[10px] text-[#1E3F66]">{votes}</span>
+                                <span className="text-[10px] text-[#C9957A]">{votes}</span>
                               </button>
                             );
                           })}
@@ -464,7 +464,7 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
                           <button
                             type="button"
                             onClick={() => handleRespondSticker(sIdx, stickerAnswer)}
-                            className="px-2.5 py-1 rounded bg-[#1E3F66] text-[#F8FAFC] text-xs font-bold"
+                            className="px-2.5 py-1 rounded bg-[#8B1E2B] text-[#F8FAFC] text-xs font-bold"
                           >
                             Send
                           </button>
@@ -503,7 +503,7 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
               <button
                 type="button"
                 onClick={handleOpenViewers}
-                className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#EFE7DC]/10 hover:bg-[#EFE7DC]/20 text-[#1E3F66] text-xs font-bold transition border border-white/10  "
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#EFE7DC]/10 hover:bg-[#EFE7DC]/20 text-[#C9957A] text-xs font-bold transition border border-white/10  "
               >
                 <FaEye size={12} /> Viewers ({activeStory.viewersCount || activeStory.viewers?.length || 0})
               </button>
@@ -524,12 +524,12 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
                 onFocus={() => setPaused(true)}
                 onBlur={() => !replyText && setPaused(false)}
                 placeholder={`Reply to ${activeStory.user?.name || 'story'}...`}
-                className="flex-1 bg-black/60 border border-white/20 rounded-full px-4 py-2 text-xs text-white placeholder-white/50 focus:outline-none focus:border-[#1E3F66] transition"
+                className="flex-1 bg-black/60 border border-white/20 rounded-full px-4 py-2 text-xs text-white placeholder-white/50 focus:outline-none focus:border-[#C9957A] transition"
               />
               <button
                 type="submit"
                 disabled={sendingReply || !replyText.trim()}
-                className="p-2.5 rounded-full bg-[#1E3F66] text-white disabled:opacity-40 transition   flex items-center justify-center"
+                className="p-2.5 rounded-full bg-[#8B1E2B] text-white disabled:opacity-40 transition   flex items-center justify-center"
               >
                 <FaPaperPlane size={11} />
               </button>
@@ -550,7 +550,7 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
             >
               <div className="flex items-center justify-between mb-3 border-b border-white/10 pb-2.5">
                 <div className="flex items-center gap-2">
-                  <FaEye className="text-[#1E3F66]" size={14} />
+                  <FaEye className="text-[#C9957A]" size={14} />
                   <h3 className="font-bold text-xs text-[#F7F7FC] tracking-wide font-display">
                     Story Viewers ({viewersList.length})
                   </h3>

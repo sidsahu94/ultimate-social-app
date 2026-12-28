@@ -221,40 +221,25 @@ export default function Explore() {
     } catch (_) {}
   };
 
-  // Combined grid posts (database posts or curated showcase pieces)
-  const mosaicPieces =
-    categoryPosts.length >= 4 ? categoryPosts : CURATED_EXPLORE_PIECES;
+  // Show real database posts only (never fabricate engagement counts in production)
+  const mosaicPieces = categoryPosts;
 
   return (
-    <div className="w-full pb-28 text-[#F8FAFC]">
-      {/* =====================================================================
-          HEADER (Mobile Screen 2: Hamburger + Explore + Search with QR Scanner)
-          ===================================================================== */}
-      <div className="sticky top-0 z-30 bg-[#141013]/90 border-b border-white/10 px-4 pt-3 pb-3">
-        {/* Title Row */}
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => navigate("/")}
-              className="p-1 -ml-1 text-white/80 hover:text-white md:hidden"
-            >
-              <IoMenuOutline size={26} />
-            </button>
-            <h1 className="text-xl md:text-2xl font-black font-display text-white tracking-tight">
+    <div className="w-full pb-28 text-[#F2EBE2]">
+      {/* Editorial Discovery Header */}
+      <div className="sticky top-0 z-30 bg-[#0C090B]/88 backdrop-blur-md border-b border-[#F2EBE2]/10 px-4 pt-3 pb-3">
+        <div className="flex items-end justify-between mb-3 gap-3">
+          <div>
+            <div className="text-[11px] font-mono text-[#C9957A] leading-none mb-0.5">
+              Discover
+            </div>
+            <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[#F2EBE2] tracking-[-0.015em] leading-none">
               Explore
             </h1>
           </div>
 
-          <span
-            className="text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider"
-            style={{
-              backgroundColor: `${currentTheme.color}25`,
-              border: `1px solid ${currentTheme.color}50`,
-              color: currentTheme.accent,
-            }}
-          >
-            Curated Feed
+          <span className="text-[11px] font-mono px-3 py-1 rounded-full border border-[#C9957A]/35 bg-[#181316] text-[#DFB197]">
+            Live Index
           </span>
         </div>
 
@@ -293,7 +278,7 @@ export default function Explore() {
                         onClick={() => setQuery(item)}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#EFE7DC]/5 border border-white/10 text-xs text-white/80 hover:bg-[#EFE7DC]/10"
                       >
-                        <IoTimeOutline className="text-[#1E3F66]" />
+                        <IoTimeOutline className="text-[#C9957A]" />
                         {item}
                       </button>
                     ))}
@@ -308,7 +293,7 @@ export default function Explore() {
                       type="button"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => navigate(`/tags/${encodeURIComponent(String(tag).replace(/^#/, ""))}`)}
-                      className="w-full text-left px-2.5 py-1.5 rounded hover:bg-[#EFE7DC]/5 text-xs text-[#1E3F66] font-semibold flex items-center gap-2"
+                      className="w-full text-left px-2.5 py-1.5 rounded hover:bg-[#EFE7DC]/5 text-xs text-[#C9957A] font-semibold flex items-center gap-2"
                     >
                       <IoCreateOutline size={12} /> #{String(tag).replace(/^#/, "")}
                     </button>
@@ -350,13 +335,13 @@ export default function Explore() {
           )}
         </div>
 
-        {/* CATEGORY FILTER PILLS (Screen 2: For You | Trending |  People | Places) */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
+        {/* CATEGORY FILTER PILLS */}
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pt-1">
           {[
             { id: "For You", label: "For You", icon: null },
-            { id: "Trending", label: "Trending", icon: <IoFlame className="text-[#B8914B]" /> },
-            { id: "People", label: "People", icon: <IoPeopleOutline className="text-[#1E3F66]" /> },
-            { id: "Places", label: "Places", icon: <IoLocationOutline className="text-[#F59E0B]" /> },
+            { id: "Trending", label: "Trending", icon: <IoFlame className="text-[#C9957A]" /> },
+            { id: "People", label: "People", icon: <IoPeopleOutline className="text-[#C9957A]" /> },
+            { id: "Places", label: "Places", icon: <IoLocationOutline className="text-[#C9957A]" /> },
           ].map((cat) => {
             const isActive = activeCategory === cat.id;
             return (
@@ -367,10 +352,10 @@ export default function Explore() {
                   playSound("pop");
                   setActiveCategory(cat.id);
                 }}
-                className={`flex items-center gap-1.5 whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-bold transition-colors duration-150 border cursor-pointer ${
+                className={`flex items-center gap-1 whitespace-nowrap px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors duration-150 border cursor-pointer shrink-0 ${
                   isActive
-                    ? "text-[#EFE7DC]"
-                    : "bg-[#0D0A0C]/70 border-white/10 text-white/70 hover:text-white hover:border-white/20"
+                    ? "text-[#F2EBE2]"
+                    : "bg-[#120E11] border-[#F2EBE2]/10 text-[#A69D93] hover:text-[#F2EBE2] hover:border-[#F2EBE2]/20"
                 }`}
                 style={
                   isActive
@@ -453,19 +438,17 @@ export default function Explore() {
               PEOPLE VIEW (When " People" tab is selected)
               =================================================================== */
           <div className="space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-white/70">
-              Suggested Creators For You
+            <h2 className="text-sm font-semibold text-[#CEC7BE]">
+              Suggested Creators
             </h2>
+            {suggestions.users.length === 0 ? (
+              <div className="rounded-2xl border border-[#F2EBE2]/10 bg-[#181316]/80 p-8 text-center">
+                <p className="font-serif text-2xl text-[#F2EBE2]">No suggestions loaded</p>
+                <p className="text-xs text-[#A69D93] mt-1">Sign in or search above to discover real creators.</p>
+              </div>
+            ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {(suggestions.users.length > 0
-                ? suggestions.users
-                : [
-                    { _id: "u1", name: "Aarav Deshmukh", username: "aaravd", followersCount: "42.1K" },
-                    { _id: "u2", name: "Riya Sharma", username: "riyas", followersCount: "28.5K" },
-                    { _id: "u3", name: "Karan Patel", username: "karanp", followersCount: "19.3K" },
-                    { _id: "u4", name: "Neha Verma", username: "nehav", followersCount: "35.8K" },
-                  ]
-              ).map((u) => (
+              {suggestions.users.map((u) => (
                 <div
                   key={u._id}
                   className="flex items-center justify-between p-3.5 rounded border border-white/15 bg-[#141013]/85"
@@ -480,7 +463,7 @@ export default function Explore() {
                       <div className="text-xs text-white/50 truncate">
                         @{u.username || "creator"}
                       </div>
-                      <div className="text-[11px] font-semibold text-[#1E3F66] mt-0.5">
+                      <div className="text-[11px] font-semibold text-[#C9957A] mt-0.5">
                         {u.followersCount || `${u.followers?.length || 12} followers`}
                       </div>
                     </div>
@@ -490,17 +473,19 @@ export default function Explore() {
                     type="button"
                     onClick={() => {
                       playSound("pop");
+                      navigate(`/profile/${u._id}`);
                     }}
-                    className="px-4 py-1.5 rounded-full text-xs font-bold text-[#EFE7DC]"
+                    className="px-4 py-1.5 rounded-lg text-xs font-semibold text-[#F2EBE2] cursor-pointer"
                     style={{
                       backgroundColor: currentTheme.color,
                     }}
                   >
-                    Follow
+                    View
                   </button>
                 </div>
               ))}
             </div>
+            )}
           </div>
         ) : activeCategory === "Places" ? (
           /* ===================================================================
@@ -524,7 +509,7 @@ export default function Explore() {
                     alt={place.name}
                     className="w-full h-full object-cover  duration-700 group-"
                   />
-                  <div className="absolute inset-0 bg-[#1E181B] from-black/85 via-black/30 to-transparent flex flex-col justify-end p-3.5">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0C090B]/90 via-[#0C090B]/25 to-transparent flex flex-col justify-end p-3.5">
                     <span className="font-bold text-white text-sm">
                       {place.name}
                     </span>
@@ -542,26 +527,53 @@ export default function Explore() {
               Staggered 2-column on mobile, 3-4 column on desktop
               =================================================================== */
           <div className="space-y-4">
-            {activeCategory === "Trending" && (
+            {activeCategory === "Trending" && suggestions.trendingHashtags.length > 0 && (
               <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                {[
-                  { tag: "#IndiaTechSummit", count: "142K posts" },
-                  { tag: "#MumbaiRains", count: "98K posts" },
-                  { tag: "#AIRevolution", count: "276K posts" },
-                  { tag: "#CreatorEconomy", count: "64K posts" },
-                ].map((item, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setQuery(item.tag)}
-                    className="flex items-center gap-2 whitespace-nowrap px-3.5 py-2 rounded bg-[var(--bg-surface)]/[0.04] border border-white/10 hover:border-white/25 text-xs text-white transition-all cursor-pointer group shrink-0"
-                  >
-                    <span className="font-semibold text-[#1E3F66]">{item.tag}</span>
-                    <span className="text-[10px] text-[#6E7482] tabular-nums">{item.count}</span>
-                  </button>
-                ))}
+                {suggestions.trendingHashtags.slice(0, 6).map((item, idx) => {
+                  const tagLabel = typeof item === "string" ? item : item?.tag;
+                  if (!tagLabel) return null;
+                  const cleanTag = `#${String(tagLabel).replace(/^#/, "")}`;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setQuery(cleanTag)}
+                      className="flex items-center gap-2 whitespace-nowrap px-3.5 py-2 rounded-full bg-[#181316] border border-[#F2EBE2]/10 hover:border-[#C9957A]/45 text-xs text-[#DFB197] transition-colors cursor-pointer shrink-0"
+                    >
+                      <span className="font-medium">{cleanTag}</span>
+                    </button>
+                  );
+                })}
               </div>
             )}
+
+          {loadingPosts ? (
+            <PageSkeleton count={3} />
+          ) : mosaicPieces.length === 0 ? (
+            <div className="rounded-2xl border border-[#F2EBE2]/10 bg-[#181316]/85 px-6 py-14 text-center space-y-4">
+              <h2 className="font-serif text-3xl sm:text-4xl text-[#F2EBE2] leading-tight">
+                {activeCategory === "Trending" ? "No trending posts yet" : "The gallery is open"}
+              </h2>
+              <p className="max-w-md mx-auto text-xs sm:text-sm text-[#A69D93] leading-relaxed">
+                Live posts, photography essays, and reels from the community appear here once published.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent("openCreatePost"))}
+                  className="rounded-lg bg-[#C9957A] hover:bg-[#DFB197] px-5 py-2.5 text-xs font-semibold text-[#140F12] transition-colors cursor-pointer"
+                >
+                  Publish a Post
+                </button>
+                <Link
+                  to="/welcome"
+                  className="rounded-lg border border-[#F2EBE2]/15 bg-[#120E11] hover:border-[#C9957A]/50 px-5 py-2.5 text-xs font-medium text-[#F2EBE2] transition-colors"
+                >
+                  Tour SocialVerse
+                </Link>
+              </div>
+            </div>
+          ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3.5">
             {mosaicPieces.map((piece, idx) => {
               const img = piece.image || piece.images?.[0] || piece.mediaUrl;
@@ -627,7 +639,7 @@ export default function Explore() {
                       <span className="flex items-center gap-1 text-[#B8914B]">
                         <IoHeart size={12} /> {piece.likes || piece.likesCount || 0}
                       </span>
-                      <span className="flex items-center gap-1 text-[#1E3F66]">
+                      <span className="flex items-center gap-1 text-[#C9957A]">
                         <IoChatbubble size={11} /> {piece.comments || piece.commentsCount || 0}
                       </span>
                     </div>
@@ -636,6 +648,7 @@ export default function Explore() {
               );
             })}
           </div>
+          )}
           </div>
         )}
       </div>

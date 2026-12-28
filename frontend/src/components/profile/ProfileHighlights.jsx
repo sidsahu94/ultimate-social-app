@@ -14,7 +14,7 @@ const INITIAL_HIGHLIGHTS = [
     title: 'Travel',
     type: 'image',
     img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400&auto=format&fit=crop&q=80',
-    ring: 'from-[#B8914B] via-[#1E3F66] to-[#1E3F66]',
+    ring: 'from-[#B8914B] via-[#C9957A] to-[#C9957A]',
     stories: [
       {
         url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1080&auto=format&fit=crop&q=80',
@@ -37,9 +37,9 @@ const INITIAL_HIGHLIGHTS = [
     id: 'coding',
     title: 'Coding',
     type: 'icon',
-    icon: <FaCode className="text-[#1E3F66] text-lg" />,
+    icon: <FaCode className="text-[#C9957A] text-lg" />,
     img: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400&auto=format&fit=crop&q=80',
-    ring: 'from-[#1E3F66] via-[#1D4ED8] to-[#10B981]',
+    ring: 'from-[#C9957A] via-[#1D4ED8] to-[#10B981]',
     stories: [
       {
         url: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1080&auto=format&fit=crop&q=80',
@@ -79,7 +79,7 @@ const INITIAL_HIGHLIGHTS = [
     type: 'icon',
     icon: <FaCamera className="text-[#B8914B] text-lg" />,
     img: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&auto=format&fit=crop&q=80',
-    ring: 'from-[#B8914B] via-[#B8914B] to-[#1E3F66]',
+    ring: 'from-[#B8914B] via-[#B8914B] to-[#C9957A]',
     stories: [
       {
         url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=1080&auto=format&fit=crop&q=80',
@@ -137,7 +137,7 @@ export default function ProfileHighlights({ isMe, user }) {
           title,
           type: 'image',
           img: slides[0]?.url || '',
-          ring: 'from-[#1E3F66] via-[#10B981] to-[#D4AF37]',
+          ring: 'from-[#C9957A] via-[#10B981] to-[#D4AF37]',
           stories: slides,
         }));
         setHighlights([...liveHighlights, ...INITIAL_HIGHLIGHTS]);

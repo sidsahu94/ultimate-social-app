@@ -27,7 +27,7 @@ const DEFAULT_GROUPS = [
     privacy: 'public',
     membersCount: 1420,
     category: 'Tech & AI',
-    gradient: 'from-[#1E3F66] via-[#1D4ED8] to-[#10B981]',
+    gradient: 'from-[#C9957A] via-[#1D4ED8] to-[#10B981]',
     banner: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
     joined: false,
   },
@@ -51,7 +51,7 @@ const DEFAULT_GROUPS = [
     privacy: 'public',
     membersCount: 1150,
     category: 'Design',
-    gradient: 'from-[#B8914B] via-[#1E3F66] to-[#1E3F66]',
+    gradient: 'from-[#B8914B] via-[#C9957A] to-[#C9957A]',
     banner: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&auto=format&fit=crop&q=80',
     joined: false,
   },
@@ -306,7 +306,7 @@ export default function GroupsPage() {
               placeholder="Search communities by name, topic, or handle..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded border border-white/10 bg-[var(--bg-surface)]/[0.04] py-3 pl-11 pr-4 text-xs font-medium text-white placeholder-[#CBD5E1]/40 focus:border-[#1E3F66] focus:outline-none focus:ring-1 focus:ring-[#1E3F66] transition"
+              className="w-full rounded border border-white/10 bg-[var(--bg-surface)]/[0.04] py-3 pl-11 pr-4 text-xs font-medium text-white placeholder-[#CBD5E1]/40 focus:border-[#C9957A] focus:outline-none focus:ring-1 focus:ring-[#C9957A] transition"
             />
           </div>
 
@@ -345,21 +345,21 @@ export default function GroupsPage() {
               {/* Top Banner Gradient Strip */}
               <div
                 className={`absolute top-0 left-0 right-0 h-1.5 bg-[#1E181B] ${
-                  group.gradient || 'from-[#1E3F66] via-[#1D4ED8] to-[#10B981]'
+                  group.gradient || 'from-[#C9957A] via-[#1D4ED8] to-[#10B981]'
                 }`}
               />
 
               <div>
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded bg-[#1E3F66] p-[1.5px] ">
+                    <div className="flex h-12 w-12 items-center justify-center rounded bg-[#8B1E2B] p-[1.5px] ">
                       <div className="flex h-full w-full items-center justify-center rounded bg-[#0D0A0C]">
-                        <IoPeople className="text-xl text-[#1E3F66]" />
+                        <IoPeople className="text-xl text-[#C9957A]" />
                       </div>
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <h3 className="font-display text-base font-bold text-white group-hover:text-[#1E3F66] transition">
+                        <h3 className="font-display text-base font-bold text-white group-hover:text-[#C9957A] transition">
                           {group.name}
                         </h3>
                         {group.privacy === 'private' ? (
@@ -387,7 +387,7 @@ export default function GroupsPage() {
                 <button
                   type="button"
                   onClick={() => openGroupEnclave(group)}
-                  className="text-[11px] font-bold text-[#1E3F66] hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-bold text-[#C9957A] hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <IoChatbubblesOutline size={13} /> Open Feed
                 </button>
@@ -398,7 +398,7 @@ export default function GroupsPage() {
                   className={`flex items-center gap-1.5 rounded px-4 py-2 text-xs font-bold transition cursor-pointer  ${
                     isJoined
                       ? 'bg-[#EFE7DC]/10 text-[#10B981] border border-[#10B981]/30 hover:bg-[#EF4444]/20 hover:text-[#EF4444] hover:border-[#EF4444]/40'
-                      : 'bg-[#ECEDF0] text-black hover:bg-[#1E3F66] hover:text-[#F8FAFC]'
+                      : 'bg-[#ECEDF0] text-black hover:bg-[#8B1E2B] hover:text-[#F8FAFC]'
                   }`}
                 >
                   {isJoined ? (
@@ -423,7 +423,7 @@ export default function GroupsPage() {
           <p className="text-sm font-semibold">No communities found matching "{searchQuery}"</p>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="mt-3 text-xs font-bold text-[#1E3F66] hover:underline"
+            className="mt-3 text-xs font-bold text-[#C9957A] hover:underline"
           >
             Create the first one &rarr;
           </button>
@@ -456,7 +456,7 @@ export default function GroupsPage() {
                     placeholder="e.g. Next-Gen Founders"
                     value={newGroupName}
                     onChange={(e) => setNewGroupName(e.target.value)}
-                    className="w-full rounded border border-white/10 bg-[#0D0A0C] px-3.5 py-2.5 text-xs text-white placeholder-[#CBD5E1]/40 focus:border-[#1E3F66] focus:outline-none"
+                    className="w-full rounded border border-white/10 bg-[#0D0A0C] px-3.5 py-2.5 text-xs text-white placeholder-[#CBD5E1]/40 focus:border-[#C9957A] focus:outline-none"
                   />
                 </div>
 
@@ -486,7 +486,7 @@ export default function GroupsPage() {
                     placeholder="Describe the mission, rules, and vibe of this enclave..."
                     value={newGroupDesc}
                     onChange={(e) => setNewGroupDesc(e.target.value)}
-                    className="w-full rounded border border-white/10 bg-[#0D0A0C] p-3 text-xs text-white placeholder-[#CBD5E1]/40 focus:border-[#1E3F66] focus:outline-none resize-none"
+                    className="w-full rounded border border-white/10 bg-[#0D0A0C] p-3 text-xs text-white placeholder-[#CBD5E1]/40 focus:border-[#C9957A] focus:outline-none resize-none"
                   />
                 </div>
 
@@ -500,7 +500,7 @@ export default function GroupsPage() {
                       onClick={() => setNewGroupPrivacy('public')}
                       className={`flex items-center justify-center gap-2 rounded py-2.5 text-xs font-bold border cursor-pointer transition ${
                         newGroupPrivacy === 'public'
-                          ? 'bg-[#1E3F66]/15 border-[#1E3F66] text-[#1E3F66]'
+                          ? 'bg-[#8B1E2B]/15 border-[#C9957A] text-[#C9957A]'
                           : 'bg-[#EFE7DC]/5 border-white/10 text-[#CBD5E1]/60'
                       }`}
                     >
@@ -531,7 +531,7 @@ export default function GroupsPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="flex-1 rounded bg-[#1E3F66] py-2.5 text-xs font-bold text-white hover:opacity-95 transition cursor-pointer disabled:opacity-50"
+                    className="flex-1 rounded bg-[#8B1E2B] py-2.5 text-xs font-bold text-white hover:opacity-95 transition cursor-pointer disabled:opacity-50"
                   >
                     {isSubmitting ? 'Launching...' : 'Create Community'}
                   </button>
@@ -567,7 +567,7 @@ export default function GroupsPage() {
                     <button
                       type="button"
                       onClick={() => setShowGroupAdmin((v) => !v)}
-                      className="rounded bg-[#1E3F66]/15 border border-[#1E3F66]/40 px-3 py-1.5 text-xs font-bold text-[#1E3F66] hover:bg-[#1E3F66]/25"
+                      className="rounded bg-[#8B1E2B]/15 border border-[#C9957A]/40 px-3 py-1.5 text-xs font-bold text-[#C9957A] hover:bg-[#8B1E2B]/25"
                     >
                       {showGroupAdmin ? 'Feed' : 'Manage'}
                     </button>
@@ -605,7 +605,7 @@ export default function GroupsPage() {
                   <button
                     type="button"
                     onClick={handleSaveGroupSettings}
-                    className="rounded bg-[#1E3F66] px-3 py-1.5 text-xs font-bold text-[#F8FAFC]"
+                    className="rounded bg-[#8B1E2B] px-3 py-1.5 text-xs font-bold text-[#F8FAFC]"
                   >
                     Save Rules & Details
                   </button>
@@ -645,7 +645,7 @@ export default function GroupsPage() {
                             <div key={uid} className="flex items-center justify-between text-xs bg-[#EFE7DC]/5 rounded px-2.5 py-1.5">
                               <span>{mem.name || mem.username || uid} {isMod ? '(Mod)' : ''}</span>
                               <div className="flex gap-1.5">
-                                <button type="button" onClick={() => handleManageMember(uid, isMod ? 'demote_mod' : 'promote_mod')} className="px-2 py-0.5 rounded bg-[#1A1518]/20 text-[#3B82F6] text-[11px] font-bold">{isMod ? 'Demote' : 'Make Mod'}</button>
+                                <button type="button" onClick={() => handleManageMember(uid, isMod ? 'demote_mod' : 'promote_mod')} className="px-2 py-0.5 rounded bg-[#1A1518]/20 text-[#C9957A] text-[11px] font-bold">{isMod ? 'Demote' : 'Make Mod'}</button>
                                 <button type="button" onClick={() => handleManageMember(uid, 'remove')} className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[11px] font-bold">Remove</button>
                                 <button type="button" onClick={() => handleManageMember(uid, 'ban')} className="px-2 py-0.5 rounded bg-rose-500/20 text-[#B91C1C] text-[11px] font-bold">Ban</button>
                               </div>
@@ -664,12 +664,12 @@ export default function GroupsPage() {
                   value={newPostContent}
                   onChange={(e) => setNewPostContent(e.target.value)}
                   placeholder={`Share an update in ${activeGroup.name}...`}
-                  className="flex-1 rounded border border-white/10 bg-[#0D0A0C] px-3.5 py-2.5 text-xs text-white placeholder-[#CBD5E1]/40 focus:border-[#1E3F66] focus:outline-none"
+                  className="flex-1 rounded border border-white/10 bg-[#0D0A0C] px-3.5 py-2.5 text-xs text-white placeholder-[#CBD5E1]/40 focus:border-[#C9957A] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={postingToGroup || !newPostContent.trim()}
-                  className="rounded bg-[#1E3F66] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                  className="rounded bg-[#8B1E2B] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
                 >
                   {postingToGroup ? 'Posting...' : 'Post'}
                 </button>

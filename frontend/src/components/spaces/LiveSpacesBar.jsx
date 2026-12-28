@@ -66,9 +66,9 @@ export default function LiveSpacesBar() {
         {/* Create Space Action Button */}
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2.5 px-4 py-2.5 rounded bg-[#1E3F66]/25 via-[#052E24]/20 to-[#1E3F66]/20 border border-[rgba(226,232,240,0.22)] text-[#F8FAFC] hover:border-[#1E3F66] transition-all whitespace-nowrap text-xs font-bold shrink-0 group hover:"
+          className="flex items-center gap-2.5 px-4 py-2.5 rounded bg-[#8B1E2B]/25 via-[#052E24]/20 to-[#C9957A]/20 border border-[rgba(226,232,240,0.22)] text-[#F8FAFC] hover:border-[#C9957A] transition-all whitespace-nowrap text-xs font-bold shrink-0 group hover:"
         >
-          <div className="h-6 w-6 rounded-full bg-[#1E3F66] text-[#0D0A0C] flex items-center justify-center text-xs group- transition">
+          <div className="h-6 w-6 rounded-full bg-[#8B1E2B] text-[#0D0A0C] flex items-center justify-center text-xs group- transition">
             <FaPlus size={10} className="text-white" />
           </div>
           <span className="tracking-wide">Start Audio Space</span>
@@ -81,7 +81,7 @@ export default function LiveSpacesBar() {
             onClick={() => setSelectedSpace(sp)}
             
             whileTap={{ scale: 0.98 }}
-            className="flex items-center gap-3 px-3.5 py-2 rounded bg-[#141013]/85 border border-[rgba(226,232,240,0.14)] hover:border-[#1E3F66]/70 transition-all shrink-0 max-w-xs text-left group"
+            className="flex items-center gap-3 px-3.5 py-2 rounded bg-[#141013]/85 border border-[rgba(226,232,240,0.14)] hover:border-[#C9957A]/70 transition-all shrink-0 max-w-xs text-left group"
           >
             <div className="relative shrink-0">
               <div className="h-10 w-10 rounded-full p-[2px] bg-[#C9957A]">
@@ -100,7 +100,7 @@ export default function LiveSpacesBar() {
                 </span>
                 <span className="text-[10px] text-[#CBD5E1]/70 truncate">• {sp.topic}</span>
               </div>
-              <p className="text-xs font-bold text-[#F8FAFC] truncate max-w-[130px] group-hover:text-[#1E3F66] transition-colors">
+              <p className="text-xs font-bold text-[#F8FAFC] truncate max-w-[130px] group-hover:text-[#C9957A] transition-colors">
                 {sp.title}
               </p>
               <div className="flex items-center gap-1 text-[10px] text-[#CBD5E1]/60">
@@ -118,7 +118,7 @@ export default function LiveSpacesBar() {
           <div className="w-full max-w-md rounded bg-[#1A1518] border border-[var(--border-subtle)] p-6 text-[#EFE7DC] relative overflow-hidden">
             <div className="relative z-10 flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
               <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-full bg-[#1E3F66] text-white flex items-center justify-center">
+                <div className="h-8 w-8 rounded-full bg-[#8B1E2B] text-white flex items-center justify-center">
                   <FaBroadcastTower />
                 </div>
                 <h3 className="font-display text-lg font-bold text-[#F8FAFC]">Start a SocialVerse Space</h3>
@@ -142,7 +142,7 @@ export default function LiveSpacesBar() {
                   placeholder="e.g. Late Night Tech & Creators Talk"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full rounded bg-[#0D0A0C] border border-[rgba(226,232,240,0.15)] px-4 py-3 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 focus:outline-none focus:ring-2 focus:ring-[#1E3F66] transition-all"
+                  className="w-full rounded bg-[#0D0A0C] border border-[rgba(226,232,240,0.15)] px-4 py-3 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 focus:outline-none focus:ring-2 focus:ring-[#C9957A] transition-all"
                 />
               </div>
 
@@ -155,7 +155,7 @@ export default function LiveSpacesBar() {
                   placeholder="e.g. AI & Future, Music, Design"
                   value={newTopic}
                   onChange={(e) => setNewTopic(e.target.value)}
-                  className="w-full rounded bg-[#0D0A0C] border border-[rgba(226,232,240,0.15)] px-4 py-3 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 focus:outline-none focus:ring-2 focus:ring-[#1E3F66] transition-all"
+                  className="w-full rounded bg-[#0D0A0C] border border-[rgba(226,232,240,0.15)] px-4 py-3 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 focus:outline-none focus:ring-2 focus:ring-[#C9957A] transition-all"
                 />
               </div>
 

@@ -56,7 +56,7 @@ export default function SwipeExplore() {
           <FaBolt /> Rapid Discovery
         </div>
         <h2 className="text-2xl md:text-3xl font-black text-[#F7F7FC] font-display">
-          Swipe Creators<span className="text-[#1E3F66]">.</span>
+          Swipe Creators<span className="text-[#C9957A]">.</span>
         </h2>
       </div>
 
@@ -79,7 +79,7 @@ export default function SwipeExplore() {
             <p className="text-xs text-[#CBD5E1] mt-1 text-center">Check back soon for new creator suggestions.</p>
             <button 
               onClick={loadProfiles} 
-              className="mt-6 px-6 py-2.5 rounded bg-[#1E3F66] text-white text-xs font-bold  hover:opacity-95 transition flex items-center gap-2 cursor-pointer"
+              className="mt-6 px-6 py-2.5 rounded bg-[#8B1E2B] text-white text-xs font-bold  hover:opacity-95 transition flex items-center gap-2 cursor-pointer"
             >
               <FaSync size={11} className={loading ? 'animate-spin' : ''} /> Refresh Deck
             </button>
@@ -122,13 +122,13 @@ const Card = ({ profile, onSwipe, isTop }) => {
       <div className="h-1/4 flex items-center justify-center gap-8 bg-[#141013]">
         <button 
           onClick={() => onSwipe('left', profile)} 
-          className="p-4 rounded-full bg-[#0A111E] border border-white/10 text-[#F87171]  transition cursor-pointer"
+          className="p-4 rounded-full bg-[#120E11] border border-white/10 text-[#F87171]  transition cursor-pointer"
         >
           <FaTimes size={20} />
         </button>
         <button 
           onClick={() => onSwipe('right', profile)} 
-          className="p-4 rounded-full bg-[#1E3F66] text-white  transition cursor-pointer"
+          className="p-4 rounded-full bg-[#8B1E2B] text-white  transition cursor-pointer"
         >
           <FaHeart size={20} />
         </button>

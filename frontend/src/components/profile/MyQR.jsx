@@ -66,7 +66,7 @@ export default function MyQR({ user: propUser, onClose }) {
         </button>
 
         {/* Header Badge */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E3F66]/10 border border-[#1E3F66]/20 text-[#1E3F66] text-[10px] font-bold uppercase tracking-widest mb-4">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8B1E2B]/10 border border-[#C9957A]/20 text-[#C9957A] text-[10px] font-bold uppercase tracking-widest mb-4">
           <FaQrcode size={12} /> SocialVerse Nametag
         </div>
 

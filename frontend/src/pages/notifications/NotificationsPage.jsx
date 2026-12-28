@@ -126,7 +126,7 @@ export default function NotificationsPage() {
             {/* Header with Glass Pill Actions */}
             <div className="flex items-center justify-between mb-8 sticky top-0 z-30 pt-4 pb-4 bg-[#0D0A0C]/85 border-b border-white/10">
               <h1 className="text-3xl font-bold tracking-tight text-[#F7F7FC] flex items-center gap-3">
-                 <div className="p-2.5 bg-[#0F766E]/20 border border-[#0F766E]/30 rounded text-[#1E3F66]">
+                 <div className="p-2.5 bg-[#0F766E]/20 border border-[#0F766E]/30 rounded text-[#C9957A]">
                     <FaBell size={18} />
                  </div>
                  Activity
@@ -141,7 +141,7 @@ export default function NotificationsPage() {
                   </button>
                   <button 
                     onClick={handleMarkAllRead}
-                    className="px-4 py-2 flex items-center gap-2 text-xs font-bold rounded-full bg-[#141013] border border-white/15 text-[#CBD5E1] hover:text-[#1E3F66] hover:border-[#1E3F66]/40 transition-all  "
+                    className="px-4 py-2 flex items-center gap-2 text-xs font-bold rounded-full bg-[#141013] border border-white/15 text-[#CBD5E1] hover:text-[#C9957A] hover:border-[#C9957A]/40 transition-all  "
                   >
                     <FaCheckDouble /> Mark all read
                   </button>
@@ -171,7 +171,7 @@ export default function NotificationsPage() {
                                     
                                     {/* Unread Glow Indicator */}
                                     {!n.isRead && (
-                                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-12 bg-[#1E3F66] rounded-r-full" />
+                                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-12 bg-[#8B1E2B] rounded-r-full" />
                                     )}
 
                                     {/* Avatar */}
@@ -186,7 +186,7 @@ export default function NotificationsPage() {
                                     {/* Content */}
                                     <div className="flex-1 min-w-0 pt-0.5">
                                       <p className="text-sm text-[#F7F7FC] leading-relaxed">
-                                        <span className="font-bold cursor-pointer hover:text-[#1E3F66] transition-colors">
+                                        <span className="font-bold cursor-pointer hover:text-[#C9957A] transition-colors">
                                           {n.actor?.name || 'Someone'}
                                         </span>
                                         {' '}
@@ -216,12 +216,12 @@ export default function NotificationsPage() {
                                             }
                                           }}
                                           disabled={Boolean(n.data?.accepted)}
-                                          className="mt-2 inline-flex items-center gap-1.5 rounded bg-[#1E3F66] px-3 py-1.5 text-[11px] font-bold text-white  hover:opacity-95 disabled:opacity-50"
+                                          className="mt-2 inline-flex items-center gap-1.5 rounded bg-[#8B1E2B] px-3 py-1.5 text-[11px] font-bold text-white  hover:opacity-95 disabled:opacity-50"
                                         >
                                           {n.data?.accepted ? 'Collaboration Accepted' : 'Accept Collaboration'}
                                         </button>
                                       )}
-                                      <span className="text-xs text-[#1E3F66] mt-1.5 block font-medium tracking-wide">
+                                      <span className="text-xs text-[#C9957A] mt-1.5 block font-medium tracking-wide">
                                         {new Date(n.createdAt || n.ts || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' })}
                                       </span>
                                     </div>
@@ -244,7 +244,7 @@ export default function NotificationsPage() {
                                                     e.stopPropagation();
                                                     markSingleRead(n._id);
                                                 }}
-                                                className="p-1.5 text-[#1E3F66] hover:bg-[#0F766E]/20 rounded-full transition-colors"
+                                                className="p-1.5 text-[#C9957A] hover:bg-[#0F766E]/20 rounded-full transition-colors"
                                                 title="Mark as read"
                                             >
                                                 <FaCircle size={10} />

@@ -59,11 +59,11 @@ const CreatePost = () => {
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="Share a moment with the world…"
-          className="mb-3 w-full resize-none rounded bg-[#0D0A0C] border border-[rgba(226,232,240,0.12)] p-3 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#1E3F66] transition-all"
+          className="mb-3 w-full resize-none rounded bg-[#0D0A0C] border border-[rgba(226,232,240,0.12)] p-3 text-sm text-[#F8FAFC] placeholder-[#CBD5E1]/40 outline-none focus:ring-1 focus:ring-[#C9957A] transition-all"
           rows={3}
         />
         <div className="flex items-center justify-between gap-3">
-          <label className="cursor-pointer rounded bg-[var(--bg-surface)]/[0.06] border border-[rgba(226,232,240,0.12)] px-3.5 py-2 text-xs font-semibold text-[#CBD5E1] hover:text-[#1E3F66] transition-colors">
+          <label className="cursor-pointer rounded bg-[var(--bg-surface)]/[0.06] border border-[rgba(226,232,240,0.12)] px-3.5 py-2 text-xs font-semibold text-[#CBD5E1] hover:text-[#C9957A] transition-colors">
             Add media
             <input
               onChange={handleFiles}
@@ -78,7 +78,7 @@ const CreatePost = () => {
 
           <button
             disabled={sending}
-            className="rounded bg-[#1E3F66] px-5 py-2 text-xs font-bold text-white disabled:opacity-50 transition-all hover:opacity-95"
+            className="rounded bg-[#8B1E2B] px-5 py-2 text-xs font-bold text-white disabled:opacity-50 transition-all hover:opacity-95"
           >
             {sending ? 'Posting...' : 'Post'}
           </button>

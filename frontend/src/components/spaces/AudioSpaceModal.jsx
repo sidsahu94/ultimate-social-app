@@ -266,14 +266,14 @@ export default function AudioSpaceModal({ space, isOpen, onClose, onSpaceEnded }
                       <div
                         className={`rounded-full p-0.5 transition-all duration-300 ${
                           isSpeaking
-                            ? 'ring-4 ring-[#1E3F66]'
+                            ? 'ring-4 ring-[#C9957A]'
                             : 'ring-1 ring-[rgba(226,232,240,0.22)]'
                         }`}
                       >
                         <UserAvatar user={spk} size="w-16 h-16" />
                       </div>
                       {String(space.host?._id || space.host) === spkId && (
-                        <div className="absolute -top-1 -right-1 bg-[#1E3F66] text-[#0D0A0C] text-[10px] font-black px-2 py-0.5 rounded-full ">
+                        <div className="absolute -top-1 -right-1 bg-[#8B1E2B] text-[#0D0A0C] text-[10px] font-black px-2 py-0.5 rounded-full ">
                           Host
                         </div>
                       )}
@@ -298,7 +298,7 @@ export default function AudioSpaceModal({ space, isOpen, onClose, onSpaceEnded }
                     </span>
                     <span className="text-[10px] text-[#CBD5E1]/60">
                       {isSpeaking ? (
-                        <span className="text-[#1E3F66] font-bold">Speaking...</span>
+                        <span className="text-[#C9957A] font-bold">Speaking...</span>
                       ) : (
                         'Speaker'
                       )}
@@ -329,7 +329,7 @@ export default function AudioSpaceModal({ space, isOpen, onClose, onSpaceEnded }
                     <button
                       onClick={() => handlePromote(lst)}
                       title="Invite to speak"
-                      className="ml-1 text-[#1E3F66] hover:underline text-[10px] font-bold"
+                      className="ml-1 text-[#C9957A] hover:underline text-[10px] font-bold"
                     >
                       + Mic
                     </button>
@@ -355,7 +355,7 @@ export default function AudioSpaceModal({ space, isOpen, onClose, onSpaceEnded }
                   className={`flex items-center gap-2 px-5 py-2.5 rounded text-xs font-bold transition ${
                     isMuted
                       ? 'bg-[#052E24]/25 text-red-300 border border-[#052E24]/60 hover:bg-[#052E24]/40'
-                      : 'bg-[#1E3F66] text-white hover:opacity-95'
+                      : 'bg-[#8B1E2B] text-white hover:opacity-95'
                   }`}
                 >
                   {isMuted ? <FaMicrophoneSlash size={14} /> : <FaMicrophone size={14} />}

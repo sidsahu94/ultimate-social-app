@@ -58,8 +58,8 @@ const FollowButton = ({ userId, initialStatus, onChange }) => {
       className={`
         px-4 py-1.5 rounded-full text-xs font-bold tracking-wide transition-all duration-200 
         ${isFollowing 
-          ? 'bg-[#0A111E] text-[#CBD5E1] border border-white/10 hover:border-[#052E24]/40 hover:bg-[#052E24]/20 hover:text-[#B8914B]' 
-          : 'bg-[#1E3F66] text-white hover:opacity-90  shadow-blue-900/30 border border-white/10'
+          ? 'bg-[#120E11] text-[#CBD5E1] border border-white/10 hover:border-[#052E24]/40 hover:bg-[#052E24]/20 hover:text-[#B8914B]' 
+          : 'bg-[#8B1E2B] text-white hover:opacity-90  shadow-blue-900/30 border border-white/10'
         }
         ${loading ? 'opacity-70 cursor-wait' : ''}
       `}

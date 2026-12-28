@@ -62,23 +62,26 @@ const NavItem = ({ to, iconActive, iconInactive, label, active, badge = 0, curre
   <Link
     to={to}
     onClick={onClick}
-    className={`relative my-0.5 flex items-center justify-between rounded px-4 py-2.5 transition-colors duration-150 cursor-pointer ${
+    className={`relative my-0.5 flex items-center justify-between rounded-lg px-3.5 py-2.5 transition-colors duration-150 cursor-pointer ${
       active
-        ? 'font-bold text-[#EFE7DC]'
-        : 'text-[#C9CED6]/80 hover:bg-[#EFE7DC]/[0.05] hover:text-[#EFE7DC]'
+        ? 'font-semibold text-[#F2EBE2]'
+        : 'text-[#CEC7BE]/80 hover:bg-[#F2EBE2]/[0.05] hover:text-[#F2EBE2]'
     }`}
-    style={
-      active
-        ? {
-            backgroundColor: `${currentTheme.accent}18`,
-            border: `1px solid ${currentTheme.accent}45`,
-          }
-        : {}
-    }
   >
-    <div className="flex items-center gap-3.5">
+    {active && (
+      <motion.span
+        layoutId="activeNavSurface"
+        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+        className="absolute inset-0 rounded-lg border"
+        style={{
+          backgroundColor: `${currentTheme.accent}18`,
+          borderColor: `${currentTheme.accent}42`,
+        }}
+      />
+    )}
+    <div className="relative z-10 flex items-center gap-3.5">
       <div
-        className="text-xl transition-colors duration-150"
+        className="text-lg transition-colors duration-150"
         style={active ? { color: currentTheme.accent } : {}}
       >
         {active ? iconActive : iconInactive}
@@ -88,7 +91,7 @@ const NavItem = ({ to, iconActive, iconInactive, label, active, badge = 0, curre
 
     {badge > 0 && (
       <span
-        className="rounded-full px-2 py-0.5 text-[10px] font-black text-[#EFE7DC]"
+        className="relative z-10 rounded-full px-2 py-0.5 text-[11px] font-semibold text-[#F2EBE2] tabular-nums"
         style={{ backgroundColor: '#8B1E2B' }}
       >
         {badge > 99 ? '99+' : badge}
@@ -98,7 +101,8 @@ const NavItem = ({ to, iconActive, iconInactive, label, active, badge = 0, curre
     {active && (
       <motion.div
         layoutId="activeNavPip"
-        className="absolute right-2.5 h-1.5 w-1.5 rounded-full"
+        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+        className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-full"
         style={{ backgroundColor: currentTheme.accent }}
       />
     )}
@@ -303,10 +307,10 @@ export default function Navbar() {
 
               <div className="min-w-0 flex-1 leading-tight">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-display text-sm font-bold text-white truncate">{displayName}</span>
-                  <IoCheckmarkCircle className="text-[#3B82F6] text-sm shrink-0" />
+                  <span className="font-display text-sm font-semibold text-[#F2EBE2] truncate">{displayName}</span>
+                  <IoCheckmarkCircle className="text-[#C9957A] text-sm shrink-0" />
                 </div>
-                <span className="text-xs text-[#CBD5E1]/60 font-mono block truncate">@{username}</span>
+                <span className="text-xs text-[#A69D93] font-mono block truncate">@{username}</span>
               </div>
             </Link>
           )}
@@ -317,36 +321,30 @@ export default function Navbar() {
             const xp = user.xp || 0;
             const nextLevelXp = level * 1000;
             const currentLevelProgress = xp % 1000;
-            const progressPct = Math.min(100, Math.max(8, Math.round((currentLevelProgress / 1000) * 100)));
+            const progressPct = Math.min(100, Math.max(6, Math.round((currentLevelProgress / 1000) * 100)));
 
             return (
-              <div className="mt-3 rounded border border-white/10 bg-black/40 p-3 ">
-                <div className="flex items-center justify-between text-xs font-bold text-white">
-                  <span className="flex items-center gap-1.5 text-[#F59E0B]">
-                    <FaCrown size={12} className="text-[#F59E0B]" /> Level {level}
+              <div className="mt-3 rounded-lg border border-[#F2EBE2]/10 bg-[#181316]/90 p-3">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#F2EBE2]">
+                  <span className="flex items-center gap-1.5 text-[#DFB197]">
+                    <FaCrown size={11} className="text-[#C9957A]" /> Level {level}
                   </span>
-                  <span className="font-mono text-[11px] text-[#CBD5E1]/80 font-medium">
+                  <span className="font-mono text-[11px] text-[#A69D93] tabular-nums">
                     {xp.toLocaleString()} / {nextLevelXp.toLocaleString()} XP
                   </span>
                 </div>
 
-                {/* Glowing XP Progress Bar */}
-                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#EFE7DC]/10">
+                {/* Tactile Copper XP Bar */}
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#F2EBE2]/10">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${progressPct}%` }}
-                    transition={{ duration: 1.2, ease: 'easeOut' }}
-                    className="relative h-full rounded-full overflow-hidden"
+                    transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                    className="h-full rounded-full"
                     style={{
-                      backgroundColor: currentTheme.accent,
+                      background: `linear-gradient(90deg, ${currentTheme.color}, ${currentTheme.accent})`,
                     }}
-                  >
-                    <motion.div
-                      animate={{ x: ['-100%', '200%'] }}
-                      transition={{ repeat: Infinity, duration: 2.2, ease: 'linear' }}
-                      className="absolute inset-0 w-1/2 bg-[#1E181B] from-transparent via-white/40 to-transparent skew-x-12"
-                    />
-                  </motion.div>
+                  />
                 </div>
               </div>
             );
@@ -440,7 +438,7 @@ export default function Navbar() {
       {/* =========================================================================
           MOBILE TOP BAR (Image 3, Screen 1)
           ========================================================================= */}
-      <header className="fixed left-0 right-0 top-0 z-40 flex h-14 items-center justify-between border-b border-[rgba(255,255,255,0.12)] bg-[#141013]/92 px-4 md:hidden">
+      <header className="fixed left-0 right-0 top-0 z-40 flex h-14 items-center justify-between border-b border-[#F2EBE2]/10 bg-[#120E11]/90 backdrop-blur-md px-4 md:hidden">
         {/* Left Menu / User Avatar */}
         <div className="flex items-center gap-2.5">
           <button
@@ -483,7 +481,7 @@ export default function Navbar() {
           <Link to="/notifications" className="relative text-white p-1">
             <IoNotificationsOutline size={22} />
             {activityCount > 0 && (
-              <span className="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-[#EF4444] text-[9px] font-black text-white">
+              <span className="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-[#8B1E2B] text-[10px] font-bold text-[#F2EBE2] tabular-nums">
                 {activityCount > 9 ? '9+' : activityCount}
               </span>
             )}
@@ -606,14 +604,14 @@ export default function Navbar() {
           MOBILE FLOATING BOTTOM DOCK (Image 3, Screens 1-4)
           ========================================================================= */}
       <nav className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none md:hidden">
-        <div className="mx-3 mb-[max(0.75rem,env(safe-area-inset-bottom))] relative overflow-hidden rounded border border-[rgba(255,255,255,0.18)] bg-[#141013]/95 px-3 py-2 pointer-events-auto">
+        <div className="mx-3 mb-[max(0.75rem,env(safe-area-inset-bottom))] relative overflow-hidden rounded-2xl border border-[#F2EBE2]/14 bg-[#141013]/92 backdrop-blur-xl px-3 py-2 shadow-[0_20px_48px_-14px_rgba(0,0,0,0.85)] pointer-events-auto">
           <div className="flex items-center justify-between">
             {/* 1. Home */}
             <Link
               to="/"
               onClick={() => triggerHaptic(12)}
               className={`flex flex-col items-center justify-center p-1.5 transition-colors ${
-                isActive('/') ? 'text-white' : 'text-[#CBD5E1]/60'
+                isActive('/') ? 'text-[#F2EBE2]' : 'text-[#A69D93]'
               }`}
             >
               <div
@@ -622,7 +620,7 @@ export default function Navbar() {
               >
                 {isActive('/') ? <IoHome /> : <IoHomeOutline />}
               </div>
-              <span className="text-[10px] font-medium tracking-tight mt-0.5">Home</span>
+              <span className="text-[11px] font-medium tracking-tight mt-0.5">Home</span>
             </Link>
 
             {/* 2. Explore */}
@@ -630,7 +628,7 @@ export default function Navbar() {
               to="/explore"
               onClick={() => triggerHaptic(12)}
               className={`flex flex-col items-center justify-center p-1.5 transition-colors ${
-                isActive('/explore') ? 'text-white' : 'text-[#CBD5E1]/60'
+                isActive('/explore') ? 'text-[#F2EBE2]' : 'text-[#A69D93]'
               }`}
             >
               <div
@@ -639,17 +637,17 @@ export default function Navbar() {
               >
                 {isActive('/explore') ? <IoCompass /> : <IoCompassOutline />}
               </div>
-              <span className="text-[10px] font-medium tracking-tight mt-0.5">Explore</span>
+              <span className="text-[11px] font-medium tracking-tight mt-0.5">Explore</span>
             </Link>
 
             {/* 3. Center Create Button */}
-            <div className="relative -top-2">
+            <div className="relative -top-1.5">
               <button
                 type="button"
                 aria-label="Create Post"
                 onClick={openCreate}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-[#F8FAFC] transition-colors cursor-pointer"
-                style={{ backgroundColor: currentTheme.color }}
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#F2EBE2]/20 text-[#140F12] shadow-[0_8px_24px_-6px_rgba(201,149,122,0.55)] transition-transform active:scale-95 cursor-pointer"
+                style={{ backgroundColor: currentTheme.accent }}
               >
                 <IoAdd size={24} />
               </button>
@@ -660,7 +658,7 @@ export default function Navbar() {
               to="/reels"
               onClick={() => triggerHaptic(12)}
               className={`flex flex-col items-center justify-center p-1.5 transition-colors ${
-                isActive('/reels') ? 'text-white' : 'text-[#CBD5E1]/60'
+                isActive('/reels') ? 'text-[#F2EBE2]' : 'text-[#A69D93]'
               }`}
             >
               <div
@@ -669,7 +667,7 @@ export default function Navbar() {
               >
                 {isActive('/reels') ? <IoVideocam /> : <IoVideocamOutline />}
               </div>
-              <span className="text-[10px] font-medium tracking-tight mt-0.5">Reels</span>
+              <span className="text-[11px] font-medium tracking-tight mt-0.5">Reels</span>
             </Link>
 
             {/* 5. Profile */}
@@ -677,7 +675,7 @@ export default function Navbar() {
               to={user ? `/profile/${user._id}` : '/login'}
               onClick={() => triggerHaptic(12)}
               className={`flex flex-col items-center justify-center p-1.5 transition-colors ${
-                isActive('/profile') ? 'text-white' : 'text-[#CBD5E1]/60'
+                isActive('/profile') ? 'text-[#F2EBE2]' : 'text-[#A69D93]'
               }`}
             >
               <div
@@ -686,7 +684,7 @@ export default function Navbar() {
               >
                 {isActive('/profile') ? <IoPerson /> : <IoPersonOutline />}
               </div>
-              <span className="text-[10px] font-medium tracking-tight mt-0.5">Profile</span>
+              <span className="text-[11px] font-medium tracking-tight mt-0.5">Profile</span>
             </Link>
           </div>
         </div>

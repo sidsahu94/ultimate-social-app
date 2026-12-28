@@ -53,11 +53,11 @@ export default function ScheduledPostsPage() {
   return (
     <div className="max-w-4xl mx-auto p-4 md:p-6 pb-24">
       <div className="mb-6 pb-4 border-b border-white/10">
-        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#1E3F66] mb-1">
+        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#C9957A] mb-1">
           <FaCalendarAlt /> Automation Scheduler
         </div>
         <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
-          Scheduled Broadcasts<span className="text-[#1E3F66]">.</span>
+          Scheduled Broadcasts<span className="text-[#C9957A]">.</span>
         </h1>
         <p className="text-xs text-[#CBD5E1] mt-1">Compose posts and program publication times for autonomous publishing.</p>
       </div>
@@ -67,7 +67,7 @@ export default function ScheduledPostsPage() {
           value={content} 
           onChange={(e)=>setContent(e.target.value)} 
           placeholder="Write content to schedule..." 
-          className="w-full p-4 rounded bg-[#0A111E] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-xs focus:border-[#1E3F66]/50 transition mb-3 resize-none leading-relaxed" 
+          className="w-full p-4 rounded bg-[#120E11] border border-white/10 text-[#F7F7FC] placeholder-[#A5A9BB] outline-none text-xs focus:border-[#C9957A]/50 transition mb-3 resize-none leading-relaxed" 
           rows={4} 
         />
         <div className="flex flex-wrap gap-3 items-center justify-between">
@@ -76,17 +76,17 @@ export default function ScheduledPostsPage() {
               type="datetime-local" 
               value={scheduledAt} 
               onChange={(e)=>setScheduledAt(e.target.value)} 
-              className="p-2.5 rounded bg-[#0A111E] border border-white/10 text-xs text-[#F7F7FC] outline-none" 
+              className="p-2.5 rounded bg-[#120E11] border border-white/10 text-xs text-[#F7F7FC] outline-none" 
             />
             <label className="cursor-pointer px-3.5 py-2 rounded bg-[#EFE7DC]/5 border border-white/10 text-xs text-[#CBD5E1] hover:text-white flex items-center gap-1.5 transition">
               <FaPaperclip size={11} />
               <span>Attach</span>
               <input type="file" accept="image/*,video/*" multiple onChange={handleFiles} className="hidden" />
             </label>
-            {files.length > 0 && <span className="text-xs text-[#1E3F66] font-semibold">{files.length} attached</span>}
+            {files.length > 0 && <span className="text-xs text-[#C9957A] font-semibold">{files.length} attached</span>}
           </div>
           
-          <button type="submit" className="px-6 py-2.5 rounded bg-[#1E3F66] text-white text-xs font-bold  hover:opacity-95 transition flex items-center gap-1.5">
+          <button type="submit" className="px-6 py-2.5 rounded bg-[#8B1E2B] text-white text-xs font-bold  hover:opacity-95 transition flex items-center gap-1.5">
             <FaClock size={11} /> Schedule Post
           </button>
         </div>
@@ -105,7 +105,7 @@ export default function ScheduledPostsPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
                       <div className="font-bold text-xs text-[#F7F7FC]">{p.user?.name}</div>
-                      <div className="text-[10px] text-[#1E3F66] font-mono bg-[#0F766E]/20 px-2 py-0.5 rounded-full border border-[#0F766E]/30">
+                      <div className="text-[10px] text-[#C9957A] font-mono bg-[#0F766E]/20 px-2 py-0.5 rounded-full border border-[#0F766E]/30">
                         {new Date(p.scheduledAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' })}
                       </div>
                     </div>

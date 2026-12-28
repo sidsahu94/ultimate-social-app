@@ -54,7 +54,7 @@ export default function DraftsPage() {
             <FaStickyNote /> Working Studio
           </div>
           <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
-            Unpublished Drafts<span className="text-[#1E3F66]">.</span>
+            Unpublished Drafts<span className="text-[#C9957A]">.</span>
           </h1>
         </div>
       </div>
@@ -82,7 +82,7 @@ export default function DraftsPage() {
                     <div className="flex gap-2">
                         <button 
                             onClick={() => handlePublish(draft)} 
-                            className="p-2.5 bg-[#1E3F66] rounded text-white  hover:opacity-95 transition text-xs"
+                            className="p-2.5 bg-[#8B1E2B] rounded text-white  hover:opacity-95 transition text-xs"
                             title="Edit / Publish"
                         >
                             <FaEdit />

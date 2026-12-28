@@ -26,7 +26,7 @@ export default function MasonryGrid({ posts }) {
           <div className="absolute inset-0 bg-[#1E181B] from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
             <div className="text-[#F7F7FC] text-xs font-semibold flex gap-3">
               <span className="flex items-center gap-1 text-[#B8914B]">{post.likes?.length || 0}</span>
-              <span className="flex items-center gap-1 text-[#1E3F66]">{post.comments?.length || 0}</span>
+              <span className="flex items-center gap-1 text-[#C9957A]">{post.comments?.length || 0}</span>
             </div>
           </div>
         </Link>

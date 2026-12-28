@@ -116,9 +116,9 @@ export default function ForwardModal({ isOpen, onClose, message }) {
                     </div>
                   </div>
                 </div>
-                <span className="ml-3 text-[#1E3F66]">
+                <span className="ml-3 text-[#C9957A]">
                   {sending === c._id ? (
-                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[rgba(226,232,240,0.2)] border-t-[#1E3F66]" />
+                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[rgba(226,232,240,0.2)] border-t-[#C9957A]" />
                   ) : (
                     <FaPaperPlane />
                   )}

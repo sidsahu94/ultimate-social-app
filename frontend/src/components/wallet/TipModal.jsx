@@ -85,7 +85,7 @@ export default function TipModal({ isOpen, onClose, recipient: propRecipient, re
         ) : (
           <form onSubmit={handleSendTip} className="space-y-5">
             <div className="text-center">
-              <div className="mx-auto mb-2 inline-block rounded-full p-1 bg-[#1E3F66]">
+              <div className="mx-auto mb-2 inline-block rounded-full p-1 bg-[#8B1E2B]">
                 <UserAvatar user={recipient} size="w-14 h-14" />
               </div>
               <h3 className="font-display text-lg font-bold text-white">

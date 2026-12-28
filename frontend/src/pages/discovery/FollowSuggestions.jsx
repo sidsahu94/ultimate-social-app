@@ -71,7 +71,7 @@ export default function FollowSuggestions() {
         <h3 className="font-display font-bold text-base text-[#F8FAFC]">
           Who to follow
         </h3>
-        <Link to="/explore" className="text-[11px] font-semibold text-[#1E3F66] hover:underline">
+        <Link to="/explore" className="text-[11px] font-semibold text-[#C9957A] hover:underline">
           Explore
         </Link>
       </div>
@@ -85,7 +85,7 @@ export default function FollowSuggestions() {
                 <Link to={`/profile/${u._id}`} className="flex items-center gap-2.5 group min-w-0 flex-1">
                     <UserAvatar src={u.avatar} name={u.name} className="w-10 h-10 rounded-full shrink-0 border border-white/10" />
                     <div className="flex flex-col min-w-0 flex-1">
-                        <span className="font-bold text-xs text-[#F8FAFC] group-hover:text-[#1E3F66] transition-colors truncate">{u.name}</span>
+                        <span className="font-bold text-xs text-[#F8FAFC] group-hover:text-[#C9957A] transition-colors truncate">{u.name}</span>
                         <span className="text-[11px] text-[#CBD5E1]/60 truncate">@{u.username || 'creator'}</span>
                     </div>
                 </Link>

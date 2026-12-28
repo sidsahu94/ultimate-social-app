@@ -33,15 +33,15 @@ export default function ProfileCompletion({ user }) {
     <div className="bg-[#141013] p-5 rounded mb-6 border border-white/10 animate-fade-in">
       <div className="flex justify-between items-center mb-3">
         <h4 className="font-bold text-sm text-[#F7F7FC] flex items-center gap-2 font-serif">
-          <FaCheckCircle className="text-[#1E3F66]" /> Complete your profile
+          <FaCheckCircle className="text-[#C9957A]" /> Complete your profile
         </h4>
         <span className="font-black text-lg text-[#F4D49A]">{score}%</span>
       </div>
       
       {/* Progress Bar */}
-      <div className="h-2.5 w-full bg-[#0A111E] rounded-full overflow-hidden mb-4 border border-white/5 ">
+      <div className="h-2.5 w-full bg-[#120E11] rounded-full overflow-hidden mb-4 border border-white/5 ">
         <div 
-            className="h-full bg-[#1E3F66] transition-all duration-1000 ease-out rounded-full" 
+            className="h-full bg-[#8B1E2B] transition-all duration-1000 ease-out rounded-full" 
             style={{ width: `${score}%` }} 
         />
       </div>
@@ -52,7 +52,7 @@ export default function ProfileCompletion({ user }) {
           <Link 
             key={i} 
             to={item.link} 
-            className="flex items-center gap-1.5 text-xs font-semibold bg-[#0A111E] px-3 py-1.5 rounded-full  hover: text-[#CBD5E1] border border-white/10 transition hover:border-[#1E3F66]/40 hover:text-white"
+            className="flex items-center gap-1.5 text-xs font-semibold bg-[#120E11] px-3 py-1.5 rounded-full  hover: text-[#CBD5E1] border border-white/10 transition hover:border-[#C9957A]/40 hover:text-white"
           >
             <span className="text-[#D4AF37]">{item.icon}</span> {item.label}
           </Link>

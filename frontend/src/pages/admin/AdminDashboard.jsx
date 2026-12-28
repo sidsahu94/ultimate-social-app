@@ -253,7 +253,7 @@ export default function AdminDashboard() {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-2 font-bold text-xs uppercase tracking-wider transition whitespace-nowrap ${
-                  activeTab === tab.id ? 'text-[#1E3F66] border-b-2 border-[#1E3F66]' : 'text-[#A5A9BB] hover:text-[#F7F7FC]'
+                  activeTab === tab.id ? 'text-[#C9957A] border-b-2 border-[#C9957A]' : 'text-[#A5A9BB] hover:text-[#F7F7FC]'
                 }`}
             >
                 {tab.icon} {tab.label}
@@ -283,15 +283,15 @@ export default function AdminDashboard() {
           <div className="rounded border border-white/10 bg-[#141013]/90 p-6 md:p-7">
             <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded bg-[#0D0A0C] border border-white/15 text-[#1E3F66]">
+                <div className="flex h-10 w-10 items-center justify-center rounded bg-[#0D0A0C] border border-white/15 text-[#C9957A]">
                   <FaServer />
                 </div>
                 <div>
                   <h3 className="font-display text-base font-bold text-[#F7F7FC]">
                     Atlas Cluster Diagnostics &amp; Telemetry
                   </h3>
-                  <span className="text-[10px] font-mono text-[#1E3F66] flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#1E3F66]" />
+                  <span className="text-[10px] font-mono text-[#C9957A] flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#8B1E2B]" />
                     PERSISTENCE LAYER ONLINE
                   </span>
                 </div>
@@ -304,7 +304,7 @@ export default function AdminDashboard() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 font-mono text-xs">
               <div className="rounded border border-white/5 bg-[#0D0A0C] p-4">
                 <span className="text-[10px] text-[#CBD5E1]/50 block uppercase">Cluster Host</span>
-                <span className="font-bold text-[#1E3F66] truncate block mt-1 text-[11px]">
+                <span className="font-bold text-[#C9957A] truncate block mt-1 text-[11px]">
                   {stats.telemetry?.clusterHost || 'ac-rp5wdv0-shard-00-01.8fcmyqk.mongodb.net'}
                 </span>
               </div>
@@ -351,7 +351,7 @@ export default function AdminDashboard() {
                 value={broadcastMsg}
                 onChange={(e) => setBroadcastMsg(e.target.value)}
                 placeholder="Enter system announcement (e.g. Scheduled maintenance in 15 mins)..."
-                className="flex-1 rounded bg-[#0D0A0C] border border-white/15 px-4 py-3 text-xs text-[#F8FAFC] placeholder-[#CBD5E1]/40 focus:border-[#1E3F66] focus:outline-none focus:ring-1 focus:ring-[#1E3F66] transition"
+                className="flex-1 rounded bg-[#0D0A0C] border border-white/15 px-4 py-3 text-xs text-[#F8FAFC] placeholder-[#CBD5E1]/40 focus:border-[#C9957A] focus:outline-none focus:ring-1 focus:ring-[#C9957A] transition"
               />
               <button
                 type="submit"
@@ -405,7 +405,7 @@ export default function AdminDashboard() {
                                         <select
                                           value={u.role || 'user'}
                                           onChange={(e) => handleRoleChange(u._id, e.target.value)}
-                                          className="rounded-lg bg-[#0A111E] border border-white/10 px-2 py-1 text-[11px] uppercase text-[#D4AF37]"
+                                          className="rounded-lg bg-[#120E11] border border-white/10 px-2 py-1 text-[11px] uppercase text-[#D4AF37]"
                                         >
                                           <option value="user">user</option>
                                           <option value="moderator">moderator</option>
@@ -415,7 +415,7 @@ export default function AdminDashboard() {
                                     <td className="p-4">
                                         {u.role === 'banned' 
                                             ? <span className="text-[#F87171] font-bold flex items-center gap-1.5"><FaBan size={10} /> Banned</span> 
-                                            : <span className="text-[#1E3F66] font-bold flex items-center gap-1.5"><FaCheck size={10} /> Active</span>}
+                                            : <span className="text-[#C9957A] font-bold flex items-center gap-1.5"><FaCheck size={10} /> Active</span>}
                                     </td>
                                     <td className="p-4 text-right">
                                         <div className="flex items-center justify-end gap-2">
@@ -423,10 +423,10 @@ export default function AdminDashboard() {
                                           <button
                                             type="button"
                                             onClick={() => handleToggleVerify(u._id)}
-                                            className="p-2 bg-[#0A111E] border border-white/10 rounded hover:bg-[#EFE7DC]/15 transition text-xs"
+                                            className="p-2 bg-[#120E11] border border-white/10 rounded hover:bg-[#EFE7DC]/15 transition text-xs"
                                             title={u.isVerified ? 'Revoke Verification' : 'Grant Verified Badge'}
                                           >
-                                            <span className={u.isVerified ? 'text-[#1E3F66] font-black' : 'text-white/20'}></span>
+                                            <span className={u.isVerified ? 'text-[#C9957A] font-black' : 'text-white/20'}></span>
                                           </button>
 
                                           {/* Mint Coins */}
@@ -445,10 +445,10 @@ export default function AdminDashboard() {
                                               <button 
                                                 type="button"
                                                 onClick={() => handleBan(u._id)} 
-                                                className="p-2 bg-[#0A111E] border border-white/10 rounded hover:bg-[#EFE7DC]/10 transition text-xs text-[#CBD5E1]"
+                                                className="p-2 bg-[#120E11] border border-white/10 rounded hover:bg-[#EFE7DC]/10 transition text-xs text-[#CBD5E1]"
                                                 title="Toggle Ban Status"
                                               >
-                                                {u.role === 'banned' ? <FaCheck className="text-[#1E3F66]" /> : <FaBan className="text-[#F87171]" />}
+                                                {u.role === 'banned' ? <FaCheck className="text-[#C9957A]" /> : <FaBan className="text-[#F87171]" />}
                                               </button>
                                               <button 
                                                 type="button"
@@ -486,7 +486,7 @@ export default function AdminDashboard() {
                 <button 
                     onClick={() => setReportFilter('resolved')} 
                     className={`px-4 py-2 rounded text-xs font-bold transition ${
-                      reportFilter === 'resolved' ? 'bg-[#1E3F66] text-white ' : 'bg-[#141013] border border-white/10 text-[#A5A9BB]'
+                      reportFilter === 'resolved' ? 'bg-[#8B1E2B] text-white ' : 'bg-[#141013] border border-white/10 text-[#A5A9BB]'
                     }`}
                 >
                     Resolved Archives
@@ -497,7 +497,7 @@ export default function AdminDashboard() {
             
             {!loading && reports.length === 0 && (
                 <div className="p-16 text-center flex flex-col items-center justify-center text-[#CBD5E1] bg-[#141013]/40 border border-white/10 rounded">
-                    <FaCheck className="text-4xl text-[#1E3F66] mb-3 opacity-80" />
+                    <FaCheck className="text-4xl text-[#C9957A] mb-3 opacity-80" />
                     <p className="text-sm font-semibold">No reports found in this category.</p>
                 </div>
             )}
@@ -509,7 +509,7 @@ export default function AdminDashboard() {
                     <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
                             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                              r.status === 'open' ? 'bg-[#052E24]/20 border border-[#052E24]/30 text-[#F87171]' : 'bg-[#0F766E]/20 border border-[#0F766E]/30 text-[#1E3F66]'
+                              r.status === 'open' ? 'bg-[#052E24]/20 border border-[#052E24]/30 text-[#F87171]' : 'bg-[#0F766E]/20 border border-[#0F766E]/30 text-[#C9957A]'
                             }`}>{r.reason}</span>
                             <span className="text-[#A5A9BB] text-[11px]">• {new Date(r.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' })}</span>
                         </div>
@@ -519,10 +519,10 @@ export default function AdminDashboard() {
                         </p>
                         
                         {r.status !== 'open' && r.handledBy && (
-                             <p className="text-xs text-[#1E3F66] mb-2 font-bold">Resolved by: {r.handledBy.name}</p>
+                             <p className="text-xs text-[#C9957A] mb-2 font-bold">Resolved by: {r.handledBy.name}</p>
                         )}
 
-                        <div className="bg-[#0A111E] p-4 rounded text-xs text-[#CBD5E1] border border-white/5 leading-relaxed">
+                        <div className="bg-[#120E11] p-4 rounded text-xs text-[#CBD5E1] border border-white/5 leading-relaxed">
                             {r.targetPost ? (
                                 <div><div className="text-[10px] text-[#A5A9BB] mb-1 uppercase font-bold tracking-wider">Post Payload:</div> "{r.targetPost.content || 'Media Artifact'}"</div>
                             ) : (
@@ -563,7 +563,7 @@ export default function AdminDashboard() {
           ) : appeals.map((a) => (
             <div key={a._id} className="p-4 rounded bg-[#141013]/90 border border-white/10 flex flex-col md:flex-row justify-between gap-4">
               <div>
-                <div className="text-xs font-bold text-white">{a.user?.name || 'User'} &bull; <span className="text-[#1E3F66] uppercase">{a.type}</span> &bull; <span className="uppercase text-amber-400">{a.status}</span></div>
+                <div className="text-xs font-bold text-white">{a.user?.name || 'User'} &bull; <span className="text-[#C9957A] uppercase">{a.type}</span> &bull; <span className="uppercase text-amber-400">{a.status}</span></div>
                 <p className="text-xs text-[#CBD5E1] mt-1">{a.reason}</p>
               </div>
               {['pending', 'under_review'].includes(a.status) && (
@@ -600,7 +600,7 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={() => handleSaveFlag(newFlagKey.trim(), true, newFlagPct)}
-              className="px-4 py-2 rounded bg-[#1E3F66] text-[#F8FAFC] text-xs font-bold"
+              className="px-4 py-2 rounded bg-[#8B1E2B] text-[#F8FAFC] text-xs font-bold"
             >
               Create / Enable
             </button>
@@ -631,7 +631,7 @@ export default function AdminDashboard() {
           {auditLogs.map((log) => (
             <div key={log._id} className="p-3.5 rounded bg-[#141013]/90 border border-white/10 flex items-center justify-between text-xs">
               <div>
-                <span className="font-mono text-[#1E3F66] font-bold">{log.action}</span>{' '}
+                <span className="font-mono text-[#C9957A] font-bold">{log.action}</span>{' '}
                 <span className="text-white/70">by {log.actor?.name || 'Admin'} on {log.targetType} ({log.targetId})</span>
               </div>
               <span className="text-[11px] text-white/40">{new Date(log.createdAt).toLocaleString()}</span>
@@ -710,7 +710,7 @@ export default function AdminDashboard() {
                 <button
                   type="submit"
                   disabled={minting}
-                  className="flex-1 py-2.5 rounded bg-[#1E3F66] text-[#F8FAFC] font-black text-xs transition hover:opacity-90"
+                  className="flex-1 py-2.5 rounded bg-[#8B1E2B] text-[#F8FAFC] font-black text-xs transition hover:opacity-90"
                 >
                   {minting ? 'Minting...' : 'Confirm Mint'}
                 </button>

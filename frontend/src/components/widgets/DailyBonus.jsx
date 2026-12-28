@@ -57,25 +57,25 @@ export default function DailyBonus() {
             initial={{ scale: 0, rotate: -10 }}
             animate={{ scale: 1, rotate: 0 }}
             exit={{ scale: 0, y: 100 }}
-            className="p-[1px] bg-[#1E3F66] rounded max-w-sm w-full mx-4"
+            className="p-[1px] bg-[#8B1E2B] rounded max-w-sm w-full mx-4"
           >
             <div className="bg-[#141013] rounded p-8 text-center relative overflow-hidden border border-white/10">
-              <div className="absolute top-0 left-0 right-0 h-32 bg-[#1E3F66]/15 to-transparent rounded-b-full -mt-16 pointer-events-none" />
+              <div className="absolute top-0 left-0 right-0 h-32 bg-[#8B1E2B]/15 to-transparent rounded-b-full -mt-16 pointer-events-none" />
               
               <div className="relative z-10">
-                <div className="w-20 h-20 bg-[#0A111E] text-[#F4D49A] border border-white/10 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl  shadow-black/60">
+                <div className="w-20 h-20 bg-[#120E11] text-[#F4D49A] border border-white/10 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl  shadow-black/60">
                   <FaGift />
                 </div>
                 <h2 className="text-2xl font-black mb-2 text-[#F7F7FC] font-serif">Daily Reward!</h2>
                 <p className="text-[#CBD5E1]/70 mb-6 text-sm">Return every day to claim exclusive collector credits.</p>
                 
-                <div className="text-4xl font-black text-transparent bg-clip-text bg-[#1E3F66] mb-8 flex items-center justify-center gap-2">
+                <div className="text-4xl font-black text-transparent bg-clip-text bg-[#8B1E2B] mb-8 flex items-center justify-center gap-2">
                   +{reward} <FaCoins className="text-2xl text-[#F4D49A]" />
                 </div>
 
                 <button 
                   onClick={claim}
-                  className="w-full py-3.5 rounded bg-[#1E3F66] text-white font-bold tracking-wide shadow-blue-900/40 hover:opacity-95 transition"
+                  className="w-full py-3.5 rounded bg-[#8B1E2B] text-white font-bold tracking-wide shadow-blue-900/40 hover:opacity-95 transition"
                 >
                   Claim Bonus
                 </button>

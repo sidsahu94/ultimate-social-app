@@ -187,7 +187,7 @@ export default function FeatureHub() {
             SocialVerse Command Center
           </div>
           <h1 className="text-3xl md:text-5xl font-black tracking-tight text-[#F7F7FC] font-display">
-            Every feature, one master surface<span className="text-[#1E3F66]">.</span>
+            Every feature, one master surface<span className="text-[#C9957A]">.</span>
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#CBD5E1]">
             The complete product matrix: discovery, creation, conversation, economy, and system infrastructure, crafted for immediate access.

@@ -1,6 +1,7 @@
 // frontend/src/App.jsx
 import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from './redux/slices/authSlice';
 
@@ -88,13 +89,13 @@ const MarketPage = lazy(() => import('./pages/apps/MarketPage'));
 
 function LoadingShell() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0D0A0C]">
-      <div className="flex flex-col items-center justify-center gap-3">
-        <div className="h-12 w-12 rounded border border-[#C9957A]/35 bg-[#1A1518] flex items-center justify-center">
-          <div className="h-2.5 w-2.5 rounded-full bg-[#C9957A] animate-pulse" />
+    <div className="min-h-screen flex items-center justify-center bg-[#0C090B]">
+      <div className="flex flex-col items-center justify-center gap-3.5">
+        <div className="h-12 w-12 rounded-xl border border-[#C9957A]/35 bg-[#181316] flex items-center justify-center shadow-[0_12px_32px_-12px_rgba(201,149,122,0.28)]">
+          <div className="h-2.5 w-2.5 rounded-full bg-[#C9957A]" />
         </div>
-        <p className="font-display text-xs tracking-wider text-[#C9CED6] font-medium">
-          SocialVerse - Luxury Editorial Social
+        <p className="font-serif italic text-lg tracking-wide text-[#F2EBE2]/90">
+          SocialVerse
         </p>
       </div>
     </div>
@@ -265,23 +266,23 @@ function AppContent() {
   }, []);
 
   return (
-    <div className="app-layout-frame relative flex h-[100dvh] overflow-hidden bg-[#0D0A0C] font-sans text-[#F8FAFC]">
+    <div className="app-layout-frame relative flex h-[100dvh] overflow-hidden bg-[#0C090B] font-sans text-[#F2EBE2]">
       <a
         href="#main-scroll-container"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[10000] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#1E3F66] focus:text-[#F8FAFC] focus:font-bold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[10000] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#C9957A] focus:text-[#140F12] focus:font-bold"
       >
         Skip to main content
       </a>
       {!isImmersiveRoute && <CinematicEnvironmentalBackdrop />}
 
       {maintenanceActive && (
-        <div className="absolute left-0 right-0 top-0 z-[9999] bg-amber-950 border-b border-amber-400/50 py-1.5 text-center text-xs font-semibold text-amber-200">
+        <div className="absolute left-0 right-0 top-0 z-[9999] bg-[#2B1D14] border-b border-[#C9957A]/40 py-1.5 text-center text-xs font-semibold text-[#F2EBE2]">
           Platform maintenance freeze is active: read-only mode enabled briefly.
         </div>
       )}
 
       {!isOnline && (
-        <div className="absolute left-0 right-0 top-0 z-[9999] bg-[#1A1518] border-b border-[#1E3F66]/50 py-1 text-center text-xs font-semibold text-[#A1A7B3]">
+        <div className="absolute left-0 right-0 top-0 z-[9999] bg-[#181316] border-b border-[#C9957A]/40 py-1 text-center text-xs font-semibold text-[#CEC7BE]">
           You are offline. Reconnecting to SocialVerse network...
         </div>
       )}
@@ -435,8 +436,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <AppContent />
-    </Router>
+    <MotionConfig reducedMotion="user">
+      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <AppContent />
+      </Router>
+    </MotionConfig>
   );
 }

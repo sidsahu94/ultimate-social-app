@@ -80,10 +80,10 @@ export default function SafetyPage() {
       {/* Banner */}
       <div className="bg-[#141013]/90 border border-white/10 rounded p-6 md:p-8 text-[#F7F7FC] mb-8 relative overflow-hidden">
         <FaShieldAlt className="absolute right-[-20px] bottom-[-20px] text-9xl text-[#10B981] opacity-15" />
-        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#1E3F66] mb-1">
+        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#C9957A] mb-1">
           <FaUserShield /> Platform Integrity
         </div>
-        <h1 className="text-3xl font-black relative z-10 font-display">Safety & Trust Center<span className="text-[#1E3F66]">.</span></h1>
+        <h1 className="text-3xl font-black relative z-10 font-display">Safety & Trust Center<span className="text-[#C9957A]">.</span></h1>
         <p className="text-xs text-[#CBD5E1] mt-1 relative z-10">Monitor moderation tickets, content reports, and manage access blacklists.</p>
       </div>
 
@@ -91,7 +91,7 @@ export default function SafetyPage() {
         <button 
           onClick={() => setActiveTab('reports')} 
           className={`pb-2 px-4 font-bold text-xs uppercase tracking-wider transition ${
-            activeTab==='reports' ? 'border-b-2 border-[#1E3F66] text-[#1E3F66]' : 'text-[#A5A9BB] hover:text-[#F7F7FC]'
+            activeTab==='reports' ? 'border-b-2 border-[#C9957A] text-[#C9957A]' : 'text-[#A5A9BB] hover:text-[#F7F7FC]'
           }`}
         >
           My Reports
@@ -99,7 +99,7 @@ export default function SafetyPage() {
         <button 
           onClick={() => setActiveTab('blocked')} 
           className={`pb-2 px-4 font-bold text-xs uppercase tracking-wider transition ${
-            activeTab==='blocked' ? 'border-b-2 border-[#1E3F66] text-[#1E3F66]' : 'text-[#A5A9BB] hover:text-[#F7F7FC]'
+            activeTab==='blocked' ? 'border-b-2 border-[#C9957A] text-[#C9957A]' : 'text-[#A5A9BB] hover:text-[#F7F7FC]'
           }`}
         >
           Blocked Users
@@ -107,7 +107,7 @@ export default function SafetyPage() {
         <button 
           onClick={() => setActiveTab('appeals')} 
           className={`pb-2 px-4 font-bold text-xs uppercase tracking-wider transition ${
-            activeTab==='appeals' ? 'border-b-2 border-[#1E3F66] text-[#1E3F66]' : 'text-[#A5A9BB] hover:text-[#F7F7FC]'
+            activeTab==='appeals' ? 'border-b-2 border-[#C9957A] text-[#C9957A]' : 'text-[#A5A9BB] hover:text-[#F7F7FC]'
           }`}
         >
           Appeals
@@ -134,7 +134,7 @@ export default function SafetyPage() {
                                     <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase ${
                                       rep.status === 'open' 
                                         ? 'bg-[#D4AF37]/20 text-[#F4D49A] border border-[#D4AF37]/30' 
-                                        : 'bg-[#0F766E]/20 text-[#1E3F66] border border-[#0F766E]/30'
+                                        : 'bg-[#0F766E]/20 text-[#C9957A] border border-[#0F766E]/30'
                                     }`}>
                                         {rep.status}
                                     </span>
@@ -148,7 +148,7 @@ export default function SafetyPage() {
                             </div>
                             {rep.action && rep.action !== 'none' && (
                                 <div className="bg-[#171A26] border border-white/10 px-3 py-1.5 rounded text-xs font-medium text-[#F7F7FC]">
-                                    Action: <span className="font-bold text-[#1E3F66]">{rep.action}</span>
+                                    Action: <span className="font-bold text-[#C9957A]">{rep.action}</span>
                                 </div>
                             )}
                         </div>
@@ -205,7 +205,7 @@ export default function SafetyPage() {
                 placeholder="Explain why the action should be reconsidered..."
                 className="w-full rounded bg-[#0D0A0C] border border-white/15 p-3 text-xs text-white"
               />
-              <button type="submit" className="px-4 py-2 rounded bg-[#1E3F66] text-[#F8FAFC] text-xs font-bold">Submit Appeal</button>
+              <button type="submit" className="px-4 py-2 rounded bg-[#8B1E2B] text-[#F8FAFC] text-xs font-bold">Submit Appeal</button>
             </form>
 
             {myAppeals.map((ap) => (
@@ -214,7 +214,7 @@ export default function SafetyPage() {
                   <span className="font-bold text-white uppercase">{ap.type}</span>
                   <p className="text-[#CBD5E1] mt-1">{ap.reason}</p>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#EFE7DC]/10 text-[#1E3F66] font-bold uppercase text-[10px]">{ap.status}</span>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#EFE7DC]/10 text-[#C9957A] font-bold uppercase text-[10px]">{ap.status}</span>
               </div>
             ))}
           </div>

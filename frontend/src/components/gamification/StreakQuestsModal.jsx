@@ -155,7 +155,7 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
             <span className="text-xs font-bold uppercase tracking-wider text-[#CBD5E1]/80 flex items-center gap-1.5">
               <FaBolt className="text-[#D4AF37]" /> Daily Action Quests
             </span>
-            <span className="text-[10px] font-mono text-[#1E3F66]">{resetLabel}</span>
+            <span className="text-[10px] font-mono text-[#C9957A]">{resetLabel}</span>
           </div>
 
           <div className="space-y-2.5 max-h-[280px] overflow-y-auto custom-scrollbar pr-1">

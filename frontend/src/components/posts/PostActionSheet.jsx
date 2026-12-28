@@ -74,7 +74,7 @@ export default function PostActionSheet({ post, isMine, onClose }) {
                   onClick={() => setShowEdit(true)} 
                   className="w-full p-4 flex items-center gap-3.5 hover:bg-[#EFE7DC]/5 rounded transition font-medium text-xs text-[#F7F7FC]"
                 >
-                  <FaEdit className="text-[#1E3F66]" size={14} /> Edit Broadcast
+                  <FaEdit className="text-[#C9957A]" size={14} /> Edit Broadcast
                 </button>
                 <button 
                   onClick={() => setConfirmDeleteOpen(true)} 

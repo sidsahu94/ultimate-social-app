@@ -2,7 +2,7 @@
 import React from 'react';
 
 export const Skeleton = ({ className }) => (
-  <div className={`animate-pulse bg-[#0A111E] rounded border border-white/5 ${className}`} />
+  <div className={`animate-pulse bg-[#120E11] rounded border border-white/5 ${className}`} />
 );
 
 export const PostSkeleton = () => {

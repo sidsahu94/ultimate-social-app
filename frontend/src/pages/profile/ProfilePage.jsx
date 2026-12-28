@@ -311,7 +311,7 @@ export default function ProfilePage() {
 
         <div className="flex items-center gap-1.5 font-display font-bold text-base text-white">
           <span>@{displayUsername}</span>
-          <IoCheckmarkCircle className="text-[#3B82F6] text-base shrink-0" />
+          <IoCheckmarkCircle className="text-[#C9957A] text-base shrink-0" />
         </div>
 
         <button
@@ -339,7 +339,7 @@ export default function ProfilePage() {
               {user?.dailyNote?.text && (
                 <div 
                   onClick={(e) => { e.stopPropagation(); navigate('/chat'); }}
-                  className="absolute -top-7 left-1/2 -translate-x-1/2 z-30 max-w-[160px] bg-[#141013]/95 border border-[#1E3F66]/40 text-xs text-white px-3 py-1 rounded-full flex items-center gap-1.5 cursor-pointer hover:border-[#1E3F66]"
+                  className="absolute -top-7 left-1/2 -translate-x-1/2 z-30 max-w-[160px] bg-[#141013]/95 border border-[#C9957A]/40 text-xs text-white px-3 py-1 rounded-full flex items-center gap-1.5 cursor-pointer hover:border-[#C9957A]"
                   title="View / Reply to 24h Thought"
                 >
                   <span>{user.dailyNote.emoji || ''}</span>
@@ -378,7 +378,7 @@ export default function ProfilePage() {
                   <h1 className="text-2xl md:text-3xl font-black font-display text-white">
                     {displayName}
                   </h1>
-                  <IoCheckmarkCircle className="text-[#3B82F6] text-xl shrink-0" />
+                  <IoCheckmarkCircle className="text-[#C9957A] text-xl shrink-0" />
                 </div>
                 <div className="text-sm font-mono text-[#CBD5E1]/60">@{displayUsername}</div>
               </div>
@@ -386,7 +386,7 @@ export default function ProfilePage() {
               {/* Mobile Name Display */}
               <div className="md:hidden flex items-center justify-center gap-1.5 mb-3">
                 <h1 className="text-xl font-bold font-display text-white">{displayName}</h1>
-                <IoCheckmarkCircle className="text-[#3B82F6] text-base shrink-0" />
+                <IoCheckmarkCircle className="text-[#C9957A] text-base shrink-0" />
               </div>
 
               {/* STATS ROW (Matching Screen 4: 248 Posts | 12.6K Followers | 842 Following) */}
@@ -428,17 +428,17 @@ export default function ProfilePage() {
                 <div className="font-semibold text-white">{bioHeadline}</div>
                 <div>{bioText}</div>
                 <div className="flex items-center justify-center md:justify-start gap-1 text-[#CBD5E1]/80 text-[11px] md:text-xs">
-                  <IoLocationOutline className="text-[#1E3F66]" />
+                  <IoLocationOutline className="text-[#C9957A]" />
                   <span>{locationText}</span>
                 </div>
                 {websiteUrl && (
                   <div className="flex items-center justify-center md:justify-start gap-1 text-[11px] md:text-xs pt-0.5">
-                    <IoLinkOutline className="text-[#3B82F6]" />
+                    <IoLinkOutline className="text-[#C9957A]" />
                     <a
                       href={websiteUrl.startsWith("http") ? websiteUrl : `https://${websiteUrl}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[#3B82F6] hover:underline font-medium truncate max-w-[240px]"
+                      className="text-[#C9957A] hover:underline font-medium truncate max-w-[240px]"
                     >
                       {websiteUrl.replace(/^https?:\/\//, "")}
                     </a>
@@ -512,7 +512,7 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     onClick={() => setQrScannerOpen(true)}
-                    className="px-3 py-2 rounded border border-white/15 bg-[var(--bg-surface)]/[0.04] text-[11px] font-bold text-white/90 hover:text-[#1E3F66] hover:bg-[var(--bg-surface)]/[0.08] transition-all cursor-pointer"
+                    className="px-3 py-2 rounded border border-white/15 bg-[var(--bg-surface)]/[0.04] text-[11px] font-bold text-white/90 hover:text-[#C9957A] hover:bg-[var(--bg-surface)]/[0.08] transition-all cursor-pointer"
                   >
                     Scan QR
                   </button>
@@ -659,7 +659,7 @@ export default function ProfilePage() {
                         }}
                       />
                     ) : (
-                      <div className="w-full h-full bg-[#1E3F66] p-3 flex flex-col items-center justify-center border border-white/5">
+                      <div className="w-full h-full bg-[#8B1E2B] p-3 flex flex-col items-center justify-center border border-white/5">
                         <span className="text-xl mb-1"></span>
                         <p className="text-white text-xs font-medium line-clamp-3 text-center">
                           {post.content || "SocialVerse Thought"}
@@ -679,7 +679,7 @@ export default function ProfilePage() {
                       <span className="flex items-center gap-1 text-[#B8914B]">
                         <FaHeart size={12} /> {post.likesCount || post.likes?.length || 0}
                       </span>
-                      <span className="flex items-center gap-1 text-[#1E3F66]">
+                      <span className="flex items-center gap-1 text-[#C9957A]">
                         <FaComment size={12} /> {post.commentsCount || post.comments?.length || 0}
                       </span>
                     </div>
@@ -692,7 +692,7 @@ export default function ProfilePage() {
           {hasMorePosts && !postsLoading && <div ref={loaderRef} className="h-10" />}
           {postsLoading && (
             <div className="text-center pt-6">
-              <div className="w-7 h-7 border-2 border-[#1E3F66] border-t-transparent rounded-full animate-spin mx-auto" />
+              <div className="w-7 h-7 border-2 border-[#C9957A] border-t-transparent rounded-full animate-spin mx-auto" />
             </div>
           )}
         </div>
@@ -772,7 +772,7 @@ export default function ProfilePage() {
                       type="button"
                       disabled={Boolean(activeSub)}
                       onClick={() => handleSubscribeTier(t._id)}
-                      className="px-3.5 py-2 rounded bg-[#1E3F66] text-[#F8FAFC] text-xs font-black disabled:opacity-40"
+                      className="px-3.5 py-2 rounded bg-[#8B1E2B] text-[#F8FAFC] text-xs font-black disabled:opacity-40"
                     >
                       {t.priceCoins} Coins/mo
                     </button>

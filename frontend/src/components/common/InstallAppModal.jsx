@@ -149,7 +149,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5 text-center">
             <div className="rounded-lg border border-white/10 bg-[#0D0A0C] p-3 flex flex-col items-center">
-              <IoFlashOutline className="text-base text-[#1E3F66] mb-1" />
+              <IoFlashOutline className="text-base text-[#C9957A] mb-1" />
               <span className="text-[11px] font-semibold text-[#ECEDF0]">Fast Launch</span>
               <span className="text-[10px] text-[#6E7482] mt-0.5">Standalone mode</span>
             </div>
@@ -215,7 +215,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
                     onClick={handleDownloadDesktopShortcut}
                     className="flex-1 flex items-center justify-center gap-2 rounded border border-white/15 bg-[var(--bg-surface)]/[0.05] py-2.5 text-xs font-bold text-white hover:bg-[#EFE7DC]/10 transition-all cursor-pointer"
                   >
-                    <IoDesktopOutline size={16} className="text-[#1E3F66]" />
+                    <IoDesktopOutline size={16} className="text-[#C9957A]" />
                     <span>Download Desktop Shortcut (.url)</span>
                   </button>
 
@@ -236,7 +236,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
               {platform === 'desktop' && !isReady && (
                 <div className="rounded border border-white/10 bg-[#0D0A0C] p-3.5 text-xs text-[#A1A7B3]">
                   <div className="flex items-center gap-2 font-semibold text-[#ECEDF0] text-xs mb-1">
-                    <IoFlashOutline className="text-[#1E3F66] text-sm" />
+                    <IoFlashOutline className="text-[#C9957A] text-sm" />
                     <span>Browser Install</span>
                   </div>
                   <p className="text-[11px] leading-relaxed text-[#6E7482]">
@@ -254,7 +254,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
                   </div>
                   <div className="flex items-center gap-2.5">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EFE7DC]/10 text-[10px] font-bold">1</span>
-                    <span>Tap the <IoShareOutline className="inline text-base text-[#3B82F6]" /> Share button in Safari toolbar.</span>
+                    <span>Tap the <IoShareOutline className="inline text-base text-[#C9957A]" /> Share button in Safari toolbar.</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EFE7DC]/10 text-[10px] font-bold">2</span>

@@ -3,15 +3,109 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
 import Peer from 'simple-peer';
-import { FaMicrophone, FaMicrophoneSlash, FaTimes, FaHeadphones, FaMusic, FaUserFriends, FaVolumeMute, FaVolumeUp } from 'react-icons/fa';
+import {
+  FaMicrophone,
+  FaMicrophoneSlash,
+  FaTimes,
+  FaHeadphones,
+  FaMusic,
+  FaUserFriends,
+  FaVolumeMute,
+  FaVolumeUp,
+} from 'react-icons/fa';
 import UserAvatar from '../ui/UserAvatar';
 import AudioSpaceModal from '../spaces/AudioSpaceModal';
 import API from '../../services/api';
 import { useSocket } from '../../contexts/SocketContext';
 import { useToast } from '../ui/ToastProvider';
 
-const VISUALIZER_HEIGHTS = [40, 75, 55, 90, 35, 80, 65, 95, 50, 85, 60, 70, 45, 90, 60];
 const ICE_SERVERS = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+function LiveAcousticWaveform({ stream, isMuted }) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return undefined;
+
+    let rafId = null;
+    let audioCtx = null;
+    let analyser = null;
+    let source = null;
+    let dataArray = null;
+
+    if (stream && !isMuted && typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)) {
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioCtor();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        source = audioCtx.createMediaStreamSource(stream);
+        source.connect(analyser);
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+      } catch (_) {
+        audioCtx = null;
+      }
+    }
+
+    const draw = () => {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const bars = 28;
+      const gap = 4;
+      const barW = Math.max(3, Math.floor((w - gap * (bars - 1)) / bars));
+      const startX = (w - (barW * bars + gap * (bars - 1))) / 2;
+
+      if (analyser && dataArray) {
+        analyser.getByteFrequencyData(dataArray);
+      }
+
+      for (let i = 0; i < bars; i++) {
+        let amp = 0.08; // honest calm idle line when muted or silent
+        if (analyser && dataArray) {
+          const val = dataArray[i % dataArray.length] / 255;
+          amp = Math.max(0.08, val);
+        }
+        const barH = Math.max(3, amp * (h - 8));
+        const x = startX + i * (barW + gap);
+        const y = (h - barH) / 2;
+
+        const grad = ctx.createLinearGradient(x, y + barH, x, y);
+        grad.addColorStop(0, '#8B1E2B');
+        grad.addColorStop(1, '#DFB197');
+        ctx.fillStyle = isMuted ? 'rgba(201, 149, 122, 0.25)' : grad;
+        ctx.beginPath();
+        ctx.roundRect(x, y, barW, barH, 3);
+        ctx.fill();
+      }
+
+      if (analyser && !isMuted) {
+        rafId = requestAnimationFrame(draw);
+      }
+    };
+
+    draw();
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      try { source?.disconnect(); } catch (_) {}
+      try { audioCtx?.close(); } catch (_) {}
+    };
+  }, [stream, isMuted]);
+
+  return (
+    <div className="rounded-xl border border-[#F2EBE2]/10 bg-[#0C090B]/70 px-4 py-3 flex flex-col items-center gap-1.5">
+      <canvas ref={canvasRef} width={340} height={44} className="w-full max-w-[340px] h-11" />
+      <span className="text-[11px] font-mono text-[#A69D93]">
+        {isMuted ? 'Microphone muted — unmute to transmit live waveform' : 'Live microphone signal active'}
+      </span>
+    </div>
+  );
+}
 
 export default function AudioSpace() {
   const user = useSelector((s) => s.auth?.user);
@@ -22,6 +116,7 @@ export default function AudioSpace() {
   const [liveSpaces, setLiveSpaces] = useState([]);
   const [remoteStreams, setRemoteStreams] = useState({});
   const [activeSpaceModalId, setActiveSpaceModalId] = useState(null);
+  const [localStreamState, setLocalStreamState] = useState(null);
   const { socket } = useSocket();
   const { add: addToast } = useToast();
   const localStreamRef = useRef(null);
@@ -39,6 +134,7 @@ export default function AudioSpace() {
     if (localStreamRef.current) {
       localStreamRef.current.getTracks().forEach((t) => t.stop());
       localStreamRef.current = null;
+      setLocalStreamState(null);
     }
   };
 
@@ -75,7 +171,6 @@ export default function AudioSpace() {
     return peer;
   }, [socket, bindPeerStream]);
 
-  // Handle Join/Leave & WebRTC audio lounge signaling
   useEffect(() => {
     if (!socket || !user) return undefined;
 
@@ -84,7 +179,7 @@ export default function AudioSpace() {
       API.get('/spaces')
         .then((res) => {
           const list = res.data?.spaces || res.data?.data || res.data || [];
-          if (Array.isArray(list)) setLiveSpaces(list.slice(0, 3));
+          if (Array.isArray(list)) setLiveSpaces(list.slice(0, 4));
         })
         .catch(() => {});
 
@@ -99,14 +194,11 @@ export default function AudioSpace() {
         }
         setSpeakers(Array.from(uniqueMap.values()));
       };
-      const onForceLeave = () => {
-        setIsOpen(false);
-      };
-      const onBeforeUnload = () => {
-        stopMicStream();
-      };
+      const onForceLeave = () => setIsOpen(false);
+      const onBeforeUnload = () => stopMicStream();
       window.addEventListener('lounge:force_leave', onForceLeave);
       window.addEventListener('beforeunload', onBeforeUnload);
+
       const onUserJoined = (joined) => {
         if (joined?.socketId && joined.socketId !== socket.id && localStreamRef.current) {
           connectPeer(joined.socketId, true);
@@ -157,12 +249,12 @@ export default function AudioSpace() {
     return undefined;
   }, [isOpen, socket, user, connectPeer]);
 
-  // Handle Mute Toggle with live microphone capture + peer broadcast
   const toggleMute = async () => {
     if (isMuted) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         localStreamRef.current = stream;
+        setLocalStreamState(stream);
         setIsMuted(false);
         setIsDeafened(false);
         socket?.emit('lounge:toggle_mute', { isMuted: false });
@@ -193,62 +285,78 @@ export default function AudioSpace() {
 
   if (!user) return null;
 
+  const activeSpeakerCount = speakers.filter((s) => !s.isMuted).length;
+
   return (
     <>
-      {!isDeafened && Object.entries(remoteStreams).map(([peerId, stream]) => (
-        <audio
-          key={peerId}
-          autoPlay
-          playsInline
-          ref={(el) => {
-            if (el && el.srcObject !== stream) el.srcObject = stream;
-          }}
-        />
-      ))}
-      {/* Mobile-only Floating Trigger (desktop trigger lives in HeaderTopBar to prevent RightSidebar overlap) */}
+      {!isDeafened &&
+        Object.entries(remoteStreams).map(([peerId, stream]) => (
+          <audio
+            key={peerId}
+            autoPlay
+            playsInline
+            ref={(el) => {
+              if (el && el.srcObject !== stream) el.srcObject = stream;
+            }}
+          />
+        ))}
+
+      {/* Mobile Floating Trigger */}
       <button
         type="button"
-        aria-label="Open Audio Lounge"
+        aria-label="Open Night Lounge"
         onClick={() => setIsOpen(true)}
-        className="md:hidden fixed bottom-24 right-4 w-12 h-12 bg-[#1A1518] rounded-full flex items-center justify-center text-[#EFE7DC] z-40 border border-[#C9957A]/40 cursor-pointer"
+        className="md:hidden fixed bottom-24 right-4 w-12 h-12 bg-[#181316]/95 backdrop-blur-md rounded-full flex items-center justify-center text-[#F2EBE2] z-40 border border-[#C9957A]/45 shadow-[0_12px_28px_-8px_rgba(0,0,0,0.85)] cursor-pointer"
       >
         {isOpen ? <FaMusic className="text-[#C9957A]" /> : <FaHeadphones className="text-lg text-[#C9957A]" />}
         {speakers.length > 0 && !isOpen && (
-          <span className="absolute -top-1 -right-1 bg-[#8B1E2B] text-[#EFE7DC] text-[11px] font-semibold px-1.5 py-0.5 rounded-full border border-[var(--border-subtle)] tabular-nums">
+          <span className="absolute -top-1 -right-1 bg-[#8B1E2B] text-[#F2EBE2] text-[10px] font-semibold px-1.5 py-0.5 rounded-full border border-[#F2EBE2]/15 tabular-nums">
             {speakers.length}
           </span>
         )}
       </button>
 
-      {/* The Space Sheet */}
+      {/* Nocturnal Acoustic Stage Sheet */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ y: "100%" }}
+            initial={{ y: '100%' }}
             animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed bottom-0 left-0 right-0 bg-[#141013] text-[#EFE7DC] rounded-t z-50 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] min-h-[50vh] border-t border-[var(--border-subtle)] flex flex-col"
+            exit={{ y: '100%' }}
+            transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+            className="fixed bottom-0 left-0 right-0 text-[#F2EBE2] rounded-t-3xl z-50 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] min-h-[54vh] border-t border-[#C9957A]/25 flex flex-col overflow-hidden shadow-[0_-24px_80px_-20px_rgba(0,0,0,0.9)]"
+            style={{
+              background:
+                'radial-gradient(60% 80% at 50% 0%, rgba(139,30,43,0.22) 0%, #141013 55%, #0C090B 100%)',
+            }}
           >
-            <div className="w-12 h-1.5 bg-[#EFE7DC]/20 rounded-full mx-auto mb-6" />
-            
-            <div className="flex justify-between items-center mb-8">
-              <div className="flex items-center gap-3">
-                <span className="relative flex h-3 w-3">
-                  <span className=" absolute inline-flex h-full w-full rounded-full bg-[#14B8A6] opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-3 w-3 bg-[#14B8A6]"></span>
-                </span>
-                <div>
-                    <h3 className="font-bold text-xl tracking-tight leading-none text-[#F7F7FC] font-serif">Late Night Lounge </h3>
-                    <p className="text-xs text-[#CBD5E1]/70 mt-1">{speakers.length} online • {speakers.filter(s => !s.isMuted).length} speaking</p>
+            <div className="w-12 h-1 bg-[#F2EBE2]/20 rounded-full mx-auto mb-5" />
+
+            <div className="flex justify-between items-start gap-4 mb-6">
+              <div>
+                <div className="flex items-center gap-2 text-[11px] font-mono text-[#C9957A] mb-1">
+                  <span className="h-2 w-2 rounded-full bg-[#2E7D73]" />
+                  Night Lounge &bull; Acoustic Stage
                 </div>
+                <h3 className="font-serif text-3xl text-[#F2EBE2] leading-tight">
+                  Late Night Listening Room
+                </h3>
+                <p className="text-xs text-[#A69D93] mt-1 font-mono tabular-nums">
+                  {speakers.length} present &bull; {activeSpeakerCount} unmuted
+                </p>
               </div>
-              <button onClick={() => setIsOpen(false)} className="bg-[#0A111E] p-2.5 rounded-full hover:bg-[#EFE7DC]/10 text-[#CBD5E1] border border-white/10 transition"><FaTimes /></button>
+              <button
+                type="button"
+                aria-label="Close Night Lounge"
+                onClick={() => setIsOpen(false)}
+                className="bg-[#181316] p-2.5 rounded-full hover:bg-[#211A1E] text-[#CEC7BE] border border-[#F2EBE2]/12 transition-colors cursor-pointer"
+              >
+                <FaTimes />
+              </button>
             </div>
 
-            {/* Active Creator Spaces */}
             {liveSpaces.length > 0 && (
-              <div className="mb-4 flex flex-wrap gap-2">
+              <div className="mb-5 flex flex-wrap gap-2">
                 {liveSpaces.map((sp) => (
                   <button
                     key={sp._id}
@@ -262,66 +370,86 @@ export default function AudioSpace() {
                         addToast(`Could not join ${sp.title}`, { type: 'error' });
                       }
                     }}
-                    className="rounded-full border border-[#1E3F66]/30 bg-[#1E3F66]/10 px-3 py-1 text-[11px] font-bold text-[#1E3F66] hover:bg-[#1E3F66]/20 transition"
+                    className="rounded-full border border-[#C9957A]/35 bg-[#C9957A]/10 px-3.5 py-1.5 text-xs font-medium text-[#DFB197] hover:bg-[#C9957A]/20 transition-colors cursor-pointer"
                   >
-                    {sp.title}
+                    Join: {sp.title}
                   </button>
                 ))}
               </div>
             )}
 
-            {/* Visualizer */}
-            <div className="flex items-center justify-center gap-1.5 h-8 mb-6 opacity-60">
-                {[...Array(15)].map((_, i) => (
-                    <div key={i} className="w-1 bg-[#C9957A] rounded-full" style={{ height: `${VISUALIZER_HEIGHTS[i % VISUALIZER_HEIGHTS.length]}%` }} />
-                ))}
+            {/* Honest real-time Web Audio waveform canvas */}
+            <div className="mb-6">
+              <LiveAcousticWaveform stream={localStreamState} isMuted={isMuted} />
             </div>
 
-            {/* Grid of Real Users */}
-            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 mb-8 overflow-y-auto max-h-[40vh] custom-scrollbar p-2">
+            {/* Spatial Participant Stage */}
+            <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-6 mb-8 overflow-y-auto max-h-[36vh] p-2">
               {speakers.map((s) => (
                 <div key={s._id} className="flex flex-col items-center gap-2 relative">
-                  <div className={`relative p-1 rounded-full transition-colors duration-150 ${!s.isMuted ? 'bg-[#C9957A]' : 'bg-transparent'}`}>
-                    <div className="w-16 h-16 rounded-full bg-[#141013] border-2 border-white/10 overflow-hidden relative">
-                        <UserAvatar src={s.avatar} name={s.name} className="w-full h-full" />
-                        <div className="absolute inset-0 bg-black/10" />
+                  <div
+                    className={`relative p-1 rounded-full transition-colors duration-200 ${
+                      !s.isMuted
+                        ? 'bg-gradient-to-tr from-[#8B1E2B] via-[#C9957A] to-[#DFB197] shadow-[0_0_24px_-4px_rgba(201,149,122,0.55)]'
+                        : 'bg-[#F2EBE2]/10'
+                    }`}
+                  >
+                    <div className="w-16 h-16 rounded-full bg-[#120E11] overflow-hidden relative">
+                      <UserAvatar src={s.avatar} name={s.name} className="w-full h-full" />
                     </div>
-                    {/* Status Icon Overlay */}
-                    <div className={`absolute -bottom-1 -right-1 p-1.5 rounded-full border border-white/20 ${s.isMuted ? 'bg-[#0A111E] text-[#CBD5E1]/50' : 'bg-[#14B8A6] text-white'}`}>
-                        {s.isMuted ? <FaMicrophoneSlash size={8} /> : <FaMicrophone size={8} />}
+                    <div
+                      className={`absolute -bottom-0.5 -right-0.5 p-1.5 rounded-full border-2 border-[#120E11] ${
+                        s.isMuted ? 'bg-[#211A1E] text-[#A69D93]' : 'bg-[#2E7D73] text-[#F2EBE2]'
+                      }`}
+                    >
+                      {s.isMuted ? <FaMicrophoneSlash size={9} /> : <FaMicrophone size={9} />}
                     </div>
                   </div>
-                  <span className="text-xs font-medium text-[#CBD5E1] truncate max-w-[80px] text-center">
-                      {s.name}
+                  <span className="text-xs font-medium text-[#CEC7BE] truncate max-w-[88px] text-center">
+                    {s.name}
                   </span>
                 </div>
               ))}
-              
+
               {speakers.length === 0 && (
-                  <div className="col-span-full text-center text-[#CBD5E1]/40 py-10">
-                      <FaUserFriends className="mx-auto text-3xl mb-2 opacity-50 text-[#D4AF37]"/>
-                      <p>Joining room...</p>
-                  </div>
+                <div className="col-span-full text-center text-[#A69D93] py-8">
+                  <FaUserFriends className="mx-auto text-3xl mb-2 text-[#C9957A]/60" />
+                  <p className="font-serif text-xl text-[#F2EBE2]">Opening your seat in the room...</p>
+                  <p className="text-xs mt-1">Real participants appear here as soon as Socket.IO connects.</p>
+                </div>
               )}
             </div>
 
-            {/* Controls */}
-            <div className="flex justify-center gap-6 mt-auto pt-6 border-t border-white/10">
+            {/* Tactile Studio Controls */}
+            <div className="flex justify-center items-center gap-5 mt-auto pt-5 border-t border-[#F2EBE2]/10">
               <button
                 type="button"
                 onClick={() => setIsDeafened((d) => !d)}
+                aria-label={isDeafened ? 'Undeafen audio' : 'Deafen room audio'}
                 title={isDeafened ? 'Undeafen audio' : 'Deafen room audio'}
-                className={`w-14 h-14 rounded-full flex items-center justify-center text-lg transition border border-white/20 ${isDeafened ? 'bg-rose-900/60 text-[#B91C1C]' : 'bg-[#0A111E] text-[#CBD5E1] hover:bg-[#EFE7DC]/10'}`}
+                className={`w-13 h-13 p-4 rounded-full flex items-center justify-center text-lg transition-colors border cursor-pointer ${
+                  isDeafened
+                    ? 'bg-[#8B1E2B]/30 border-[#8B1E2B]/60 text-[#F2EBE2]'
+                    : 'bg-[#181316] border-[#F2EBE2]/15 text-[#CEC7BE] hover:border-[#C9957A]/45'
+                }`}
               >
                 {isDeafened ? <FaVolumeMute /> : <FaVolumeUp />}
               </button>
-              <button 
+
+              <motion.button
+                whileTap={{ scale: 0.94 }}
+                type="button"
                 onClick={toggleMute}
+                aria-label={isMuted ? 'Unmute microphone' : 'Mute microphone'}
                 title={isMuted ? 'Unmute microphone' : 'Mute microphone'}
-                className={`w-16 h-16 rounded-full flex items-center justify-center text-2xl transition transform  border border-white/20 ${isMuted ? 'bg-[#0A111E] text-[#F7F7FC] hover:bg-[#250E1A]' : 'bg-[#1E3F66] text-[#F8FAFC] hover:opacity-90'}`}
+                className={`w-16 h-16 rounded-full flex items-center justify-center text-2xl transition-colors border cursor-pointer ${
+                  isMuted
+                    ? 'bg-[#181316] border-[#F2EBE2]/20 text-[#F2EBE2] hover:border-[#C9957A]/60'
+                    : 'bg-[#C9957A] border-[#DFB197]/60 text-[#140F12] shadow-[0_12px_32px_-10px_rgba(201,149,122,0.7)]'
+                }`}
               >
                 {isMuted ? <FaMicrophoneSlash /> : <FaMicrophone />}
-              </button>
+              </motion.button>
             </div>
           </motion.div>
         )}

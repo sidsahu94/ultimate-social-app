@@ -101,7 +101,7 @@ const PostModal = ({ postId, isOpen, onClose }) => {
 								/>
 							</Link>
 							<div>
-								<Link to={`/profile/${post.user?._id}`} className="font-bold text-sm text-[#F7F7FC] hover:text-[#1E3F66] transition">{post.user?.name}</Link>
+								<Link to={`/profile/${post.user?._id}`} className="font-bold text-sm text-[#F7F7FC] hover:text-[#C9957A] transition">{post.user?.name}</Link>
 								<div className="text-[11px] text-[#A5A9BB]">{new Date(post.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' })}</div>
 							</div>
 							<div className="ml-auto">
@@ -126,7 +126,7 @@ const PostModal = ({ postId, isOpen, onClose }) => {
 												<img src={c.user?.avatar || "/default-avatar.png"} className="w-7 h-7 rounded-full border border-white/10" alt="avatar" />
 												<div className="min-w-0 flex-1">
 													<div className="text-xs">
-														<Link to={`/profile/${c.user?._id}`} className="font-bold text-[#F7F7FC] hover:text-[#1E3F66] transition mr-2">
+														<Link to={`/profile/${c.user?._id}`} className="font-bold text-[#F7F7FC] hover:text-[#C9957A] transition mr-2">
 															{c.user?.name}
 														</Link>
 														<span className="text-[#CBD5E1]">{c.text || c.content}</span>
@@ -144,7 +144,7 @@ const PostModal = ({ postId, isOpen, onClose }) => {
 					{/* Footer Actions */}
 					<div className="mt-4 border-t border-white/10 pt-4 flex gap-2">
 						<button 
-							className="px-5 py-2.5 rounded bg-[#1E3F66] text-white text-xs font-bold  hover:opacity-95 transition" 
+							className="px-5 py-2.5 rounded bg-[#8B1E2B] text-white text-xs font-bold  hover:opacity-95 transition" 
 							onClick={() => {
 								const u = `${window.location.origin}/post/${post._id}`;
 								if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => addToast("Link copied", { type: 'success' }));

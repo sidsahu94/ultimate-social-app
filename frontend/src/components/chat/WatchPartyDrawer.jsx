@@ -92,7 +92,7 @@ export default function WatchPartyDrawer({ isOpen, onClose, roomId, myName = "Pa
       <div className="w-full max-w-xl rounded border border-white/15 bg-[#141013] p-5 text-white">
         <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
           <div className="flex items-center gap-2.5">
-            <FaFilm className="text-[#1E3F66]" />
+            <FaFilm className="text-[#C9957A]" />
             <h3 className="text-sm font-black uppercase tracking-wider">Synchronized Watch Party</h3>
           </div>
           <button
@@ -110,11 +110,11 @@ export default function WatchPartyDrawer({ isOpen, onClose, roomId, myName = "Pa
             value={videoUrlInput}
             onChange={(e) => setVideoUrlInput(e.target.value)}
             placeholder="Paste direct MP4 / WebM stream URL..."
-            className="flex-1 rounded border border-white/15 bg-[#0D0A0C] px-3.5 py-2 text-xs text-white placeholder:text-white/40 outline-none focus:border-[#1E3F66]"
+            className="flex-1 rounded border border-white/15 bg-[#0D0A0C] px-3.5 py-2 text-xs text-white placeholder:text-white/40 outline-none focus:border-[#C9957A]"
           />
           <button
             type="submit"
-            className="rounded bg-[#1E3F66] px-4 py-2 text-xs font-bold text-white  hover:opacity-95"
+            className="rounded bg-[#8B1E2B] px-4 py-2 text-xs font-bold text-white  hover:opacity-95"
           >
             Load Stream
           </button>
@@ -143,7 +143,7 @@ export default function WatchPartyDrawer({ isOpen, onClose, roomId, myName = "Pa
               className="w-full max-h-72 rounded bg-black border border-white/10"
             />
             <div className="flex items-center justify-between text-xs text-white/70">
-              <span>Hosted by <strong className="text-[#1E3F66]">{startedBy || myName}</strong></span>
+              <span>Hosted by <strong className="text-[#C9957A]">{startedBy || myName}</strong></span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -160,7 +160,7 @@ export default function WatchPartyDrawer({ isOpen, onClose, roomId, myName = "Pa
                 <button
                   type="button"
                   onClick={() => emitSync(videoRef.current?.paused ? "pause" : "play")}
-                  className="flex items-center gap-1.5 rounded-lg border border-[#1E3F66]/30 bg-[#1E3F66]/10 px-3 py-1.5 text-[#1E3F66] hover:bg-[#1E3F66]/20"
+                  className="flex items-center gap-1.5 rounded-lg border border-[#C9957A]/30 bg-[#8B1E2B]/10 px-3 py-1.5 text-[#C9957A] hover:bg-[#8B1E2B]/20"
                 >
                   <FaSyncAlt size={10} /> Resync Time
                 </button>

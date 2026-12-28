@@ -43,7 +43,7 @@ export default function ReportModal({ isOpen, onClose, targetPostId, targetUserI
               className={`w-full text-left p-3 rounded border text-xs font-semibold transition ${
                 reason === r 
                   ? 'border-[#10B981] bg-[#052E24]/25 text-[#F7F7FC]' 
-                  : 'border-white/10 bg-[#0A111E] text-[#CBD5E1] hover:border-white/20'
+                  : 'border-white/10 bg-[#120E11] text-[#CBD5E1] hover:border-white/20'
               }`}
             >
               {r}

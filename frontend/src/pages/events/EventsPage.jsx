@@ -132,15 +132,15 @@ export default function EventsPage() {
         />
         
         <div className="relative z-20 text-[#F7F7FC] max-w-lg">
-          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#1E3F66] mb-1">
+          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#C9957A] mb-1">
             <FaCalendarAlt /> Community Gatherings
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold mb-2 font-display">Discover Events<span className="text-[#1E3F66]">.</span></h1>
+          <h1 className="text-3xl md:text-4xl font-bold mb-2 font-display">Discover Events<span className="text-[#C9957A]">.</span></h1>
           <p className="text-[#CBD5E1] text-sm mb-6">Find concerts, workshops, and exclusive meetups happening near you.</p>
           
           <button 
             onClick={() => setShowModal(true)}
-            className="bg-[#1E3F66] text-white px-6 py-3 rounded font-bold text-xs flex items-center gap-2 transition"
+            className="bg-[#8B1E2B] text-white px-6 py-3 rounded font-bold text-xs flex items-center gap-2 transition"
           >
             <FaCalendarPlus /> Create Event
           </button>
@@ -155,7 +155,7 @@ export default function EventsPage() {
             onClick={() => setFilter(t)}
             className={`px-4 py-2 capitalize font-semibold text-xs tracking-wider transition ${
               filter === t 
-                ? 'text-[#1E3F66] border-b-2 border-[#1E3F66]' 
+                ? 'text-[#C9957A] border-b-2 border-[#C9957A]' 
                 : 'text-[#A5A9BB] hover:text-[#F7F7FC]'
             }`}
           >
@@ -212,7 +212,7 @@ export default function EventsPage() {
                       <h3 className="font-bold text-base mb-2 line-clamp-1 pr-8 text-[#F7F7FC]">{evt.title}</h3>
                       <div className="flex flex-col gap-2 text-xs text-[#CBD5E1] mb-4">
                         <div className="flex items-center gap-2">
-                            <FaMapMarkerAlt className="text-[#1E3F66]" /> {evt.location || 'Online'}
+                            <FaMapMarkerAlt className="text-[#C9957A]" /> {evt.location || 'Online'}
                         </div>
                         <div className="flex items-center gap-2">
                             <FaClock className="text-[#F4D49A]" /> {new Date(evt.date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
@@ -233,7 +233,7 @@ export default function EventsPage() {
                     ) : (
                       <button 
                         onClick={() => handleJoin(evt._id)}
-                        className="w-full py-2.5 rounded bg-[#1E3F66] text-white text-xs font-bold hover:opacity-95 transition "
+                        className="w-full py-2.5 rounded bg-[#8B1E2B] text-white text-xs font-bold hover:opacity-95 transition "
                       >
                         Join Event
                       </button>

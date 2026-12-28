@@ -30,7 +30,7 @@ export default function ReportsPanel() {
           <FaFlag /> Incident Logs
         </div>
         <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
-          Community Incident Reports<span className="text-[#1E3F66]">.</span>
+          Community Incident Reports<span className="text-[#C9957A]">.</span>
         </h1>
       </div>
 
@@ -55,7 +55,7 @@ export default function ReportsPanel() {
                 </button>
                 <button 
                   onClick={() => handle(rep._id, 'close')}
-                  className="px-3.5 py-1.5 rounded bg-[#1E3F66] text-white text-xs font-bold  hover:opacity-95 transition"
+                  className="px-3.5 py-1.5 rounded bg-[#8B1E2B] text-white text-xs font-bold  hover:opacity-95 transition"
                 >
                   Close
                 </button>

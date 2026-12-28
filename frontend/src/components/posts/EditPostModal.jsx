@@ -119,7 +119,7 @@ export default function EditPostModal({ isOpen, onClose, post, onUpdated }) {
         <textarea 
           value={content} 
           onChange={(e) => setContent(e.target.value)} 
-          className="w-full p-3.5 rounded bg-[#0A111E] border border-white/10 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#1E3F66]/50 h-32 resize-none mb-4 leading-relaxed transition"
+          className="w-full p-3.5 rounded bg-[#120E11] border border-white/10 text-xs text-[#F7F7FC] placeholder-[#A5A9BB] outline-none focus:border-[#C9957A]/50 h-32 resize-none mb-4 leading-relaxed transition"
           placeholder="What's on your mind?"
         />
 
@@ -167,7 +167,7 @@ export default function EditPostModal({ isOpen, onClose, post, onUpdated }) {
         <div className="mb-6">
             <p className="text-[10px] font-bold text-[#A5A9BB] uppercase tracking-wider mb-2">Add Media</p>
             <div className="flex gap-2 overflow-x-auto">
-                <label className="w-20 h-20 flex-shrink-0 rounded border-2 border-dashed border-white/20 flex flex-col items-center justify-center cursor-pointer hover:border-[#1E3F66]/50 transition text-[#A5A9BB] hover:text-[#1E3F66] bg-[#0A111E]">
+                <label className="w-20 h-20 flex-shrink-0 rounded border-2 border-dashed border-white/20 flex flex-col items-center justify-center cursor-pointer hover:border-[#C9957A]/50 transition text-[#A5A9BB] hover:text-[#C9957A] bg-[#120E11]">
                     <FaPlus size={14} />
                     <span className="text-[10px] font-bold mt-1">Add</span>
                     <input type="file" multiple accept="image/*,video/*" className="hidden" onChange={handleFileChange} />
@@ -190,7 +190,7 @@ export default function EditPostModal({ isOpen, onClose, post, onUpdated }) {
           <button 
             onClick={handleUpdate} 
             disabled={loading} 
-            className="px-6 py-2.5 rounded bg-[#1E3F66] text-white text-xs font-bold  hover:opacity-95 transition disabled:opacity-50"
+            className="px-6 py-2.5 rounded bg-[#8B1E2B] text-white text-xs font-bold  hover:opacity-95 transition disabled:opacity-50"
           >
             {loading ? 'Saving...' : 'Save Changes'}
           </button>

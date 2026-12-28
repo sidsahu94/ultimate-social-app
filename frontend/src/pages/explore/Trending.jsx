@@ -38,7 +38,7 @@ export default function Trending() {
 				<div key={i} className="flex items-center justify-between text-sm group">
 					<Link
 						to={`/tags/${t}`}
-						className="font-semibold text-[#F8FAFC] group-hover:text-[#1E3F66] transition-colors"
+						className="font-semibold text-[#F8FAFC] group-hover:text-[#C9957A] transition-colors"
 					>
 						#{t}
 					</Link>

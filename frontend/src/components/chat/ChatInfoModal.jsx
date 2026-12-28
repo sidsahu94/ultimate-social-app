@@ -102,7 +102,7 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
               <input
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="flex-1 rounded border border-white/10 bg-[#0A111E] px-3 py-2 text-sm text-[#F7F7FC] outline-none focus:border-[#1E3F66]/50"
+                className="flex-1 rounded border border-white/10 bg-[#120E11] px-3 py-2 text-sm text-[#F7F7FC] outline-none focus:border-[#C9957A]/50"
                 autoFocus
               />
               <button onClick={handleSaveGroup} className="rounded-full p-2 text-[#14B8A6] hover:bg-[#0F766E]/20">
@@ -138,8 +138,8 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
 
           {amIAdmin && (
             <div className="mb-3 space-y-1.5">
-              <div className="flex items-center gap-2 rounded border border-white/10 bg-[#0A111E] px-3 py-2">
-                <FaUserPlus className="text-[#1E3F66] text-xs" />
+              <div className="flex items-center gap-2 rounded border border-white/10 bg-[#120E11] px-3 py-2">
+                <FaUserPlus className="text-[#C9957A] text-xs" />
                 <input
                   value={addQuery}
                   onChange={(e) => setAddQuery(e.target.value)}
@@ -148,7 +148,7 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
                 />
               </div>
               {addResults.length > 0 && (
-                <div className="max-h-28 overflow-y-auto rounded border border-white/10 bg-[#0A111E] p-1 space-y-1">
+                <div className="max-h-28 overflow-y-auto rounded border border-white/10 bg-[#120E11] p-1 space-y-1">
                   {addResults.map((u) => (
                     <button
                       key={u._id}
@@ -157,7 +157,7 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
                       className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-white hover:bg-[#EFE7DC]/10"
                     >
                       <span className="truncate">{u.name}</span>
-                      <span className="text-[10px] text-[#1E3F66] font-bold">+ Add</span>
+                      <span className="text-[10px] text-[#C9957A] font-bold">+ Add</span>
                     </button>
                   ))}
                 </div>
@@ -174,7 +174,7 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
                   className="flex items-center gap-3 min-w-0 hover:opacity-90 transition-opacity"
                 >
                   <UserAvatar src={p.avatar} name={p.name} className="h-9 w-9 border border-white/10" />
-                  <span className="truncate text-sm font-medium text-[#CBD5E1] hover:text-[#1E3F66] transition-colors">{p.name}</span>
+                  <span className="truncate text-sm font-medium text-[#CBD5E1] hover:text-[#C9957A] transition-colors">{p.name}</span>
                   {isAdmin(p._id) && <FaCrown className="text-xs text-[#F4D49A] flex-shrink-0" />}
                 </Link>
 
@@ -200,8 +200,8 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
         </div>
 
         {amIAdmin && (chat.isGroup || chat.isGroupChat) && (
-          <div className="mb-5 space-y-3 rounded border border-white/10 bg-[#0A111E]/70 p-3.5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-[#1E3F66]">
+          <div className="mb-5 space-y-3 rounded border border-white/10 bg-[#120E11]/70 p-3.5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#C9957A]">
               Group Governance
             </div>
             <div className="flex items-center justify-between gap-2 text-xs text-[#CBD5E1]">
@@ -239,14 +239,14 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
                     add(err.response?.data?.message || 'Failed to update settings', { type: 'error' });
                   }
                 }}
-                className="h-4 w-4 accent-[#1E3F66]"
+                className="h-4 w-4 accent-[#C9957A]"
               />
             </label>
           </div>
         )}
 
         {sharedMedia.length > 0 && (
-          <div className="mb-5 space-y-2 rounded border border-white/10 bg-[#0A111E]/70 p-3">
+          <div className="mb-5 space-y-2 rounded border border-white/10 bg-[#120E11]/70 p-3">
             <div className="text-[11px] font-bold uppercase tracking-wider text-[#D4AF37]">
               Shared Media ({sharedMedia.length})
             </div>
@@ -256,7 +256,7 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
                   {m.media ? (
                     <img src={m.media} alt="Shared media" className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-[10px] font-bold text-[#1E3F66]">Audio</span>
+                    <span className="text-[10px] font-bold text-[#C9957A]">Audio</span>
                   )}
                 </div>
               ))}
@@ -268,7 +268,7 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
           <button onClick={() => setConfirmLeaveOpen(true)} className="flex items-center gap-2 rounded px-4 py-2.5 text-sm font-bold text-[#B8914B] hover:bg-[#052E24]/20 transition">
             <FaSignOutAlt /> Leave
           </button>
-          <button onClick={onClose} className="rounded bg-[#1E3F66] px-5 py-2.5 text-sm font-bold text-white  hover:opacity-90 transition">
+          <button onClick={onClose} className="rounded bg-[#8B1E2B] px-5 py-2.5 text-sm font-bold text-white  hover:opacity-90 transition">
             Done
           </button>
         </div>

@@ -32,7 +32,7 @@ export default function ProductCard({ item, onBuy, onDelete, onBid }) {
             disabled={item.stock <= 0}
             className={`flex-1 py-2.5 rounded text-xs font-bold transition flex items-center justify-center gap-1.5  ${
               item.stock > 0 
-                ? 'bg-[#1E3F66] text-white hover:opacity-95 ' 
+                ? 'bg-[#8B1E2B] text-white hover:opacity-95 ' 
                 : 'bg-[#EFE7DC]/10 text-white/40 cursor-not-allowed'
             }`}
           >
@@ -53,7 +53,7 @@ export default function ProductCard({ item, onBuy, onDelete, onBid }) {
                 type="button"
                 onClick={() => onBid ? onBid(item) : onBuy(item)} 
                 title="Make Offer / Negotiate Bid"
-                className="px-3 bg-[#171A26] border border-white/10 rounded text-[#1E3F66] hover:bg-[#1E3F66]/10 transition flex items-center justify-center text-xs"
+                className="px-3 bg-[#171A26] border border-white/10 rounded text-[#C9957A] hover:bg-[#8B1E2B]/10 transition flex items-center justify-center text-xs"
             >
                 <FaGavel />
             </button>

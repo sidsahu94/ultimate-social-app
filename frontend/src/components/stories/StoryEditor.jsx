@@ -6,7 +6,7 @@ import API from '../../services/api';
 import { useToast } from '../ui/ToastProvider';
 import { compressImage } from '../../utils/compressor';
 
-const COLORS = ['#EFE7DC', '#0D0A0C', '#8B1E2B', '#1E3F66', '#C9957A'];
+const COLORS = ['#EFE7DC', '#0D0A0C', '#8B1E2B', '#C9957A', '#C9957A'];
 const FONT_STYLES = ['font-sans', 'font-serif', 'font-mono', 'italic font-black'];
 
 export default function StoryEditor({ file, onClose, onPosted }) {
@@ -115,7 +115,7 @@ export default function StoryEditor({ file, onClose, onPosted }) {
             type="button"
             onClick={cycleFontStyle} 
             title="Toggle Caption Typography"
-            className="p-2.5 bg-black/60 rounded-full text-white hover:bg-black/80 hover:text-[#1E3F66] transition cursor-pointer"
+            className="p-2.5 bg-black/60 rounded-full text-white hover:bg-black/80 hover:text-[#C9957A] transition cursor-pointer"
           >
             <FaFont size={15} />
           </button>
@@ -137,7 +137,7 @@ export default function StoryEditor({ file, onClose, onPosted }) {
             type="button"
             disabled={loading}
             onClick={handlePost}
-            className="bg-[#1E3F66] text-[#0D0A0C] font-extrabold px-4 py-2 rounded-full text-xs flex items-center gap-1.5  transition cursor-pointer disabled:opacity-50"
+            className="bg-[#8B1E2B] text-[#0D0A0C] font-extrabold px-4 py-2 rounded-full text-xs flex items-center gap-1.5  transition cursor-pointer disabled:opacity-50"
           >
             <FaPaperPlane size={11} />
             <span>{loading ? 'Posting...' : 'Share'}</span>
@@ -158,7 +158,7 @@ export default function StoryEditor({ file, onClose, onPosted }) {
             />
           )
         ) : (
-          <div className="w-10 h-10 border-2 border-[#1E3F66] border-t-transparent rounded-full animate-spin" />
+          <div className="w-10 h-10 border-2 border-[#C9957A] border-t-transparent rounded-full animate-spin" />
         )}
         
         {/* Interactive Sticker Builder */}
@@ -170,7 +170,7 @@ export default function StoryEditor({ file, onClose, onPosted }) {
                   key={t}
                   type="button"
                   onClick={() => setStickerMode(t)}
-                  className={`flex-1 py-1 rounded text-[11px] font-bold capitalize ${stickerMode === t ? 'bg-[#1E3F66] text-[#F8FAFC]' : 'bg-[#EFE7DC]/10 text-white/70'}`}
+                  className={`flex-1 py-1 rounded text-[11px] font-bold capitalize ${stickerMode === t ? 'bg-[#8B1E2B] text-[#F8FAFC]' : 'bg-[#EFE7DC]/10 text-white/70'}`}
                 >
                   {t}
                 </button>
@@ -207,7 +207,7 @@ export default function StoryEditor({ file, onClose, onPosted }) {
                   setStickerMode(null);
                   add('Interactive sticker attached!', { type: 'info' });
                 }}
-                className="px-3 py-1 rounded bg-[#1E3F66] text-[#F8FAFC] text-xs font-bold"
+                className="px-3 py-1 rounded bg-[#8B1E2B] text-[#F8FAFC] text-xs font-bold"
               >
                 Attach
               </button>
@@ -230,7 +230,7 @@ export default function StoryEditor({ file, onClose, onPosted }) {
             type="button"
             disabled={loading}
             onClick={handlePost}
-            className="h-12 px-4 rounded bg-[#1E3F66] text-[#0D0A0C] font-extrabold flex items-center justify-center gap-1.5  transition cursor-pointer disabled:opacity-50 shrink-0"
+            className="h-12 px-4 rounded bg-[#8B1E2B] text-[#0D0A0C] font-extrabold flex items-center justify-center gap-1.5  transition cursor-pointer disabled:opacity-50 shrink-0"
             title="Post story"
           >
             <FaPaperPlane size={13} />

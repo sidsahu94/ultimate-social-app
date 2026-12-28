@@ -26,7 +26,7 @@ export default class ErrorBoundary extends React.Component {
               An unexpected error occurred. Please try refreshing the page.
             </p>
             
-            <details className="text-left text-xs text-[#CBD5E1]/60 bg-[#0A111E] p-4 rounded-lg overflow-auto max-h-48 mb-6 border border-white/5">
+            <details className="text-left text-xs text-[#CBD5E1]/60 bg-[#120E11] p-4 rounded-lg overflow-auto max-h-48 mb-6 border border-white/5">
               <summary className="cursor-pointer font-bold mb-2 hover:text-[#60A5FA] transition">View Technical Details</summary>
               <pre className="whitespace-pre-wrap font-mono">
                 {this.state.error && this.state.error.toString()}
@@ -38,13 +38,13 @@ export default class ErrorBoundary extends React.Component {
             <div className="flex flex-wrap gap-3 justify-center">
               <button
                 onClick={() => this.setState({ hasError: false, error: null, info: null })}
-                className="px-6 py-2.5 rounded-lg bg-[#1E3F66]/20 border border-[#1E3F66]/40 text-[#60A5FA] font-bold hover:bg-[#1E3F66]/30 transition cursor-pointer"
+                className="px-6 py-2.5 rounded-lg bg-[#8B1E2B]/20 border border-[#C9957A]/40 text-[#60A5FA] font-bold hover:bg-[#8B1E2B]/30 transition cursor-pointer"
               >
                 Try Again
               </button>
               <button 
                 onClick={() => window.location.reload()} 
-                className="px-6 py-2.5 rounded-lg bg-[#1E3F66] text-[#F8FAFC] font-bold hover:opacity-90 transition border border-white/10 cursor-pointer"
+                className="px-6 py-2.5 rounded-lg bg-[#8B1E2B] text-[#F8FAFC] font-bold hover:opacity-90 transition border border-white/10 cursor-pointer"
               >
                 Reload Page
               </button>

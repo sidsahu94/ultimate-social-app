@@ -109,7 +109,7 @@ export default function UpdateNotificationBanner() {
       <div className="rounded border border-white/15 bg-[#1A1518] p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1E3F66] text-[#F8FAFC]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#8B1E2B] text-[#F8FAFC]">
               <FaSyncAlt size={14} />
             </div>
             <div>
@@ -149,7 +149,7 @@ export default function UpdateNotificationBanner() {
             type="button"
             disabled={isUpdating}
             onClick={handleApplyUpdate}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#1E3F66] text-xs font-semibold text-[#F8FAFC] hover:bg-[#1D4ED8] transition cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#8B1E2B] text-xs font-semibold text-[#F8FAFC] hover:bg-[#1D4ED8] transition cursor-pointer"
           >
             <FaSyncAlt className={`text-[11px] ${isUpdating ? 'animate-spin' : ''}`} />
             <span>{isUpdating ? 'Updating...' : 'Update & Reload'}</span>

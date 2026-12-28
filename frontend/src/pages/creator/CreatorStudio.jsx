@@ -88,22 +88,22 @@ export default function CreatorStudio() {
       <div className="mb-7 overflow-hidden rounded border border-white/10 bg-[#141013]/90 p-6 md:p-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
-            <UserAvatar src={user?.avatar} name={user?.name} className="w-16 h-16 rounded-full border-2 border-[#1E3F66]/40" />
+            <UserAvatar src={user?.avatar} name={user?.name} className="w-16 h-16 rounded-full border-2 border-[#C9957A]/40" />
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] font-display">
                   {user?.name}’s Studio
                 </h1>
-                {user?.isVerified && <FaCheckCircle className="text-[#1E3F66]" title="Verified Creator" />}
+                {user?.isVerified && <FaCheckCircle className="text-[#C9957A]" title="Verified Creator" />}
               </div>
-              <p className="text-xs text-[#1E3F66] font-mono mt-0.5">@{user?.username || 'creator'} • Creator Suite</p>
+              <p className="text-xs text-[#C9957A] font-mono mt-0.5">@{user?.username || 'creator'} • Creator Suite</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <Link
               to="/live/studio"
-              className="px-4 py-2.5 rounded bg-[#1E3F66] text-white text-xs font-bold flex items-center gap-2 shadow-red-600/25 hover:opacity-95 transition"
+              className="px-4 py-2.5 rounded bg-[#8B1E2B] text-white text-xs font-bold flex items-center gap-2 shadow-red-600/25 hover:opacity-95 transition"
             >
               <FaBroadcastTower /> Go Live
             </Link>
@@ -144,7 +144,7 @@ export default function CreatorStudio() {
         <div className="space-y-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="p-5 rounded bg-[#141013]/90 border border-white/10">
-              <div className="flex items-center justify-between text-xs text-[#1E3F66] font-bold uppercase tracking-wider mb-2">
+              <div className="flex items-center justify-between text-xs text-[#C9957A] font-bold uppercase tracking-wider mb-2">
                 <span>Audience</span>
                 <FaUsers />
               </div>
@@ -189,7 +189,7 @@ export default function CreatorStudio() {
                 <h4 className="font-semibold text-sm text-[#ECEDF0] mb-1">Analytics Telemetry</h4>
                 <p className="text-xs text-[#A1A7B3]">Explore reach, views, and engagement trends</p>
               </div>
-              <FaArrowRight className="text-[#1E3F66]" />
+              <FaArrowRight className="text-[#C9957A]" />
             </Link>
 
             <Link
@@ -220,7 +220,7 @@ export default function CreatorStudio() {
       {/* Tab 2: Monetization Desk */}
       {activeTab === 'monetization' && (
         <div className="space-y-6">
-          <div className="p-6 rounded bg-[#1E3F66] border border-white/10 flex flex-col md:flex-row justify-between md:items-center gap-4">
+          <div className="p-6 rounded bg-[#8B1E2B] border border-white/10 flex flex-col md:flex-row justify-between md:items-center gap-4">
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-[#10B981] mb-1">Available Creator Balance</div>
               <div className="text-4xl font-black text-[#F7F7FC]">₹{user?.wallet?.balance || 0}</div>
@@ -229,7 +229,7 @@ export default function CreatorStudio() {
             <div className="flex gap-2">
               <Link
                 to="/wallet"
-                className="px-6 py-3 rounded bg-[#1E3F66] text-white text-xs font-bold hover:opacity-95 transition"
+                className="px-6 py-3 rounded bg-[#8B1E2B] text-white text-xs font-bold hover:opacity-95 transition"
               >
                 Withdraw Funds
               </Link>
@@ -274,7 +274,7 @@ export default function CreatorStudio() {
                   placeholder="Perks comma-separated (e.g. Exclusive Drops, Priority DM)"
                   className="w-full rounded bg-[#0D0A0C] border border-white/15 px-3 py-1.5 text-xs text-white"
                 />
-                <button type="submit" className="px-4 py-1.5 rounded bg-[#1E3F66] text-[#F8FAFC] text-xs font-bold">Add Tier</button>
+                <button type="submit" className="px-4 py-1.5 rounded bg-[#8B1E2B] text-[#F8FAFC] text-xs font-bold">Add Tier</button>
               </form>
 
               {tiers.length > 0 && (
@@ -291,7 +291,7 @@ export default function CreatorStudio() {
 
             <div className="p-6 rounded bg-[#141013]/90 border border-white/10">
               <h3 className="font-bold text-base text-[#F7F7FC] mb-2 flex items-center gap-2">
-                <FaShieldAlt className="text-[#1E3F66]" /> Verification & Creator Badges
+                <FaShieldAlt className="text-[#C9957A]" /> Verification & Creator Badges
               </h3>
               <p className="text-xs text-[#CBD5E1]/70 leading-relaxed mb-4">
                 Authentic creator badges build trust with sponsors and community members.
@@ -315,7 +315,7 @@ export default function CreatorStudio() {
               to="/scheduled-posts"
               className="p-5 rounded bg-[#141013]/90 border border-white/10 hover:border-white/20 transition"
             >
-              <FaClock className="text-[#1E3F66] text-2xl mb-3" />
+              <FaClock className="text-[#C9957A] text-2xl mb-3" />
               <h4 className="font-bold text-sm text-[#F7F7FC]">Scheduled Queue</h4>
               <p className="text-xs text-[#CBD5E1]/60 mt-1">Manage and automate future posts</p>
             </Link>

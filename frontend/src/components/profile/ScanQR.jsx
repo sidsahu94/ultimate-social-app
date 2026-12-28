@@ -119,7 +119,7 @@ export default function ScanQR({ onClose }) {
         </button>
 
         <h3 className="text-base font-bold text-white mb-4 flex items-center justify-center gap-2">
-          <FaQrcode className="text-[#1E3F66]" /> Scan QR Nametag
+          <FaQrcode className="text-[#C9957A]" /> Scan QR Nametag
         </h3>
 
         <div className="overflow-hidden rounded border border-white/15 bg-black/60 aspect-square flex items-center justify-center">
@@ -147,11 +147,11 @@ export default function ScanQR({ onClose }) {
             value={manualValue}
             onChange={(e) => setManualValue(e.target.value)}
             placeholder="Or enter @username / profile link"
-            className="flex-1 rounded bg-[#0D0A0C] border border-white/15 px-3 py-2 text-xs text-white placeholder-[#CBD5E1]/40 outline-none focus:border-[#1E3F66]"
+            className="flex-1 rounded bg-[#0D0A0C] border border-white/15 px-3 py-2 text-xs text-white placeholder-[#CBD5E1]/40 outline-none focus:border-[#C9957A]"
           />
           <button
             type="submit"
-            className="rounded bg-[#1E3F66] px-3 py-2 text-xs font-bold text-[#0D0A0C]"
+            className="rounded bg-[#8B1E2B] px-3 py-2 text-xs font-bold text-[#0D0A0C]"
           >
             Go
           </button>

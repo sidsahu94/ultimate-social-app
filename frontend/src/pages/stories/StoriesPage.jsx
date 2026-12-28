@@ -95,7 +95,7 @@ export default function StoriesPage() {
               <FaFire className="text-[#B8914B] animate-pulse" /> Ephemeral Chronicles
             </div>
             <h1 className="font-display text-3xl font-black tracking-tight text-[#F7F7FC]">
-              SocialVerse Stories<span className="text-[#1E3F66]">.</span>
+              SocialVerse Stories<span className="text-[#C9957A]">.</span>
             </h1>
             <p className="mt-1 text-xs text-[#CBD5E1] max-w-lg leading-relaxed">
               Share authentic glimpses of your day with your community. Stories disappear after 24 hours.
@@ -112,7 +112,7 @@ export default function StoriesPage() {
             />
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-2 rounded bg-[#1E3F66] px-6 py-3.5 text-xs font-bold text-white  "
+              className="flex items-center gap-2 rounded bg-[#8B1E2B] px-6 py-3.5 text-xs font-bold text-white  "
             >
               <FaPlus /> Create Story
             </button>
@@ -132,7 +132,7 @@ export default function StoriesPage() {
               onClick={() => setActiveTab(t.id)}
               className={`px-4 py-2 rounded-full text-xs font-bold border transition cursor-pointer ${
                 activeTab === t.id
-                  ? 'bg-[#1E3F66] text-white border-transparent'
+                  ? 'bg-[#8B1E2B] text-white border-transparent'
                   : 'border-white/15 bg-[#141013] text-[#CBD5E1] hover:text-white'
               }`}
             >
@@ -184,7 +184,7 @@ export default function StoriesPage() {
           </p>
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="mt-6 flex items-center gap-2 rounded bg-[#1E3F66] px-6 py-2.5 text-xs font-bold text-white  hover:opacity-95 transition"
+            className="mt-6 flex items-center gap-2 rounded bg-[#8B1E2B] px-6 py-2.5 text-xs font-bold text-white  hover:opacity-95 transition"
           >
             <FaPlus /> Share Story
           </button>
@@ -194,9 +194,9 @@ export default function StoriesPage() {
           {/* Add story card */}
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="group relative flex aspect-[9/16] cursor-pointer flex-col items-center justify-center overflow-hidden rounded border-2 border-dashed border-white/15 bg-[#141013]/80 p-4 text-center transition-all hover:border-[#1E3F66]/40 hover:bg-[#0A111E]"
+            className="group relative flex aspect-[9/16] cursor-pointer flex-col items-center justify-center overflow-hidden rounded border-2 border-dashed border-white/15 bg-[#141013]/80 p-4 text-center transition-all hover:border-[#C9957A]/40 hover:bg-[#120E11]"
           >
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EFE7DC]/5 border border-white/10 text-xl text-[#1E3F66]  group-">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EFE7DC]/5 border border-white/10 text-xl text-[#C9957A]  group-">
               <FaPlus />
             </div>
             <span className="text-xs font-bold text-[#F7F7FC]">
@@ -242,7 +242,7 @@ export default function StoriesPage() {
 
                 {/* Top header: user avatar */}
                 <div className="absolute left-3 top-3 right-3 flex items-center gap-2 z-10">
-                  <div className="rounded-full p-[2px] bg-[#1E3F66]">
+                  <div className="rounded-full p-[2px] bg-[#8B1E2B]">
                     <UserAvatar
                       src={story.user?.avatar}
                       name={story.user?.name}

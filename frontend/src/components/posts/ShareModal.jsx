@@ -76,14 +76,14 @@ export default function ShareModal({ isOpen, onClose, post }) {
         <div className="p-4 border-b border-white/10 bg-[#171A26]/30">
             <button 
                 onClick={handleRepost}
-                className="w-full flex items-center justify-center gap-2 bg-[#0A111E] hover:bg-[#EFE7DC]/5 py-3 rounded transition font-bold text-xs text-[#1E3F66] border border-white/10 "
+                className="w-full flex items-center justify-center gap-2 bg-[#120E11] hover:bg-[#EFE7DC]/5 py-3 rounded transition font-bold text-xs text-[#C9957A] border border-white/10 "
             >
                 <FaRetweet size={14} /> Repost to Global Feed
             </button>
         </div>
 
         <div className="p-3 bg-[#141013]">
-          <div className="flex items-center bg-[#0A111E] rounded px-3.5 py-2.5 border border-white/10">
+          <div className="flex items-center bg-[#120E11] rounded px-3.5 py-2.5 border border-white/10">
             <FaSearch className="text-[#A5A9BB] mr-2" size={12} />
             <input 
               value={search}
@@ -112,7 +112,7 @@ export default function ShareModal({ isOpen, onClose, post }) {
                     className={`px-4 py-1.5 rounded-full text-xs font-bold transition  ${
                       sending === c._id 
                         ? 'bg-[#0F766E] text-white' 
-                        : 'bg-[#1E3F66] text-white hover:opacity-90'
+                        : 'bg-[#8B1E2B] text-white hover:opacity-90'
                     }`}
                   >
                     {sending === c._id ? 'Sent' : 'Send'}

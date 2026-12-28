@@ -42,13 +42,13 @@ export default function TagFeed() {
             <FaArrowLeft size={14} />
         </button>
         
-        <div className="absolute right-[-20px] bottom-[-20px] text-9xl text-[#1E3F66] opacity-10 rotate-12 pointer-events-none">
+        <div className="absolute right-[-20px] bottom-[-20px] text-9xl text-[#C9957A] opacity-10 rotate-12 pointer-events-none">
             <FaHashtag />
         </div>
 
         <div className="relative z-10 text-center mt-4">
             <h1 className="text-3xl md:text-5xl font-black mb-3 tracking-tight font-display text-[#F7F7FC]">#{tag}</h1>
-            <div className="inline-flex items-center gap-2 bg-[#171A26]/80 border border-white/10 px-4 py-1.5 rounded-full text-xs font-bold text-[#1E3F66]">
+            <div className="inline-flex items-center gap-2 bg-[#171A26]/80 border border-white/10 px-4 py-1.5 rounded-full text-xs font-bold text-[#C9957A]">
                 <FaChartLine /> {stats.count} Broadcasts Indexed
             </div>
         </div>

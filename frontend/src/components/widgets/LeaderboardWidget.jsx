@@ -73,7 +73,7 @@ export default function LeaderboardWidget() {
 
       <button
         onClick={() => navigate('/analytics')}
-        className="w-full mt-4 text-xs font-bold text-[#1E3F66] uppercase tracking-wider hover:opacity-80 transition text-left flex items-center justify-between"
+        className="w-full mt-4 text-xs font-bold text-[#C9957A] uppercase tracking-wider hover:opacity-80 transition text-left flex items-center justify-between"
       >
         <span>View Global Rankings →</span>
       </button>

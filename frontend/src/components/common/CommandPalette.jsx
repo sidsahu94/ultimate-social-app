@@ -289,10 +289,10 @@ export default function CommandPalette({ onOpenAdminPortal }) {
                     window.dispatchEvent(new CustomEvent('openAdminGateway'));
                   }
                 }}
-                className="mx-3 mt-3 flex cursor-pointer items-center justify-between rounded border border-[#052E24]/60 bg-[#1E3F66]/30 via-[#1D4ED8]/20 to-[#1E3F66]/10 p-3.5 transition hover:border-[#1E3F66]"
+                className="mx-3 mt-3 flex cursor-pointer items-center justify-between rounded border border-[#052E24]/60 bg-[#8B1E2B]/30 via-[#1D4ED8]/20 to-[#C9957A]/10 p-3.5 transition hover:border-[#C9957A]"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#231C20] text-[#1E3F66]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#231C20] text-[#C9957A]">
                     <FaShieldAlt />
                   </div>
                   <div>
@@ -307,7 +307,7 @@ export default function CommandPalette({ onOpenAdminPortal }) {
                     </p>
                   </div>
                 </div>
-                <span className="font-mono text-xs font-bold text-[#1E3F66]">&gt;&gt;</span>
+                <span className="font-mono text-xs font-bold text-[#C9957A]">&gt;&gt;</span>
               </div>
             )}
 
@@ -325,11 +325,11 @@ export default function CommandPalette({ onOpenAdminPortal }) {
                     onMouseEnter={() => setActiveIndex(index)}
                     className={`flex w-full items-center gap-4 rounded px-4 py-3 text-left transition-all ${
                       index === activeIndex
-                        ? 'bg-[#1E3F66]/20 via-[#052E24]/15 to-[#1E3F66]/10 ring-1 ring-[rgba(226,232,240,0.18)] text-[#F8FAFC]'
+                        ? 'bg-[#8B1E2B]/20 via-[#052E24]/15 to-[#C9957A]/10 ring-1 ring-[rgba(226,232,240,0.18)] text-[#F8FAFC]'
                         : 'hover:bg-[var(--bg-surface)]/[0.04]'
                     }`}
                   >
-                    <div className="grid h-10 w-10 place-items-center rounded bg-[#0D0A0C] border border-[rgba(226,232,240,0.12)] text-[#1E3F66] ">
+                    <div className="grid h-10 w-10 place-items-center rounded bg-[#0D0A0C] border border-[rgba(226,232,240,0.12)] text-[#C9957A] ">
                       {action.icon}
                     </div>
                     <div className="min-w-0 flex-1">

@@ -467,41 +467,34 @@ export default function Feed() {
         />
 
         {/* Feed Scope Selector */}
-        <div className="flex items-center justify-between gap-3 mb-4 mt-2 px-1">
-          <div className="flex items-center gap-1 p-1 bg-[#141013] border border-[var(--border-subtle)] rounded">
-            <button
-              type="button"
-              onClick={() => handleFeedTypeChange('forYou')}
-              className={`px-4 py-1.5 rounded text-xs font-semibold transition-colors duration-150 ${
-                feedType === 'forYou'
-                  ? 'bg-[#C9957A] text-[#140F12]'
-                  : 'text-[#C9CED6]/80 hover:text-[#EFE7DC] hover:bg-[#EFE7DC]/5'
-              }`}
-            >
-              <span>For You</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleFeedTypeChange('following')}
-              className={`px-4 py-1.5 rounded text-xs font-semibold transition-colors duration-150 ${
-                feedType === 'following'
-                  ? 'bg-[#C9957A] text-[#140F12]'
-                  : 'text-[#C9CED6]/80 hover:text-[#EFE7DC] hover:bg-[#EFE7DC]/5'
-              }`}
-            >
-              <span>Following</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleFeedTypeChange('favorites')}
-              className={`px-4 py-1.5 rounded text-xs font-semibold transition-colors duration-150 ${
-                feedType === 'favorites'
-                  ? 'bg-[#C9957A] text-[#140F12]'
-                  : 'text-[#C9CED6]/80 hover:text-[#EFE7DC] hover:bg-[#EFE7DC]/5'
-              }`}
-            >
-              <span>Favorites</span>
-            </button>
+        <div className="flex items-center justify-between gap-3 mb-5 mt-2 px-1">
+          <div className="flex items-center gap-1 border-b border-[#F2EBE2]/10 w-full">
+            {[
+              { id: 'forYou', label: 'For You' },
+              { id: 'following', label: 'Following' },
+              { id: 'favorites', label: 'Favorites' },
+            ].map((tab) => {
+              const active = feedType === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleFeedTypeChange(tab.id)}
+                  className={`relative px-4 py-2.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                    active ? 'text-[#F2EBE2]' : 'text-[#A69D93] hover:text-[#CEC7BE]'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="feedScopeUnderline"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute bottom-[-1px] left-2 right-2 h-[2px] rounded-full bg-[#C9957A]"
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -540,30 +533,39 @@ export default function Feed() {
         )}
 
         {!initialLoading && !feedError && posts.length === 0 && (
-          <div className="mb-6 rounded border border-white/10 bg-[#141013]/90 p-8 text-center">
-            <p className="text-sm font-semibold text-[#F7F7FC]">
+          <div className="mb-6 rounded-2xl border border-[#F2EBE2]/10 bg-[#181316]/85 p-10 text-center space-y-3">
+            <h3 className="font-serif text-3xl text-[#F2EBE2]">
               {feedType === 'following'
-                ? 'No posts from people you follow yet.'
+                ? 'Your following desk is quiet'
                 : feedType === 'favorites'
-                ? 'No posts from your Favorites yet.'
-                : 'No posts available right now.'}
-            </p>
-            <p className="mt-1 text-xs text-[#A5A9BB]">
+                ? 'No favorite dispatches yet'
+                : 'Start the first page of today\u2019s feed'}
+            </h3>
+            <p className="max-w-md mx-auto text-xs sm:text-sm text-[#A69D93] leading-relaxed">
               {feedType === 'following'
-                ? 'Switch to For You or follow creators to see their latest posts.'
+                ? 'Switch to For You or follow creators to see their latest posts here.'
                 : feedType === 'favorites'
-                ? 'Star creators as Favorites on their profile to curate this feed.'
-                : 'Create the first post above or refresh the feed.'}
+                ? 'Mark creators as Favorites on their profile to curate a quiet reading list.'
+                : 'Publish a photo essay, thought, poll, or reel above to begin the conversation.'}
             </p>
-            {import.meta.env.DEV && (
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => setPosts(SHOWCASE_POSTS)}
-                className="mt-3 rounded bg-[#1E3F66]/15 border border-[#1E3F66]/30 px-4 py-2 text-xs font-bold text-[#1E3F66] hover:bg-[#1E3F66]/25 transition cursor-pointer"
+                onClick={() => setOpenCreate(true)}
+                className="rounded-lg bg-[#C9957A] hover:bg-[#DFB197] px-5 py-2 text-xs font-semibold text-[#140F12] transition-colors cursor-pointer"
               >
-                Load Dev Showcase Posts
+                Write a Post
               </button>
-            )}
+              {import.meta.env.DEV && (
+                <button
+                  type="button"
+                  onClick={() => setPosts(SHOWCASE_POSTS)}
+                  className="rounded-lg border border-[#C9957A]/35 bg-[#C9957A]/10 px-4 py-2 text-xs font-medium text-[#DFB197] hover:bg-[#C9957A]/20 transition-colors cursor-pointer"
+                >
+                  Load Dev Showcase Posts
+                </button>
+              )}
+            </div>
           </div>
         )}
 
@@ -591,7 +593,7 @@ export default function Feed() {
             <motion.div
               animate={{ rotate: 360 }}
               transition={{ repeat: Infinity, duration: 0.9, ease: 'linear' }}
-              className="w-5 h-5 border-2 border-[#1E3F66] border-t-transparent rounded-full"
+              className="w-5 h-5 border-2 border-[#C9957A] border-t-transparent rounded-full"
             />
           ) : (
             <div className="h-4" />

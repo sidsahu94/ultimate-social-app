@@ -19,6 +19,7 @@ export default function SocialAiWidget({ onUseContent }) {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState(null);
+  const [responseSource, setResponseSource] = useState(null);
   const [copied, setCopied] = useState(false);
 
   const handleSendPrompt = async (queryText) => {
@@ -28,17 +29,19 @@ export default function SocialAiWidget({ onUseContent }) {
     setLoading(true);
     setInput('');
     setResponse(null);
+    setResponseSource(null);
 
     try {
       const tone = textToSend.toLowerCase().includes('reel') ? 'viral' : 'visionary';
       const res = await API.post('/posts/ai/compose', { prompt: textToSend, tone });
       if (res.data?.caption) {
         setResponse(res.data.caption);
+        setResponseSource(res.data?.provider === 'gemini' ? 'Gemini AI' : 'Template Draft');
         setLoading(false);
         return;
       }
     } catch (_) {
-      // Fallback to local template
+      // Honest offline template fallback labeled clearly
     }
 
     setTimeout(() => {
@@ -56,8 +59,9 @@ export default function SocialAiWidget({ onUseContent }) {
       }
 
       setResponse(resultText);
+      setResponseSource('Offline Template');
       setLoading(false);
-    }, 300);
+    }, 250);
   };
 
   const handleCopy = async () => {
@@ -146,7 +150,9 @@ export default function SocialAiWidget({ onUseContent }) {
       {response && (
         <div className="rounded-lg border border-white/10 bg-[#0D0A0C] p-3 text-xs text-[#ECEDF0]">
           <div className="flex items-center justify-between pb-2 border-b border-white/[0.08]">
-            <span className="font-semibold text-[11px] text-[#B8914B]">Draft Suggestion</span>
+            <span className="font-semibold text-[11px] text-[#C9957A]">
+              {responseSource ? `Draft · ${responseSource}` : 'Draft Suggestion'}
+            </span>
             <button
               type="button"
               onClick={() => setResponse(null)}

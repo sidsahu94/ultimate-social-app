@@ -4,46 +4,49 @@
 
 :root {
   color-scheme: dark;
-  --bg-primary: #0D0A0C;
-  --bg-secondary: #141013;
-  --bg-surface: #1A1518;
-  --bg-elevated: #231C20;
+  --bg-primary: #0C090B;
+  --bg-secondary: #120E11;
+  --bg-surface: #181316;
+  --bg-elevated: #211A1E;
 
-  --text-primary: #EFE7DC;
-  --text-secondary: #C9CED6;
-  --text-muted: #9E968E;
+  --text-primary: #F2EBE2;
+  --text-secondary: #CEC7BE;
+  --text-muted: #A69D93;
   --text-gold: #C9957A;
   --text-accent: #C9957A;
   --accent-garnet: #8B1E2B;
-  --accent-sapphire: #1E3F66;
-  --accent-teal: #134E4A;
+  --accent-copper: #C9957A;
+  --accent-sapphire: #2C517A;
+  --accent-teal: #1A5E57;
   --accent-silver: #C9CED6;
-  --accent-sand: #EFE7DC;
+  --accent-sand: #F2EBE2;
 
-  --border-subtle: rgba(201, 206, 214, 0.12);
-  --border-strong: rgba(201, 149, 122, 0.32);
+  --border-subtle: rgba(242, 235, 226, 0.09);
+  --border-strong: rgba(201, 149, 122, 0.34);
 
-  --radius-card: 4px;
-  --radius-button: 3px;
+  --radius-card: 10px;
+  --radius-button: 8px;
 
-  --transition-ui: 150ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  --transition-ui: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-plate: 0 18px 44px -22px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(242, 235, 226, 0.04) inset;
 }
 
 html.light {
   color-scheme: light;
-  --bg-primary: #EFE8DD;
-  --bg-secondary: #E5DDD0;
-  --bg-surface: #F5F0E7;
-  --bg-elevated: #DDD3C4;
+  --bg-primary: #F3ECE1;
+  --bg-secondary: #EAE1D3;
+  --bg-surface: #FBF7F0;
+  --bg-elevated: #E3D8C8;
 
   --text-primary: #181214;
-  --text-secondary: #473D40;
-  --text-muted: #695F62;
-  --text-gold: #8E563B;
+  --text-secondary: #43383B;
+  --text-muted: #685C5E;
+  --text-gold: #8A5337;
   --text-accent: #8B1E2B;
 
-  --border-subtle: rgba(24, 18, 20, 0.12);
+  --border-subtle: rgba(24, 18, 20, 0.11);
   --border-strong: rgba(139, 30, 43, 0.28);
+  --shadow-plate: 0 16px 36px -22px rgba(24, 18, 20, 0.18), 0 1px 0 rgba(255, 255, 255, 0.75) inset;
 }
 
 @layer base {

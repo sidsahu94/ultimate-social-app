@@ -6,7 +6,7 @@ export default function Whiteboard({ roomId, onClose }) {
   const canvasRef = useRef(null);
   const lastPosRef = useRef(null);
   const [isDrawing, setIsDrawing] = useState(false);
-  const [color, setColor] = useState('#1E3F66');
+  const [color, setColor] = useState('#C9957A');
   const [brushSize, setBrushSize] = useState(5);
 
   useEffect(() => {
@@ -23,11 +23,11 @@ export default function Whiteboard({ roomId, onClose }) {
       const px = typeof nx === 'number' ? nx * canvas.width : x;
       const py = typeof ny === 'number' ? ny * canvas.height : y;
       ctx.lineWidth = size || 5;
-      ctx.strokeStyle = remoteColor || '#1E3F66';
+      ctx.strokeStyle = remoteColor || '#C9957A';
       if (type === 'start') {
         ctx.beginPath();
         ctx.arc(px, py, (size || 5) / 2, 0, Math.PI * 2);
-        ctx.fillStyle = remoteColor || '#1E3F66';
+        ctx.fillStyle = remoteColor || '#C9957A';
         ctx.fill();
       } else if (type === 'move') {
         const sx = typeof prevNx === 'number' ? prevNx * canvas.width : px;
@@ -127,7 +127,7 @@ export default function Whiteboard({ roomId, onClose }) {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85">
       <div className="relative overflow-hidden rounded border border-white/10 bg-[#141013]">
-        <div className="absolute left-4 top-4 flex flex-col gap-3 rounded border border-white/10 bg-[#0A111E]/90 p-3 z-10">
+        <div className="absolute left-4 top-4 flex flex-col gap-3 rounded border border-white/10 bg-[#120E11]/90 p-3 z-10">
           <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-8 w-8 cursor-pointer rounded bg-transparent border-0" />
           <button onClick={() => setColor('#141013')} title="Eraser" className="rounded p-2 text-[#CBD5E1] hover:bg-[#EFE7DC]/10 transition">
             <FaEraser />
@@ -138,12 +138,12 @@ export default function Whiteboard({ roomId, onClose }) {
             max="20"
             value={brushSize}
             onChange={(e) => setBrushSize(Number(e.target.value))}
-            className="mb-4 mt-8 w-20 -rotate-90 accent-[#1E3F66]"
+            className="mb-4 mt-8 w-20 -rotate-90 accent-[#C9957A]"
           />
           <button onClick={handleClear} title="Clear Board" className="rounded p-2 text-[#CBD5E1] hover:bg-[#EFE7DC]/10 transition">
             <FaTrash size={13} />
           </button>
-          <button onClick={handleDownload} title="Save PNG" className="rounded p-2 text-[#1E3F66] hover:bg-[#EFE7DC]/10 transition">
+          <button onClick={handleDownload} title="Save PNG" className="rounded p-2 text-[#C9957A] hover:bg-[#EFE7DC]/10 transition">
             <FaDownload size={13} />
           </button>
           <button onClick={onClose} title="Close Whiteboard" className="rounded bg-[#052E24]/30 p-2 text-[#B8914B] hover:bg-[#052E24]/60 transition">

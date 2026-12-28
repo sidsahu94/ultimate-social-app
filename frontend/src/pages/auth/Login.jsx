@@ -213,15 +213,15 @@ export default function Login() {
             </div>
 
             {totpChallenge && (
-              <div className="rounded border border-[#1E3F66]/30 bg-[#0D0A0C]/90 p-4 space-y-2.5">
+              <div className="rounded border border-[#C9957A]/30 bg-[#0D0A0C]/90 p-4 space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-[#1E3F66]">
+                  <span className="font-bold text-[#C9957A]">
                     {useBackupCode ? 'Recovery Backup Code' : 'Authenticator App 2FA Code'}
                   </span>
                   <button
                     type="button"
                     onClick={() => { setUseBackupCode((v) => !v); setTotpCode(''); }}
-                    className="text-[11px] font-semibold text-[#CBD5E1] hover:text-[#1E3F66] underline cursor-pointer"
+                    className="text-[11px] font-semibold text-[#CBD5E1] hover:text-[#C9957A] underline cursor-pointer"
                   >
                     {useBackupCode ? 'Use 6-digit code' : 'Use backup code'}
                   </button>
@@ -233,7 +233,7 @@ export default function Login() {
                   placeholder={useBackupCode ? 'XXXX-XXXX' : '6-digit code'}
                   required
                   autoFocus
-                  className="w-full bg-[#141013] border border-white/15 rounded px-4 py-2.5 text-center font-mono text-sm tracking-widest text-[#F7F7FC] focus:outline-none focus:border-[#1E3F66]"
+                  className="w-full bg-[#141013] border border-white/15 rounded px-4 py-2.5 text-center font-mono text-sm tracking-widest text-[#F7F7FC] focus:outline-none focus:border-[#C9957A]"
                 />
               </div>
             )}

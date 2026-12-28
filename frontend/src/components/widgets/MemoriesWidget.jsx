@@ -16,7 +16,7 @@ export default function MemoriesWidget() {
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card p-0 overflow-hidden mb-6 bg-[#141013] border border-white/10 rounded">
-      <div className="bg-[#0A111E] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#D4AF37]">
+      <div className="bg-[#120E11] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#D4AF37]">
         On This Day
       </div>
       <div className="p-4">

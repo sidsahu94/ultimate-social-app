@@ -87,35 +87,27 @@ export default function HeroGreetingCard() {
 
   return (
     <>
-      <div
-        className="relative rounded border border-[var(--border-subtle)] bg-[#141013] px-4 py-3 mb-4"
-        style={{
-          borderColor: currentTheme.border || 'rgba(201, 206, 214, 0.14)',
-        }}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-baseline gap-2.5 min-w-0">
-            <h2 className="font-display text-lg font-semibold tracking-tight text-[#EFE7DC] truncate">
-              Home Feed
-            </h2>
-            <span className="text-xs text-[#9E968E] hidden sm:inline">{formattedDate}</span>
+      <div className="relative flex flex-wrap items-end justify-between gap-3 px-1 pb-3 mb-2 border-b border-[#F2EBE2]/10">
+        <div className="min-w-0">
+          <div className="text-[11px] font-mono text-[#C9957A] tracking-wide mb-0.5">
+            {formattedDate}
           </div>
-
-          <button
-            type="button"
-            onClick={() => setShowWeatherModal(true)}
-            className="flex items-center gap-2 rounded border border-[var(--border-subtle)] bg-[#1A1518] px-3 py-1.5 text-xs font-medium text-[#EFE7DC] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
-            style={{
-              borderColor: currentTheme.border || 'rgba(201, 206, 214, 0.16)',
-            }}
-          >
-            <IoSunny className="text-sm text-[#C9957A]" />
-            <span>
-              {weather.temp !== null ? `${weather.temp}°C` : '--°C'} {city}
-            </span>
-            <IoChevronForward className="text-xs text-[#9E968E]" />
-          </button>
+          <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-[-0.015em] text-[#F2EBE2] leading-none truncate">
+            Home Feed
+          </h1>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setShowWeatherModal(true)}
+          className="flex items-center gap-2 rounded-full border border-[#F2EBE2]/12 bg-[#181316]/80 backdrop-blur-sm px-3.5 py-1.5 text-xs font-medium text-[#F2EBE2] hover:border-[#C9957A]/50 transition-colors cursor-pointer"
+        >
+          <IoSunny className="text-sm text-[#C9957A]" />
+          <span className="tabular-nums">
+            {weather.temp !== null ? `${weather.temp}°C` : '--°C'} {city}
+          </span>
+          <IoChevronForward className="text-xs text-[#A69D93]" />
+        </button>
       </div>
 
       {/* Quick Weather Forecast Modal */}
