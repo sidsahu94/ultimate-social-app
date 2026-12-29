@@ -42,7 +42,7 @@ export default function ReportModal({ isOpen, onClose, targetPostId, targetUserI
               onClick={() => setReason(r)}
               className={`w-full text-left p-3 rounded border text-xs font-semibold transition ${
                 reason === r 
-                  ? 'border-[#10B981] bg-[#052E24]/25 text-[#F7F7FC]' 
+                  ? 'border-[#2E7D73] bg-[#052E24]/25 text-[#F7F7FC]' 
                   : 'border-white/10 bg-[#120E11] text-[#CBD5E1] hover:border-white/20'
               }`}
             >
@@ -61,7 +61,7 @@ export default function ReportModal({ isOpen, onClose, targetPostId, targetUserI
           <button 
             onClick={handleSubmit} 
             disabled={!reason} 
-            className="flex-1 py-2.5 rounded bg-[#052E24] text-white text-xs font-bold  hover:bg-[#10B981] transition disabled:opacity-40"
+            className="flex-1 py-2.5 rounded bg-[#052E24] text-white text-xs font-bold  hover:bg-[#2E7D73] transition disabled:opacity-40"
           >
             Submit
           </button>

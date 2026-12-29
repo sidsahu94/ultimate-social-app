@@ -81,10 +81,10 @@ export default function StoryCreate({ onCreated }) {
                   type="checkbox" 
                   checked={isCloseFriends} 
                   onChange={(e) => setIsCloseFriends(e.target.checked)}
-                  className="w-4 h-4 accent-[#14B8A6] rounded"
+                  className="w-4 h-4 accent-[#2E7D73] rounded"
               />
-              <div className={`flex items-center gap-1.5 text-xs font-semibold ${isCloseFriends ? 'text-[#14B8A6]' : 'text-[#CBD5E1]/70'}`}>
-                  <FaStar size={12} className={isCloseFriends ? 'text-[#14B8A6]' : 'text-[#CBD5E1]/40'} />
+              <div className={`flex items-center gap-1.5 text-xs font-semibold ${isCloseFriends ? 'text-[#69B5AB]' : 'text-[#CBD5E1]/70'}`}>
+                  <FaStar size={12} className={isCloseFriends ? 'text-[#69B5AB]' : 'text-[#CBD5E1]/40'} />
                   Close Friends Only
               </div>
           </label>
@@ -103,7 +103,7 @@ export default function StoryCreate({ onCreated }) {
       </div>
 
       {showCirclePicker && (
-        <div className="rounded border border-[#14B8A6]/30 bg-[#0D0A0C] p-2.5 space-y-2">
+        <div className="rounded border border-[#2E7D73]/30 bg-[#0D0A0C] p-2.5 space-y-2">
           <input
             value={circleQuery}
             onChange={(e) => setCircleQuery(e.target.value)}

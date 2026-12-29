@@ -59,8 +59,8 @@ export default function LiveList() {
       <div className="relative mb-8 overflow-hidden rounded border border-white/10 bg-[#141013]/90 p-6 md:p-10">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#10B981]">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#10B981]" />
+            <div className="mb-2 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#69B5AB]">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#2E7D73]" />
               Live Broadcasts
             </div>
             <h1 className="font-display text-3xl md:text-4xl font-black tracking-tight text-[#F7F7FC]">
@@ -87,7 +87,7 @@ export default function LiveList() {
         </div>
       ) : lives.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded border border-dashed border-white/10 p-16 text-center bg-[#141013]/40">
-          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#052E24]/15 text-2xl text-[#10B981]">
+          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#052E24]/15 text-2xl text-[#69B5AB]">
             <FaVideo />
           </div>
           <h3 className="text-xl font-black text-[#F7F7FC]">
@@ -119,7 +119,7 @@ export default function LiveList() {
                 </div>
 
                 {/* Live Badge */}
-                <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-[#052E24] px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-white border border-[#10B981]">
+                <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-[#052E24] px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-white border border-[#2E7D73]">
                   <span className="h-2 w-2 rounded-full bg-[#ECEDF0] animate-pulse" />
                   LIVE
                 </div>

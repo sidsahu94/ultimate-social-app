@@ -594,7 +594,7 @@ export default function WalletPage() {
                     </div>
                     <div
                       className={`font-mono font-bold text-sm shrink-0 ${
-                        isCredit ? 'text-[#14B8A6]' : 'text-[#10B981]'
+                        isCredit ? 'text-[#69B5AB]' : 'text-[#69B5AB]'
                       }`}
                     >
                       {isCredit ? '+' : '-'}{Math.abs(tx.amount || 0)}

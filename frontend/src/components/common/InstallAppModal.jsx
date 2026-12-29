@@ -174,7 +174,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="mb-4 flex items-center gap-2.5 rounded border border-[#10B981]/50 bg-[#10B981]/20 p-3 text-xs font-semibold text-[#10B981]"
+                className="mb-4 flex items-center gap-2.5 rounded border border-[#2E7D73]/50 bg-[#2E7D73]/20 p-3 text-xs font-semibold text-[#69B5AB]"
               >
                 <IoCheckmarkCircle size={20} className="shrink-0" />
                 <span>Desktop shortcut downloaded! Open it from your Downloads folder to launch anytime.</span>
@@ -184,7 +184,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
 
           {/* Action Area: Clear 1-Click Buttons */}
           {isInstalled ? (
-            <div className="flex items-center justify-center gap-2 p-3.5 rounded bg-[#10B981]/20 border border-[#10B981]/40 text-[#10B981] font-bold text-xs">
+            <div className="flex items-center justify-center gap-2 p-3.5 rounded bg-[#2E7D73]/20 border border-[#2E7D73]/40 text-[#69B5AB] font-bold text-xs">
               <IoCheckmarkCircle size={20} />
               <span>SocialVerse is already installed on your device!</span>
             </div>
@@ -258,7 +258,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
                   </div>
                   <div className="flex items-center gap-2.5">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EFE7DC]/10 text-[10px] font-bold">2</span>
-                    <span>Scroll down and tap <span className="font-semibold text-white">"Add to Home Screen"</span> <IoAddCircleOutline className="inline text-base text-[#10B981]" />.</span>
+                    <span>Scroll down and tap <span className="font-semibold text-white">"Add to Home Screen"</span> <IoAddCircleOutline className="inline text-base text-[#69B5AB]" />.</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EFE7DC]/10 text-[10px] font-bold">3</span>

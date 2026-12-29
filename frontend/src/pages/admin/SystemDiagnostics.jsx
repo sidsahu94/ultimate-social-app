@@ -26,7 +26,7 @@ const Badge = ({ ok, label }) => (
         : 'bg-[#8B1E2B]/30 text-[#EFE7DC] border-[#8B1E2B]/60'
     }`}
   >
-    <span className={`h-1.5 w-1.5 rounded-full ${ok ? 'bg-[#23827A]' : 'bg-[#EF4444]'}`} />
+    <span className={`h-1.5 w-1.5 rounded-full ${ok ? 'bg-[#23827A]' : 'bg-[#8B1E2B]'}`} />
     {label}
   </span>
 );

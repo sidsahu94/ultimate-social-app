@@ -79,7 +79,7 @@ export default function SafetyPage() {
     <div className="max-w-4xl mx-auto p-4 md:p-6 pb-24">
       {/* Banner */}
       <div className="bg-[#141013]/90 border border-white/10 rounded p-6 md:p-8 text-[#F7F7FC] mb-8 relative overflow-hidden">
-        <FaShieldAlt className="absolute right-[-20px] bottom-[-20px] text-9xl text-[#10B981] opacity-15" />
+        <FaShieldAlt className="absolute right-[-20px] bottom-[-20px] text-9xl text-[#69B5AB] opacity-15" />
         <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#C9957A] mb-1">
           <FaUserShield /> Platform Integrity
         </div>

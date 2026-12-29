@@ -89,7 +89,7 @@ export default function MarketPage() {
         {change !== undefined && change !== 0 && (
           <span
             className={`text-[11px] font-semibold flex items-center gap-1 tabular-nums ${
-              change >= 0 ? 'text-[#23827A]' : 'text-[#EF4444]'
+              change >= 0 ? 'text-[#23827A]' : 'text-[#E07A85]'
             }`}
           >
             {change >= 0 ? <FaArrowUp size={9} /> : <FaArrowDown size={9} />} {Math.abs(change).toFixed(2)}%

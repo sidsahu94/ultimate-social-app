@@ -27,7 +27,7 @@ const DEFAULT_GROUPS = [
     privacy: 'public',
     membersCount: 1420,
     category: 'Tech & AI',
-    gradient: 'from-[#C9957A] via-[#1D4ED8] to-[#10B981]',
+    gradient: 'from-[#C9957A] via-[#1D4ED8] to-[#2E7D73]',
     banner: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
     joined: false,
   },
@@ -39,7 +39,7 @@ const DEFAULT_GROUPS = [
     privacy: 'public',
     membersCount: 890,
     category: 'Finance',
-    gradient: 'from-[#F59E0B] via-[#EF4444] to-[#D4AF37]',
+    gradient: 'from-[#C9957A] via-[#8B1E2B] to-[#D4AF37]',
     banner: 'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=800&auto=format&fit=crop&q=80',
     joined: false,
   },
@@ -63,7 +63,7 @@ const DEFAULT_GROUPS = [
     privacy: 'public',
     membersCount: 2340,
     category: 'Founders',
-    gradient: 'from-[#10B981] via-[#052E24] to-[#D4AF37]',
+    gradient: 'from-[#2E7D73] via-[#052E24] to-[#D4AF37]',
     banner: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&auto=format&fit=crop&q=80',
     joined: true,
   },
@@ -345,7 +345,7 @@ export default function GroupsPage() {
               {/* Top Banner Gradient Strip */}
               <div
                 className={`absolute top-0 left-0 right-0 h-1.5 bg-[#1E181B] ${
-                  group.gradient || 'from-[#C9957A] via-[#1D4ED8] to-[#10B981]'
+                  group.gradient || 'from-[#C9957A] via-[#1D4ED8] to-[#2E7D73]'
                 }`}
               />
 
@@ -363,9 +363,9 @@ export default function GroupsPage() {
                           {group.name}
                         </h3>
                         {group.privacy === 'private' ? (
-                          <IoLockClosed size={12} className="text-[#F59E0B]" title="Private Guild" />
+                          <IoLockClosed size={12} className="text-[#DFB197]" title="Private Guild" />
                         ) : (
-                          <IoGlobeOutline size={12} className="text-[#10B981]" title="Public Collective" />
+                          <IoGlobeOutline size={12} className="text-[#69B5AB]" title="Public Collective" />
                         )}
                       </div>
                       <p className="text-[11px] font-mono text-[#CBD5E1]/60">@{group.handle}</p>
@@ -397,7 +397,7 @@ export default function GroupsPage() {
                   onClick={() => handleToggleJoin(group)}
                   className={`flex items-center gap-1.5 rounded px-4 py-2 text-xs font-bold transition cursor-pointer  ${
                     isJoined
-                      ? 'bg-[#EFE7DC]/10 text-[#10B981] border border-[#10B981]/30 hover:bg-[#EF4444]/20 hover:text-[#EF4444] hover:border-[#EF4444]/40'
+                      ? 'bg-[#EFE7DC]/10 text-[#69B5AB] border border-[#2E7D73]/30 hover:bg-[#8B1E2B]/20 hover:text-[#E07A85] hover:border-[#8B1E2B]/40'
                       : 'bg-[#ECEDF0] text-black hover:bg-[#8B1E2B] hover:text-[#F8FAFC]'
                   }`}
                 >
@@ -511,7 +511,7 @@ export default function GroupsPage() {
                       onClick={() => setNewGroupPrivacy('private')}
                       className={`flex items-center justify-center gap-2 rounded py-2.5 text-xs font-bold border cursor-pointer transition ${
                         newGroupPrivacy === 'private'
-                          ? 'bg-[#F59E0B]/15 border-[#F59E0B] text-[#F59E0B]'
+                          ? 'bg-[#C9957A]/15 border-[#C9957A] text-[#DFB197]'
                           : 'bg-[#EFE7DC]/5 border-white/10 text-[#CBD5E1]/60'
                       }`}
                     >

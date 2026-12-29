@@ -94,8 +94,8 @@ export default function LiveSpacesBar() {
 
             <div className="min-w-0 pr-1">
               <div className="flex items-center gap-1.5">
-                <span className="flex items-center gap-1 text-[10px] font-bold text-[#10B981] uppercase tracking-wider">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+                <span className="flex items-center gap-1 text-[10px] font-bold text-[#69B5AB] uppercase tracking-wider">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#2E7D73]" />
                   Live
                 </span>
                 <span className="text-[10px] text-[#CBD5E1]/70 truncate">• {sp.topic}</span>

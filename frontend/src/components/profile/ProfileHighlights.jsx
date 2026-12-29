@@ -39,7 +39,7 @@ const INITIAL_HIGHLIGHTS = [
     type: 'icon',
     icon: <FaCode className="text-[#C9957A] text-lg" />,
     img: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400&auto=format&fit=crop&q=80',
-    ring: 'from-[#C9957A] via-[#1D4ED8] to-[#10B981]',
+    ring: 'from-[#C9957A] via-[#1D4ED8] to-[#2E7D73]',
     stories: [
       {
         url: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1080&auto=format&fit=crop&q=80',
@@ -57,9 +57,9 @@ const INITIAL_HIGHLIGHTS = [
     id: 'trading',
     title: 'Trading',
     type: 'icon',
-    icon: <FaChartLine className="text-[#F59E0B] text-lg" />,
+    icon: <FaChartLine className="text-[#DFB197] text-lg" />,
     img: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=400&auto=format&fit=crop&q=80',
-    ring: 'from-[#F59E0B] via-[#EF4444] to-[#D4AF37]',
+    ring: 'from-[#C9957A] via-[#8B1E2B] to-[#D4AF37]',
     stories: [
       {
         url: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1080&auto=format&fit=crop&q=80',
@@ -137,7 +137,7 @@ export default function ProfileHighlights({ isMe, user }) {
           title,
           type: 'image',
           img: slides[0]?.url || '',
-          ring: 'from-[#C9957A] via-[#10B981] to-[#D4AF37]',
+          ring: 'from-[#C9957A] via-[#2E7D73] to-[#D4AF37]',
           stories: slides,
         }));
         setHighlights([...liveHighlights, ...INITIAL_HIGHLIGHTS]);

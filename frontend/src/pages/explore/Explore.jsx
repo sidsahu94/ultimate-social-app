@@ -336,7 +336,7 @@ export default function Explore() {
         </div>
 
         {/* CATEGORY FILTER PILLS */}
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pt-1">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-1">
           {[
             { id: "For You", label: "For You", icon: null },
             { id: "Trending", label: "Trending", icon: <IoFlame className="text-[#C9957A]" /> },
@@ -492,34 +492,37 @@ export default function Explore() {
               PLACES VIEW (When "Places" tab is selected)
               =================================================================== */
           <div className="space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-white/70">
-              Trending Destinations & Spots
+            <h2 className="text-sm font-semibold text-[#CEC7BE]">
+              Locations
             </h2>
-            <div className="grid grid-cols-2 gap-3">
-              {TRENDING_PLACES.map((place, idx) => (
-                <div
-                  key={idx}
-                  onClick={() => {
-                    setQuery(place.name.split(",")[0]);
-                  }}
-                  className="group relative h-40 rounded overflow-hidden border border-white/15 cursor-pointer"
-                >
-                  <img
-                    src={place.img}
-                    alt={place.name}
-                    className="w-full h-full object-cover  duration-700 group-"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0C090B]/90 via-[#0C090B]/25 to-transparent flex flex-col justify-end p-3.5">
-                    <span className="font-bold text-white text-sm">
-                      {place.name}
-                    </span>
-                    <span className="text-[11px] text-white/70 font-medium">
-                      {place.count}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
+            {categoryPosts.length === 0 ? (
+              <div className="rounded-2xl border border-[#F2EBE2]/10 bg-[#181316]/85 p-10 text-center space-y-2">
+                <p className="font-serif text-2xl text-[#F2EBE2]">No tagged locations yet</p>
+                <p className="text-xs text-[#A69D93]">Add a location when publishing a post to surface places here.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-3">
+                {categoryPosts.slice(0, 8).map((p, idx) => (
+                  <button
+                    key={p._id || idx}
+                    type="button"
+                    onClick={() => navigate(`/post/${p._id}`)}
+                    className="group relative h-40 rounded-xl overflow-hidden border border-[#F2EBE2]/12 cursor-pointer text-left"
+                  >
+                    <img
+                      src={getImageUrl(p.image || p.images?.[0] || p.mediaUrl, "feed")}
+                      alt={p.location || "Location post"}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0C090B]/90 via-[#0C090B]/25 to-transparent flex flex-col justify-end p-3.5">
+                      <span className="font-semibold text-[#F2EBE2] text-sm truncate">
+                        {p.location || p.user?.name || "Featured Location"}
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         ) : (
           /* ===================================================================

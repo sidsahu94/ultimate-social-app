@@ -177,7 +177,7 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
                     <div className="text-xs font-bold text-[#F8FAFC] truncate">{q.title}</div>
                     <div className="mt-1 flex items-center gap-2">
                       <span className="flex items-center gap-1 text-[11px] font-black text-[#D4AF37]">
-                        <FaCoins size={10} className="text-[#F59E0B]" /> +{q.reward} Coins
+                        <FaCoins size={10} className="text-[#DFB197]" /> +{q.reward} Coins
                       </span>
                       <span className="text-[10px] text-[#CBD5E1]/50 font-mono">
                         Progress: {q.progress || 0}/{q.target || 1}
@@ -196,7 +196,7 @@ export default function StreakQuestsModal({ isOpen, onClose }) {
                   >
                     {q.claimed ? (
                       <>
-                        <FaCheck size={11} className="text-[#10B981]" />
+                        <FaCheck size={11} className="text-[#69B5AB]" />
                         <span>Claimed</span>
                       </>
                     ) : !q.completed ? (

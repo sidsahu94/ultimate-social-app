@@ -582,7 +582,7 @@ const PostCard = forwardRef(({ post }, ref) => {
                   onAnimationComplete={() => setShowHeartOverlay(false)}
                   className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none"
                 >
-                  <IoHeart className="text-[#EF4444]-[0_0_45px_rgba(239,68,68,0.95)] text-9xl filter" />
+                  <IoHeart className="text-[#E07A85]-[0_0_45px_rgba(239,68,68,0.95)] text-9xl filter" />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -828,9 +828,9 @@ const PostCard = forwardRef(({ post }, ref) => {
         <div className="flex items-center justify-between text-xs text-[#CBD5E1]/70 font-medium pb-2.5 pt-2 px-1 relative z-10 border-t border-[rgba(226,232,240,0.08)]">
           <div className="flex items-center gap-2 cursor-pointer hover:opacity-90">
             <div className="flex items-center -space-x-1">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EF4444] text-[11px] text-white  ring-2 ring-[#141013]"></span>
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#8B1E2B] text-[11px] text-white  ring-2 ring-[#141013]"></span>
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1D4ED8] text-[11px] text-white  ring-2 ring-[#141013]"></span>
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#F59E0B] text-[11px] text-white  ring-2 ring-[#141013]"></span>
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#C9957A] text-[11px] text-white  ring-2 ring-[#141013]"></span>
             </div>
             <span className="font-bold text-white/90 font-display">
               {likeCount > 0 ? (likeCount >= 1000 ? (likeCount / 1000).toFixed(1) + 'K' : likeCount) : 0}
@@ -905,9 +905,9 @@ const PostCard = forwardRef(({ post }, ref) => {
             >
               <button 
                 onClick={handleLike} 
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 hover:bg-[#052E24]/15 hover:text-[#EF4444] group/btn  cursor-pointer"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 hover:bg-[#052E24]/15 hover:text-[#E07A85] group/btn  cursor-pointer"
               >
-                <div className={`text-2xl transition-all duration-200 group-hover/btn:scale-110 ${isLiked ? "text-[#EF4444]-[0_0_12px_rgba(239,68,68,0.8)]" : "text-[#CBD5E1] group-hover/btn:text-[#EF4444]"}`}>
+                <div className={`text-2xl transition-all duration-200 group-hover/btn:scale-110 ${isLiked ? "text-[#E07A85]-[0_0_12px_rgba(239,68,68,0.8)]" : "text-[#CBD5E1] group-hover/btn:text-[#E07A85]"}`}>
                   {reactionEmoji ? (
                     <span className="text-xl">{reactionEmoji}</span>
                   ) : isLiked ? (

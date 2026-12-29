@@ -52,7 +52,7 @@ export default function AiAvatar() {
         </label>
 
         {error && (
-          <p className="mt-3 text-xs text-[#EF4444]" role="alert">
+          <p className="mt-3 text-xs text-[#E07A85]" role="alert">
             {error}
           </p>
         )}

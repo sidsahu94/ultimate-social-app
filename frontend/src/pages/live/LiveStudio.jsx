@@ -171,7 +171,7 @@ export default function LiveStudio() {
             </div>
             <button
               onClick={endBroadcast}
-              className="flex items-center gap-2 rounded bg-[#052E24]/90 hover:bg-[#10B981] px-4 py-2 text-xs font-bold text-white transition"
+              className="flex items-center gap-2 rounded bg-[#052E24]/90 hover:bg-[#2E7D73] px-4 py-2 text-xs font-bold text-white transition"
             >
               <FaStopCircle /> End Stream
             </button>

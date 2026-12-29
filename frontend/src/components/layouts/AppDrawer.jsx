@@ -7,14 +7,14 @@ import {
 } from 'react-icons/fa';
 
 const APPS = [
-  { name: 'Events', icon: <FaCalendarAlt />, to: '/events', gradient: 'from-[#052E24] to-[#10B981]', shadow: '' },
-  { name: 'Market', icon: <FaShoppingBag />, to: '/shop', gradient: 'from-[#D4AF37] via-[#F59E0B] to-[#FEF3C7]', shadow: '' },
+  { name: 'Events', icon: <FaCalendarAlt />, to: '/events', gradient: 'from-[#052E24] to-[#2E7D73]', shadow: '' },
+  { name: 'Market', icon: <FaShoppingBag />, to: '/shop', gradient: 'from-[#D4AF37] via-[#C9957A] to-[#FEF3C7]', shadow: '' },
   { name: 'Games', icon: <FaGamepad />, to: '/games', gradient: 'from-[#C9957A] via-[#1D4ED8] to-[#070F1E]', shadow: '' },
-  { name: 'Analytics', icon: <FaChartLine />, to: '/analytics', gradient: 'from-[#C9957A] to-[#10B981]', shadow: '' },
+  { name: 'Analytics', icon: <FaChartLine />, to: '/analytics', gradient: 'from-[#C9957A] to-[#2E7D73]', shadow: '' },
   { name: 'Wallet', icon: <FaWallet />, to: '/wallet', gradient: 'from-[#D4AF37] to-[#F4D49A]', shadow: '' },
   { name: 'News', icon: <FaNewspaper />, to: '/apps/news', gradient: 'from-[#052E24] to-[#D4AF37]', shadow: '' },
   { name: 'Markets', icon: <FaChartBar />, to: '/apps/markets', gradient: 'from-[#1D4ED8] to-[#C9957A]', shadow: '' },
-  { name: 'Safety', icon: <FaShieldAlt />, to: '/report', gradient: 'from-[#070F1E] to-[#10B981]', shadow: '' },
+  { name: 'Safety', icon: <FaShieldAlt />, to: '/report', gradient: 'from-[#070F1E] to-[#2E7D73]', shadow: '' },
 ];
 
 export default function AppDrawer({ onItemClick }) {

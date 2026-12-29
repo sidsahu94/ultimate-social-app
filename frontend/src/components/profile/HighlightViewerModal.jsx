@@ -187,7 +187,7 @@ export default function HighlightViewerModal({ highlight, onClose, user }) {
               }}
               className={`p-2.5 rounded-full border transition cursor-pointer ${
                 isLiked
-                  ? 'bg-[#EF4444] border-[#EF4444] text-white'
+                  ? 'bg-[#8B1E2B] border-[#8B1E2B] text-white'
                   : 'bg-black/50 border-white/20 text-white hover:border-white/50'
               }`}
             >

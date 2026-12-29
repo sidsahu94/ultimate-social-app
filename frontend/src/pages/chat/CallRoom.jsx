@@ -323,7 +323,7 @@ export default function CallRoom() {
         </button>
         <button 
           onClick={leaveCall} 
-          className="grid h-13 w-13 place-items-center rounded bg-[#052E24] text-white transition hover:bg-[#10B981] border border-[#10B981]"
+          className="grid h-13 w-13 place-items-center rounded bg-[#052E24] text-white transition hover:bg-[#2E7D73] border border-[#2E7D73]"
         >
           <FaPhoneSlash size={18} />
         </button>

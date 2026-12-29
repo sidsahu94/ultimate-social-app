@@ -61,7 +61,7 @@ export default function PinnedMessage({ messages = [], onUnpin }) {
                         e.stopPropagation();
                         onUnpin(m._id);
                       }}
-                      className="rounded-full p-1.5 text-[#CBD5E1]/50 transition hover:bg-[var(--bg-surface)]/[0.08] hover:text-[#10B981]"
+                      className="rounded-full p-1.5 text-[#CBD5E1]/50 transition hover:bg-[var(--bg-surface)]/[0.08] hover:text-[#69B5AB]"
                     >
                       <FaTimes size={10} />
                     </button>

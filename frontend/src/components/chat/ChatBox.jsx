@@ -892,7 +892,7 @@ export default function ChatBox({ chatId, onBack }) {
               setSearchResults([]);
               setSearchQuery('');
             }}
-            className="rounded-full p-2 text-[#CBD5E1]/60 hover:text-[#10B981]"
+            className="rounded-full p-2 text-[#CBD5E1]/60 hover:text-[#69B5AB]"
           >
             <FaTimes />
           </button>
@@ -968,7 +968,7 @@ export default function ChatBox({ chatId, onBack }) {
         {replyingTo && (
           <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }} className="border-t border-[rgba(226,232,240,0.1)] bg-[#141013] px-4 py-2 text-xs text-[#CBD5E1]">
             Replying to: <span className="font-semibold text-[#F8FAFC]">{replyingTo.content || 'Attachment'}</span>
-            <button onClick={() => setReplyingTo(null)} className="ml-2 text-[#10B981] hover:text-red-400">
+            <button onClick={() => setReplyingTo(null)} className="ml-2 text-[#69B5AB] hover:text-red-400">
               <FaTimes />
             </button>
           </motion.div>
@@ -1108,7 +1108,7 @@ export default function ChatBox({ chatId, onBack }) {
                     setFile(null);
                     if (fileInputRef.current) fileInputRef.current.value = '';
                   }}
-                  className="ml-auto text-[#10B981] hover:text-red-400"
+                  className="ml-auto text-[#69B5AB] hover:text-red-400"
                 >
                   <FaTimes />
                 </button>

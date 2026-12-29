@@ -14,9 +14,9 @@ const PRESET_COVERS = [
 
 const PRESET_RINGS = [
   'from-[#B8914B] via-[#C9957A] to-[#C9957A]',
-  'from-[#C9957A] via-[#1D4ED8] to-[#10B981]',
-  'from-[#F59E0B] via-[#EF4444] to-[#D4AF37]',
-  'from-[#10B981] via-[#052E24] to-[#D4AF37]',
+  'from-[#C9957A] via-[#1D4ED8] to-[#2E7D73]',
+  'from-[#C9957A] via-[#8B1E2B] to-[#D4AF37]',
+  'from-[#2E7D73] via-[#052E24] to-[#D4AF37]',
   'from-[#C9957A] via-[#B8914B] to-[#B8914B]',
 ];
 

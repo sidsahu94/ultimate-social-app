@@ -171,7 +171,7 @@ export default function CreatorStudio() {
             </div>
 
             <div className="p-5 rounded bg-[#141013]/90 border border-white/10">
-              <div className="flex items-center justify-between text-xs text-[#10B981] font-bold uppercase tracking-wider mb-2">
+              <div className="flex items-center justify-between text-xs text-[#69B5AB] font-bold uppercase tracking-wider mb-2">
                 <span>Engagement</span>
                 <FaChartLine />
               </div>
@@ -222,7 +222,7 @@ export default function CreatorStudio() {
         <div className="space-y-6">
           <div className="p-6 rounded bg-[#8B1E2B] border border-white/10 flex flex-col md:flex-row justify-between md:items-center gap-4">
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-[#10B981] mb-1">Available Creator Balance</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-[#69B5AB] mb-1">Available Creator Balance</div>
               <div className="text-4xl font-black text-[#F7F7FC]">₹{user?.wallet?.balance || 0}</div>
               <p className="text-xs text-[#CBD5E1]/60 mt-1">Earnings accrued from tips, marketplace sales, and subscriber gifts.</p>
             </div>

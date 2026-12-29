@@ -33,7 +33,7 @@ export default function ModerationDashboard() {
     <div className="max-w-6xl mx-auto p-4 md:p-6 pb-24">
       <div className="mb-6 pb-4 border-b border-white/10 flex items-center justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#10B981] mb-1">
+          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#69B5AB] mb-1">
             <FaShieldAlt /> Content Moderation
           </div>
           <h1 className="text-2xl md:text-3xl font-black text-[#F7F7FC] tracking-tight font-display">
@@ -62,7 +62,7 @@ export default function ModerationDashboard() {
                   Dismiss
                 </button>
                 <button 
-                  className="px-4 py-2 rounded bg-[#052E24] hover:bg-[#10B981] text-white text-xs font-bold  transition" 
+                  className="px-4 py-2 rounded bg-[#052E24] hover:bg-[#2E7D73] text-white text-xs font-bold  transition" 
                   onClick={() => resolve(r._id, 'resolved')}
                 >
                   Resolve

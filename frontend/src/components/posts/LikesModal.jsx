@@ -37,7 +37,7 @@ export default function LikesModal({ isOpen, onClose, postId }) {
       >
         <div className="p-4 border-b border-white/10 flex justify-between items-center bg-[#171A26]/50">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#F7F7FC] flex items-center gap-2">
-            <FaHeart className="text-[#10B981]" /> Liked By
+            <FaHeart className="text-[#69B5AB]" /> Liked By
           </h3>
           <button onClick={onClose} className="p-1 text-[#A5A9BB] hover:text-[#F7F7FC] transition">
             <FaTimes size={14} />

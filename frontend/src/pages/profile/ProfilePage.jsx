@@ -293,7 +293,7 @@ export default function ProfilePage() {
       return 0;
     });
   }, [posts, user?.pinnedPost]);
-  const displayGridPosts = sortedPosts.length > 0 ? sortedPosts : SHOWCASE_PROFILE_POSTS;
+  const displayGridPosts = sortedPosts;
 
   return (
     <div className="w-full pb-28 text-[#F8FAFC]">

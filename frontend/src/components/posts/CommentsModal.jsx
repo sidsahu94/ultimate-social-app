@@ -318,9 +318,9 @@ const CommentsModal = ({ postId, isOpen, onClose }) => {
                                             className="absolute bottom-2.5 right-3 text-xs flex items-center gap-1 transition "
                                         >
                                             {isLiked ? (
-                                                <FaHeart className="text-[#10B981]" />
+                                                <FaHeart className="text-[#69B5AB]" />
                                             ) : (
-                                                <FaRegHeart className="text-[#A5A9BB] hover:text-[#10B981]" />
+                                                <FaRegHeart className="text-[#A5A9BB] hover:text-[#69B5AB]" />
                                             )}
                                             <span className="text-[10px] text-[#A5A9BB] font-mono">{c.likes?.length || 0}</span>
                                         </button>

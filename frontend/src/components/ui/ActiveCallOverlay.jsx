@@ -18,7 +18,7 @@ export default function ActiveCallOverlay({ peerName, isMuted, isVideoOn, onEndC
             <motion.div
               animate={{ scale: [1, 1.4, 1], opacity: [0.4, 0, 0.4] }}
               transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute left-6 w-12 h-12 bg-[#14B8A6]/40 rounded-full -z-10"
+              className="absolute left-6 w-12 h-12 bg-[#2E7D73]/40 rounded-full -z-10"
             />
           )}
 
@@ -64,7 +64,7 @@ export default function ActiveCallOverlay({ peerName, isMuted, isVideoOn, onEndC
               
               whileTap={{ scale: 0.95 }}
               onClick={onEndCall}
-              className="p-3.5 rounded-full bg-[#052E24] hover:bg-[#10B981] text-white transition-all ml-2"
+              className="p-3.5 rounded-full bg-[#052E24] hover:bg-[#2E7D73] text-white transition-all ml-2"
             >
               <FaPhoneSlash className="text-lg" />
             </motion.button>

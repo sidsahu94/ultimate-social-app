@@ -105,10 +105,10 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
                 className="flex-1 rounded border border-white/10 bg-[#120E11] px-3 py-2 text-sm text-[#F7F7FC] outline-none focus:border-[#C9957A]/50"
                 autoFocus
               />
-              <button onClick={handleSaveGroup} className="rounded-full p-2 text-[#14B8A6] hover:bg-[#0F766E]/20">
+              <button onClick={handleSaveGroup} className="rounded-full p-2 text-[#69B5AB] hover:bg-[#0F766E]/20">
                 <FaCheck />
               </button>
-              <button onClick={() => setIsEditing(false)} className="rounded-full p-2 text-[#10B981] hover:bg-[#052E24]/20">
+              <button onClick={() => setIsEditing(false)} className="rounded-full p-2 text-[#69B5AB] hover:bg-[#052E24]/20">
                 <FaTimes />
               </button>
             </div>
@@ -189,7 +189,7 @@ export default function ChatInfoModal({ isOpen, onClose, chat, onLeave, onUpdate
                         Demote
                       </button>
                     )}
-                    <button onClick={() => handleAction(p._id, 'remove')} className="rounded-full p-2 text-[#10B981] hover:bg-[#052E24]/20" title="Remove">
+                    <button onClick={() => handleAction(p._id, 'remove')} className="rounded-full p-2 text-[#69B5AB] hover:bg-[#052E24]/20" title="Remove">
                       <FaUserMinus />
                     </button>
                   </div>

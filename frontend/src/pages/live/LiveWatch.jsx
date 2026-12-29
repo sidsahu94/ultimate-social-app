@@ -140,7 +140,7 @@ export default function LiveWatch() {
         >
           <FaArrowLeft /> All Streams
         </Link>
-        <div className="flex items-center gap-2 rounded-full bg-[#052E24] px-3.5 py-1 text-[11px] font-black uppercase tracking-wider text-white border border-[#10B981]">
+        <div className="flex items-center gap-2 rounded-full bg-[#052E24] px-3.5 py-1 text-[11px] font-black uppercase tracking-wider text-white border border-[#2E7D73]">
           <span className="h-2 w-2 rounded-full bg-[#ECEDF0] animate-pulse" /> LIVE
         </div>
       </div>
@@ -165,7 +165,7 @@ export default function LiveWatch() {
                   animate={{ opacity: 0, y: '10%', scale: 1.4 }}
                   transition={{ duration: 1.8, ease: 'easeOut' }}
                   style={{ left: `${h.x}%` }}
-                  className="absolute text-[#10B981]-[0_0_20px_rgba(185,28,28,0.8)] text-3xl"
+                  className="absolute text-[#69B5AB]-[0_0_20px_rgba(185,28,28,0.8)] text-3xl"
                 >
                   <FaHeart />
                 </motion.div>
@@ -182,7 +182,7 @@ export default function LiveWatch() {
               </button>
               <button
                 onClick={sendReaction}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-[#052E24]/90 text-white border border-[#10B981]  "
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-[#052E24]/90 text-white border border-[#2E7D73]  "
               >
                 <FaHeart size={18} />
               </button>

@@ -72,7 +72,7 @@ export default function TipModal({ isOpen, onClose, recipient: propRecipient, re
                 initial={{ y: -30, opacity: 0, x: (idx - 6) * 20, rotate: 0 }}
                 animate={{ y: 90, opacity: [0, 1, 0], rotate: 360 }}
                 transition={{ duration: 1.2, delay: idx * 0.08, ease: 'easeOut' }}
-                className="absolute top-0 text-xl text-[#F59E0B] pointer-events-none"
+                className="absolute top-0 text-xl text-[#DFB197] pointer-events-none"
               >
                 </motion.div>
             ))}

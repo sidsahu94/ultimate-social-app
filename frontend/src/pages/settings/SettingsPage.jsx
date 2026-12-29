@@ -1209,7 +1209,7 @@ export default function SettingsPage() {
                   SocialVerse Platform Telemetry, PWA caching, and release management.
                 </p>
               </div>
-              <span className="rounded-full bg-[#10B981]/15 border border-[#10B981]/30 px-3 py-1 font-mono text-xs font-black text-[#10B981] flex items-center gap-1.5">
+              <span className="rounded-full bg-[#2E7D73]/15 border border-[#2E7D73]/30 px-3 py-1 font-mono text-xs font-black text-[#69B5AB] flex items-center gap-1.5">
                 <FaCheckCircle size={11} /> v5.2.0 LIVE
               </span>
             </div>

@@ -155,7 +155,7 @@ export default function AudioRecorder({ chatId, onSent, onFileReady, isEncrypted
     <div className="flex items-center gap-2">
       {audioBlob ? (
         <div className="flex items-center gap-2 rounded-full border border-[rgba(226,232,240,0.14)] bg-[#0D0A0C] p-1.5 pr-3 transition-all">
-          <button onClick={discard} className="rounded-full p-1.5 text-[#10B981] hover:bg-[#052E24]/15 transition-colors">
+          <button onClick={discard} className="rounded-full p-1.5 text-[#69B5AB] hover:bg-[#052E24]/15 transition-colors">
             <FaTrash size={10} />
           </button>
 

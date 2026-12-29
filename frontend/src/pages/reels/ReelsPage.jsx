@@ -740,7 +740,7 @@ export default function ReelsPage() {
     if (index >= reels.length - 2 && reels.length > 0) {
       setReels((prev) => {
         const loopIdx = (loopCountRef.current = (loopCountRef.current || 0) + 1);
-        const base = initialReelsRef.current.length > 0 ? initialReelsRef.current : (prev.length > 0 ? prev.slice(0, 8) : DEMO_REELS);
+        const base = initialReelsRef.current.length > 0 ? initialReelsRef.current : (prev.length > 0 ? prev.slice(0, 8) : (import.meta.env.DEV ? DEMO_REELS : []));
         const looped = base.map((r, i) => {
           const cleanId = String(r._id).split('_loop_')[0];
           return {
@@ -772,7 +772,7 @@ export default function ReelsPage() {
         } else {
           // Seamless loop when swiping past the end
           const loopIdx = (loopCountRef.current = (loopCountRef.current || 0) + 1);
-          const base = initialReelsRef.current.length > 0 ? initialReelsRef.current : (reels.length > 0 ? reels.slice(0, 8) : DEMO_REELS);
+          const base = initialReelsRef.current.length > 0 ? initialReelsRef.current : (reels.length > 0 ? reels.slice(0, 8) : (import.meta.env.DEV ? DEMO_REELS : []));
           const looped = base.map((r, i) => {
             const cleanId = String(r._id).split('_loop_')[0];
             return {
@@ -824,7 +824,7 @@ export default function ReelsPage() {
           containerRef.current.scrollTo({ top: (curIdx + 1) * h, behavior: "smooth" });
         } else {
           const loopIdx = (loopCountRef.current = (loopCountRef.current || 0) + 1);
-          const base = initialReelsRef.current.length > 0 ? initialReelsRef.current : (curReels.length > 0 ? curReels.slice(0, 8) : DEMO_REELS);
+          const base = initialReelsRef.current.length > 0 ? initialReelsRef.current : (curReels.length > 0 ? curReels.slice(0, 8) : (import.meta.env.DEV ? DEMO_REELS : []));
           const looped = base.map((r, i) => {
             const cleanId = String(r._id).split('_loop_')[0];
             return {

@@ -117,7 +117,7 @@ export default function UpdateNotificationBanner() {
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#ECEDF0]">
                   SocialVerse Update Ready
                 </span>
-                <span className="rounded bg-[#0F766E]/20 border border-[#0F766E]/40 px-2 py-0.5 text-[10px] font-semibold text-[#14B8A6]">
+                <span className="rounded bg-[#0F766E]/20 border border-[#0F766E]/40 px-2 py-0.5 text-[10px] font-semibold text-[#69B5AB]">
                   NEW
                 </span>
               </div>

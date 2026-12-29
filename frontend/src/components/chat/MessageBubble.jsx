@@ -294,7 +294,7 @@ export default function MessageBubble({
               <MenuItem icon={<FaShare className="text-[#D4AF37]" />} label="Forward" onClick={() => onForward?.(message)} />
               <MenuItem icon={<FaThumbtack className="text-[#1D4ED8]" />} label={message.isPinned ? 'Unpin' : 'Pin'} onClick={() => onPin?.(message._id)} />
               {isMe && <MenuItem icon={<FaPen className="text-[#CBD5E1]" />} label="Edit" onClick={() => onEdit?.(message)} />}
-              {isMe && <MenuItem icon={<FaTrash className="text-[#10B981]" />} label="Delete" onClick={() => onDelete?.(message._id)} color="text-[#10B981]" />}
+              {isMe && <MenuItem icon={<FaTrash className="text-[#69B5AB]" />} label="Delete" onClick={() => onDelete?.(message._id)} color="text-[#69B5AB]" />}
               <MenuItem icon={<FaCopy className="text-[#CBD5E1]" />} label="Copy" onClick={copyText} />
             </div>
           )}

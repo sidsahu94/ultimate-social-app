@@ -96,10 +96,10 @@ export default function CreatePostInline({ onOpenModal, onSelectTab }) {
             className="flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-semibold text-[#CBD5E1] transition-all hover:bg-[#EFE7DC]/5 hover:text-white cursor-pointer"
           >
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-[#EF4444] opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#EF4444]" />
+              <span className="absolute inline-flex h-full w-full rounded-full bg-[#8B1E2B] opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#8B1E2B]" />
             </span>
-            <IoRadioOutline className="text-sm text-[#EF4444]" />
+            <IoRadioOutline className="text-sm text-[#E07A85]" />
             <span>Live</span>
           </button>
 
@@ -109,7 +109,7 @@ export default function CreatePostInline({ onOpenModal, onSelectTab }) {
             onClick={() => handleAction('poll')}
             className="hidden sm:flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-semibold text-[#CBD5E1] transition-all hover:bg-[#EFE7DC]/5 hover:text-white cursor-pointer"
           >
-            <IoBarChartOutline className="text-sm text-[#F59E0B]" />
+            <IoBarChartOutline className="text-sm text-[#DFB197]" />
             <span>Poll</span>
           </button>
 

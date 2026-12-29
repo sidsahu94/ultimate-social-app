@@ -310,7 +310,7 @@ export default function AdminDashboard() {
               </div>
               <div className="rounded border border-white/5 bg-[#0D0A0C] p-4">
                 <span className="text-[10px] text-[#CBD5E1]/50 block uppercase">WebRTC Mediasoup</span>
-                <span className="font-bold text-[#14B8A6] block mt-1">
+                <span className="font-bold text-[#69B5AB] block mt-1">
                   Active (RTP Loopback)
                 </span>
               </div>
@@ -544,7 +544,7 @@ export default function AdminDashboard() {
                             )}
                             
                             {r.targetUser && (
-                                <button onClick={() => resolveReport(r._id, 'ban_user')} className="px-4 py-2 bg-[#052E24] text-white hover:bg-[#10B981] rounded text-xs font-bold flex items-center justify-center gap-1.5 transition ">
+                                <button onClick={() => resolveReport(r._id, 'ban_user')} className="px-4 py-2 bg-[#052E24] text-white hover:bg-[#2E7D73] rounded text-xs font-bold flex items-center justify-center gap-1.5 transition ">
                                     <FaBan size={10} /> Ban User
                                 </button>
                             )}

@@ -414,7 +414,7 @@ export default function ChatPage() {
                   </button>
                   <button
                     onClick={(e) => handleDeleteChat(c._id, e)}
-                    className="rounded-full p-2 text-[#CBD5E1]/40 hover:text-[#10B981] hover:bg-[#052E24]/15 transition-colors"
+                    className="rounded-full p-2 text-[#CBD5E1]/40 hover:text-[#69B5AB] hover:bg-[#052E24]/15 transition-colors"
                     title="Delete conversation"
                   >
                     <FaTrashAlt />

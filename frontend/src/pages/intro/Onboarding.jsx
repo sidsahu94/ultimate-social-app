@@ -46,14 +46,14 @@ export default function Onboarding() {
       />
 
       {/* Top Navigation */}
-      <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-6 md:px-10 pt-6 pb-5 border-b border-[#F2EBE2]/10">
-        <Logo size={34} subtitle="Beyond Social" />
+      <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between gap-2 sm:gap-3 px-4 sm:px-6 md:px-10 pt-6 pb-5 border-b border-[#F2EBE2]/10">
+        <Logo size={32} subtitle="Beyond Social" />
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={() => completeOnboarding('/login')}
-            className="whitespace-nowrap px-3 py-2 text-xs sm:text-sm font-medium text-[#CEC7BE] hover:text-[#F2EBE2] transition-colors cursor-pointer"
+            className="hidden sm:inline-block whitespace-nowrap px-3 py-2 text-xs sm:text-sm font-medium text-[#CEC7BE] hover:text-[#F2EBE2] transition-colors cursor-pointer"
           >
             Sign In
           </button>
@@ -83,7 +83,7 @@ export default function Onboarding() {
             SocialVerse &bull; Editorial Network
           </div>
 
-          <h1 className="font-serif text-5xl sm:text-6xl xl:text-[68px] font-normal tracking-[-0.02em] text-[#F2EBE2] leading-[1.03]">
+          <h1 className="font-serif text-[length:var(--text-hero)] font-normal tracking-[-0.02em] text-[#F2EBE2] leading-[1.03]">
             Publish deeply, message <em className="text-[#DFB197] italic">quietly</em>, meet live.
           </h1>
 
@@ -148,7 +148,7 @@ export default function Onboarding() {
 
           <div className="relative rounded-2xl border border-[#F2EBE2]/12 bg-[#141013]/92 shadow-[0_32px_70px_-28px_rgba(0,0,0,0.9)] overflow-hidden backdrop-blur-md">
             {/* Preview Tab Strip */}
-            <div className="flex items-center justify-between gap-2 border-b border-[#F2EBE2]/10 bg-[#120E11] px-4 py-3">
+            <div className="flex items-center justify-between gap-2 border-b border-[#F2EBE2]/10 bg-[#120E11] px-2.5 sm:px-4 py-3">
               <div className="flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="Product views">
                 {PREVIEW_TABS.map((tab) => {
                   const active = previewTab === tab.id;
@@ -159,7 +159,7 @@ export default function Onboarding() {
                       aria-selected={active}
                       type="button"
                       onClick={() => setPreviewTab(tab.id)}
-                      className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      className={`relative whitespace-nowrap rounded-lg px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium transition-colors cursor-pointer ${
                         active ? 'text-[#F2EBE2]' : 'text-[#A69D93] hover:text-[#CEC7BE]'
                       }`}
                     >

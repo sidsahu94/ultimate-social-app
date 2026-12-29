@@ -262,7 +262,7 @@ export default function StoryViewer({ stories, initialIndex = 0, onClose, onDele
                   </span>
                 )}
                 {activeStory.privacy === 'close_friends' && (
-                  <span className="inline-flex items-center gap-1 text-[9px] uppercase px-1.5 py-0.5 rounded-full bg-[#10B981]/25 border border-[#10B981]/60 text-[#10B981]">
+                  <span className="inline-flex items-center gap-1 text-[9px] uppercase px-1.5 py-0.5 rounded-full bg-[#2E7D73]/25 border border-[#2E7D73]/60 text-[#69B5AB]">
                     <FaStar size={8} /> Close Friends
                   </span>
                 )}

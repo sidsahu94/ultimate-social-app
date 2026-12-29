@@ -817,7 +817,7 @@ export default function CreatePostModal({
                   </label>
                   
                   {/* Video Upload Input */}
-                  <label className={`cursor-pointer text-[#10B981] hover:bg-[var(--bg-surface)]/[0.06] p-2 rounded-full transition ${loading ? 'opacity-50 pointer-events-none' : ''}`}>
+                  <label className={`cursor-pointer text-[#69B5AB] hover:bg-[var(--bg-surface)]/[0.06] p-2 rounded-full transition ${loading ? 'opacity-50 pointer-events-none' : ''}`}>
                     <FaVideo />
                     <input 
                         ref={videoPickerRef}

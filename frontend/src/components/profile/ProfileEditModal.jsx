@@ -211,7 +211,7 @@ const ProfileEditModal = ({ isOpen = true, onClose, user, onUpdate, onUpdated })
                                     <button 
                                         type="button"
                                         onClick={handleDeleteAvatar}
-                                        className="absolute top-2 right-2 bg-[#052E24] text-white p-1.5 rounded-full z-30 hover:bg-[#10B981]   "
+                                        className="absolute top-2 right-2 bg-[#052E24] text-white p-1.5 rounded-full z-30 hover:bg-[#2E7D73]   "
                                         title="Remove Photo"
                                     >
                                         <FaTimes size={10} />
