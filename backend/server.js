@@ -171,7 +171,11 @@ app.use(helmet({
   }
 }));
 
-const globalApiLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 1000 });
+const globalApiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 1000,
+  skip: (req) => req.path === '/health' || req.path === '/v1/health',
+});
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 60 });
 const uploadLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 50 });
 const feedLimiter = rateLimit({ windowMs: 1 * 60 * 1000, max: 300 });

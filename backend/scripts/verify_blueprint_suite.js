@@ -68,8 +68,14 @@ function signToken(id) {
   };
 
   try {
-    mongod = await MongoMemoryServer.create({ instance: { dbName: 'sv_blueprint_verify', launchTimeout: 30000 } });
-    await mongoose.connect(mongod.getUri());
+    const extUri = process.env.TEST_MONGO_URI;
+    if (extUri) {
+      await mongoose.connect(extUri, { dbName: 'sv_blueprint_verify' });
+      await mongoose.connection.db.dropDatabase();
+    } else {
+      mongod = await MongoMemoryServer.create({ instance: { dbName: 'sv_blueprint_verify', launchTimeout: 30000 } });
+      await mongoose.connect(mongod.getUri());
+    }
     if (typeof connectDatabase.ensureProductionIndexes === 'function') {
       await connectDatabase.ensureProductionIndexes(mongoose.connection);
     }

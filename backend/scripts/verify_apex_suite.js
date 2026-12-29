@@ -65,9 +65,14 @@ function signToken(id) {
   };
 
   try {
-    mongod = await MongoMemoryServer.create();
-    const uri = mongod.getUri();
-    await mongoose.connect(uri);
+    const extUri = process.env.TEST_MONGO_URI;
+    if (extUri) {
+      await mongoose.connect(extUri, { dbName: 'sv_apex_verify' });
+      await mongoose.connection.db.dropDatabase();
+    } else {
+      mongod = await MongoMemoryServer.create();
+      await mongoose.connect(mongod.getUri());
+    }
     await Promise.all([
       User.init(),
       Subscription.init(),
